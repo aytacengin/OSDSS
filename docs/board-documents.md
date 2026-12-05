@@ -64,6 +64,10 @@ Page numbers start at 1. PNG export refuses to overwrite an existing output. For
 
 The implementation uses the documented [PDFium Python API](https://pypdfium2.readthedocs.io/en/stable/python_api.html) to read and render local pages. It does not launch a viewer process or upload documents.
 
+## Optional native interaction
+
+The optional [Python PCB widget](pcb-widget.md) adds clickable components/pins, shared-net links and source-layer switches. It embeds in a future desktop host; it is separate from the static SVG/PNG exports and does not launch a browser.
+
 ## Verification and limits
 
 On 2026-12-05 the reader was checked against the maintainer's local collection: **29 XZZ PCB files** decoded, with **51,204 component records, 170,779 pins and 28,137 nets** across the files. Nonzero pin-net IDs resolved within each file. Duplicate/alternate board files can repeat the same physical parts; these are record counts, not counts of distinct real components. All **19 one-page PDFs** were read and rendered to PNG. Eighteen had no extractable text. Source files were unchanged.

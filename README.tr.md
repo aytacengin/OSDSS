@@ -32,6 +32,8 @@ Drone bakım ve onarım bilgisini ortak bir yerde geliştirmek için kurulan aç
 
 Ana teknik referansımız daha önce geliştirdiğimiz **DJI Service Tool** projesidir. Oradaki birikimi cihaz profilleri, ayrı işlev modülleri ve tekrarlanabilir testlerle düzenliyoruz.
 
+**Tıklanabilir PCB bileşeni:** `BoardWidget`, ileride tasarlanacak Python uygulama arayüzüne gömülebilir. Bileşen/pin seçimi, aynı hatta bağlı noktaların vurgulanması, mantıksal bağlantı çizgileri ve katman açma/kapatma içerir. Kurulum: `.[board-ui]`. Genel uygulama arayüzü ve EXE paketleme henüz yapılmadı. [Entegrasyon rehberi](docs/pcb-widget.md).
+
 ## Bugün ne çalışıyor?
 
 Proje başlangıç aşamasındadır. Kütüphane kurulabilir; **59 drone kod profilini ve 11 modülü listeleme, profil doğrulama ve çevrimdışı testler** çalışır.

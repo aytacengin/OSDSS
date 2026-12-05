@@ -34,6 +34,8 @@ An open, community-built **Python library and command-line toolkit** for drone d
 
 The project grows from the maintainer's existing **DJI Service Tool** work. That project is our primary technical reference. We are organizing the reusable knowledge into independent modules, explicit device profiles and reproducible tests.
 
+**Optional native PCB component:** `BoardWidget` can be embedded in a future Python application. Click components/pins, highlight shared nets, show logical connection lines and toggle source layers. Install `.[board-ui]`. The full application interface and EXE packaging are future work. [Integration guide](docs/pcb-widget.md).
+
 ## Where we are today
 
 **Foundation stage — no hardware service operation is implemented in this repository yet.**

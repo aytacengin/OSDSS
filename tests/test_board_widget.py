@@ -1,0 +1,85 @@
+"""Headless widget integration tests; no physical desktop is controlled."""
+import os
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+import unittest
+import importlib.util
+
+if importlib.util.find_spec("PySide6") is not None:
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+    from drone_service.board_widget import BoardWidget
+else:
+    BoardWidget = None
+
+from drone_service.board_model import BoardModel
+from test_board_model import model_fixture
+
+
+@unittest.skipIf(BoardWidget is None, "Install the optional board-ui dependencies")
+class BoardWidgetTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        self.widget = BoardWidget(language="tr")
+        self.widget.resize(1100, 700)
+        self.widget.load_model(BoardModel(model_fixture()))
+        self.widget.show()
+        self.app.processEvents()
+        self.widget.fit_board()
+        self.app.processEvents()
+
+    def tearDown(self):
+        self.widget.close()
+        self.widget.deleteLater()
+        self.app.processEvents()
+
+    def test_click_pin_emits_relationships(self):
+        observed = []
+        self.widget.selection_changed.connect(observed.append)
+        item = self.widget._pin_items["pin:0"]
+        point = self.widget.view.mapFromScene(item.scenePos())
+        QTest.mouseClick(self.widget.view.viewport(), Qt.MouseButton.LeftButton, pos=point)
+        self.assertEqual(self.widget.selection["kind"], "pin")
+        self.assertEqual(self.widget.selection["pin"]["id"], "pin:0")
+        self.assertEqual(observed[-1]["component_ids"], [1, 2])
+        self.assertFalse(self.widget._links.path().isEmpty())
+
+    def test_component_label_click_keeps_net_groups_distinct(self):
+        item = self.widget._component_items[1]
+        point = self.widget.view.mapFromScene(item.mapToScene(item.boundingRect().center()))
+        QTest.mouseClick(self.widget.view.viewport(), Qt.MouseButton.LeftButton, pos=point)
+        self.assertEqual(self.widget.selection["kind"], "component")
+        self.assertEqual({n["id"] for n in self.widget.selection["nets"]}, {7, 8})
+
+    def test_layer_checkbox_updates_scene_without_hiding_unknown_pins(self):
+        row = self.widget.layer_list.item(0)
+        row.setCheckState(Qt.CheckState.Unchecked)
+        layer = row.data(Qt.ItemDataRole.UserRole)
+        self.assertFalse(self.widget._layer_items[layer].isVisible())
+        self.assertTrue(self.widget._pin_items["pin:0"].isVisible())
+        self.widget.set_layer_visible(layer, True)
+        self.assertEqual(row.checkState(), Qt.CheckState.Checked)
+
+    def test_search_and_pin_list_drive_selection(self):
+        self.widget.search.setText("R1")
+        self.assertEqual(self.widget.results.count(), 2)
+        self.widget._result_pick(self.widget.results.item(0))
+        row = self.widget.details.topLevelItem(0).child(0)
+        self.widget._detail_pick(row, 0)
+        self.assertEqual(self.widget.selection["kind"], "pin")
+
+    def test_clear_reload_and_failed_file_load_preserve_valid_state(self):
+        self.widget.select_component(1)
+        self.widget.clear_selection()
+        self.assertTrue(self.widget._links.path().isEmpty())
+        with self.assertRaises(ValueError):
+            self.widget.load_file("missing-test-board.pcb")
+        self.assertIsNotNone(self.widget.model)
+        self.widget.load_model(BoardModel(model_fixture()))
+        self.widget.select_pin("pin:3")
+        self.assertEqual(self.widget.selection["links"], [])
+        self.widget.show_links.setChecked(False)
+        self.assertFalse(self.widget._links.isVisible())

@@ -27,3 +27,5 @@
 - No hardware service operations or live transport adapters are implemented.
 - No device/firmware combination is marked verified.
 - No stable release or distributable EXE has been published.
+
+- Optional native PySide6 PCB component with clickable pins/components, logical net links and source-layer switches; host application UI/EXE packaging remains future work.

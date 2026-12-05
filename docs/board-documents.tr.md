@@ -54,4 +54,4 @@ Arşivindeki 19 PDF'nin tamamı okunup PNG'ye dönüştürüldü. Bunların 18'i
 - Koordinatlar dosyanın kendi düzeninde tutulur; tüm grafik ekleri ve notlar henüz çözülmez.
 - Modülün cihaz profillerindeki eşleştirme durumu ayrı tutulur. Genel dosya okuma çalışsa da model/kart eşleşmesi doğrulanmış sayılmaz.
 
-Bu okuyucu kütüphane ve komut satırı olarak çalışır. Ayrı masaüstü arayüzü veya EXE değildir.
+Temel okuyucu kütüphane ve komut satırı olarak çalışır. İsteğe bağlı [Python PCB bileşeni](pcb-widget.md) tıklama, bağlantı vurgulama ve katman seçimi ekler; ileride uygulama arayüzüne gömülebilir. Genel uygulama arayüzü ve EXE paketleme henüz yapılmadı.

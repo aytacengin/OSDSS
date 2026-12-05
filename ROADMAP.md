@@ -42,6 +42,12 @@ This is a sequence of goals, not a delivery-date promise. Device support will gr
 - [ ] Tested installation from a clean environment.
 - [ ] Explicit API and model/firmware compatibility documentation.
 - [ ] Changelog, known limitations and linked evidence.
-- [ ] Source/library release; no desktop UI or standalone EXE.
+- [ ] Source/library release with an optional embeddable PCB component.
+- [ ] Design the complete application interface and test EXE packaging in a later stage.
 
 The current package version `0.1.0.dev0` identifies development work. It is not a published stable service release.
+
+## PCB interaction
+
+- [x] Native Python component: click selection, exact net highlighting, logical links, source-layer controls, pan/zoom and search.
+- [ ] Verify side/mirroring interpretation and broaden board-format coverage.

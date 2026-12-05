@@ -17,6 +17,10 @@ flowchart TD
     API --> Offline[Local board documents and reference metadata]
 ```
 
+## Board interaction
+
+`board_reader` decodes the file; `board_model` indexes exact pin/net relationships and source layers; optional `board_widget.BoardWidget` renders a native Qt component. The host owns its window, event loop and future EXE packaging. The component does not import device adapters or perform hardware operations. [Widget contract](pcb-widget.md).
+
 ## What exists
 
 - Schema 2 profiles separate OSDSS implementation status from reference declarations.

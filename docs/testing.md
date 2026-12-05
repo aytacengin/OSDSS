@@ -2,7 +2,7 @@
 
 ## Offline tests: everyone can contribute
 
-Install the project using the README instructions, then run:
+Install `python -m pip install ".[boards,board-ui]"` for the full suite, then run:
 
 ```bash
 python -m unittest discover -s tests -v
@@ -11,7 +11,7 @@ python -m drone_service check-profiles
 
 GitHub Actions runs these checks for pushes and pull requests on Windows and Linux with Python 3.11 and 3.13. The workflow tests an installed package so missing package data can be detected.
 
-The suite currently covers profile validation, exact model selection, separate capabilities, immutable catalog data, command output, translations and local document indexing. It does not test calibration, flashing, parameter writes or battery communication.
+The suite currently covers profile validation, exact model selection, separate capabilities, immutable catalog data, command output, translations local document decoding, PDF/SVG output, exact PCB net relationships and offscreen native widget clicks. Widget tests use Qt's offscreen platform and do not control the user's desktop. It does not test calibration, flashing, parameter writes or battery communication.
 
 ## Hardware testing: a separate activity
 

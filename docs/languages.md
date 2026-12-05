@@ -37,3 +37,5 @@ python -m drone_service --language fr profile mini-3-pro
 Machine-readable module ids, operation ids and status values remain unchanged. Scripts should use these stable fields rather than translated labels.
 
 Translations are separate JSON files in `src/drone_service/locales/`. Improve one language at a time and run the tests; all languages must contain the same module and status keys. No language change should modify device communication behavior.
+
+The optional native PCB widget currently has English and Turkish controls. This is separate from the 12-language module/status catalog.
