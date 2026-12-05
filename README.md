@@ -2,7 +2,9 @@
 
 **Shared knowledge. Repairable drones. Free tools built together.**
 
-[Türkçe](README.tr.md) · [Start contributing](CONTRIBUTING.md) · [Device profiles](docs/device-profiles.md) · [Roadmap](ROADMAP.md) · [Ask a question](https://github.com/aytacengin/OSDSS/issues/new/choose)
+**English** · [Türkçe](README.tr.md) · [简体中文](README.zh.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
+
+[Start contributing](CONTRIBUTING.md) · [Device profiles](docs/device-profiles.md) · [Roadmap](ROADMAP.md) · [Ask a question](https://github.com/aytacengin/OSDSS/issues/new/choose)
 
 [![Offline tests](https://github.com/aytacengin/OSDSS/actions/workflows/tests.yml/badge.svg)](https://github.com/aytacengin/OSDSS/actions/workflows/tests.yml)
 
@@ -92,7 +94,7 @@ print(reading.status, writing.status)  # planned planned
 
 For board files, use `python -m drone_service board-index "path/to/collection" --query PP003675`. This searches local filenames and records metadata; it does not decode PCB formats, render PDFs or upload documents. See [Board documents](docs/board-documents.md).
 
-The reference's 12 languages are preserved for catalog labels. Documentation is currently English/Turkish; help, operation descriptions and errors remain English. See [Languages and translation scope](docs/languages.md).
+The reference's 12 languages are preserved for catalog labels. This introduction is available in English, Turkish, Simplified Chinese, Hindi and Arabic. Other documentation is currently English/Turkish; help, operation descriptions and errors remain English. See [Languages and translation scope](docs/languages.md).
 
 Useful contributions include Python development, device-specific documentation, test fixtures, translations and reviewing existing repair knowledge. You do not need to own a drone to improve the library or its offline tests.
 

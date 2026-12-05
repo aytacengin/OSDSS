@@ -2,7 +2,9 @@
 
 **Bilgi paylaşılsın. Drone'lar onarılabilsin. Araçlar herkes için ücretsiz olsun.**
 
-[English](README.md) · [Katkı rehberi](CONTRIBUTING.md) · [Yol haritası](ROADMAP.md) · [GitHub'ı öğren](docs/github-rehberi.tr.md)
+[English](README.md) · **Türkçe** · [简体中文](README.zh.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
+
+[Katkı rehberi](CONTRIBUTING.md) · [Yol haritası](ROADMAP.md) · [GitHub'ı öğren](docs/github-rehberi.tr.md)
 
 Drone bakım ve onarım bilgisini ortak bir yerde geliştirmek için kurulan açık kaynak **Python kütüphanesi ve komut satırı araçları** projesidir. Geliştiriciler, servis teknisyenleri ve araştırmacılar bilgi ve kod paylaşarak katkı verebilir.
 
@@ -31,6 +33,8 @@ Proje başlangıç aşamasındadır. Kütüphane kurulabilir; **8 cihaz profilin
 **Şema arşivi için çalışan ilk işlev:** yerel PDF/PCB dosyalarını listeleme ve dosya adlarında arama. Bu sürüm PCB içeriğini çözümlemez veya PDF görüntülemez. Belgeler bilgisayarında kalır. Ayrıntılar: [şema modülü](docs/board-documents.md).
 
 **12 dil:** Türkçe, İngilizce, Rusça, Hintçe, Arapça, Almanca, Basitleştirilmiş Çince, Fransızca, İtalyanca, Svahili, Geleneksel Çince ve Tayca. Şu an modül adları ve durum etiketleri çevrilidir; tüm teknik belgeler ve hata mesajları 12 dile çevrilmiş değildir. [Çeviri kapsamı](docs/languages.md).
+
+Bu tanıtım sayfası İngilizce, Türkçe, Basitleştirilmiş Çince, Hintçe ve Arapça okunabilir. Diğer belgeler şu an İngilizce veya Türkçedir.
 
 NFZ/irtifa ve FCC çalışmaları desteklenen, yetkili arayüzler ve geçerli kullanım sınırları kapsamında ele alınır. Şu anki depoda sınırlama atlatma, firmware yaması veya cihaza serbest komut gönderme kodu yoktur.
 

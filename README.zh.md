@@ -1,0 +1,131 @@
+# OpenSource Drone Service Software (OSDSS)
+
+**共享知识，让无人机可以维修，一起打造人人可用的免费工具。**
+
+[English](README.md) · [Türkçe](README.tr.md) · **简体中文** · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
+
+[参与贡献](CONTRIBUTING.md) · [设备配置](docs/device-profiles.md) · [路线图](ROADMAP.md) · [提出问题](https://github.com/aytacengin/OSDSS/issues/new/choose)
+
+[![离线测试](https://github.com/aytacengin/OSDSS/actions/workflows/tests.yml/badge.svg)](https://github.com/aytacengin/OSDSS/actions/workflows/tests.yml)
+
+这是一个由社区共同开发的开源 **Python 库和命令行工具集**，面向无人机诊断与维修。我们希望维修技术人员、开发者和研究人员分享实用知识，共同开发无需购买或激活密钥即可使用的工具。
+
+项目以维护者此前开发的 **DJI Service Tool** 为主要技术参考。我们正将其中可复用的知识整理为独立模块、明确的设备配置和可重复的测试。
+
+## 当前进展
+
+**项目处于基础建设阶段：本仓库尚未实现任何实际硬件维修操作。**
+
+目前可以安装 Python 包、查看 8 个机型配置和 9 个模块定义、索引本地电路板文档，以及运行离线测试。模块名称和状态标签支持 12 种语言。现有命令不会连接无人机或电池。
+
+所有设备操作目前都标记为 `planned`。某个机型出现在目录中，**并不代表已经兼容或经过实机验证**。参考代码和历史测试结果需要分别审查，才能将相应功能引入本项目。
+
+## 按维修领域划分模块
+
+| 模块 | 规划中的操作 | 当前实现情况 |
+| --- | --- | --- |
+| `gimbal_calibration` | 针对具体机型进行云台校准 | 仅有功能定义 |
+| `gimbal_errors` | 读取错误；维修后清除符合条件的错误 | 仅有功能定义 |
+| `parameters` | 读取参数；写入受支持的参数 | 仅有功能定义 |
+| `nfz_altitude` | 查看有文档说明的地理区域和高度设置，并研究受支持的配置方式 | 研究阶段的定义 |
+| `fcc` | 查看有文档说明的无线电区域设置，并研究受支持的配置方式 | 研究阶段的定义 |
+| `vision_tof` | 视觉传感器校准；ToF 传感器校准 | 仅有功能定义 |
+| `firmware` | 读取版本；受支持的原厂固件更新流程 | 仅有功能定义 |
+| `board_schematics` | 按机型和电路板版本查找原理图、电路板图像及 PCB 参考资料 | 已支持本地索引和文件名搜索；机型对应关系尚待验证 |
+| `battery` | 读取身份信息、电芯电压、温度、循环次数、容量和健康状态；导出报告 | 仅有功能定义；电池和控制器配置尚待建立 |
+
+配置相关工作仅涉及受支持且经授权的接口，并遵守适用的运行限制。目前没有实现限制绕过、固件补丁或任意设备命令发送功能。
+
+## 每个机型使用独立配置
+
+每个机型都有独立的 JSON 文件，逐项声明模块和操作，包括状态、经过验证的准确固件版本及测试证据。
+
+初始机型：**Mavic Air 2、Air 2S、Air 3、Air 3S、Mini 3、Mini 3 Pro、Mini 4 Pro 和 Mavic 3。** 机型名称及内部代码只是参考元数据，不能代替对实际设备身份的确认。
+
+| 状态 | 含义 |
+| --- | --- |
+| `planned` | 计划研究或开发，尚不声称支持 |
+| `experimental` | 实现处于实验阶段，需说明范围和限制 |
+| `verified` | 对指定固件版本有经过审查的测试证据 |
+| `unsupported` | 此配置不支持该操作，需说明原因 |
+
+参数读取和写入必须分别验证。视觉传感器校准成功，并不说明 ToF 校准也受支持。某个机型或固件版本的测试结果不能自动用于其他机型或版本。
+
+```text
+src/drone_service/
+├── profiles/           # 每个机型一个 JSON 文件
+├── modules/            # 独立的维修领域模块
+├── locales/            # 12 种语言的模块和状态标签
+├── catalog.py          # 模块注册表
+├── profiles.py         # 配置加载和验证
+└── __main__.py         # 离线目录命令
+tests/                  # 无需无人机的测试
+docs/                   # 测试、架构与贡献指南
+```
+
+## 安装与试用
+
+需要 **Python 3.11 或更新版本以及 Git**。试用当前目录功能不需要无人机、USB 驱动或外部服务。
+
+```bash
+git clone https://github.com/aytacengin/OSDSS.git
+cd OSDSS
+python -m venv .venv
+```
+
+Windows 命令提示符中使用 `.venv\Scripts\activate` 激活环境；Linux/macOS 中使用 `source .venv/bin/activate`。在 PowerShell 中，也可以直接将下面的 `python` 替换为 `.venv\Scripts\python.exe`。
+
+```bash
+python -m pip install -e .
+python -m drone_service profiles
+python -m drone_service modules
+python -m drone_service profile mini-3-pro
+python -m drone_service check-profiles
+python -m drone_service --language zh modules
+python -m unittest discover -s tests -v
+```
+
+在 Python 中使用：
+
+```python
+from drone_service import load_profile
+
+device = load_profile("mini-3-pro")
+reading = device.capability("parameters", "read")
+writing = device.capability("parameters", "write")
+print(device.name)
+print(reading.status, writing.status)  # planned planned
+```
+
+## 一起开发实用功能
+
+本地电路板文档搜索示例：
+
+```bash
+python -m drone_service board-index "path/to/collection" --query PP003675
+```
+
+这个命令只搜索本地文件名并记录元数据，不解析 PCB 格式、不显示 PDF，也不上传文档。详见[电路板文档说明](docs/board-documents.md)。
+
+模块和状态标签保留了原参考项目的 12 种语言。项目介绍提供英语、土耳其语、简体中文、印地语和阿拉伯语版本。其他文档目前使用英语或土耳其语；命令行帮助、操作描述和错误信息仍为英语。详见[语言与翻译范围](docs/languages.md)。
+
+欢迎贡献 Python 代码、机型文档、测试数据、翻译，以及已有维修知识的审查。改进库和离线测试不需要拥有无人机。
+
+请先阅读[贡献指南](CONTRIBUTING.md)，再查看 [`good first issue`](https://github.com/aytacengin/OSDSS/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) 或 [`help wanted`](https://github.com/aytacengin/OSDSS/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22)。投入较大改动之前，请先通过 issue 讨论范围。
+
+**适合第一次贡献的任务：** 改进一个机型的文档、添加针对性的回归测试，或协助将参考项目中的一个模块迁移到本库。请说明已检查的内容以及仍未确定的部分。
+
+## 测试与可信度
+
+- GitHub Actions 在 Windows 和 Linux 上，使用 Python 3.11 和 3.13 运行离线测试。
+- 实现相应功能后，贡献者按照有记录的流程，在自己的设备上进行硬件测试。
+- 测试报告应记录机型、固件、代码版本、操作和实际结果。
+- 离线测试通过不代表硬件操作已得到验证。详见[测试指南](docs/testing.md)。
+
+## 社区与许可证
+
+本项目依据 **[GNU GPL v3](LICENSE)** 免费提供。许可证允许商业使用；分发受该许可证约束的修改版代码时，须履行相应的源代码共享义务。贡献出于自愿，不保证完成日期或回复时间。
+
+欢迎使用英语或土耳其语参与讨论。请参阅[行为准则](CODE_OF_CONDUCT.md)、[支持指南](SUPPORT.md)和[安全政策](SECURITY.md)。
+
+这是独立的社区项目，与 DJI 没有关联，也未获得其认可。产品名称用于标识目标机型。
