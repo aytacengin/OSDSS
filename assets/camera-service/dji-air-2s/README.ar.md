@@ -1,0 +1,44 @@
+# ملفات DJI Air 2S (WM232)
+
+<div dir="ltr">
+
+[English](https://github.com/aytacengin/OSDSS/blob/main/assets/camera-service/dji-air-2s/README.md) · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/assets/camera-service/dji-air-2s/README.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/assets/camera-service/dji-air-2s/README.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/assets/camera-service/dji-air-2s/README.hi.md) · **العربية**
+
+</div>
+
+<div dir="rtl">
+
+اختر ملف خدمة الكاميرا المرجعي المطلوب أدناه: أرشيف المعايرة الخاص بالطراز أو ملف E1E المنفصل.
+
+## التنزيلات
+
+</div>
+<div dir="ltr">
+
+| الملف | النوع | البايتات | التنزيل |
+| --- | --- | --- | --- |
+| `air2s-wm232-cali.zip` | أرشيف صورة المعايرة | 3,854,069 | [تنزيل](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-air-2s/air2s-wm232-cali.zip) |
+| `e1e-bootarea.img.pro.enc` | مرجع إقلاع/استعادة مؤقت | 163,840 | [تنزيل](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-air-2s/e1e-bootarea.img.pro.enc) |
+
+</div>
+<div dir="rtl">
+
+يحتوي ZIP على `cali.img` الأصلي و`manifest.json`. حجم الصورة بعد فك الضغط **67,108,864 بايت**.
+
+يستخدم Air 2 (`WM231`) ملف `factory.img`، ويستخدم Air 2S (`WM232`) ملف `cali.img`. إنهما صورتان مختلفتان لنظام الملفات: تتضمن Air 2 معايرة الكاميرا وهوية اللوحة، وتتضمن Air 2S أيضاً معايرة الرؤية وToF والترددات الراديوية.
+
+ملف `e1e-bootarea.img.pro.enc` مرجع إقلاع/استعادة مؤقت منفصل بحجم **163,840 بايت**. تتطابق بايتات E1E في مجلدي Air، وهو ليس صورة المعايرة داخل ZIP.
+
+## هوية الملفات والنطاق
+
+SHA-256:
+
+- `air2s-wm232-cali.zip`: `932fcbd34cbf3eacd79483348a22a1eb5d6ece03f837468f170f6b73ee62a8d0`.
+- `cali.img`: `d16c82fcd66ee9302fd6ee6df4fa07bd3fce5d94748fbfb759a92edbb4bb89de`.
+- `e1e-bootarea.img.pro.enc`: `96ff0da46fe56e7ebdafe349b00a09cb8373c042923a61e7f862c85b01409fdb`.
+
+تحفظ الملفات بايتات المرجع، وتحتفظ صورة المعايرة بهوية كاميرا القالب الأصلية. ليست قوالب كاميرا عامة أو إصلاح 10016 تنفيذياً كاملاً أو دليلاً على توافق العتاد/firmware؛ ولا تثبت بصمات المصدر أنها ملفات المصنع الأصلية.
+
+[بيانات الطراز](manifest.json) · [كل ملفات خدمة الكاميرا](../../../docs/air-camera-files.ar.md)
+
+</div>

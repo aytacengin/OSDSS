@@ -936,6 +936,70 @@
           "source_sha256": "dd4b59decb98fef4a608a11d8425d3c5dc02aa67364d1f0722129bd95270da68"
         }
       }
+    },
+    {
+      "id": "assets/camera-service/dji-air-2/README",
+      "paths": {
+        "en": "assets/camera-service/dji-air-2/README.md",
+        "tr": "assets/camera-service/dji-air-2/README.tr.md",
+        "zh": "assets/camera-service/dji-air-2/README.zh.md",
+        "hi": "assets/camera-service/dji-air-2/README.hi.md",
+        "ar": "assets/camera-service/dji-air-2/README.ar.md"
+      },
+      "review": {
+        "en": {
+          "content_sha256": "dc03b84d7a3f245f0df48b2d33cd3811e0328650b8fd8160affae7f3cfdd6054",
+          "source_sha256": "dc03b84d7a3f245f0df48b2d33cd3811e0328650b8fd8160affae7f3cfdd6054"
+        },
+        "tr": {
+          "content_sha256": "e3ba373d8e1c564f3e66bd50bfd165e6aeb1316e1391c5f3eaaa20eaed632aaf",
+          "source_sha256": "dc03b84d7a3f245f0df48b2d33cd3811e0328650b8fd8160affae7f3cfdd6054"
+        },
+        "zh": {
+          "content_sha256": "740050b31d942afde9736da11a1594678207a039ce005a2b7a686b54c6ca790f",
+          "source_sha256": "dc03b84d7a3f245f0df48b2d33cd3811e0328650b8fd8160affae7f3cfdd6054"
+        },
+        "hi": {
+          "content_sha256": "2fdce9d8b084585dbbbe7848a9f92da47ebc7b4dacac80552b615689bebd11c6",
+          "source_sha256": "dc03b84d7a3f245f0df48b2d33cd3811e0328650b8fd8160affae7f3cfdd6054"
+        },
+        "ar": {
+          "content_sha256": "9973350836050f3b057a427ecba6a01caedb41eb941ac0c2d882530b0476c248",
+          "source_sha256": "dc03b84d7a3f245f0df48b2d33cd3811e0328650b8fd8160affae7f3cfdd6054"
+        }
+      }
+    },
+    {
+      "id": "assets/camera-service/dji-air-2s/README",
+      "paths": {
+        "en": "assets/camera-service/dji-air-2s/README.md",
+        "tr": "assets/camera-service/dji-air-2s/README.tr.md",
+        "zh": "assets/camera-service/dji-air-2s/README.zh.md",
+        "hi": "assets/camera-service/dji-air-2s/README.hi.md",
+        "ar": "assets/camera-service/dji-air-2s/README.ar.md"
+      },
+      "review": {
+        "en": {
+          "content_sha256": "7a24f5925a06921795211f1cb1769f169cf44433960505b87cfe2ab2d6b54d20",
+          "source_sha256": "7a24f5925a06921795211f1cb1769f169cf44433960505b87cfe2ab2d6b54d20"
+        },
+        "tr": {
+          "content_sha256": "c67a5d424110d104f1313d6d0bddbd97d99703eaba01a89e50511f61b253f424",
+          "source_sha256": "7a24f5925a06921795211f1cb1769f169cf44433960505b87cfe2ab2d6b54d20"
+        },
+        "zh": {
+          "content_sha256": "755adfabba8b8a665375fd3f0ce649a0701467ef112592a9393ab705aef64136",
+          "source_sha256": "7a24f5925a06921795211f1cb1769f169cf44433960505b87cfe2ab2d6b54d20"
+        },
+        "hi": {
+          "content_sha256": "77b6921936f8bf7f44f44b0b0338b3267a97d5ec46eae208d94bb2c4a5af7e4c",
+          "source_sha256": "7a24f5925a06921795211f1cb1769f169cf44433960505b87cfe2ab2d6b54d20"
+        },
+        "ar": {
+          "content_sha256": "29791882efbbbd7945a9995f3c3d0055a42c0ee820dd80e67493bb3e3892607f",
+          "source_sha256": "7a24f5925a06921795211f1cb1769f169cf44433960505b87cfe2ab2d6b54d20"
+        }
+      }
     }
   ],
   "issue_forms": [
