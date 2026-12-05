@@ -1,6 +1,12 @@
 # DJI drone modelleri ve kalibrasyon durumu
 
-[English](model-matrix.md)
+<div dir="ltr">
+
+[English](https://github.com/aytacengin/OSDSS/blob/main/docs/model-matrix.md) · **Türkçe** · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/docs/model-matrix.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/docs/model-matrix.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/docs/model-matrix.ar.md)
+
+</div>
+
+[English](model-matrix.tr.md)
 
 **59 drone kod kaydı bulunuyor. Kapsam yalnızca DJI drone'larıdır; kumandalar dahil değildir.** Adlar ve kodlar verdiğiniz kaynaklardan alınmıştır. Eski/alternatif kodlar ve Mini 4K için kaynaklar arasındaki kod farkı ayrı tutulur.
 
@@ -96,4 +102,4 @@ Fabrika modu ve firmware sütunları da ana referansın durumudur. “USB yolu k
 - Lito 1 (`WA152`): Android tanıma listesinde var; ana masaüstü kaydı yok.
 - Mavic 3 Cine kodu bir aile seçim kümesinde geçiyor; bağımsız ana model kaydı olmadığından ek profil üretilmedi.
 
-İncelenen dosyalar, satır konumları ve SHA-256 değerleri [referans kataloğundaki](../src/drone_service/reference_catalog.json) `advanced_calibration_review` bölümünde kayıtlıdır. [Gelişmiş kalibrasyon incelemesi](advanced-gimbal.md) yöntemlerin ayrıntılarını açıklar.
+İncelenen dosyalar, satır konumları ve SHA-256 değerleri [referans kataloğundaki](../src/drone_service/reference_catalog.json) `advanced_calibration_review` bölümünde kayıtlıdır. [Gelişmiş kalibrasyon incelemesi](advanced-gimbal.tr.md) yöntemlerin ayrıntılarını açıklar.

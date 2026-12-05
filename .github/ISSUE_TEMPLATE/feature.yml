@@ -1,28 +1,32 @@
-name: Feature proposal / Özellik önerisi
-description: Propose a focused improvement, module or device profile.
-title: '[Feature] '
-labels: [enhancement]
+name: "Feature proposal · English"
+description: "Propose a focused model, module or operation."
+title: "[Feature] "
+labels:
+  - "enhancement"
 body:
-  - type: textarea
-    id: problem
+  - type: "markdown"
     attributes:
-      label: What problem should this solve? / Hangi sorun çözülecek?
+      value: "**English** · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=feature.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=feature.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=feature.hi.yml) · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=feature.ar.yml)\n\nDescribe observed behavior. Hardware operations are not implemented yet. Remove credentials and private device information."
+  - type: "textarea"
+    id: "problem"
+    attributes:
+      label: "What problem should this solve?"
     validations:
       required: true
-  - type: input
-    id: scope
+  - type: "input"
+    id: "scope"
     attributes:
-      label: Model and module / Model ve modül
+      label: "Model and module"
     validations:
       required: true
-  - type: textarea
-    id: proposal
+  - type: "textarea"
+    id: "proposal"
     attributes:
-      label: Proposed behavior / Önerilen davranış
+      label: "Proposed behavior"
     validations:
       required: true
-  - type: textarea
-    id: resources
+  - type: "textarea"
+    id: "resources"
     attributes:
-      label: References and possible contribution / Kaynaklar ve olası katkın
-      description: Link public sources with licensing information where relevant.
+      label: "References and possible contribution"
+      description: "Link public sources and licensing information where relevant."

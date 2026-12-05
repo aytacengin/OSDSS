@@ -1,0 +1,19 @@
+name: "سؤال · العربية"
+description: "اسأل عن التثبيت أو المساهمة أو النطاق."
+title: "[Question] "
+labels:
+  - "question"
+body:
+  - type: "markdown"
+    attributes:
+      value: "[English](https://github.com/aytacengin/OSDSS/issues/new?template=question.yml) · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=question.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=question.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=question.hi.yml) · **العربية**\n\nصف السلوك المشاهد. عمليات العتاد غير منفذة بعد. احذف بيانات الدخول ومعلومات الجهاز الخاصة."
+  - type: "textarea"
+    id: "question"
+    attributes:
+      label: "سؤالك"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "context"
+    attributes:
+      label: "ماذا جرّبت؟"

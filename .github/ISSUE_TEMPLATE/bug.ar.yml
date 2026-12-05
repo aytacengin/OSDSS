@@ -1,0 +1,41 @@
+name: "بلاغ خطأ · العربية"
+description: "أبلغ عن مشكلة في المكتبة الحالية."
+title: "[Bug] "
+labels:
+  - "bug"
+body:
+  - type: "markdown"
+    attributes:
+      value: "[English](https://github.com/aytacengin/OSDSS/issues/new?template=bug.yml) · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=bug.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=bug.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=bug.hi.yml) · **العربية**\n\nصف السلوك المشاهد. عمليات العتاد غير منفذة بعد. احذف بيانات الدخول ومعلومات الجهاز الخاصة."
+  - type: "input"
+    id: "version"
+    attributes:
+      label: "الإصدار أو commit"
+    validations:
+      required: true
+  - type: "input"
+    id: "environment"
+    attributes:
+      label: "نظام التشغيل وPython"
+    validations:
+      required: true
+  - type: "input"
+    id: "device"
+    attributes:
+      label: "الطراز والـfirmware عند الحاجة"
+  - type: "textarea"
+    id: "steps"
+    attributes:
+      label: "خطوات التكرار"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "expected"
+    attributes:
+      label: "النتيجة المتوقعة والفعلية"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "evidence"
+    attributes:
+      label: "دليل منزوع المعلومات الخاصة"

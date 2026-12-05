@@ -1,40 +1,41 @@
-name: Bug report / Hata bildirimi
-description: Report a problem in the current project. Türkçe veya English.
-title: '[Bug] '
-labels: [bug]
+name: "Bug report · English"
+description: "Report a problem in the current library."
+title: "[Bug] "
+labels:
+  - "bug"
 body:
-  - type: markdown
+  - type: "markdown"
     attributes:
-      value: 'Describe observed behavior. Hardware operations are not implemented yet. Do not include credentials or private device data.'
-  - type: input
-    id: version
+      value: "**English** · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=bug.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=bug.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=bug.hi.yml) · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=bug.ar.yml)\n\nDescribe observed behavior. Hardware operations are not implemented yet. Remove credentials and private device information."
+  - type: "input"
+    id: "version"
     attributes:
-      label: Version or commit / Sürüm veya commit
+      label: "Version or commit"
     validations:
       required: true
-  - type: input
-    id: environment
+  - type: "input"
+    id: "environment"
     attributes:
-      label: Operating system and Python / İşletim sistemi ve Python
+      label: "Operating system and Python"
     validations:
       required: true
-  - type: input
-    id: device
+  - type: "input"
+    id: "device"
     attributes:
-      label: Model and firmware, if relevant / İlgiliyse model ve firmware
-  - type: textarea
-    id: steps
+      label: "Model and firmware, if relevant"
+  - type: "textarea"
+    id: "steps"
     attributes:
-      label: Steps to reproduce / Tekrarlama adımları
+      label: "Steps to reproduce"
     validations:
       required: true
-  - type: textarea
-    id: expected
+  - type: "textarea"
+    id: "expected"
     attributes:
-      label: Expected and actual result / Beklenen ve görülen sonuç
+      label: "Expected and actual result"
     validations:
       required: true
-  - type: textarea
-    id: evidence
+  - type: "textarea"
+    id: "evidence"
     attributes:
-      label: Sanitized evidence / Kişisel veriden arındırılmış kanıt
+      label: "Sanitized evidence"

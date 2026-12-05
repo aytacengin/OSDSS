@@ -1,0 +1,15 @@
+# 变更日志
+
+<div dir="ltr">
+
+[English](https://github.com/aytacengin/OSDSS/blob/main/CHANGELOG.md) · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/CHANGELOG.tr.md) · **简体中文** · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/CHANGELOG.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/CHANGELOG.ar.md)
+
+</div>
+
+## 尚未发布
+
+新增：离线 Python 目录/CLI；11 个模块和 59 个无人机代码配置；操作级状态/固件/证据；测试、GitHub Actions、贡献模板；全部文档/表单的五语言版本和导航；检测缺失或过期审阅的优先语言检查；ASCII 标识与 DJI 范围；新手指南；本地 PDF/PCB 索引搜索；十二语言目录；板图/电池定义；普通/高级云台分离；设备模式声明、来源与代码冲突；共享传输契约和合成重连模型。
+
+增加 XZZPCB 组件/引脚/net 解码搜索与 SVG、PDF 文本/PNG、可选 `boards` 依赖、合成测试、本地集合验证及 OpenBoardView MIT 署名。原生 PySide6 组件提供点击 pin/组件、逻辑 net 连线和层切换。
+
+Schema 2 分离来源与实现并明确模式前提；外部 schema 1 需迁移。未实现设备操作或实际驱动；没有验证的机型/固件、稳定发布或 EXE。完整界面及 EXE 打包是未来工作。

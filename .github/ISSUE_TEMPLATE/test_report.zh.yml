@@ -1,0 +1,52 @@
+name: "测试报告 · 简体中文"
+description: "记录实际测试及证据限制。"
+title: "[Test] "
+body:
+  - type: "markdown"
+    attributes:
+      value: "[English](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.yml) · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.tr.yml) · **简体中文** · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.hi.yml) · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.ar.yml)\n\n描述观察到的行为。硬件操作尚未实现。删除凭据和私人设备资料。"
+  - type: "dropdown"
+    id: "kind"
+    attributes:
+      label: "测试类型"
+      options:
+        - "离线"
+        - "硬件"
+    validations:
+      required: true
+  - type: "input"
+    id: "revision"
+    attributes:
+      label: "代码 commit 与环境"
+    validations:
+      required: true
+  - type: "input"
+    id: "subject"
+    attributes:
+      label: "型号、固件和操作"
+      description: "离线测试请填样本或命令，相关时附板/电池修订。"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "procedure"
+    attributes:
+      label: "流程与预期结果"
+    validations:
+      required: true
+  - type: "dropdown"
+    id: "result"
+    attributes:
+      label: "结果"
+      options:
+        - "通过"
+        - "失败"
+        - "无法确定"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "evidence"
+    attributes:
+      label: "观察、证据类型与限制"
+      description: "区分合成样本、日志、截图和捕获；删除私人信息。"
+    validations:
+      required: true

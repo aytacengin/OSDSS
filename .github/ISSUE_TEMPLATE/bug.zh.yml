@@ -1,0 +1,41 @@
+name: "错误报告 · 简体中文"
+description: "报告当前库中的问题。"
+title: "[Bug] "
+labels:
+  - "bug"
+body:
+  - type: "markdown"
+    attributes:
+      value: "[English](https://github.com/aytacengin/OSDSS/issues/new?template=bug.yml) · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=bug.tr.yml) · **简体中文** · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=bug.hi.yml) · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=bug.ar.yml)\n\n描述观察到的行为。硬件操作尚未实现。删除凭据和私人设备资料。"
+  - type: "input"
+    id: "version"
+    attributes:
+      label: "版本或 commit"
+    validations:
+      required: true
+  - type: "input"
+    id: "environment"
+    attributes:
+      label: "操作系统与 Python"
+    validations:
+      required: true
+  - type: "input"
+    id: "device"
+    attributes:
+      label: "相关时填写型号和固件"
+  - type: "textarea"
+    id: "steps"
+    attributes:
+      label: "复现步骤"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "expected"
+    attributes:
+      label: "预期与实际结果"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "evidence"
+    attributes:
+      label: "已去除私人资料的证据"

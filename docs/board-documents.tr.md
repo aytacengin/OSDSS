@@ -1,57 +1,57 @@
-# Şema ve PCB okuyucusu
+# Kart şemaları ve PCB belgeleri
 
-OSDSS, bilgisayarındaki desteklenen PCB ve PDF dosyalarını kendi Python modülleriyle okuyabilir. FlexBV'nin kurulu olması gerekmez. Arşiv dosyaları bilgisayarında kalır; GitHub'a otomatik yüklenmez.
+<div dir="ltr">
 
-## Kurulum
+[English](https://github.com/aytacengin/OSDSS/blob/main/docs/board-documents.md) · **Türkçe** · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/docs/board-documents.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/docs/board-documents.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/docs/board-documents.ar.md)
 
-Proje klasöründe:
+</div>
+
+Yerel XZZPCB V1.0 boardview ve PDF sayfaları okunur; FlexBV, Android, arayüz veya cihaz bağlantısı gerekmez. Dosya adı/model/revizyon ipuçları içerik çözümünden ayrıdır. `.[boards]` şifre çözme, PDFium ve PNG bağımlılıklarını kurar; temel katalog bağımlılıksızdır. [Atıflar](../THIRD_PARTY_NOTICES.tr.md).
+
+`board-index` dosya adlarını arar, yürütülebilirleri dışlar ve göreli yollar verir. Belgeler yüklenmez, değiştirilmez veya görüntüleyicide açılmaz. `board-read` JSON çıktısı bileşenleri, pin adları/koordinatlarını, net kimlik/adlarını, test padlerini, SHA-256'yı, sayımları, kapsamı ve uyarıları verir; `--geometry` desteklenen çizgi/yayları ekler. Sorgu eşleşmeleri ve bağlı kayıtları seçer: sayım/kapsam asıl dosyaya, `selection` filtrelenmiş sonuca aittir.
+
+`.pcb` tek bir evrensel biçim değildir; desteklenmeyen başlık/düzen reddedilir. Koordinatlar kaynak çerçevesinde mil olarak korunur. Yüz, aynalama ve ayrık kart eşleşmesi bilinmiyor. Etiketler doğrulanmış BOM değeri değildir; via, gömülü görüntü ve açıklama sonları tam çözülmez. Eksik alan uydurulmaz.
+
+`board-render` PCB için statik SVG üretir; sorgu ölçeği değiştirmeden eşleşmeleri vurgular. Kaynak katmanlar üst üste gösterilir. Pin/çizgi sembolleri üretim ölçüsü değildir; eksik hat, pad boyutu veya gövde çizilmez. SVG elektrik şeması veya etkileşimli görünüm değildir. Mevcut çıktı üzerine yazılmaz.
+
+PDF sayfaları 1'den başlar. PNG üzerine yazma reddedilir; büyük sayfalarda ölçeği düşür. Metin çıkarma OCR veya elektriksel bağlantı çıkarımı değildir; görüntü PDF'leri metin boşken de görüntülenir. [PDFium API](https://pypdfium2.readthedocs.io/en/stable/python_api.html) kullanılır; yükleme veya dış görüntüleyici yoktur. [Yerel PCB bileşeni](pcb-widget.tr.md) ayrıca tıklama, ortak net ve katman seçimi sağlar.
+
+05.12.2026 kontrolü: 29 PCB'de 51.204 bileşen kaydı, 170.779 pin, 28.137 net çözüldü; sıfır olmayan pin-net kimlikleri kendi dosyasında eşleşti. Tekrarlı kartlar aynı fiziksel parçaları sayabilir. 19 tek sayfalık PDF okundu ve PNG üretildi; 18'inde çıkarılabilir metin yoktu. Kaynak dosyalar değişmedi. Bu sonuç yalnız o arşivin ayrıştırma/görüntülemesidir; evrensel destek veya çizim doğruluğu kanıtı değildir. Açık testler sentetik dosyalardır.
+
+PDF fotoğraf, onarım notu veya şema olabilir; boardview otomatik elektrik şeması değildir. Model, kart kimliği/revizyonu, belge türü, yazar/kaynak, lisans ve dağıtım izni ayrı incelenmelidir. Yanlış revizyon yerine yakın bir model seçilmez. Özel çizimler ve görüntüleyici EXE'leri depoda yok; kullanıcı kendi yerel arşivini yayımlamadan okuyabilir.
+
+## Komut ve API örnekleri
 
 ```bash
 python -m pip install ".[boards]"
 ```
 
-Bu ek kurulum PCB çözümleme, PDF okuma ve PNG çıktısı bağımlılıklarını sağlar. Windows PowerShell'de sanal ortamı etkinleştirmediysen `python` yerine `.venv\Scripts\python.exe` kullanabilirsin.
-
-## Dosyayı bul ve oku
-
 ```bash
-python -m drone_service board-index "arsiv-klasoru" --query PP003675
-python -m drone_service board-read "arsiv-klasoru/kart.pcb"
-python -m drone_service board-read "arsiv-klasoru/kart.pcb" --query GND
-python -m drone_service board-read "arsiv-klasoru/kart.pcb" --geometry
+python -m drone_service board-index "path/to/your/board-collection"
+python -m drone_service board-index "path/to/your/board-collection" --query PP003675
 ```
 
-İlk komut dosya adında arar. `board-read` ise dosyanın içinden bileşenleri, pinleri, koordinatları ve net bağlantı kayıtlarını çıkarır. `--query` bileşen/pin/net adlarında arama yapar. Çıktı JSON'dur; başka bir uygulama da bu kütüphaneyi kullanabilir.
-
-Desteklenen PCB biçimi şu an **XZZPCB V1.0** ailesidir. Verdiğin arşivdeki 29 PCB dosyası bu biçimdedir ve tamamı okuma kontrolünden geçti. Her `.pcb` dosyasının aynı biçimde olduğu varsayılmaz.
-
-## PCB kart görünümünü çıkar
-
 ```bash
-python -m drone_service board-render "arsiv-klasoru/kart.pcb" "kart-onizleme.svg" --query GND
+python -m drone_service board-read "my-boards/board.pcb"
+python -m drone_service board-read "my-boards/board.pcb" --query GND
+python -m drone_service board-read "my-boards/board.pcb" --geometry
 ```
 
-SVG çıktısı dosyadaki çizgi, yay ve pin koordinatlarını gösterir. Bileşen etiketleri gerçek pin konumlarına göre yerleştirilir; `--query` bileşen veya net eşleşmelerini vurgular. SVG, büyütülebilen bir çizim dosyasıdır; kütüphaneye masaüstü arayüzü eklemez.
+```python
+from drone_service.board_reader import read_board, search_board
 
-Katmanlar aynı koordinat düzeninde üst üste gösterilir. Yüz ve aynalama henüz çözülmediği için bu görünüm tam bir FlexBV karşılığı değildir. Pin işaretlerinin boyutları yalnız gösterim içindir; eksik bağlantılar ve bileşen dış çizgileri üretilmez. Mevcut çıktı dosyasının üzerine yazılmaz.
-
-## PDF'yi oku ve görüntüsünü çıkar
-
-```bash
-python -m drone_service board-read "arsiv-klasoru/kart.pdf" --page 1
-python -m drone_service board-render "arsiv-klasoru/kart.pdf" "kart-onizleme.png" --page 1 --scale 2
+board = read_board("my-boards/board.pcb")
+print(board["counts"])
+matches = search_board(board, "GND", limit=20)
+print(matches["counts"], matches["truncated"])
 ```
 
-Sayfalar 1'den başlar. Çıktı dosyası varsa üzerine yazılmaz; başka ad seçilir. Çok büyük sayfalarda `--scale 1` gibi daha küçük değer kullanılabilir.
+```bash
+python -m drone_service board-render "my-boards/board.pcb" "board-preview.svg" --query GND
+```
 
-Arşivindeki 19 PDF'nin tamamı okunup PNG'ye dönüştürüldü. Bunların 18'inde çıkarılabilir metin bulunmadı; sayfa görüntüsü yine okunabilir. OCR henüz yoktur, bu yüzden resim içindeki yazılar metin aramasına otomatik katılmaz.
-
-## Bilinmesi gereken sınırlar
-
-- Şema, kart fotoğrafı ve PCB yerleşimi farklı belge türleridir.
-- Dosyanın açılması, doğru drone veya kart revizyonu olduğunu kanıtlamaz.
-- PCB bileşen/pin yüzü ve aynalama bilgisi şu an bilinmiyor; okuyucu bunları uydurmaz.
-- Koordinatlar dosyanın kendi düzeninde tutulur; tüm grafik ekleri ve notlar henüz çözülmez.
-- Modülün cihaz profillerindeki eşleştirme durumu ayrı tutulur. Genel dosya okuma çalışsa da model/kart eşleşmesi doğrulanmış sayılmaz.
-
-Temel okuyucu kütüphane ve komut satırı olarak çalışır. İsteğe bağlı [Python PCB bileşeni](pcb-widget.md) tıklama, bağlantı vurgulama ve katman seçimi ekler; ileride uygulama arayüzüne gömülebilir. Genel uygulama arayüzü ve EXE paketleme henüz yapılmadı.
+```bash
+python -m drone_service board-read "my-boards/board.pdf" --page 1
+python -m drone_service board-read "my-boards/board.pdf" --page 1 --query R1
+python -m drone_service board-render "my-boards/board.pdf" "preview.png" --page 1 --scale 2
+```

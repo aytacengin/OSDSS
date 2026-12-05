@@ -2,6 +2,12 @@
 
 <div dir="ltr">
 
+[English](https://github.com/aytacengin/OSDSS/blob/main/README.md) · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/README.tr.md) · **简体中文** · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/README.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/README.ar.md)
+
+</div>
+
+<div dir="ltr">
+
 ```text
   ___  ____  ____  ____  ____
  / _ \/ ___||  _ \/ ___|/ ___|
@@ -18,15 +24,14 @@
 
 **共享知识，让无人机可以维修，一起打造人人可用的免费工具。**
 
-[English](README.md) · [Türkçe](README.tr.md) · **简体中文** · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
 | 无人机代码配置 | 独立模块 | 目录标签语言 |
 | --- | --- | --- |
 | **59** 条参考记录 | **11** 个维修模块 | **12** 种语言 |
 
-[全部机型记录](docs/model-matrix.md) · [连接架构](docs/architecture.md) · [高级云台参考](docs/advanced-gimbal.md) · [电路板读取工具](docs/board-documents.md)
+[全部机型记录](docs/model-matrix.zh.md) · [连接架构](docs/architecture.zh.md) · [高级云台参考](docs/advanced-gimbal.zh.md) · [电路板读取工具](docs/board-documents.zh.md)
 
-[参与贡献](CONTRIBUTING.md) · [设备配置](docs/device-profiles.md) · [路线图](ROADMAP.md) · [提出问题](https://github.com/aytacengin/OSDSS/issues/new/choose)
+[参与贡献](CONTRIBUTING.zh.md) · [设备配置](docs/device-profiles.zh.md) · [路线图](ROADMAP.zh.md) · [提出问题](https://github.com/aytacengin/OSDSS/issues/new/choose)
 
 [![离线测试](https://github.com/aytacengin/OSDSS/actions/workflows/tests.yml/badge.svg)](https://github.com/aytacengin/OSDSS/actions/workflows/tests.yml)
 
@@ -34,7 +39,7 @@
 
 项目以维护者此前开发的 **DJI Service Tool** 为主要技术参考。我们正将其中可复用的知识整理为独立模块、明确的设备配置和可重复的测试。
 
-**可选原生 PCB 组件：**`BoardWidget` 可嵌入未来的 Python 应用。支持点击元件和引脚、高亮同一网络、显示逻辑连接线及切换源文件图层。安装 `.[board-ui]`。完整应用界面和 EXE 打包仍待开发。[集成指南](docs/pcb-widget.md)。
+**可选原生 PCB 组件：**`BoardWidget` 可嵌入未来的 Python 应用。支持点击元件和引脚、高亮同一网络、显示逻辑连接线及切换源文件图层。安装 `.[board-ui]`。完整应用界面和 EXE 打包仍待开发。[集成指南](docs/pcb-widget.zh.md)。
 
 ## 当前进展
 
@@ -66,7 +71,7 @@
 
 每个机型都有独立的 JSON 文件，逐项声明模块和操作，包括状态、经过验证的准确固件版本及测试证据。
 
-目录包含来自主要参考项目和 Android 参考的 **59 条无人机代码配置**，其中包括旧代码和替代代码。这不代表已验证支持 59 款产品。请查看[完整记录及未解决的代码差异](docs/model-matrix.md)。各配置保持独立。
+目录包含来自主要参考项目和 Android 参考的 **59 条无人机代码配置**，其中包括旧代码和替代代码。这不代表已验证支持 59 款产品。请查看[完整记录及未解决的代码差异](docs/model-matrix.zh.md)。各配置保持独立。
 
 | 状态 | 含义 |
 | --- | --- |
@@ -131,13 +136,13 @@ print(reading.status, writing.status)  # planned planned
 python -m drone_service board-index "path/to/collection" --query PP003675
 ```
 
-此命令搜索本地文件名。使用 `board-read` 可读取受支持的 XZZ PCB 元件、引脚和网络或 PDF 页面；使用 `board-render` 可将 PCB 视图导出为 SVG 或将 PDF 页面导出为 PNG。文件留在本地，机型与电路板版本仍需单独验证。详见[电路板文档说明](docs/board-documents.md)。
+此命令搜索本地文件名。使用 `board-read` 可读取受支持的 XZZ PCB 元件、引脚和网络或 PDF 页面；使用 `board-render` 可将 PCB 视图导出为 SVG 或将 PDF 页面导出为 PNG。文件留在本地，机型与电路板版本仍需单独验证。详见[电路板文档说明](docs/board-documents.zh.md)。
 
-模块和状态标签保留了原参考项目的 12 种语言。项目介绍提供英语、土耳其语、简体中文、印地语和阿拉伯语版本。其他文档目前使用英语或土耳其语；命令行帮助、操作描述和错误信息仍为英语。详见[语言与翻译范围](docs/languages.md)。
+模块和状态标签保留了原参考项目的 12 种语言。项目介绍提供英语、土耳其语、简体中文、印地语和阿拉伯语版本。全部项目文档和 issue 表单也提供这五种语言，每次更新先检查语言；命令行帮助、操作描述和错误信息仍为英语。详见[语言与翻译范围](docs/languages.zh.md)。
 
 欢迎贡献 Python 代码、机型文档、测试数据、翻译，以及已有维修知识的审查。改进库和离线测试不需要拥有无人机。
 
-请先阅读[贡献指南](CONTRIBUTING.md)，再查看 [`good first issue`](https://github.com/aytacengin/OSDSS/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) 或 [`help wanted`](https://github.com/aytacengin/OSDSS/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22)。投入较大改动之前，请先通过 issue 讨论范围。
+请先阅读[贡献指南](CONTRIBUTING.zh.md)，再查看 [`good first issue`](https://github.com/aytacengin/OSDSS/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) 或 [`help wanted`](https://github.com/aytacengin/OSDSS/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22)。投入较大改动之前，请先通过 issue 讨论范围。
 
 **适合第一次贡献的任务：** 改进一个机型的文档、添加针对性的回归测试，或协助将参考项目中的一个模块迁移到本库。请说明已检查的内容以及仍未确定的部分。
 
@@ -146,12 +151,14 @@ python -m drone_service board-index "path/to/collection" --query PP003675
 - GitHub Actions 在 Windows 和 Linux 上，使用 Python 3.11 和 3.13 运行离线测试。
 - 实现相应功能后，贡献者按照有记录的流程，在自己的设备上进行硬件测试。
 - 测试报告应记录机型、固件、代码版本、操作和实际结果。
-- 离线测试通过不代表硬件操作已得到验证。详见[测试指南](docs/testing.md)。
+- 离线测试通过不代表硬件操作已得到验证。详见[测试指南](docs/testing.zh.md)。
 
 ## 社区与许可证
 
 本项目依据 **[GNU GPL v3](LICENSE)** 免费提供。许可证允许商业使用；分发受该许可证约束的修改版代码时，须履行相应的源代码共享义务。贡献出于自愿，不保证完成日期或回复时间。
 
-欢迎使用英语或土耳其语参与讨论。请参阅[行为准则](CODE_OF_CONDUCT.md)、[支持指南](SUPPORT.md)和[安全政策](SECURITY.md)。
+欢迎使用英语或土耳其语参与讨论。请参阅[行为准则](CODE_OF_CONDUCT.zh.md)、[支持指南](SUPPORT.zh.md)和[安全政策](SECURITY.zh.md)。
 
 这是独立的社区项目，与 DJI 没有关联，也未获得其认可。产品名称用于标识目标机型。
+
+[按机型记录的 10016 摄像头修复参考](docs/error-10016.zh.md).

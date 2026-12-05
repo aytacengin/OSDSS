@@ -2,6 +2,12 @@
 
 <div dir="ltr">
 
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/README.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/README.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/README.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/README.ar.md)
+
+</div>
+
+<div dir="ltr">
+
 ```text
   ___  ____  ____  ____  ____
  / _ \/ ___||  _ \/ ___|/ ___|
@@ -18,7 +24,6 @@
 
 **Shared knowledge. Repairable drones. Free tools built together.**
 
-**English** · [Türkçe](README.tr.md) · [简体中文](README.zh.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
 
 | Aircraft code profiles | Independent modules | Catalog-label languages |
 | --- | --- | --- |
@@ -120,7 +125,7 @@ print(reading.status, writing.status)  # planned planned
 
 For board files, use `python -m drone_service board-index "path/to/collection" --query PP003675`. This searches local filenames. Use `board-read` to inspect supported XZZ PCB components/pins/nets or a PDF page, and `board-render` to export a PCB view as SVG or a PDF page as PNG. Reading stays local; model/board mappings still need verification. See [Board documents](docs/board-documents.md).
 
-The reference's 12 languages are preserved for catalog labels. This introduction is available in English, Turkish, Simplified Chinese, Hindi and Arabic. Other documentation is currently English/Turkish; help, operation descriptions and errors remain English. See [Languages and translation scope](docs/languages.md).
+The reference's 12 languages are preserved for catalog labels. This introduction is available in English, Turkish, Simplified Chinese, Hindi and Arabic. All maintained documentation pages and issue forms now have English, Turkish, Simplified Chinese, Hindi and Arabic versions. CLI help, operation descriptions and errors remain English. See [Languages and translation scope](docs/languages.md).
 
 Useful contributions include Python development, device-specific documentation, test fixtures, translations and reviewing existing repair knowledge. You do not need to own a drone to improve the library or its offline tests.
 
@@ -142,3 +147,5 @@ The project is offered free of charge under **[GNU GPL v3](LICENSE)**. Commercia
 English and Turkish contributions are welcome. See our [Code of Conduct](CODE_OF_CONDUCT.md), [Support guide](SUPPORT.md) and [Security policy](SECURITY.md).
 
 This is an independent community project and is not affiliated with or endorsed by DJI. Product names identify compatibility targets.
+
+[10016 camera-repair references by model](docs/error-10016.md).

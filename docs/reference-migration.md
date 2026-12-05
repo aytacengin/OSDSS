@@ -1,5 +1,11 @@
 # Primary reference and migration
 
+<div dir="ltr">
+
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/docs/reference-migration.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/docs/reference-migration.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/docs/reference-migration.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/docs/reference-migration.ar.md)
+
+</div>
+
 The primary technical reference is the maintainer's existing **DJI Service Tool** project. It contains separate connection/protocol code, a central model registry, gimbal work and a parameter editor, alongside the original application.
 
 The initial open-source foundation uses the reference's model names/codes as catalog metadata and its architectural lessons. It does not import or execute the original application.

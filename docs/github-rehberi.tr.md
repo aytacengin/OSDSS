@@ -1,5 +1,11 @@
 # Projeyi GitHub'da yönetme rehberi
 
+<div dir="ltr">
+
+[English](https://github.com/aytacengin/OSDSS/blob/main/docs/github-rehberi.md) · **Türkçe** · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/docs/github-rehberi.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/docs/github-rehberi.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/docs/github-rehberi.ar.md)
+
+</div>
+
 GitHub, ortak çalışma yerimizdir. Kütüphanenin kaynak kodu, değişiklikleri, testleri ve kullanıcı konuşmaları burada tutulur.
 
 | Bölüm | Ne işe yarar? |

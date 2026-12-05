@@ -1,5 +1,11 @@
 # Roadmap
 
+<div dir="ltr">
+
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/ROADMAP.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/ROADMAP.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/ROADMAP.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/ROADMAP.ar.md)
+
+</div>
+
 This is a sequence of goals, not a delivery-date promise. Device support will grow with reviewed evidence and contributor availability.
 
 ## Foundation
@@ -8,7 +14,7 @@ This is a sequence of goals, not a delivery-date promise. Device support will gr
 - [x] Independent definitions for eleven service modules, including device modes and advanced gimbal calibration.
 - [x] Separate profiles for 59 aircraft reference codes; controllers excluded.
 - [x] Offline profile validation, CLI and unit tests.
-- [x] Contribution guide, issue forms and five-language introduction with ASCII identity.
+- [x] Five-language documentation, issue forms and page navigation, with a required language check before package tests; ASCII project identity.
 - [x] Local PDF/PCB indexing and filename search, without bundling third-party documents.
 - [x] Initial module/status labels in the reference project's 12 languages.
 - [x] First GitHub Actions run passed: [run #1](https://github.com/aytacengin/OSDSS/actions/runs/47543513334).

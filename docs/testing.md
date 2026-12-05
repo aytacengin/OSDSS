@@ -1,5 +1,15 @@
 # Testing
 
+<div dir="ltr">
+
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/docs/testing.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/docs/testing.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/docs/testing.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/docs/testing.ar.md)
+
+</div>
+
+## First check: documentation languages
+
+Run `python tools/check_languages.py` before starting work and before publishing. It checks every maintained Markdown page and issue form for five-language coverage, working navigation and current review records. Translation meaning still requires review. This check runs first in GitHub Actions; the package test jobs depend on it.
+
 ## Offline tests: everyone can contribute
 
 Install `python -m pip install ".[boards,board-ui]"` for the full suite, then run:

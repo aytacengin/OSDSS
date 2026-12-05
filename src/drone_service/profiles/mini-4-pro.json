@@ -109,9 +109,10 @@
           "state": "declared",
           "source_ids": [
             "primary-registry",
-            "gimbal-reference"
+            "gimbal-reference",
+            "desktop-gimbal-dispatch"
           ],
-          "notes": "Model-specific gimbal repair declaration found; implementation and result evidence must be reviewed separately."
+          "notes": "A model-specific camera-calibration error 10016 repair branch is present in the primary desktop source. The source entry also names 10017. The maintainer reports previous successful 10016 repair, without exact firmware/log evidence here. This describes source behavior only: OSDSS hardware execution remains planned. See reference_catalog.error_10016_review and docs/error-10016.md; no compatibility transfer to other models."
         }
       }
     },

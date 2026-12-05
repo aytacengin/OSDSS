@@ -1,6 +1,12 @@
 # DJI drone models and calibration references
 
-[Türkçe liste](model-matrix.tr.md)
+<div dir="ltr">
+
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/docs/model-matrix.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/docs/model-matrix.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/docs/model-matrix.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/docs/model-matrix.ar.md)
+
+</div>
+
+[Türkçe liste](model-matrix.md)
 
 **59 aircraft-code records. DJI drones only; controllers are outside the current scope.** Codes and names come from the supplied references, including legacy alternatives and an unresolved Mini 4K code difference.
 

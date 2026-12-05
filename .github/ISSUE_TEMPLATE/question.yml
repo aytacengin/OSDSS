@@ -1,15 +1,19 @@
-name: Question / Soru
-description: Ask about installation, contributing or project scope.
-title: '[Question] '
-labels: [question]
+name: "Question · English"
+description: "Ask about installation, contributing or scope."
+title: "[Question] "
+labels:
+  - "question"
 body:
-  - type: textarea
-    id: question
+  - type: "markdown"
     attributes:
-      label: Your question / Sorun
+      value: "**English** · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=question.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=question.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=question.hi.yml) · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=question.ar.yml)\n\nDescribe observed behavior. Hardware operations are not implemented yet. Remove credentials and private device information."
+  - type: "textarea"
+    id: "question"
+    attributes:
+      label: "Your question"
     validations:
       required: true
-  - type: textarea
-    id: context
+  - type: "textarea"
+    id: "context"
     attributes:
-      label: What have you tried? / Neleri denedin?
+      label: "What have you tried?"

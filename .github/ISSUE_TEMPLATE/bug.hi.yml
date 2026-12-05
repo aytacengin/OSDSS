@@ -1,0 +1,41 @@
+name: "त्रुटि रिपोर्ट · हिन्दी"
+description: "वर्तमान library की समस्या बताएँ।"
+title: "[Bug] "
+labels:
+  - "bug"
+body:
+  - type: "markdown"
+    attributes:
+      value: "[English](https://github.com/aytacengin/OSDSS/issues/new?template=bug.yml) · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=bug.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=bug.zh.yml) · **हिन्दी** · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=bug.ar.yml)\n\nदेखा गया व्यवहार लिखें। Hardware operations अभी नहीं बने हैं। Credentials और निजी device जानकारी हटाएँ।"
+  - type: "input"
+    id: "version"
+    attributes:
+      label: "Version या commit"
+    validations:
+      required: true
+  - type: "input"
+    id: "environment"
+    attributes:
+      label: "Operating system और Python"
+    validations:
+      required: true
+  - type: "input"
+    id: "device"
+    attributes:
+      label: "जरूरत हो तो मॉडल और फ़र्मवेयर"
+  - type: "textarea"
+    id: "steps"
+    attributes:
+      label: "समस्या दोहराने के कदम"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "expected"
+    attributes:
+      label: "अपेक्षित और वास्तविक परिणाम"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "evidence"
+    attributes:
+      label: "निजी जानकारी हटाया प्रमाण"

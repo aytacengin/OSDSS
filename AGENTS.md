@@ -1,0 +1,16 @@
+# Project instructions
+
+<div dir="ltr">
+
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/AGENTS.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/AGENTS.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/AGENTS.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/AGENTS.ar.md)
+
+</div>
+
+Language consistency is the user's highest project priority. Before any task, read `docs/languages.md` and run `python tools/check_languages.py`. If it fails, identify and repair missing or stale translations as part of the task before publication.
+
+
+After reviewing all five texts, update their source/content hashes using `python tools/record_translation_review.py PAGE_ID`. This records a completed review; it does not translate. Never refresh hashes merely to hide stale content. Run the language check again, then relevant tests, before committing or publishing. Explain any outstanding language gap honestly.
+
+Keep API identifiers, model codes and executable commands stable. Preserve original license notices. Documentation has five languages; catalog labels have twelve; PCB controls currently have two. Do not claim broader runtime translation or hardware support.
+
+Current product scope is DJI aircraft. A native PCB component exists; the complete application UI, EXE packaging and live hardware adapters remain future work. Do not modify another contributor's work unnecessarily.

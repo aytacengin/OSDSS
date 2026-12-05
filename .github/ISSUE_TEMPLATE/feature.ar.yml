@@ -1,0 +1,32 @@
+name: "اقتراح ميزة · العربية"
+description: "اقترح طرازاً أو وحدة أو عملية محددة."
+title: "[Feature] "
+labels:
+  - "enhancement"
+body:
+  - type: "markdown"
+    attributes:
+      value: "[English](https://github.com/aytacengin/OSDSS/issues/new?template=feature.yml) · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=feature.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=feature.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=feature.hi.yml) · **العربية**\n\nصف السلوك المشاهد. عمليات العتاد غير منفذة بعد. احذف بيانات الدخول ومعلومات الجهاز الخاصة."
+  - type: "textarea"
+    id: "problem"
+    attributes:
+      label: "ما المشكلة المطلوب حلها؟"
+    validations:
+      required: true
+  - type: "input"
+    id: "scope"
+    attributes:
+      label: "الطراز والوحدة"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "proposal"
+    attributes:
+      label: "السلوك المقترح"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "resources"
+    attributes:
+      label: "المراجع والمساهمة الممكنة"
+      description: "اربط المصادر العامة ومعلومات الترخيص المناسبة."

@@ -1,0 +1,52 @@
+name: "परीक्षण रिपोर्ट · हिन्दी"
+description: "वास्तविक परीक्षण और प्रमाण की सीमा बताएँ।"
+title: "[Test] "
+body:
+  - type: "markdown"
+    attributes:
+      value: "[English](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.yml) · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.zh.yml) · **हिन्दी** · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.ar.yml)\n\nदेखा गया व्यवहार लिखें। Hardware operations अभी नहीं बने हैं। Credentials और निजी device जानकारी हटाएँ।"
+  - type: "dropdown"
+    id: "kind"
+    attributes:
+      label: "परीक्षण प्रकार"
+      options:
+        - "ऑफ़लाइन"
+        - "वास्तविक उपकरण"
+    validations:
+      required: true
+  - type: "input"
+    id: "revision"
+    attributes:
+      label: "Code commit और environment"
+    validations:
+      required: true
+  - type: "input"
+    id: "subject"
+    attributes:
+      label: "मॉडल, फ़र्मवेयर और कार्य"
+      description: "Offline के लिए fixture या command दें; संबंधित board/battery revision जोड़ें।"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "procedure"
+    attributes:
+      label: "प्रक्रिया और अपेक्षित परिणाम"
+    validations:
+      required: true
+  - type: "dropdown"
+    id: "result"
+    attributes:
+      label: "परिणाम"
+      options:
+        - "सफल"
+        - "विफल"
+        - "अनिर्णीत"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "evidence"
+    attributes:
+      label: "अवलोकन, प्रमाण प्रकार और सीमाएँ"
+      description: "Synthetic fixtures, logs, screenshots और captures अलग बताएँ; निजी जानकारी हटाएँ।"
+    validations:
+      required: true

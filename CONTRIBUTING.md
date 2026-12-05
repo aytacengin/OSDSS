@@ -1,5 +1,11 @@
 # Contributing
 
+<div dir="ltr">
+
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/CONTRIBUTING.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/CONTRIBUTING.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/CONTRIBUTING.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/CONTRIBUTING.ar.md)
+
+</div>
+
 Thank you for helping make drone service knowledge accessible. English and Turkish issues and pull requests are welcome.
 
 **The current project focuses on DJI drones. Controllers and other brands are outside the current scope.** Future brand expansion can be discussed separately; no support for other brands is advertised today.
@@ -17,7 +23,7 @@ A pull request proposes a change; it does not overwrite the main project automat
 
 ## Project structure
 
-Each service area lives under `src/drone_service/modules/`. Each device has its own JSON file under `src/drone_service/profiles/`. There are no GUI components or EXE build steps in this project.
+Each service area lives under `src/drone_service/modules/`. Each device has its own JSON file under `src/drone_service/profiles/`. An optional native PCB widget can be embedded in a future host application; a complete application UI and EXE packaging are not implemented.
 
 Keep model-specific information in profiles or future model-specific adapters. Share a path between models only when evidence supports it. Never infer support from a similar product name, a shared USB PID or an available menu label in another tool.
 
@@ -30,7 +36,7 @@ Keep model-specific information in profiles or future model-specific adapters. S
 - Keep reference recognition/declarations separate from implementation status; preserve conflicting model codes.
 - Standard and advanced gimbal calibration are separate modules. Leave unresolved mode prerequisites `unknown`.
 - Use the common transport/session architecture; do not open competing USB/COM connections in each module.
-- Update all five README introductions when scope, module counts or user-facing features change.
+- **Check languages first on every change:** run `python tools/check_languages.py` before editing and again before publishing. Update each affected document in English, Turkish, Simplified Chinese, Hindi and Arabic, including its navigation and review record. See [the language policy](docs/languages.md).
 - Add a regression test for the failure or behavior your change addresses.
 
 See [Device profiles](docs/device-profiles.md) and [Testing](docs/testing.md).

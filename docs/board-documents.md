@@ -1,5 +1,11 @@
 # Board schematics and PCB references
 
+<div dir="ltr">
+
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/docs/board-documents.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/docs/board-documents.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/docs/board-documents.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/docs/board-documents.ar.md)
+
+</div>
+
 The library reads local **XZZPCB V1.0 boardviews and PDF pages**. It does not require FlexBV, an Android app, a GUI or a device connection. Filename/model/revision hints remain separate from document-content decoding.
 
 ## Install the reader
@@ -81,5 +87,3 @@ A PDF may be a board photo, a repair note or an electrical schematic. A PCB boar
 The next step is a reviewed document catalog recording aircraft model, board identifier, hardware revision, document type, author/source, license and permitted distribution. Incorrect board revision matches must remain unresolved rather than silently selecting a nearby match.
 
 The repository includes no third-party board drawings or viewer executables. Public document contributions need a clear redistribution basis and attribution. Local users can read their own collections without publishing them.
-
-[Türkçe kullanım rehberi](board-documents.tr.md)

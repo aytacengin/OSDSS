@@ -1,0 +1,32 @@
+name: "功能建议 · 简体中文"
+description: "提出明确的型号、模块或操作建议。"
+title: "[Feature] "
+labels:
+  - "enhancement"
+body:
+  - type: "markdown"
+    attributes:
+      value: "[English](https://github.com/aytacengin/OSDSS/issues/new?template=feature.yml) · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=feature.tr.yml) · **简体中文** · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=feature.hi.yml) · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=feature.ar.yml)\n\n描述观察到的行为。硬件操作尚未实现。删除凭据和私人设备资料。"
+  - type: "textarea"
+    id: "problem"
+    attributes:
+      label: "希望解决什么问题？"
+    validations:
+      required: true
+  - type: "input"
+    id: "scope"
+    attributes:
+      label: "型号与模块"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "proposal"
+    attributes:
+      label: "建议行为"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "resources"
+    attributes:
+      label: "参考与可提供的贡献"
+      description: "相关时链接公开来源和许可信息。"

@@ -1,5 +1,11 @@
 # Kullanıcı cevapları için örnekler
 
+<div dir="ltr">
+
+[English](https://github.com/aytacengin/OSDSS/blob/main/docs/reply-templates.md) · **Türkçe** · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/docs/reply-templates.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/docs/reply-templates.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/docs/reply-templates.ar.md)
+
+</div>
+
 Bunlar gönderilmeyen taslaklardır. İlgili kayıtla eşleşecek şekilde düzenle; incelemediğin bir durumu doğrulanmış gibi anlatma.
 
 ## İlk hata bildirimi

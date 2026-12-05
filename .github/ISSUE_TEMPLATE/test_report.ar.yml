@@ -1,0 +1,52 @@
+name: "تقرير اختبار · العربية"
+description: "سجل اختباراً فعلياً وحدود دليله."
+title: "[Test] "
+body:
+  - type: "markdown"
+    attributes:
+      value: "[English](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.yml) · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.hi.yml) · **العربية**\n\nصف السلوك المشاهد. عمليات العتاد غير منفذة بعد. احذف بيانات الدخول ومعلومات الجهاز الخاصة."
+  - type: "dropdown"
+    id: "kind"
+    attributes:
+      label: "نوع الاختبار"
+      options:
+        - "دون جهاز"
+        - "عتاد فعلي"
+    validations:
+      required: true
+  - type: "input"
+    id: "revision"
+    attributes:
+      label: "commit الشيفرة والبيئة"
+    validations:
+      required: true
+  - type: "input"
+    id: "subject"
+    attributes:
+      label: "الطراز والـfirmware والعملية"
+      description: "للاختبار دون جهاز اذكر العينة أو الأمر، وأضف مراجعة اللوحة/البطارية عند الحاجة."
+    validations:
+      required: true
+  - type: "textarea"
+    id: "procedure"
+    attributes:
+      label: "الإجراء والنتيجة المتوقعة"
+    validations:
+      required: true
+  - type: "dropdown"
+    id: "result"
+    attributes:
+      label: "النتيجة"
+      options:
+        - "نجح"
+        - "فشل"
+        - "غير حاسم"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "evidence"
+    attributes:
+      label: "المشاهدات ونوع الدليل والحدود"
+      description: "ميّز العينات المصطنعة والسجلات والصور والالتقاطات واحذف المعلومات الخاصة."
+    validations:
+      required: true

@@ -1,5 +1,11 @@
 # Third-party notices
 
+<div dir="ltr">
+
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/THIRD_PARTY_NOTICES.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/THIRD_PARTY_NOTICES.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/THIRD_PARTY_NOTICES.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/THIRD_PARTY_NOTICES.ar.md)
+
+</div>
+
 ## OpenBoardView format reference
 
 The XZZPCB reader in `src/drone_service/board_reader.py` was developed with the

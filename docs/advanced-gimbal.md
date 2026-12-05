@@ -1,8 +1,14 @@
 # Advanced gimbal calibration reference
 
+<div dir="ltr">
+
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/docs/advanced-gimbal.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/docs/advanced-gimbal.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/docs/advanced-gimbal.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/docs/advanced-gimbal.ar.md)
+
+</div>
+
 `advanced_gimbal_calibration` is separate from standard `gimbal_calibration`. No live calibration procedure has been ported.
 
-[Model-by-model table](model-matrix.md) · [Türkçe model listesi](model-matrix.tr.md)
+[Model-by-model table](model-matrix.md) · [Türkçe model listesi](model-matrix.md)
 
 ## Model support depends on the method
 
@@ -49,4 +55,4 @@ A vertical-position instruction is a stage, not another verified calibration cap
 
 Only descriptive metadata is published. No APK, Android implementation or raw device command is bundled. Review origin, dependencies and redistribution permissions before reusing implementation code.
 
-**Türkçe:** Android kaynağında 23 model tanınıyor ve ortak kalibrasyon akışı bulunuyor; tanınmayan model de yanıt verirse aynı akışa girebiliyor. Masaüstü DevTool'un kapsam dışı bırakması ayrı bir yöntem kararıdır. [Türkçe tabloda](model-matrix.tr.md) iki yöntem ile kaynakta kayıtlı başarılı/başarısız denemeler ayrı gösterilir. OSDSS'nin canlı cihaz uygulaması henüz tamamlanmadı.
+**Türkçe:** Android kaynağında 23 model tanınıyor ve ortak kalibrasyon akışı bulunuyor; tanınmayan model de yanıt verirse aynı akışa girebiliyor. Masaüstü DevTool'un kapsam dışı bırakması ayrı bir yöntem kararıdır. [Türkçe tabloda](model-matrix.md) iki yöntem ile kaynakta kayıtlı başarılı/başarısız denemeler ayrı gösterilir. OSDSS'nin canlı cihaz uygulaması henüz tamamlanmadı.

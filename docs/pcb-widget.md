@@ -1,5 +1,11 @@
 # Embeddable Python PCB viewer / Python PCB bileşeni
 
+<div dir="ltr">
+
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/docs/pcb-widget.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/docs/pcb-widget.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/docs/pcb-widget.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/docs/pcb-widget.ar.md)
+
+</div>
+
 OSDSS now includes an optional **native PySide6 QWidget** for PCB viewing. It is a library component for the future application's layout, not the complete application interface or an EXE release. There is no browser, HTML export, local web server or FlexBV dependency.
 
 **Türkçe:** Genel uygulama arayüzü henüz tasarlanmadı. Bu modül, ileride o arayüzün içine yerleştirilecek tıklanabilir PCB bileşenidir. Bileşen veya pin seçme, aynı elektriksel hatta bağlı noktaları vurgulama, bağlantı çizgileri, katman seçimi, arama, yakınlaştırma ve kaydırma içerir.

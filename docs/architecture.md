@@ -1,5 +1,11 @@
 # Architecture
 
+<div dir="ltr">
+
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/docs/architecture.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/docs/architecture.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/docs/architecture.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/docs/architecture.ar.md)
+
+</div>
+
 OSDSS currently focuses on DJI drones. Controllers and other brands are outside the current scope; future brand expansion remains a separate decision.
 
 ```mermaid
@@ -53,4 +59,4 @@ Future execution must check implementation availability, exact model/firmware su
 - Gimbal errors, parameters, Vision/ToF, firmware, radio settings, board documents and battery diagnostics remain separate modules.
 - Batteries require battery/controller identity and boards require explicit board/revision matching. Aircraft identity alone is insufficient.
 
-See [profiles](device-profiles.md), [model inventory](model-matrix.md), [advanced gimbal reference](advanced-gimbal.md) and [Türkçe bağlantı rehberi](transport-and-modes.tr.md).
+See [profiles](device-profiles.md), [model inventory](model-matrix.md), [advanced gimbal reference](advanced-gimbal.md) and [Türkçe bağlantı rehberi](transport-and-modes.md).

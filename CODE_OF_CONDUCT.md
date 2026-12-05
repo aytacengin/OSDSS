@@ -1,5 +1,11 @@
 # Community conduct
 
+<div dir="ltr">
+
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/CODE_OF_CONDUCT.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/CODE_OF_CONDUCT.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/CODE_OF_CONDUCT.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/CODE_OF_CONDUCT.ar.md)
+
+</div>
+
 We welcome people who want to share knowledge and improve repair tools, regardless of experience, background or language. English and Turkish are both welcome.
 
 Be respectful and specific. Explain technical disagreements with evidence. Give credit for others' work. Make room for beginners and accept corrections openly.

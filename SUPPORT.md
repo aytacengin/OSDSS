@@ -1,5 +1,11 @@
 # Questions and support
 
+<div dir="ltr">
+
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/SUPPORT.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/SUPPORT.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/SUPPORT.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/SUPPORT.ar.md)
+
+</div>
+
 Use [New issue](https://github.com/aytacengin/OSDSS/issues/new/choose) and choose the matching form:
 
 - **Bug report:** something in the current library behaves incorrectly.

@@ -1,49 +1,52 @@
-name: Test report / Test raporu
-description: Record what was actually tested and the limits of the evidence.
-title: '[Test] '
+name: "Test report · English"
+description: "Record an actual test and its limits."
+title: "[Test] "
 body:
-  - type: dropdown
-    id: kind
+  - type: "markdown"
     attributes:
-      label: Test type / Test türü
+      value: "**English** · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.hi.yml) · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.ar.yml)\n\nDescribe observed behavior. Hardware operations are not implemented yet. Remove credentials and private device information."
+  - type: "dropdown"
+    id: "kind"
+    attributes:
+      label: "Test type"
       options:
-        - Offline / Çevrimdışı
-        - Hardware / Gerçek cihaz
+        - "Offline"
+        - "Hardware"
     validations:
       required: true
-  - type: input
-    id: revision
+  - type: "input"
+    id: "revision"
     attributes:
-      label: Code commit and environment / Kod commiti ve ortam
+      label: "Code commit and environment"
     validations:
       required: true
-  - type: input
-    id: subject
+  - type: "input"
+    id: "subject"
     attributes:
-      label: Model, firmware and operation / Model, firmware ve işlem
-      description: For offline tests, state the fixture or command instead. Add board or battery revision when relevant.
+      label: "Model, firmware and operation"
+      description: "For offline tests, name the fixture or command. Include board or battery revision when relevant."
     validations:
       required: true
-  - type: textarea
-    id: procedure
+  - type: "textarea"
+    id: "procedure"
     attributes:
-      label: Procedure and expected outcome / Yöntem ve beklenen sonuç
+      label: "Procedure and expected outcome"
     validations:
       required: true
-  - type: dropdown
-    id: result
+  - type: "dropdown"
+    id: "result"
     attributes:
-      label: Result / Sonuç
+      label: "Result"
       options:
-        - Passed / Geçti
-        - Failed / Başarısız
-        - Inconclusive / Belirsiz
+        - "Passed"
+        - "Failed"
+        - "Inconclusive"
     validations:
       required: true
-  - type: textarea
-    id: evidence
+  - type: "textarea"
+    id: "evidence"
     attributes:
-      label: Observations, evidence type and limitations / Gözlemler, kanıt türü ve sınırlar
-      description: Distinguish synthetic fixtures, logs, screenshots and captures. Remove private information.
+      label: "Observations, evidence type and limitations"
+      description: "Distinguish synthetic fixtures, logs, screenshots and captures; remove private information."
     validations:
       required: true

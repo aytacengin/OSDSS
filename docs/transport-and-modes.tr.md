@@ -1,5 +1,11 @@
 # Bağlantı, cihaz oturumu ve fabrika modu
 
+<div dir="ltr">
+
+[English](https://github.com/aytacengin/OSDSS/blob/main/docs/transport-and-modes.md) · **Türkçe** · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/docs/transport-and-modes.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/docs/transport-and-modes.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/docs/transport-and-modes.ar.md)
+
+</div>
+
 LibUSB ve COM bağlantısını her modüle ayrı yazmıyoruz. Ortak bağlantı altyapısını kullanıyoruz; fabrika modu ise her drone profilinde ayrı tanımlanan bir servis modülü.
 
 | Katman | Görevi | Bugünkü durum |

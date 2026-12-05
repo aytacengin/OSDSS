@@ -949,5 +949,64 @@
         "limitations": "One source-reported failed attempt; not proof of incompatibility for every firmware or the Android workflow."
       }
     ]
+  },
+  "error_10016_review": {
+    "observed_on": "2026-12-05",
+    "module": "gimbal_errors",
+    "category": "camera_calibration",
+    "primary_error_code": "10016",
+    "related_source_error_codes": [
+      "10017"
+    ],
+    "source_ids": [
+      "desktop-gimbal-dispatch"
+    ],
+    "source_locators": [
+      "uygulama.py:11787",
+      "uygulama.py:11799-11844 _cam10016_fix_start",
+      "uygulama.py:12279-12293 _cam10016_mini_start"
+    ],
+    "model_routes": [
+      {
+        "model_code": "WM231",
+        "profile_id": "mavic-air-2",
+        "route": "air2",
+        "source_live_flag": null
+      },
+      {
+        "model_code": "WM232",
+        "profile_id": "air-2s",
+        "route": "air2s",
+        "source_live_flag": null
+      },
+      {
+        "model_code": "WM162",
+        "profile_id": "mini-3-pro",
+        "route": "mini_model_specific",
+        "source_live_flag": false
+      },
+      {
+        "model_code": "WA140",
+        "profile_id": "mini-4-pro",
+        "route": "mini_model_specific",
+        "source_live_flag": true
+      }
+    ],
+    "maintainer_report": {
+      "reported_on": "2026-12-05",
+      "scope": [
+        "WM231",
+        "WM232",
+        "WM162",
+        "WA140"
+      ],
+      "outcome": "Maintainer reports previous successful 10016 repairs on all four aircraft; exact firmware and reviewed logs not supplied in this report."
+    },
+    "limitations": [
+      "OSDSS hardware execution remains unimplemented.",
+      "Mini 4 identifies Mini 4 Pro WA140, not Mini 4K.",
+      "Source configuration flags and maintainer reports are preserved separately; neither verifies an OSDSS adapter.",
+      "No device commands, firmware modification or access-bypass implementation imported."
+    ]
   }
 }

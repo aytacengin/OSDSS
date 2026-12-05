@@ -1,0 +1,52 @@
+name: "Test raporu · Türkçe"
+description: "Gerçek testin sonucunu ve sınırlarını kaydet."
+title: "[Test] "
+body:
+  - type: "markdown"
+    attributes:
+      value: "[English](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.yml) · **Türkçe** · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.hi.yml) · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.ar.yml)\n\nGördüğün davranışı anlat. Cihaz işlemleri henüz uygulanmadı. Kimlik bilgilerini ve özel cihaz verilerini çıkar."
+  - type: "dropdown"
+    id: "kind"
+    attributes:
+      label: "Test türü"
+      options:
+        - "Çevrimdışı"
+        - "Gerçek cihaz"
+    validations:
+      required: true
+  - type: "input"
+    id: "revision"
+    attributes:
+      label: "Kod commiti ve ortam"
+    validations:
+      required: true
+  - type: "input"
+    id: "subject"
+    attributes:
+      label: "Model, firmware ve işlem"
+      description: "Çevrimdışı testte örneği veya komutu belirt. İlgiliyse kart/batarya revizyonunu ekle."
+    validations:
+      required: true
+  - type: "textarea"
+    id: "procedure"
+    attributes:
+      label: "Yöntem ve beklenen sonuç"
+    validations:
+      required: true
+  - type: "dropdown"
+    id: "result"
+    attributes:
+      label: "Sonuç"
+      options:
+        - "Geçti"
+        - "Başarısız"
+        - "Belirsiz"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "evidence"
+    attributes:
+      label: "Gözlemler, kanıt türü ve sınırlar"
+      description: "Sentetik örnek, log, ekran görüntüsü ve kaydı ayır; özel bilgileri çıkar."
+    validations:
+      required: true

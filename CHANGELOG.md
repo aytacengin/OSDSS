@@ -1,8 +1,17 @@
 # Changelog
 
+<div dir="ltr">
+
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/CHANGELOG.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/CHANGELOG.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/CHANGELOG.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/CHANGELOG.ar.md)
+
+</div>
+
 ## Unreleased
 
 ### Added
+
+- Five-language coverage and same-page language navigation for all maintained documents and issue forms.
+- A language-first contribution policy and CI checks for missing pages, navigation and stale translation-review records.
 
 - Initial Python package with an offline module and device-profile catalog.
 - Eleven independent service module definitions and 59 aircraft reference-code profiles.

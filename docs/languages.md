@@ -1,41 +1,34 @@
-# Languages
+# Languages and the first check for every update
 
-The foundation preserves the 12 language codes from the primary reference's language configuration:
+<div dir="ltr">
 
-| Code | Language |
-| --- | --- |
-| `tr` | Türkçe / Turkish |
-| `en` | English |
-| `ru` | Русский / Russian |
-| `hi` | हिन्दी / Hindi |
-| `ar` | العربية / Arabic |
-| `de` | Deutsch / German |
-| `zh` | 简体中文 / Simplified Chinese |
-| `fr` | Français / French |
-| `it` | Italiano / Italian |
-| `sw` | Kiswahili / Swahili |
-| `zh_tw` | 繁體中文 / Traditional Chinese |
-| `th` | ไทย / Thai |
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/docs/languages.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/docs/languages.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/docs/languages.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/docs/languages.ar.md)
 
-**Current translated scope:** module titles and capability-status labels in all 12 languages. The project introduction is available in five languages:
+</div>
 
-- [English](../README.md)
-- [Türkçe / Turkish](../README.tr.md)
-- [简体中文 / Simplified Chinese](../README.zh.md)
-- [हिन्दी / Hindi](../README.hi.md)
-- [العربية / Arabic](../README.ar.md)
+Every maintained project document and issue form is available in **English, Turkish, Simplified Chinese, Hindi and Arabic**. The language row at the top opens the same page or form in another language. This covers the welcome pages, technical guides, model matrix, contribution/support/security documents, roadmap, changelog, PR templates and project instructions.
 
-Other documentation is currently English and Turkish. Operation descriptions, CLI help and validation errors remain English. The new labels and translated introductions welcome community language review; the original application's full translation set has not been migrated.
+## Required workflow
 
-When updating a README, keep the project stage, module status, installation commands and language links consistent across the five introductions. Keep code identifiers, command names and filenames unchanged when translating prose. The Arabic page uses right-to-left text with left-to-right command blocks.
+1. Before editing anything, run `python tools/check_languages.py`. Fix existing missing or stale language coverage before publication.
+2. Update the English source and all four translations of every affected page in the same change. Keep behavior, counts, examples, prerequisites and limitations equivalent. Update translated issue forms together.
+3. Register a new page family in `docs/translation-status.json` with all five paths. Keep the language row near the top and link related documents to their corresponding translation.
+4. Review the texts, then run `python tools/record_translation_review.py PAGE_ID` for each changed family (or `form:FORM_ID` for a form). This records hashes; it does not create or verify translations semantically. Do not use it to conceal an unfinished translation.
+5. Run the language check again, followed by relevant tests. GitHub Actions runs this check before the package tests. Every publication must keep it passing.
+
+The checker detects missing pages, missing navigation, broken documentation links and files changed since their recorded translation review. Human review is still needed for meaning and translation quality. New translations welcome community review.
+
+## Documentation versus application language
+
+
+CLI help, operation descriptions and validation errors remain English. Native PCB widget controls currently support English and Turkish. Five-language documentation does not imply five-language controls or full migration of the original application's translations.
+
+Keep module IDs, operation IDs, model codes, status values, commands and filenames stable. Scripts must consume machine-readable keys, not translated labels. Preserve original license texts. Arabic prose uses right-to-left direction where appropriate, with left-to-right commands.
 
 ```bash
+python tools/check_languages.py
 python -m drone_service --language tr modules
 python -m drone_service --language fr profile mini-3-pro
 ```
 
-Machine-readable module ids, operation ids and status values remain unchanged. Scripts should use these stable fields rather than translated labels.
-
-Translations are separate JSON files in `src/drone_service/locales/`. Improve one language at a time and run the tests; all languages must contain the same module and status keys. No language change should modify device communication behavior.
-
-The optional native PCB widget currently has English and Turkish controls. This is separate from the 12-language module/status catalog.
+All twelve catalogs must contain the same module/status keys. Language edits must not change device communication behavior.

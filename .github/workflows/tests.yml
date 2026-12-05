@@ -9,7 +9,22 @@ permissions:
   contents: read
 
 jobs:
+  languages:
+    name: Check all five documentation languages first
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Check language coverage and review records
+        run: python tools/check_languages.py
+      - name: Test the language checker
+        run: python -m unittest discover -s tests -p test_language_docs.py -v
   tests:
+    needs: languages
     name: Python ${{ matrix.python }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10

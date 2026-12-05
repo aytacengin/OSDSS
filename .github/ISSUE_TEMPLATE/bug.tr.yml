@@ -1,0 +1,41 @@
+name: "Hata bildirimi · Türkçe"
+description: "Mevcut kütüphanedeki bir sorunu bildir."
+title: "[Bug] "
+labels:
+  - "bug"
+body:
+  - type: "markdown"
+    attributes:
+      value: "[English](https://github.com/aytacengin/OSDSS/issues/new?template=bug.yml) · **Türkçe** · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=bug.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=bug.hi.yml) · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=bug.ar.yml)\n\nGördüğün davranışı anlat. Cihaz işlemleri henüz uygulanmadı. Kimlik bilgilerini ve özel cihaz verilerini çıkar."
+  - type: "input"
+    id: "version"
+    attributes:
+      label: "Sürüm veya commit"
+    validations:
+      required: true
+  - type: "input"
+    id: "environment"
+    attributes:
+      label: "İşletim sistemi ve Python"
+    validations:
+      required: true
+  - type: "input"
+    id: "device"
+    attributes:
+      label: "İlgiliyse model ve firmware"
+  - type: "textarea"
+    id: "steps"
+    attributes:
+      label: "Tekrarlama adımları"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "expected"
+    attributes:
+      label: "Beklenen ve görülen sonuç"
+    validations:
+      required: true
+  - type: "textarea"
+    id: "evidence"
+    attributes:
+      label: "Kişisel veriden arındırılmış kanıt"
