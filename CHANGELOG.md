@@ -8,6 +8,12 @@
 
 ## Unreleased
 
+The Python/PySide6 interface has **12 UI languages, four aircraft profiles and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented. The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for WM231/WM232/WM162/WA140, and center the WM162 gimbal. These operations are experimental; no model/firmware combination is hardware-verified in OSDSS. The calibration-firmware catalog and registration/download backend are available; the initial catalog is empty. No embedded flashing workflow is claimed in this update. No service EXE has been published. The complete 11-module service application still requires additional backends and integration. [Interface guide](examples/reference-ui/README.md).
+
+Experimental classic Joint/Linear calibration is callable for WM231, WM232, WM162 and WA140 with motion confirmation. Its final result reports completed observation, not verified calibration; no terminal calibration-success evidence is available.
+
+A normal firmware-transfer engine is available in Python source for WM231/WM232/WM162/WA140, with separate transfer/install/version results. Its 22 offline tests are not hardware verification. It is not connected to an embedded firmware UI in this update.
+
 Added a separate Windows x86 Air reference helper bundle with `fastboot.exe`, `libusbex.exe`, `libusb0.dll` and both Android companion DLLs. Air 2 and Air 2S pages now provide direct downloads. This is file publication, without a device workflow or Mini association.
 
 The `transport` extra now includes `libusb-package` as a fallback after existing PyUSB system backends. A separate Google Platform-Tools 33.0.3 Windows x86 fastboot bundle is available with companion DLLs and original notices. Neither installs OS USB drivers or completes 10016 repair; Air reference files, including `libusbex.exe`, are available separately; an OSDSS execution adapter is not implemented. [Air helper files and details](assets/tools/windows-x86/air-camera-service/README.md). [Fastboot files](assets/tools/windows-x86/fastboot/README.md) · [Normal-service guide](docs/normal-services.md).

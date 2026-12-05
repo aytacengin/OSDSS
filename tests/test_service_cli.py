@@ -50,6 +50,11 @@ class ServiceCliTests(unittest.TestCase):
             "drone_service.parameter_service.ParameterClient", return_value=self.client))
         self.center = self.stack.enter_context(patch(
             "drone_service.gimbal_service.center_gimbal", return_value={"ok": True}))
+        self.classic = self.stack.enter_context(patch(
+            "drone_service.classic_gimbal_service.calibrate_classic_gimbal",
+            return_value={"ok": False, "status": "unverified",
+                          "reason": "reference_observation_complete",
+                          "completion_verified": False}))
 
     def args(self, action, *extra, profile="mavic-air-2"):
         return ["service", action, "--kind", "serial", "--locator", "TEST-PORT",
@@ -139,6 +144,34 @@ class ServiceCliTests(unittest.TestCase):
     def test_centering_cannot_be_transferred_to_another_model(self):
         self.rejects(self.args("gimbal-center", "--confirm-motion", profile="mini-4-pro"))
         self.make_backend.assert_not_called()
+
+    def test_classic_preserves_unverified_result_and_closes_connection(self):
+        status, data = self.invoke(self.args("gimbal-classic", "--selection", "linear", "--confirm-motion"))
+        self.assertEqual(status, 3)
+        self.assertEqual(data["result"]["status"], "unverified")
+        self.assertFalse(data["result"]["completion_verified"])
+        self.assertEqual(self.identity.call_args.kwargs["expected_model"], "WM231")
+        self.assertEqual(self.classic.call_args.kwargs,
+                         {"expected_model": "WM231", "selection": "linear", "usb_pid": None, "timeout": 80.0})
+        self.assertTrue(self.connection.closed)
+
+    def test_classic_motion_consent_and_timeout_validate_before_discovery(self):
+        self.rejects(self.args("gimbal-classic"))
+        self.rejects(self.args("gimbal-classic", "--selection", "unknown", "--confirm-motion"))
+        self.rejects(self.args("gimbal-classic", "--calibration-timeout", "nan", "--confirm-motion"))
+        self.make_backend.assert_not_called()
+        self.classic.assert_not_called()
+
+    def test_classic_model_mismatch_never_starts_motion(self):
+        self.identity.side_effect = IdentityError("Wrong model")
+        self.rejects(self.args("gimbal-classic", "--confirm-motion"))
+        self.classic.assert_not_called()
+        self.assertTrue(self.connection.closed)
+
+    def test_classic_unknown_model_is_rejected_before_discovery(self):
+        self.rejects(self.args("gimbal-classic", "--confirm-motion", profile="air-3s"))
+        self.make_backend.assert_not_called()
+        self.classic.assert_not_called()
 
     def test_backup_refuses_existing_file_before_connection(self):
         with tempfile.TemporaryDirectory() as directory:

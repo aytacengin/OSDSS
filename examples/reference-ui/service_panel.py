@@ -1,0 +1,444 @@
+"""Explicit normal-device operations for the reference Qt interface.
+
+Opening this dialog performs no device I/O. Each requested discovery/operation
+uses the existing CLI parser and dispatcher on one worker thread. The dispatcher
+owns and closes each operation's connection; this dialog never invokes a shell.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+
+from PySide6.QtCore import QObject, QThread, Qt, Signal, Slot
+from PySide6.QtWidgets import (
+    QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFormLayout,
+    QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QSpinBox,
+    QVBoxLayout, QWidget,
+)
+
+from drone_service.profiles import load_profile
+from drone_service.service_cli import add_parser, dispatch, json_value
+
+DEFAULT_WORDS = {
+    "service_title": "Device service",
+    "service_notice": "Real device operations. Model and firmware compatibility remains experimental.",
+    "service_kind": "Connection",
+    "service_discover": "Discover",
+    "service_endpoint": "Device endpoint",
+    "service_select_endpoint": "Select an endpoint",
+    "service_timeout": "Request timeout (seconds)",
+    "service_baudrate": "Serial baud rate",
+    "service_action": "Operation",
+    "service_index": "Parameter index",
+    "service_limit": "Maximum records",
+    "service_value": "New numeric value",
+    "service_expected": "Current numeric value (read first)",
+    "service_confirm_write": "I confirm writing this parameter",
+    "service_confirm_motion": "I confirm gimbal movement",
+    "service_output": "Backup JSON file",
+    "service_browse": "Choose file",
+    "service_run": "Run operation",
+    "service_close": "Close",
+    "service_idle": "Select a connection and discover endpoints.",
+    "service_busy": "Operation in progress; wait before closing.",
+    "service_success": "Completed",
+    "service_failure": "Operation failed",
+    "service_discovered": "Discovery completed. Select the exact endpoint.",
+    "service_required": "Select an endpoint and complete required inputs.",
+    "service_backup_exists": "Backup file already exists; choose another path.",
+    "service_no_endpoints": "No endpoints found.",
+    "service_info": "Read aircraft model",
+    "service_camera_serial": "Read camera serial",
+    "service_parameters_count": "Read parameter count",
+    "service_parameters_read": "Read parameter",
+    "service_parameters_list": "List parameters",
+    "service_parameters_backup": "Save parameter backup",
+    "service_parameters_write": "Write parameter",
+    "service_gimbal_center": "Center gimbal",
+    "service_gimbal_classic": "Classic gimbal calibration",
+    "service_calibration_selection": "Calibration steps",
+    "service_joint": "Joint",
+    "service_linear": "Linear",
+    "service_both": "Joint + Linear",
+    "service_unverified": "Observation completed; calibration is not verified",
+}
+
+
+def available_actions(profile_id: str) -> tuple[str, ...]:
+    """Existing normal implementations only; this is not hardware verification."""
+    profile = load_profile(profile_id)
+    actions = ["info"]
+    enabled = {"experimental", "verified"}
+    if profile.model_code in {"WM231", "WM232"}:
+        actions.append("camera-serial")
+    if profile.model_code in {"WM231", "WM232", "WM162", "WA140"}:
+        if profile.capability("parameters", "read").status in enabled:
+            actions.extend(("parameters-count", "parameters-read", "parameters-list", "parameters-backup"))
+        if profile.capability("parameters", "write").status in enabled:
+            actions.append("parameters-write")
+    if profile.model_code == "WM162" and profile.capability("gimbal_calibration", "center").status in enabled:
+        actions.append("gimbal-center")
+    if (profile.model_code in {"WM231", "WM232", "WM162", "WA140"}
+            and profile.capability("gimbal_calibration", "calibrate").status in enabled):
+        actions.append("gimbal-classic")
+    return tuple(actions)
+
+
+class _ArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise ValueError(message)
+
+
+def _parse(arguments):
+    parser = _ArgumentParser(prog="OSDSS")
+    add_parser(parser.add_subparsers(dest="command", required=True))
+    return parser.parse_args(arguments)
+
+
+def _numeric(text):
+    try:
+        value = json.loads(text)
+    except (TypeError, json.JSONDecodeError) as error:
+        raise ValueError("Enter a finite JSON number.") from error
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError("Enter a finite JSON number.")
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("Enter a finite JSON number.")
+    return value
+
+
+class _Worker(QObject):
+    completed = Signal(object, int)
+    failed = Signal(str)
+    finished = Signal()
+
+    def __init__(self, dispatcher, arguments):
+        super().__init__()
+        self.dispatcher = dispatcher
+        self.arguments = arguments
+
+    @Slot()
+    def run(self):
+        try:
+            result, exit_code = self.dispatcher(self.arguments)
+            if type(exit_code) is not int:
+                raise TypeError("Service dispatcher returned an invalid exit status")
+            self.completed.emit(result, exit_code)
+        except Exception as error:
+            self.failed.emit(f"{type(error).__name__}: {error}")
+        finally:
+            self.finished.emit()
+
+
+class ServiceDialog(QDialog):
+    """One selected profile, explicit endpoint and one operation at a time.
+
+    ``dispatcher`` is an optional test/application injection. Production uses
+    service_cli.dispatch. Closing while work is active is deliberately blocked:
+    terminating a thread could skip the service's connection/Stop cleanup.
+    """
+
+    def __init__(self, profile_id, action, words, parent=None, *, dispatcher=None):
+        super().__init__(parent)
+        actions = available_actions(profile_id)
+        if action not in actions:
+            raise ValueError(f"Normal service action {action!r} is unavailable for {profile_id}")
+        self.profile_id = profile_id
+        self.words = {**DEFAULT_WORDS, **words}
+        self._dispatcher = dispatch if dispatcher is None else dispatcher
+        self.busy = False
+        self.last_result = None
+        self.last_exit_code = None
+        self.last_error = None
+        self._thread = None
+        self._worker = None
+        self._pending_action = None
+        self.setWindowTitle(self.words["service_title"])
+        self.resize(760, 700)
+        if parent is not None:
+            self.setLayoutDirection(parent.layoutDirection())
+            if callable(getattr(parent, "centralWidget", None)) and parent.centralWidget() is not None:
+                self.setLayoutDirection(parent.centralWidget().layoutDirection())
+        layout = QVBoxLayout(self)
+        profile = load_profile(profile_id)
+        layout.addWidget(QLabel(f"{profile.name} / {profile.model_code}"))
+        notice = QLabel(self.words["service_notice"])
+        notice.setWordWrap(True)
+        layout.addWidget(notice)
+
+        self.inputs = QWidget()
+        form = QFormLayout(self.inputs)
+        self.action_picker = QComboBox()
+        for name in actions:
+            self.action_picker.addItem(self.words["service_" + name.replace("-", "_")], name)
+        self.action_picker.setCurrentIndex(self.action_picker.findData(action))
+        form.addRow(self.words["service_action"], self.action_picker)
+        self.kind_picker = QComboBox()
+        self.kind_picker.addItem("Serial / COM", "serial")
+        self.kind_picker.addItem("LibUSB", "libusb")
+        form.addRow(self.words["service_kind"], self.kind_picker)
+        self.baudrate = QSpinBox()
+        self.baudrate.setRange(1, 4000000)
+        self.baudrate.setValue(115200)
+        form.addRow(self.words["service_baudrate"], self.baudrate)
+        self.timeout = QDoubleSpinBox()
+        self.timeout.setRange(0.1, 60.0)
+        self.timeout.setDecimals(1)
+        self.timeout.setValue(2.0)
+        form.addRow(self.words["service_timeout"], self.timeout)
+        self.endpoint_picker = QComboBox()
+        self.endpoint_picker.setMinimumContentsLength(22)
+        self.discover_button = QPushButton(self.words["service_discover"])
+        endpoints = QHBoxLayout()
+        endpoints.addWidget(self.endpoint_picker, 1)
+        endpoints.addWidget(self.discover_button)
+        form.addRow(self.words["service_endpoint"], endpoints)
+
+        self.index = QSpinBox()
+        self.index.setRange(0, 65535)
+        self.limit = QSpinBox()
+        self.limit.setRange(1, 8000)
+        self.limit.setValue(100)
+        self.value = QLineEdit()
+        self.expected = QLineEdit()
+        self.output_path = QLineEdit()
+        self.browse_button = QPushButton(self.words["service_browse"])
+        output_row = QWidget()
+        output_layout = QHBoxLayout(output_row)
+        output_layout.setContentsMargins(0, 0, 0, 0)
+        output_layout.addWidget(self.output_path, 1)
+        output_layout.addWidget(self.browse_button)
+        self._rows = {}
+        for name, widget in (("index", self.index), ("limit", self.limit), ("value", self.value), ("expected", self.expected), ("output", output_row)):
+            caption = QLabel(self.words["service_" + name])
+            form.addRow(caption, widget)
+            self._rows[name] = (caption, widget)
+        self.calibration_selection = QComboBox()
+        for selection in ("joint", "linear", "both"):
+            self.calibration_selection.addItem(self.words["service_" + selection], selection)
+        self.calibration_selection.setCurrentIndex(self.calibration_selection.findData("both"))
+        selection_label = QLabel(self.words["service_calibration_selection"])
+        form.addRow(selection_label, self.calibration_selection)
+        self._rows["calibration_selection"] = (selection_label, self.calibration_selection)
+        self.confirm_write = QCheckBox(self.words["service_confirm_write"])
+        self.confirm_motion = QCheckBox(self.words["service_confirm_motion"])
+        form.addRow(self.confirm_write)
+        form.addRow(self.confirm_motion)
+        layout.addWidget(self.inputs)
+        self.status = QLabel(self.words["service_idle"])
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.result_view = QPlainTextEdit()
+        self.result_view.setReadOnly(True)
+        self.result_view.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        layout.addWidget(self.result_view, 1)
+        buttons = QHBoxLayout()
+        buttons.addStretch()
+        self.run_button = QPushButton(self.words["service_run"])
+        self.close_button = QPushButton(self.words["service_close"])
+        self.run_button.setDefault(False)
+        self.run_button.setAutoDefault(False)
+        buttons.addWidget(self.run_button)
+        buttons.addWidget(self.close_button)
+        layout.addLayout(buttons)
+        author = QLabel('<a href="https://github.com/aytacengin/OSDSS">coder: aytacengin</a>')
+        author.setObjectName("authorLink")
+        author.setTextFormat(Qt.TextFormat.RichText)
+        author.setOpenExternalLinks(True)
+        layout.addWidget(author)
+
+        self.discover_button.clicked.connect(self.discover)
+        self.run_button.clicked.connect(self.run_operation)
+        self.close_button.clicked.connect(self.reject)
+        self.action_picker.currentIndexChanged.connect(self._action_changed)
+        self.kind_picker.currentIndexChanged.connect(self._clear_endpoints)
+        self.baudrate.valueChanged.connect(self._clear_endpoints)
+        self.endpoint_picker.currentIndexChanged.connect(self._selection_changed)
+        self.index.valueChanged.connect(self._index_changed)
+        self.value.textChanged.connect(self._reset_write_confirmation)
+        self.expected.textChanged.connect(self._reset_write_confirmation)
+        self.output_path.textChanged.connect(self._refresh_enabled)
+        self.confirm_write.toggled.connect(self._refresh_enabled)
+        self.confirm_motion.toggled.connect(self._refresh_enabled)
+        self.calibration_selection.currentIndexChanged.connect(self._selection_changed)
+        self.browse_button.clicked.connect(self.choose_backup)
+        self._clear_endpoints()
+        self._action_changed()
+
+    @property
+    def action(self):
+        return self.action_picker.currentData()
+
+    def _clear_endpoints(self, *_):
+        self.endpoint_picker.clear()
+        self.endpoint_picker.addItem(self.words["service_select_endpoint"], None)
+        self.baudrate.setEnabled(self.kind_picker.currentData() == "serial")
+        self._selection_changed()
+
+    def _selection_changed(self, *_):
+        self.confirm_write.setChecked(False)
+        self.confirm_motion.setChecked(False)
+        self._refresh_enabled()
+
+    def _index_changed(self, *_):
+        self.expected.clear()
+        self._reset_write_confirmation()
+
+    def _reset_write_confirmation(self, *_):
+        self.confirm_write.setChecked(False)
+        self._refresh_enabled()
+
+    def _action_changed(self, *_):
+        action = self.action
+        shown = {
+            "index": action in {"parameters-read", "parameters-write"},
+            "limit": action in {"parameters-list", "parameters-backup"},
+            "value": action == "parameters-write", "expected": action == "parameters-write",
+            "output": action == "parameters-backup",
+            "calibration_selection": action == "gimbal-classic",
+        }
+        for name, widgets in self._rows.items():
+            for widget in widgets:
+                widget.setVisible(shown[name])
+        self.confirm_write.setVisible(action == "parameters-write")
+        self.confirm_motion.setVisible(action in {"gimbal-center", "gimbal-classic"})
+        self._selection_changed()
+
+    def _validation_error(self):
+        if not self.endpoint_picker.currentData():
+            return self.words["service_required"]
+        if self.action == "parameters-write":
+            if not self.confirm_write.isChecked():
+                return self.words["service_confirm_write"]
+            try:
+                _numeric(self.value.text())
+                _numeric(self.expected.text())
+            except ValueError as error:
+                return str(error)
+        if self.action in {"gimbal-center", "gimbal-classic"} and not self.confirm_motion.isChecked():
+            return self.words["service_confirm_motion"]
+        if self.action == "parameters-backup":
+            if not self.output_path.text().strip():
+                return self.words["service_required"]
+            if Path(self.output_path.text()).exists():
+                return self.words["service_backup_exists"]
+        return None
+
+    def _refresh_enabled(self, *_):
+        self.run_button.setEnabled(not self.busy and self._validation_error() is None)
+
+    def choose_backup(self):
+        path, _ = QFileDialog.getSaveFileName(self, self.words["service_output"], "", "JSON (*.json)")
+        if path:
+            self.output_path.setText(path)
+            if Path(path).exists():
+                self.status.setText(self.words["service_backup_exists"])
+
+    def discover(self):
+        if self.busy:
+            return
+        self._clear_endpoints()
+        arguments = ["service", "devices", "--kind", self.kind_picker.currentData(), "--baudrate", str(self.baudrate.value())]
+        self._start(_parse(arguments))
+
+    def run_operation(self):
+        if self.busy:
+            return
+        error = self._validation_error()
+        if error:
+            self.status.setText(error)
+            return
+        arguments = ["service", self.action, "--kind", self.kind_picker.currentData(),
+                     "--locator", self.endpoint_picker.currentData(), "--profile", self.profile_id,
+                     "--timeout", str(self.timeout.value()), "--baudrate", str(self.baudrate.value())]
+        if self.action in {"parameters-list", "parameters-backup"}:
+            arguments.extend(("--limit", str(self.limit.value())))
+        if self.action == "parameters-backup":
+            arguments.extend(("--", self.output_path.text()))
+        elif self.action == "parameters-write":
+            arguments.extend(("--expected=" + self.expected.text(), "--confirm-write", "--", str(self.index.value()), self.value.text()))
+        elif self.action == "parameters-read":
+            arguments.append(str(self.index.value()))
+        elif self.action in {"gimbal-center", "gimbal-classic"}:
+            arguments.append("--confirm-motion")
+            if self.action == "gimbal-classic":
+                arguments.extend(("--selection", self.calibration_selection.currentData()))
+        try:
+            parsed = _parse(arguments)
+        except ValueError as error:
+            self._failed(f"ValueError: {error}")
+            return
+        self._start(parsed)
+
+    def _start(self, arguments):
+        self.busy = True
+        self.last_result = self.last_exit_code = self.last_error = None
+        self._pending_action = arguments.service_action
+        self.inputs.setEnabled(False)
+        self.run_button.setEnabled(False)
+        self.status.setText(self.words["service_busy"])
+        self.result_view.clear()
+        thread = QThread(self)
+        worker = _Worker(self._dispatcher, arguments)
+        self._thread, self._worker = thread, worker
+        worker.moveToThread(thread)
+        thread.started.connect(worker.run)
+        worker.completed.connect(self._completed)
+        worker.failed.connect(self._failed)
+        worker.finished.connect(thread.quit)
+        worker.finished.connect(worker.deleteLater)
+        thread.finished.connect(self._finished)
+        thread.finished.connect(thread.deleteLater)
+        thread.start()
+
+    @Slot(object, int)
+    def _completed(self, result, exit_code):
+        self.last_result = result
+        self.last_exit_code = exit_code
+        try:
+            self.result_view.setPlainText(json.dumps(result, ensure_ascii=False, indent=2, default=json_value, allow_nan=False))
+            if self._pending_action == "devices" and exit_code == 0:
+                for endpoint in result["endpoints"]:
+                    locator = endpoint["locator"] if isinstance(endpoint, dict) else endpoint.locator
+                    topology = endpoint["topology"] if isinstance(endpoint, dict) else endpoint.topology
+                    self.endpoint_picker.addItem(f"{locator} / {topology}", locator)
+                self.status.setText(self.words["service_discovered" if self.endpoint_picker.count() > 1 else "service_no_endpoints"])
+            else:
+                detail = result.get("result") if isinstance(result, dict) else None
+                unverified = (exit_code == 3 and isinstance(detail, dict)
+                              and detail.get("status") == "unverified"
+                              and detail.get("reason") == "reference_observation_complete"
+                              and not detail.get("error"))
+                key = "service_unverified" if unverified else "service_success" if exit_code == 0 else "service_failure"
+                self.status.setText(self.words[key] + f" ({exit_code})")
+        except Exception as error:
+            self._failed(f"{type(error).__name__}: {error}")
+
+    @Slot(str)
+    def _failed(self, message):
+        self.last_error = message
+        self.last_exit_code = 1
+        self.status.setText(self.words["service_failure"])
+        self.result_view.setPlainText(message)
+
+    @Slot()
+    def _finished(self):
+        self.busy = False
+        self._thread = self._worker = None
+        self.inputs.setEnabled(True)
+        self._refresh_enabled()
+
+    def reject(self):
+        if self.busy:
+            self.status.setText(self.words["service_busy"])
+            return
+        super().reject()
+
+    def closeEvent(self, event):
+        if self.busy:
+            self.status.setText(self.words["service_busy"])
+            event.ignore()
+            return
+        super().closeEvent(event)

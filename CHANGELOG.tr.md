@@ -8,6 +8,12 @@
 
 ## Yayımlanmamış
 
+Python/PySide6 arayüzünde **12 arayüz dili, dört drone profili ve 11 modül grubu** vardır. Yerel profil bilgilerini okur ve artık mevcut normal servis motorunu açar. Modüllerdeki bütün işlemler henüz uygulanmış değildir. Servis paneli drone modelini, Air 2/Air 2S kamera seri numarasını okuyabilir; WM231/WM232/WM162/WA140 için parametre okuma/sayma/listeleme/yedekleme ve desteklenen sayısal parametre yazma işlemlerini, WM162 için gimbal merkezlemeyi çalıştırabilir. İşlemler deneyseldir; OSDSS içinde hiçbir model/firmware bileşimi cihaz üzerinde doğrulanmamıştır. Kalibrasyon firmware kataloğu ve kayıt/indirme motoru mevcuttur; başlangıç kataloğu boştur. Bu güncellemede gömülü firmware yükleme akışının hazır olduğu iddia edilmez. Servis EXE’si henüz yayımlanmadı. 11 modülün tümünü kapsayan servis uygulaması için ek motorlar ve entegrasyon gereklidir. [Arayüz rehberi](examples/reference-ui/README.tr.md).
+
+Deneysel klasik Joint/Linear kalibrasyonu WM231, WM232, WM162 ve WA140 için hareket onayıyla çağrılabilir. Sonuç, doğrulanmış kalibrasyon değil tamamlanmış gözlem bildirir; kalibrasyonun başarıyla bittiğini doğrulayan terminal kanıt yoktur.
+
+WM231/WM232/WM162/WA140 için normal firmware aktarım motoru Python kaynak kodunda mevcuttur; aktarım/kurulum/sürüm sonuçları ayrıdır. 22 çevrimdışı testi cihaz doğrulaması değildir. Bu güncellemede gömülü firmware arayüzüne bağlanmamıştır.
+
 `fastboot.exe`, `libusbex.exe`, `libusb0.dll` ve iki Android yardımcı DLL'sini içeren ayrı Windows x86 Air referans paketi eklendi. Air 2 ve Air 2S sayfaları doğrudan indirme bağlantıları sunar. Bu ekleme dosya yayınıdır; cihaz akışı veya Mini eşleştirmesi içermez.
 
 `transport` ek bağımlılığı artık mevcut PyUSB sistem altyapısından sonra `libusb-package` ile alternatif yerel kütüphane sağlar. Google Platform-Tools 33.0.3 Windows x86 fastboot paketi, yardımcı DLL'leri ve orijinal bildirimleriyle ayrıca sunulur. Bunlar işletim sistemine USB sürücüsü kurmaz veya 10016 onarımını tamamlamaz; `libusbex.exe` dahil Air referans dosyaları ayrı sunulur; OSDSS çalıştırma adaptörü uygulanmadı. [Air yardımcı dosyaları ve ayrıntılar](assets/tools/windows-x86/air-camera-service/README.tr.md). [Fastboot dosyaları](assets/tools/windows-x86/fastboot/README.tr.md) · [Normal servis rehberi](docs/normal-services.tr.md).

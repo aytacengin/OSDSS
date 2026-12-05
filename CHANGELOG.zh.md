@@ -8,6 +8,12 @@
 
 ## 尚未发布
 
+Python/PySide6 界面提供 **12 种界面语言、四个无人机配置和 11 个模块组**。它读取本地配置元数据，现在也可打开现有常规服务引擎。模块中的操作尚未全部实现。 服务面板可读取无人机型号和 Air 2/Air 2S 相机序列号；对 WM231/WM232/WM162/WA140 读取、计数、列出、备份参数及写入支持的数值参数；并对 WM162 执行云台回中。这些操作具有实验性质；OSDSS 尚无机型/固件组合经过实机验证。 已提供校准固件目录及登记/下载引擎；初始目录为空。此次更新不宣称已实现内嵌刷写流程。 尚未发布维修 EXE。完整覆盖 11 个模块的维修应用仍需补充服务引擎及集成。 [界面指南](examples/reference-ui/README.zh.md).
+
+WM231、WM232、WM162 和 WA140 可在运动确认后调用实验性经典 Joint/Linear 校准。最终结果仅表示观察已完成，并非校准已验证；目前缺少校准成功结束的终态证据。
+
+Python 源码提供 WM231/WM232/WM162/WA140 的常规固件传输引擎，分别报告传输/安装/版本结果。22 项离线测试不代表实机验证。此次更新尚未将其接入内嵌固件界面。
+
 新增独立 Windows x86 Air 参考工具包，含 `fastboot.exe`、`libusbex.exe`、`libusb0.dll` 和两个 Android 配套 DLL。Air 2 与 Air 2S 页面提供直接下载。本次仅发布文件，不增加设备流程或 Mini 映射。
 
 `transport` 可选依赖现在会在既有 PyUSB 系统后端之后尝试 `libusb-package`。另提供 Google Platform-Tools 33.0.3 Windows x86 fastboot 工具包，含配套 DLL 和原始声明。二者均不安装操作系统 USB 驱动或完成 10016 修复；包括 `libusbex.exe` 的 Air 参考文件单独提供，OSDSS 执行适配器尚未实现。 [Air 辅助文件与详情](assets/tools/windows-x86/air-camera-service/README.zh.md). [Fastboot 文件](assets/tools/windows-x86/fastboot/README.zh.md) · [常规服务指南](docs/normal-services.zh.md).

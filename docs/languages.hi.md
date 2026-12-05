@@ -16,7 +16,7 @@ Welcome page, technical guides, model table, contribution/support/security, road
 
 Checker missing files/navigation, broken doc links और review के बाद बदला content पकड़ता है। अर्थ/गुणवत्ता human review माँगते हैं; community सुधार स्वागत हैं।
 
-Catalog codes: `tr`, `en`, `ru`, `hi`, `ar`, `de`, `zh`, `fr`, `it`, `sw`, `zh_tw`, `th`। `src/drone_service/locales/` में module/status labels बारह भाषाओं में हैं। CLI help, operation descriptions और validation errors English हैं; PCB controls English/Turkish। पाँच-भाषा docs पूरे runtime के अनुवाद का दावा नहीं।
+संदर्भ इंटरफ़ेस और कैटलॉग लेबल 12 भाषाओं में हैं: `en`, `tr`, `zh`, `hi`, `ar`, `de`, `fr`, `it`, `ru`, `sw`, `th`, `zh_tw`। GitHub दस्तावेज़/फ़ॉर्म पाँच भाषाओं में हैं; मौजूदा PCB नियंत्रण अंग्रेज़ी/तुर्की में हैं। CLI और बैकएंड/प्रोटोकॉल त्रुटियाँ अंग्रेज़ी में हैं। डिफ़ॉल्ट UI में स्पष्ट उपकरण चयन के बाद लागू प्रयोगात्मक सेवाएँ चल सकती हैं; `--demo` उपकरण कार्रवाई बंद करता है। [इंटरफ़ेस गाइड](../examples/reference-ui/README.hi.md).
 
 Module/operation IDs, model codes, status values, commands और filenames स्थिर रखें; scripts translated labels की जगह keys लें। Original licenses सुरक्षित रखें। Arabic prose RTL और commands LTR रहें। सभी बारह catalogs में समान keys हों; भाषा बदलाव device communication न बदलें।
 

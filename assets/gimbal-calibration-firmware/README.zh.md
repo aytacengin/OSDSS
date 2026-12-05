@@ -1,0 +1,38 @@
+# 校准固件目录
+
+<div dir="ltr">
+
+[English](https://github.com/aytacengin/OSDSS/blob/main/assets/gimbal-calibration-firmware/README.md) · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/assets/gimbal-calibration-firmware/README.tr.md) · **简体中文** · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/assets/gimbal-calibration-firmware/README.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/assets/gimbal-calibration-firmware/README.ar.md)
+
+</div>
+
+初始目录为空：此处尚未添加校准固件。目录按无人机配置分别保存记录，并按数值 ARB 级别、自然版本顺序排序。
+
+机型及 ARB 由维护者声明；软件不会从设备读取 ARB，也不从文件名推断。SHA-256 和精确大小检查仅验证文件身份，不验证厂商签名或硬件兼容性。
+
+根目录使用 `schema_version: 1` 和 `firmware` 数组。每条记录包含：
+
+```json
+{"schema_version": 1, "firmware": []}
+```
+
+- `id`, `profile_id`, `model_code`: 唯一记录及准确的无人机配置/代码
+- `arb`: 非负整数 ARB 声明
+- `version`, `filename`: 版本及原始文件名
+- `size_bytes`, `sha256`: 字节数及 SHA-256
+- `download_url`: 项目下载地址
+- `purpose`: 固定为 `gimbal_calibration`
+- `model_arb_basis`, `vendor_signature_verified`: 固定为 `user_declared` 和 `false`
+- `compatibility_source`: 可选的声明来源说明
+
+在仓库根目录，用实际配置、ARB 级别和版本登记现有文件：
+
+```bash
+python tools/register_calibration_firmware.py --file FILE --profile PROFILE --arb LEVEL --version VERSION
+```
+
+小于 100 MiB 的文件原样复制到 `PROFILE/arb-N/VERSION/FILENAME`。100 MiB 及以上文件必须提供 `--download-url EXISTING_RELEASE_URL`，不会复制进 Git。登记不会上传或执行文件。下载仅限本项目的 raw 资源/发布附件，并检查精确大小及 SHA-256。
+
+已提供校准固件目录及登记/下载引擎；初始目录为空。此次更新不宣称已实现内嵌刷写流程。
+
+[catalog.json](catalog.json) · [界面指南](../../examples/reference-ui/README.zh.md)

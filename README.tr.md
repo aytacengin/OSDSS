@@ -37,7 +37,21 @@ Drone bakım ve onarım bilgisini ortak bir yerde geliştirmek için kurulan aç
 
 Ana teknik referansımız daha önce geliştirdiğimiz **DJI Service Tool** projesidir. Oradaki birikimi cihaz profilleri, ayrı işlev modülleri ve tekrarlanabilir testlerle düzenliyoruz.
 
-**Tıklanabilir PCB bileşeni:** `BoardWidget`, ileride tasarlanacak Python uygulama arayüzüne gömülebilir. Bileşen/pin seçimi, aynı hatta bağlı noktaların vurgulanması, mantıksal bağlantı çizgileri ve katman açma/kapatma içerir. Kurulum: `.[board-ui]`. Genel uygulama arayüzü ve EXE paketleme henüz yapılmadı. [Entegrasyon rehberi](docs/pcb-widget.tr.md).
+**Yerel PCB bileşeni:** referans arayüz, yerel PCB dosyaları için `BoardWidget` bileşenini açar. Bileşen/pin seçimi, ortak hat vurgulama, mantıksal bağlantı çizgileri ve katman açma/kapatma içerir. Kurulum: `.[board-ui]`. [Entegrasyon rehberi](docs/pcb-widget.tr.md).
+
+## Referans arayüz
+
+Python/PySide6 arayüzünde **12 arayüz dili, dört drone profili ve 11 modül grubu** vardır. Yerel profil bilgilerini okur ve artık mevcut normal servis motorunu açar. Modüllerdeki bütün işlemler henüz uygulanmış değildir.
+
+Servis paneli drone modelini, Air 2/Air 2S kamera seri numarasını okuyabilir; WM231/WM232/WM162/WA140 için parametre okuma/sayma/listeleme/yedekleme ve desteklenen sayısal parametre yazma işlemlerini, WM162 için gimbal merkezlemeyi çalıştırabilir. İşlemler deneyseldir; OSDSS içinde hiçbir model/firmware bileşimi cihaz üzerinde doğrulanmamıştır.
+
+Deneysel klasik Joint/Linear kalibrasyonu WM231, WM232, WM162 ve WA140 için hareket onayıyla çağrılabilir. Sonuç, doğrulanmış kalibrasyon değil tamamlanmış gözlem bildirir; kalibrasyonun başarıyla bittiğini doğrulayan terminal kanıt yoktur.
+
+WM231/WM232/WM162/WA140 için normal firmware aktarım motoru Python kaynak kodunda mevcuttur; aktarım/kurulum/sürüm sonuçları ayrıdır. 22 çevrimdışı testi cihaz doğrulaması değildir. Bu güncellemede gömülü firmware arayüzüne bağlanmamıştır.
+
+[![Gri ve turkuaz referans arayüz](examples/reference-ui/preview-tr.png)](examples/reference-ui/README.tr.md)
+
+[Arayüz rehberi](examples/reference-ui/README.tr.md). Servis EXE’si henüz yayımlanmadı. 11 modülün tümünü kapsayan servis uygulaması için ek motorlar ve entegrasyon gereklidir.
 
 ## Bugün ne çalışıyor?
 
@@ -63,7 +77,7 @@ Uygulanan işlemler belirtilen kapsamda `experimental`, diğerleri `planned` vey
 
 | Modül | İçindeki işlemler |
 | --- | --- |
-| Gimbal kalibrasyonu | Deneysel WM162 sıfır noktası merkezleme; diğer kalibrasyonlar planlandı |
+| Gimbal kalibrasyonu | Deneysel WM162 merkezleme ve dört deneme profilinde klasik Joint/Linear gözlemi; kalibrasyon tamamlanması doğrulanmaz |
 | Gelişmiş gimbal kalibrasyonu | Dört CLI deneme profilinde deneysel Android kaynaklı relay akışı ve ilerleme; izleme iptal edilebilir, cihaz tarafı durdurma planlandı |
 | Cihaz modları | Mod sorgulama, fabrika moduna giriş ve normal moda dönüş; destek her modelde ayrı |
 | Gimbal hata işlemleri | Hata okuma, onarım sonrası uygun hataların temizlenmesi |
@@ -71,7 +85,7 @@ Uygulanan işlemler belirtilen kapsamda `experimental`, diğerleri `planned` vey
 | NFZ ve irtifa | Belgelenmiş ayarların incelenmesi ve desteklenen yapılandırmaların araştırılması |
 | FCC | Radyo bölgesi ayarlarının incelenmesi ve desteklenen yapılandırmaların araştırılması |
 | Vision ve ToF | Vision kalibrasyonu ve ToF kalibrasyonu için ayrı işlemler |
-| Firmware | Sürüm okuma ve desteklenen orijinal firmware güncelleme akışları |
+| Firmware | Dört deneme profili için deneysel Python aktarım motoru; gömülü firmware arayüzü veya cihaz doğrulaması yok |
 | Anakart şemaları ve PCB | Yerel XZZ PCB içeriği, bileşen/pin/net arama, PDF metni, PCB SVG ve PDF PNG çıktısı; model/kart eşleştirmesi doğrulanmadı |
 | Batarya yönetimi | Kimlik, hücre voltajı, sıcaklık, döngü, kapasite ve sağlık bilgisi okuma; raporlama hedefleniyor |
 

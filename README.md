@@ -39,7 +39,21 @@ An open, community-built **Python library and command-line toolkit** for drone d
 
 The project grows from the maintainer's existing **DJI Service Tool** work. That project is our primary technical reference. We are organizing the reusable knowledge into independent modules, explicit device profiles and reproducible tests.
 
-**Optional native PCB component:** `BoardWidget` can be embedded in a future Python application. Click components/pins, highlight shared nets, show logical connection lines and toggle source layers. Install `.[board-ui]`. The full application interface and EXE packaging are future work. [Integration guide](docs/pcb-widget.md).
+**Native PCB component:** the reference interface opens `BoardWidget` for local PCB files. Click components/pins, highlight shared nets, show logical connection lines and toggle source layers. Install `.[board-ui]`. [Integration guide](docs/pcb-widget.md).
+
+## Reference interface
+
+The Python/PySide6 interface has **12 UI languages, four aircraft profiles and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented.
+
+The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for WM231/WM232/WM162/WA140, and center the WM162 gimbal. These operations are experimental; no model/firmware combination is hardware-verified in OSDSS.
+
+Experimental classic Joint/Linear calibration is callable for WM231, WM232, WM162 and WA140 with motion confirmation. Its final result reports completed observation, not verified calibration; no terminal calibration-success evidence is available.
+
+A normal firmware-transfer engine is available in Python source for WM231/WM232/WM162/WA140, with separate transfer/install/version results. Its 22 offline tests are not hardware verification. It is not connected to an embedded firmware UI in this update.
+
+[![Gray and turquoise reference interface](examples/reference-ui/preview-tr.png)](examples/reference-ui/README.md)
+
+[Interface guide](examples/reference-ui/README.md). No service EXE has been published. The complete 11-module service application still requires additional backends and integration.
 
 ## Where we are today
 
@@ -65,7 +79,7 @@ Implemented operations are marked `experimental` within their declared scope; ot
 
 | Module | Operations being organized | Current implementation |
 | --- | --- | --- |
-| `gimbal_calibration` | Model-specific gimbal calibration | Experimental WM162 zero-point centering; other calibration remains planned |
+| `gimbal_calibration` | Model-specific gimbal calibration | Experimental WM162 centering and classic Joint/Linear observation for four trial profiles; calibration completion is not verified |
 | `advanced_gimbal_calibration` | Multi-stage calibration and progress; stop monitoring | Experimental Android-derived relay workflow for four CLI trial profiles; device abort remains planned |
 | `device_modes` | Observe mode; enter factory mode; return to normal | Per-model declarations/exclusions; hardware implementation pending |
 | `gimbal_errors` | Read errors; clear eligible errors after repair | Definition only |
@@ -73,7 +87,7 @@ Implemented operations are marked `experimental` within their declared scope; ot
 | `nfz_altitude` | Inspect and configure documented geozone/altitude settings | Research definition |
 | `fcc` | Inspect and configure documented radio-region settings | Research definition |
 | `vision_tof` | Vision calibration; ToF calibration | Definition only |
-| `firmware` | Read version; supported original firmware update workflows | Definition only |
+| `firmware` | Read version; supported original firmware update workflows | Experimental Python transfer core for four trial profiles; no embedded firmware UI or hardware verification |
 | `board_schematics` | Find schematics, board images and PCB references by model/board revision | Local XZZ PCB reading, search, PDF text, PCB SVG and PDF PNG export; verified model mappings pending |
 | `battery` | Read identity, cell voltages, temperatures, cycles, capacity and health; export reports | Definition only; battery/controller profiles pending |
 

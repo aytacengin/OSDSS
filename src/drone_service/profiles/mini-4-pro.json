@@ -16,17 +16,19 @@
   "modules": {
     "gimbal_calibration": {
       "calibrate": {
-        "status": "planned",
+        "status": "experimental",
         "firmware_versions": [],
-        "evidence": [],
-        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "evidence": [
+          "tests/test_classic_gimbal_service.py (offline only)"
+        ],
+        "notes": "Normal Joint/Linear reference routine is callable through CLI and the Qt service dialog. Observed reference timing/telemetry does not verify device-side completion. No model/firmware hardware verification is claimed.",
         "required_mode": "unknown",
         "reference": {
-          "state": "unmapped",
+          "state": "declared",
           "source_ids": [
             "gimbal-reference"
           ],
-          "notes": "Standard calibration and advanced routines coexist in the reference; the standard per-model procedure still needs review."
+          "notes": "Desktop calib_steps_for and calibrate_joint were reviewed and ported; source timing heuristic is reported separately from confirmed completion."
         }
       },
       "center": {

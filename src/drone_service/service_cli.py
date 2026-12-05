@@ -66,6 +66,11 @@ def add_parser(commands):
     writing.add_argument("--confirm-write", action="store_true", required=True)
     center = operation("gimbal-center", "Experimental WM162 zero-point centering, not advanced calibration")
     center.add_argument("--confirm-motion", action="store_true", required=True)
+    classic = operation("gimbal-classic", "Experimental reference Joint/Linear steps; completion remains unverified")
+    classic.add_argument("--selection", choices=("joint", "linear", "both"), default="both")
+    classic.add_argument("--calibration-timeout", type=float, default=80.0,
+                         help="Total calibration observation deadline in seconds")
+    classic.add_argument("--confirm-motion", action="store_true", required=True)
     advanced = actions.add_parser("advanced-gimbal", help="Experimental Android-reference workflow over an existing local controller relay")
     advanced.add_argument("--profile", required=True, help="Exact experimental aircraft profile ID")
     advanced.add_argument("--timeout", type=float, default=180.0, help="Total workflow deadline in seconds")
@@ -107,6 +112,17 @@ def dispatch(args):
     if args.service_action == "gimbal-center":
         if profile.capability("gimbal_calibration", "center").status not in {"experimental", "verified"}:
             raise ValueError("Centering is not enabled for this aircraft profile")
+    if args.service_action == "gimbal-classic":
+        if (profile.model_code not in {"WM231", "WM232", "WM162", "WA140"}
+                or profile.capability("gimbal_calibration", "calibrate").status
+                not in {"experimental", "verified"}):
+            raise ValueError("Classic calibration is not enabled for this aircraft profile")
+        if not args.confirm_motion:
+            raise ValueError("Explicit gimbal-motion confirmation is required")
+        if args.selection not in {"joint", "linear", "both"}:
+            raise ValueError("Select joint, linear or both")
+        if not math.isfinite(args.calibration_timeout) or args.calibration_timeout <= 0:
+            raise ValueError("Calibration timeout must be positive and finite")
     if args.service_action == "parameters-write":
         value, expected = _number(args.value), _number(args.expected)
     if args.service_action == "parameters-backup" and args.output.exists():
@@ -131,6 +147,14 @@ def dispatch(args):
         elif args.service_action == "gimbal-center":
             from .gimbal_service import center_gimbal
             result = center_gimbal(legacy)
+            status = 0 if result.get("ok") else 3
+        elif args.service_action == "gimbal-classic":
+            from .classic_gimbal_service import calibrate_classic_gimbal
+            # Endpoint carries no authenticated PID metadata. The engine's
+            # explicit reference model table is used; no PID is guessed.
+            result = calibrate_classic_gimbal(
+                legacy, expected_model=profile.model_code, selection=args.selection,
+                usb_pid=None, timeout=args.calibration_timeout)
             status = 0 if result.get("ok") else 3
         else:
             from .parameter_service import ParameterClient

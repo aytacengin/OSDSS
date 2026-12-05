@@ -64,6 +64,13 @@ class LanguageDocumentationTests(unittest.TestCase):
         (self.root/'.github/ISSUE_TEMPLATE/new.yml').write_text('name: New\n',encoding='utf-8')
         self.assertTrue(any('issue form has no five-language' in e for e in checker.check(self.root)))
 
+    def test_example_readme_requires_all_five_documentation_languages(self):
+        page = self.root/'examples/new-interface/README.md'
+        page.parent.mkdir(parents=True)
+        page.write_text('# Interface\n', encoding='utf-8')
+        self.assertIn('examples/new-interface/README.md: document has no five-language manifest entry',
+                      checker.check(self.root))
+
 
 if __name__=='__main__':
     unittest.main()

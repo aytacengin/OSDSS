@@ -64,6 +64,7 @@ def check(root):
     actual |= {p.relative_to(root).as_posix() for p in (root/'docs').rglob('*.md')}
     actual |= {p.relative_to(root).as_posix() for p in (root/'.github').rglob('*.md')}
     actual |= {p.relative_to(root).as_posix() for p in (root/'assets').rglob('*.md')}
+    actual |= {p.relative_to(root).as_posix() for p in (root/'examples').rglob('*.md')}
     for path in sorted(actual-known):
         errors.append(f'{path}: document has no five-language manifest entry')
     known_forms = set()
