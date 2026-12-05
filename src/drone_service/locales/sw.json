@@ -8,7 +8,9 @@
     "vision_tof": "Urekebishaji wa Vision na ToF",
     "firmware": "Programu dhibiti",
     "board_schematics": "Michoro ya saketi na marejeo ya PCB",
-    "battery": "Usimamizi wa betri"
+    "battery": "Usimamizi wa betri",
+    "device_modes": "Hali za kifaa",
+    "advanced_gimbal_calibration": "Urekebishaji wa kina wa gimbal"
   },
   "statuses": {
     "planned": "Imepangwa",

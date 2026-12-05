@@ -8,7 +8,9 @@
     "vision_tof": "Vision- und ToF-Kalibrierung",
     "firmware": "Firmware",
     "board_schematics": "Schaltpläne und PCB-Referenzen",
-    "battery": "Batterieverwaltung"
+    "battery": "Batterieverwaltung",
+    "device_modes": "Gerätemodi",
+    "advanced_gimbal_calibration": "Erweiterte Gimbal-Kalibrierung"
   },
   "statuses": {
     "planned": "Geplant",

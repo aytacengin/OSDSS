@@ -1,8 +1,30 @@
 # OpenSource Drone Service Software (OSDSS)
 
+<div dir="ltr">
+
+```text
+  ___  ____  ____  ____  ____
+ / _ \/ ___||  _ \/ ___|/ ___|
+| | | \___ \| | | \___ \___ \
+| |_| |___) | |_| |___) |___) |
+ \___/|____/|____/|____/|____/
+
+ DJI DRONE SERVICE / OPEN SOURCE
+```
+
+</div>
+
+**Mevcut odağımız DJI drone’larıdır. Kumandalar ve diğer markalar şu an kapsamda değildir.**
+
 **Bilgi paylaşılsın. Drone'lar onarılabilsin. Araçlar herkes için ücretsiz olsun.**
 
 [English](README.md) · **Türkçe** · [简体中文](README.zh.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
+
+| Drone kod profilleri | Bağımsız modüller | Katalog etiketi dilleri |
+| --- | --- | --- |
+| **59** referans kaydı | **11** servis alanı | **12** dil |
+
+[Tüm drone kayıtları](docs/model-matrix.md) · [Bağlantı ve fabrika modu](docs/transport-and-modes.tr.md) · [Gelişmiş gimbal](docs/advanced-gimbal.md) · [Şema okuyucusu](docs/board-documents.tr.md)
 
 [Katkı rehberi](CONTRIBUTING.md) · [Yol haritası](ROADMAP.md) · [GitHub'ı öğren](docs/github-rehberi.tr.md)
 
@@ -12,25 +34,27 @@ Ana teknik referansımız daha önce geliştirdiğimiz **DJI Service Tool** proj
 
 ## Bugün ne çalışıyor?
 
-Proje başlangıç aşamasındadır. Kütüphane kurulabilir; **8 cihaz profilini ve 9 modülü listeleme, profil doğrulama ve çevrimdışı testler** çalışır.
+Proje başlangıç aşamasındadır. Kütüphane kurulabilir; **59 drone kod profilini ve 11 modülü listeleme, profil doğrulama ve çevrimdışı testler** çalışır.
 
-**Bu depoda henüz gerçek drone üzerinde servis işlemi yapan bir uygulama bulunmuyor.** Modül dosyaları şu anda işlev tanımlarını içerir. Her cihaz işlemi `planned` olarak kayıtlıdır; bu, cihazın desteklendiği veya işlemin çalıştığı anlamına gelmez.
+**Bu depoda henüz gerçek drone üzerinde servis işlemi yapan bir uygulama bulunmuyor.** Modül dosyaları şu anda işlev tanımlarını içerir. Cihaz işlemleri `planned` veya açıkça `unsupported` olarak kayıtlıdır; bu, cihazın desteklendiği veya işlemin çalıştığı anlamına gelmez.
 
 ## Modüller
 
 | Modül | İçindeki işlemler |
 | --- | --- |
 | Gimbal kalibrasyonu | Cihaza özel kalibrasyon |
+| Gelişmiş gimbal kalibrasyonu | Çok aşamalı kalibrasyon, ilerleme ve iptal isteği; Android referansı ayrı izlendi |
+| Cihaz modları | Mod sorgulama, fabrika moduna giriş ve normal moda dönüş; destek her modelde ayrı |
 | Gimbal hata işlemleri | Hata okuma, onarım sonrası uygun hataların temizlenmesi |
 | Parametreler | Okuma ve yazma için ayrı yetenek tanımları |
 | NFZ ve irtifa | Belgelenmiş ayarların incelenmesi ve desteklenen yapılandırmaların araştırılması |
 | FCC | Radyo bölgesi ayarlarının incelenmesi ve desteklenen yapılandırmaların araştırılması |
 | Vision ve ToF | Vision kalibrasyonu ve ToF kalibrasyonu için ayrı işlemler |
 | Firmware | Sürüm okuma ve desteklenen orijinal firmware güncelleme akışları |
-| Anakart şemaları ve PCB | Yerel PDF/PCB dosyalarını kataloglama ve arama; model/kart revizyonu eşleştirmesi geliştirme aşamasında |
+| Anakart şemaları ve PCB | Yerel XZZ PCB içeriği, bileşen/pin/net arama, PDF metni, PCB SVG ve PDF PNG çıktısı; model/kart eşleştirmesi doğrulanmadı |
 | Batarya yönetimi | Kimlik, hücre voltajı, sıcaklık, döngü, kapasite ve sağlık bilgisi okuma; raporlama hedefleniyor |
 
-**Şema arşivi için çalışan ilk işlev:** yerel PDF/PCB dosyalarını listeleme ve dosya adlarında arama. Bu sürüm PCB içeriğini çözümlemez veya PDF görüntülemez. Belgeler bilgisayarında kalır. Ayrıntılar: [şema modülü](docs/board-documents.md).
+**Şema okuyucusu:** dosya arama, desteklenen XZZ PCB dosyalarından bileşen/pin/net okuma, PDF sayfa metni, PCB için SVG ve PDF için PNG görüntü çıktısı. Belgeler bilgisayarında kalır. Elektriksel şema, kart yerleşimi ve kart fotoğrafı ayrı türlerdir; model ve kart revizyonu ayrıca doğrulanmalıdır. Ayrıntılar: [şema modülü](docs/board-documents.md).
 
 **12 dil:** Türkçe, İngilizce, Rusça, Hintçe, Arapça, Almanca, Basitleştirilmiş Çince, Fransızca, İtalyanca, Svahili, Geleneksel Çince ve Tayca. Şu an modül adları ve durum etiketleri çevrilidir; tüm teknik belgeler ve hata mesajları 12 dile çevrilmiş değildir. [Çeviri kapsamı](docs/languages.md).
 
@@ -40,7 +64,7 @@ NFZ/irtifa ve FCC çalışmaları desteklenen, yetkili arayüzler ve geçerli ku
 
 ## Cihazlar ayrı profillerde
 
-Başlangıç profilleri: **Mavic Air 2, Air 2S, Air 3, Air 3S, Mini 3, Mini 3 Pro, Mini 4 Pro ve Mavic 3.** Her model ayrı bir JSON dosyasındadır. Model kodları ana referanstaki kayıtlardan alınmıştır; cihaz üzerinde yeniden doğrulama gerektirir.
+Katalogda ana kaynak ve Android referansından **59 drone kod profili** bulunur. Alternatif/eski kodlar da ayrı kayıttır; bu sayı doğrulanmış 59 ürün desteği anlamına gelmez. [Tüm kayıtlar ve çözülmemiş kod farkları](docs/model-matrix.md). Her profil ayrı JSON dosyasıdır.
 
 Bir cihazın bir işlemi için dört durum kullanılabilir:
 
@@ -64,7 +88,7 @@ python -m venv .venv
 Windows PowerShell'de aşağıdaki komutlar ortamı etkinleştirmeden çalışır:
 
 ```powershell
-.venv\Scripts\python.exe -m pip install -e .
+.venv\Scripts\python.exe -m pip install -e ".[boards]"
 .venv\Scripts\python.exe -m drone_service profiles
 .venv\Scripts\python.exe -m drone_service profile mini-3-pro
 .venv\Scripts\python.exe -m unittest discover -s tests -v

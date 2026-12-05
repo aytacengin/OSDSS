@@ -1,8 +1,30 @@
 # OpenSource Drone Service Software (OSDSS)
 
+<div dir="ltr">
+
+```text
+  ___  ____  ____  ____  ____
+ / _ \/ ___||  _ \/ ___|/ ___|
+| | | \___ \| | | \___ \___ \
+| |_| |___) | |_| |___) |___) |
+ \___/|____/|____/|____/|____/
+
+ DJI DRONE SERVICE / OPEN SOURCE
+```
+
+</div>
+
+**Current focus: DJI drones. Controllers and other brands are outside the current scope.**
+
 **Shared knowledge. Repairable drones. Free tools built together.**
 
 **English** · [Türkçe](README.tr.md) · [简体中文](README.zh.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
+
+| Aircraft code profiles | Independent modules | Catalog-label languages |
+| --- | --- | --- |
+| **59** reference records | **11** service domains | **12** languages |
+
+[All model records](docs/model-matrix.md) · [Connection architecture](docs/architecture.md) · [Advanced gimbal reference](docs/advanced-gimbal.md) · [Board reader](docs/board-documents.md)
 
 [Start contributing](CONTRIBUTING.md) · [Device profiles](docs/device-profiles.md) · [Roadmap](ROADMAP.md) · [Ask a question](https://github.com/aytacengin/OSDSS/issues/new/choose)
 
@@ -16,22 +38,24 @@ The project grows from the maintainer's existing **DJI Service Tool** work. That
 
 **Foundation stage — no hardware service operation is implemented in this repository yet.**
 
-You can install the Python package, inspect eight model profiles, browse nine module definitions, index local board documents and run offline tests. Module titles and status labels are available in 12 languages. The current commands do not connect to a drone or battery.
+You can install the Python package, inspect 59 aircraft code profiles, browse 11 module definitions, index local board documents and run offline tests. Module titles and status labels are available in 12 languages. The current commands do not connect to a drone or battery.
 
-Every device operation currently says `planned`. A model appearing in the catalog is **not a compatibility claim**. Existing reference code and historical test results must be reviewed separately before a capability becomes available here.
+Device operations are `planned` or explicitly `unsupported`; none is hardware-verified in OSDSS. A model appearing in the catalog is **not a compatibility claim**. Existing reference code and historical test results must be reviewed separately before a capability becomes available here.
 
 ## One module per service area
 
 | Module | Operations being organized | Current implementation |
 | --- | --- | --- |
 | `gimbal_calibration` | Model-specific gimbal calibration | Definition only |
+| `advanced_gimbal_calibration` | Multi-stage calibration; progress; cancellation request | Reference mapped; hardware implementation pending |
+| `device_modes` | Observe mode; enter factory mode; return to normal | Per-model declarations/exclusions; hardware implementation pending |
 | `gimbal_errors` | Read errors; clear eligible errors after repair | Definition only |
 | `parameters` | Read parameters; write supported parameters | Definition only |
 | `nfz_altitude` | Inspect and configure documented geozone/altitude settings | Research definition |
 | `fcc` | Inspect and configure documented radio-region settings | Research definition |
 | `vision_tof` | Vision calibration; ToF calibration | Definition only |
 | `firmware` | Read version; supported original firmware update workflows | Definition only |
-| `board_schematics` | Find schematics, board images and PCB references by model/board revision | Local indexing and filename search available; verified model mappings pending |
+| `board_schematics` | Find schematics, board images and PCB references by model/board revision | Local XZZ PCB reading, search, PDF text, PCB SVG and PDF PNG export; verified model mappings pending |
 | `battery` | Read identity, cell voltages, temperatures, cycles, capacity and health; export reports | Definition only; battery/controller profiles pending |
 
 Configuration work concerns supported, authorized interfaces and applicable operating limits. The current project contains no restriction-bypass, firmware-patching or arbitrary device-command implementation.
@@ -40,7 +64,7 @@ Configuration work concerns supported, authorized interfaces and applicable oper
 
 Each model has its own JSON file. Every module and operation is declared explicitly for that model, with its status, exact verified firmware versions and test evidence.
 
-Initial profiles: **Mavic Air 2, Air 2S, Air 3, Air 3S, Mini 3, Mini 3 Pro, Mini 4 Pro and Mavic 3.** Model names and internal codes are reference metadata, not a substitute for identifying a physical device.
+The catalog contains **59 aircraft code profiles** from the primary and Android references, including legacy alternative codes. These are reference records, not 59 verified supported products. See the [complete model matrix and unresolved code differences](docs/model-matrix.md). Each profile remains separate.
 
 ```text
 src/drone_service/
@@ -69,7 +93,7 @@ python -m venv .venv
 Activate the environment using `.venv\Scripts\activate` on Windows Command Prompt, or `source .venv/bin/activate` on Linux/macOS. In PowerShell you can call `.venv\Scripts\python.exe` directly in place of `python` below.
 
 ```bash
-python -m pip install -e .
+python -m pip install -e ".[boards]"
 python -m drone_service profiles
 python -m drone_service modules
 python -m drone_service profile mini-3-pro
@@ -92,7 +116,7 @@ print(reading.status, writing.status)  # planned planned
 
 ## Help build the first useful modules
 
-For board files, use `python -m drone_service board-index "path/to/collection" --query PP003675`. This searches local filenames and records metadata; it does not decode PCB formats, render PDFs or upload documents. See [Board documents](docs/board-documents.md).
+For board files, use `python -m drone_service board-index "path/to/collection" --query PP003675`. This searches local filenames. Use `board-read` to inspect supported XZZ PCB components/pins/nets or a PDF page, and `board-render` to export a PCB view as SVG or a PDF page as PNG. Reading stays local; model/board mappings still need verification. See [Board documents](docs/board-documents.md).
 
 The reference's 12 languages are preserved for catalog labels. This introduction is available in English, Turkish, Simplified Chinese, Hindi and Arabic. Other documentation is currently English/Turkish; help, operation descriptions and errors remain English. See [Languages and translation scope](docs/languages.md).
 

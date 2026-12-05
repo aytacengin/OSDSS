@@ -8,7 +8,9 @@
     "vision_tof": "视觉与 ToF 校准",
     "firmware": "固件",
     "board_schematics": "电路板原理图与 PCB 参考资料",
-    "battery": "电池管理"
+    "battery": "电池管理",
+    "device_modes": "设备模式",
+    "advanced_gimbal_calibration": "高级云台校准"
   },
   "statuses": {
     "planned": "已规划",

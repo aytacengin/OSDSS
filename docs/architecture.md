@@ -1,38 +1,52 @@
 # Architecture
 
-The project is a Python library with command-line tools. Its primary reference is the maintainer's DJI Service Tool project.
+OSDSS currently focuses on DJI drones. Controllers and other brands are outside the current scope; future brand expansion remains a separate decision.
 
-```text
-Python API / command-line tools
-        |
-        +-- Device profiles: exact model and per-operation capabilities
-        +-- Service modules: independent functional domains
-        +-- Local board-document catalog
-        +-- Translation catalogs
-        |
-Future model-specific adapters
-        |
-Future USB / serial / battery transport layer
+```mermaid
+flowchart TD
+    API[Python API / CLI] --> Profiles[Exact aircraft profiles]
+    API --> Service[Independent service modules]
+    Profiles --> Service
+    Service --> Modes[device_modes: observe / enter / exit]
+    Service --> Session[device_session: identity and reconnect state]
+    Modes --> Session
+    Session --> Protocol[Future model-specific protocol adapters]
+    Protocol --> Contract[transport: common I/O contract]
+    Contract --> USB[Future LibUSB driver]
+    Contract --> COM[Future serial / COM driver]
+    API --> Offline[Local board documents and reference metadata]
 ```
 
-## Implemented foundation
+## What exists
 
-The profile loader validates explicit module/operation declarations. The module registry contains immutable operation definitions. The command line inspects this catalog. Board-document commands index local filenames and metadata. Translation catalogs cover module titles and status labels.
+- Schema 2 profiles separate OSDSS implementation status from reference declarations.
+- The inventory contains 57 aircraft codes from the primary registry plus two additional Android recognition codes: 59 reference records, including alternative legacy codes. It is not 59 verified aircraft products.
+- Eleven service modules separate standard and advanced gimbal calibration and device-mode management.
+- `transport.py` defines `Endpoint`, `Transport` and `TransportBackend` contracts. Real LibUSB and serial drivers have not been ported yet.
+- `device_session.py` implements an offline identity/reconnect state model. Tests use synthetic observations and perform no device communication.
+- Local document tools, translated catalog labels and CLI inspection work without hardware.
 
-No live drone or battery transport is implemented. Service module definitions are API planning boundaries, not working device operations.
+## Connection responsibilities
 
-## Separation rules
+Transport moves bytes and reports partial writes, timeouts and disconnects. It does not interpret gimbal operations, choose a device mode or assume a USB address identifies a physical device. Protocol adapters will handle framing and documented model-specific messages. A future session runtime will own one connection and serialize transactions from modules, instead of letting modules compete for an endpoint.
 
-1. A module describes an area of work; a profile describes what is known for a particular model.
-2. Model-specific implementations belong in future adapters, not UI code or global condition chains.
-3. Reading and writing remain distinct capabilities.
-4. Physical identity must be established independently of a changing USB address or COM name.
-5. Connection restoration, command acknowledgement and operation completion are distinct observations.
-6. Battery compatibility needs a battery model/controller profile. An aircraft model alone is insufficient.
-7. Board documents need an explicit model, board identifier and revision mapping. Filename matches are suggestions for review.
+`DeviceSession` tracks the selected profile, a corroborated device identity and physical topology. Each reconnection requires a new discovery generation. Changing USB addresses, PIDs or COM names must not change the target identity. Multiple matches, another device on the same port, missing evidence or an unexpected mode leave the session unready.
 
-## Future implementation contract
+This offline model checks caller-supplied observations; it cannot authenticate hardware. A real adapter must acquire fresh identity and mode evidence. A generic USB serial or COM name alone is insufficient. If a bootloader cannot provide enough evidence, automatic continuation must stop rather than guess.
 
-An implementation should return a structured result containing the operation, model, firmware, observed outcome and a report reference. Timeouts and unknown outcomes must not become success. Cancellation and reconnect behavior need their own tests.
+## Device modes
 
-Device-changing procedures need an explicit model-specific implementation and a documented validation procedure. A `verified` metadata value alone never dispatches a device command.
+`device_modes` declares `read_mode`, `enter_factory` and `exit_factory` per profile. `expect_reconnect()` invalidates stale observations; it sends no command. `reconnect()` accepts fresh observations of the expected device and mode. A connection is not proof of a successful mode transition or completed service operation.
+
+Each capability has `required_mode`: `unknown`, `normal`, `factory`, `bootloader` or `any`. Unknown means unresolved. Do not borrow the separate 40021 repair preconditions for advanced Android calibration.
+
+Future execution must check implementation availability, exact model/firmware support, prerequisites and completion separately. Neither `session.ready` nor a `verified` metadata value dispatches a command. On failure, report the actual known mode and outcome; do not claim successful cleanup or blindly send commands to an unverified device.
+
+## Module boundaries
+
+- Standard and advanced gimbal calibration are separate. Position changes are procedure stages, not additional verified capabilities.
+- Advanced progress observation and cancellation are proposed API boundaries; device-side abort is not established by a STOP button.
+- Gimbal errors, parameters, Vision/ToF, firmware, radio settings, board documents and battery diagnostics remain separate domains.
+- Batteries require battery/controller identity and boards require explicit board/revision matching. Aircraft identity alone is insufficient.
+
+See [profiles](device-profiles.md), [model inventory](model-matrix.md), [advanced gimbal reference](advanced-gimbal.md) and [Türkçe bağlantı rehberi](transport-and-modes.tr.md).

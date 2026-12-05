@@ -5,11 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "opensource-drone-service-software"
 version = "0.1.0.dev0"
-description = "Community drone service toolkit with explicit device profiles and independent modules"
+description = "Open-source toolkit focused on DJI drone diagnostics and servicing, with explicit device profiles"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "GPL-3.0-only"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 authors = [{name = "OpenSource Drone Service Software contributors"}]
 dependencies = []
 classifiers = [
@@ -17,6 +17,9 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Topic :: Software Development :: Libraries :: Python Modules",
 ]
+
+[project.optional-dependencies]
+boards = ["pycryptodome>=3.20,<4", "pypdfium2>=5,<6", "Pillow>=10"]
 
 [project.urls]
 Repository = "https://github.com/aytacengin/OSDSS"
@@ -26,4 +29,4 @@ Issues = "https://github.com/aytacengin/OSDSS/issues"
 where = ["src"]
 
 [tool.setuptools.package-data]
-drone_service = ["profiles/*.json", "locales/*.json"]
+drone_service = ["profiles/*.json", "locales/*.json", "reference_catalog.json"]

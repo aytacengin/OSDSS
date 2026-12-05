@@ -1,8 +1,30 @@
 # OpenSource Drone Service Software (OSDSS)
 
+<div dir="ltr">
+
+```text
+  ___  ____  ____  ____  ____
+ / _ \/ ___||  _ \/ ___|/ ___|
+| | | \___ \| | | \___ \___ \
+| |_| |___) | |_| |___) |___) |
+ \___/|____/|____/|____/|____/
+
+ DJI DRONE SERVICE / OPEN SOURCE
+```
+
+</div>
+
+**当前专注于 DJI 无人机。遥控器及其他品牌目前不在项目范围内。**
+
 **共享知识，让无人机可以维修，一起打造人人可用的免费工具。**
 
 [English](README.md) · [Türkçe](README.tr.md) · **简体中文** · [हिन्दी](README.hi.md) · [العربية](README.ar.md)
+
+| 无人机代码配置 | 独立模块 | 目录标签语言 |
+| --- | --- | --- |
+| **59** 条参考记录 | **11** 个维修领域 | **12** 种语言 |
+
+[全部机型记录](docs/model-matrix.md) · [连接架构](docs/architecture.md) · [高级云台参考](docs/advanced-gimbal.md) · [电路板读取工具](docs/board-documents.md)
 
 [参与贡献](CONTRIBUTING.md) · [设备配置](docs/device-profiles.md) · [路线图](ROADMAP.md) · [提出问题](https://github.com/aytacengin/OSDSS/issues/new/choose)
 
@@ -16,22 +38,24 @@
 
 **项目处于基础建设阶段：本仓库尚未实现任何实际硬件维修操作。**
 
-目前可以安装 Python 包、查看 8 个机型配置和 9 个模块定义、索引本地电路板文档，以及运行离线测试。模块名称和状态标签支持 12 种语言。现有命令不会连接无人机或电池。
+目前可以安装 Python 包、查看 59 条无人机代码配置和 11 个模块定义、索引本地电路板文档，以及运行离线测试。模块名称和状态标签支持 12 种语言。现有命令不会连接无人机或电池。
 
-所有设备操作目前都标记为 `planned`。某个机型出现在目录中，**并不代表已经兼容或经过实机验证**。参考代码和历史测试结果需要分别审查，才能将相应功能引入本项目。
+设备操作目前标记为 `planned` 或明确的 `unsupported`；尚无 OSDSS 实机验证。某个机型出现在目录中，**并不代表已经兼容或经过实机验证**。参考代码和历史测试结果需要分别审查，才能将相应功能引入本项目。
 
 ## 按维修领域划分模块
 
 | 模块 | 规划中的操作 | 当前实现情况 |
 | --- | --- | --- |
 | `gimbal_calibration` | 针对具体机型进行云台校准 | 仅有功能定义 |
+| `advanced_gimbal_calibration` | 多阶段校准、进度观察、取消请求 | 已记录参考；硬件实现待完成 |
+| `device_modes` | 查询模式、进入工厂模式、返回正常模式 | 按机型记录声明及排除项；硬件实现待完成 |
 | `gimbal_errors` | 读取错误；维修后清除符合条件的错误 | 仅有功能定义 |
 | `parameters` | 读取参数；写入受支持的参数 | 仅有功能定义 |
 | `nfz_altitude` | 查看有文档说明的地理区域和高度设置，并研究受支持的配置方式 | 研究阶段的定义 |
 | `fcc` | 查看有文档说明的无线电区域设置，并研究受支持的配置方式 | 研究阶段的定义 |
 | `vision_tof` | 视觉传感器校准；ToF 传感器校准 | 仅有功能定义 |
 | `firmware` | 读取版本；受支持的原厂固件更新流程 | 仅有功能定义 |
-| `board_schematics` | 按机型和电路板版本查找原理图、电路板图像及 PCB 参考资料 | 已支持本地索引和文件名搜索；机型对应关系尚待验证 |
+| `board_schematics` | 按机型和电路板版本查找原理图、电路板图像及 PCB 参考资料 | 本地 XZZ PCB 读取与搜索、PDF 文本、PCB SVG 和 PDF PNG 导出；机型对应关系尚待验证 |
 | `battery` | 读取身份信息、电芯电压、温度、循环次数、容量和健康状态；导出报告 | 仅有功能定义；电池和控制器配置尚待建立 |
 
 配置相关工作仅涉及受支持且经授权的接口，并遵守适用的运行限制。目前没有实现限制绕过、固件补丁或任意设备命令发送功能。
@@ -40,7 +64,7 @@
 
 每个机型都有独立的 JSON 文件，逐项声明模块和操作，包括状态、经过验证的准确固件版本及测试证据。
 
-初始机型：**Mavic Air 2、Air 2S、Air 3、Air 3S、Mini 3、Mini 3 Pro、Mini 4 Pro 和 Mavic 3。** 机型名称及内部代码只是参考元数据，不能代替对实际设备身份的确认。
+目录包含来自主要参考项目和 Android 参考的 **59 条无人机代码配置**，其中包括旧代码和替代代码。这不代表已验证支持 59 款产品。请查看[完整记录及未解决的代码差异](docs/model-matrix.md)。各配置保持独立。
 
 | 状态 | 含义 |
 | --- | --- |
@@ -76,7 +100,7 @@ python -m venv .venv
 Windows 命令提示符中使用 `.venv\Scripts\activate` 激活环境；Linux/macOS 中使用 `source .venv/bin/activate`。在 PowerShell 中，也可以直接将下面的 `python` 替换为 `.venv\Scripts\python.exe`。
 
 ```bash
-python -m pip install -e .
+python -m pip install -e ".[boards]"
 python -m drone_service profiles
 python -m drone_service modules
 python -m drone_service profile mini-3-pro
@@ -105,7 +129,7 @@ print(reading.status, writing.status)  # planned planned
 python -m drone_service board-index "path/to/collection" --query PP003675
 ```
 
-这个命令只搜索本地文件名并记录元数据，不解析 PCB 格式、不显示 PDF，也不上传文档。详见[电路板文档说明](docs/board-documents.md)。
+此命令搜索本地文件名。使用 `board-read` 可读取受支持的 XZZ PCB 元件、引脚和网络或 PDF 页面；使用 `board-render` 可将 PCB 视图导出为 SVG 或将 PDF 页面导出为 PNG。文件留在本地，机型与电路板版本仍需单独验证。详见[电路板文档说明](docs/board-documents.md)。
 
 模块和状态标签保留了原参考项目的 12 种语言。项目介绍提供英语、土耳其语、简体中文、印地语和阿拉伯语版本。其他文档目前使用英语或土耳其语；命令行帮助、操作描述和错误信息仍为英语。详见[语言与翻译范围](docs/languages.md)。
 

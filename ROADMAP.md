@@ -5,10 +5,10 @@ This is a sequence of goals, not a delivery-date promise. Device support will gr
 ## Foundation
 
 - [x] Public repository and GPLv3 license.
-- [x] Independent definitions for nine service modules.
-- [x] Separate initial profiles for eight devices.
+- [x] Independent definitions for eleven service modules, including device modes and advanced gimbal calibration.
+- [x] Separate profiles for 59 aircraft reference codes; controllers excluded.
 - [x] Offline profile validation, CLI and unit tests.
-- [x] Contribution guide, issue forms and bilingual introduction.
+- [x] Contribution guide, issue forms and five-language introduction with ASCII identity.
 - [x] Local PDF/PCB indexing and filename search, without bundling third-party documents.
 - [x] Initial module/status labels in the reference project's 12 languages.
 - [x] First GitHub Actions run passed: [run #1](https://github.com/aytacengin/OSDSS/actions/runs/47543513334).
@@ -17,7 +17,8 @@ This is a sequence of goals, not a delivery-date promise. Device support will gr
 
 - [ ] Review one read-only component from the primary DJI Service Tool reference.
 - [ ] Record its source, dependencies and redistribution rights.
-- [ ] Introduce a transport interface and synthetic fixtures without GUI or licensing dependencies.
+- [x] Introduce transport contracts and a synthetic identity/reconnect state model without GUI dependencies.
+- [ ] Implement and verify real LibUSB and serial/COM drivers against those contracts.
 - [ ] Select one model and one exact firmware combination for the first supported operation.
 - [ ] Document identification, timeouts, disconnection and reconnection behavior.
 - [ ] Publish reproducible offline tests and a separate hardware validation report.
@@ -25,6 +26,8 @@ This is a sequence of goals, not a delivery-date promise. Device support will gr
 ## Service modules
 
 - [ ] Gimbal calibration: model-specific implementation and completion evidence.
+- [ ] Advanced gimbal calibration: review the Android workflow, mode prerequisites, progress and cancellation.
+- [ ] Device modes: per-model entry/exit adapters and independent post-transition verification.
 - [ ] Gimbal errors: diagnosis and post-repair clearing as separate capabilities.
 - [ ] Parameters: first documented reads, then individually validated writes.
 - [ ] Vision/ToF: independent procedures and test reports for each sensor operation.

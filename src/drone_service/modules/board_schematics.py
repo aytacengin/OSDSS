@@ -1,4 +1,4 @@
-"""Local board-document discovery. Does not decode PCB formats or render PDFs."""
+"""Board-document service definitions and local document discovery."""
 
 import re
 from pathlib import Path
@@ -8,6 +8,9 @@ from ..module import Module, Operation
 MODULE = Module("board_schematics", "Board schematics and PCB references", (
     Operation("find_documents", "Find documents mapped to a model and board revision"),
     Operation("inspect_metadata", "Inspect document type and board metadata"),
+    Operation("read_document", "Read supported local PCB records or PDF page text"),
+    Operation("search_components", "Search decoded component, pin and net names"),
+    Operation("export_preview", "Export a local PCB preview to SVG or a PDF page to PNG"),
 ))
 
 

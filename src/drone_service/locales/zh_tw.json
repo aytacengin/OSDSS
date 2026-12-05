@@ -8,7 +8,9 @@
     "vision_tof": "視覺與 ToF 校準",
     "firmware": "韌體",
     "board_schematics": "電路板原理圖與 PCB 參考資料",
-    "battery": "電池管理"
+    "battery": "電池管理",
+    "device_modes": "裝置模式",
+    "advanced_gimbal_calibration": "進階雲台校準"
   },
   "statuses": {
     "planned": "已規劃",

@@ -2,6 +2,8 @@
 
 Thank you for helping make drone service knowledge accessible. English and Turkish issues and pull requests are welcome.
 
+**The current project focuses on DJI drones. Controllers and other brands are outside the current scope.** Future brand expansion can be discussed separately; no support for other brands is advertised today.
+
 ## Start with one useful change
 
 1. Read the current status in [README.md](README.md).
@@ -25,6 +27,10 @@ Keep model-specific information in profiles or future model-specific adapters. S
 - Treat reading, writing, Vision calibration and ToF calibration as distinct capabilities.
 - Include exact firmware versions and an evidence reference before marking an operation `verified`.
 - A profile status records evidence; it is not an implementation or permission to run a command.
+- Keep reference recognition/declarations separate from implementation status; preserve conflicting model codes.
+- Standard and advanced gimbal calibration are separate modules. Leave unresolved mode prerequisites `unknown`.
+- Use the common transport/session architecture; do not open competing USB/COM connections in each module.
+- Update all five README introductions when scope, module counts or user-facing features change.
 - Add a regression test for the failure or behavior your change addresses.
 
 See [Device profiles](docs/device-profiles.md) and [Testing](docs/testing.md).

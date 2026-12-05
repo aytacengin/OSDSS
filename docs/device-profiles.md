@@ -2,14 +2,20 @@
 
 Profiles are stored under `src/drone_service/profiles/`, one JSON file per model. Use an exact profile id, such as `mini-3-pro`; the library does not guess from a similar name.
 
-Each profile has `schema_version`, `id`, `name`, `model_code` and `modules`. Every catalog module and operation must be declared. A typical operation entry is:
+Schema 2 profiles have `schema_version`, `id`, `name`, `model_code`, `manufacturer`, `device_kind`, `reference_source_ids`, `transport_hints` and `modules`. Every catalog module and operation must be declared. The current scope accepts aircraft only. This pre-release schema replaces schema 1; external profile files need explicit migration. A typical operation entry is:
 
 ```json
 {
   "status": "planned",
   "firmware_versions": [],
   "evidence": [],
-  "notes": "Hardware implementation and validation are pending."
+  "notes": "Hardware implementation and validation are pending.",
+  "required_mode": "unknown",
+  "reference": {
+    "state": "unmapped",
+    "source_ids": [],
+    "notes": "No exact model-specific reference mapping established."
+  }
 }
 ```
 
@@ -26,6 +32,8 @@ Empty version lists do not mean all firmware versions. Wildcard verification is 
 
 ## Add a model
 
+The [inventory](model-matrix.md) preserves 59 aircraft code records, including alternative legacy codes. This is not 59 verified supported products. Controllers are intentionally excluded. Codes remain separate where sources disagree.
+
 Copy the structure of an existing JSON profile, choose a unique id and replace all model-specific data. Start with `planned` or a justified `unsupported` status. Document the origin of the model metadata. Do not copy another model's verified status.
 
 Run `python -m drone_service check-profiles` and the unit suite. Include the changed profile and its tests in a pull request.
@@ -35,3 +43,11 @@ Run `python -m drone_service check-profiles` and the unit suite. Include the cha
 The current schema deliberately does not contain guessed USB endpoints or hardware commands. Future transport mappings must include mode, firmware, identity evidence and reconnect behavior.
 
 Board files are cataloged separately. A folder label such as Mini 3 does not establish a correct PCB revision. Battery support also requires a separate battery/controller profile before implementation.
+
+## Reference declarations are a separate axis
+
+`reference.state` is `declared`, `excluded` or `unmapped`: what the inspected source declares, not what OSDSS can execute. Known `source_ids` link to the bundled reference catalog. Bulk flags, recognition tables and source comments must not become OSDSS hardware verification.
+
+`required_mode` is `unknown`, `normal`, `factory`, `bootloader` or `any`. Unknown does not authorize a default. `transport_hints` preserves explicit reference preferences; it is not proof that a driver or firmware combination works.
+
+Use `python -m drone_service matrix device_modes`, `python -m drone_service matrix advanced_gimbal_calibration` and `python -m drone_service references` to inspect both axes. Profiles contain no command packets or executable imports.

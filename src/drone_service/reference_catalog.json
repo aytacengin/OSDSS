@@ -1,0 +1,775 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-05",
+  "scope": "DJI reference metadata; no hardware support certification",
+  "sources": {
+    "primary-registry": {
+      "project": "DJI Service Tool",
+      "path": "Moduller/cihaz_profilleri.py",
+      "sha256": "2e04a9dfda5cccbd2b45e38b77878c76afdc054985a2aca3ffb200255b476ba8",
+      "scope": "Names/codes and selected capability declarations; static AST extraction, not hardware evidence",
+      "publication": "metadata only; reference source is not bundled"
+    },
+    "connection-reference": {
+      "project": "DJI Service Tool",
+      "path": "baglanti.py",
+      "sha256": "94501a9a644e6e8290250a50fcb68a8e3596e46640265d3dd060e28ebb087783",
+      "scope": "Transport / SerialTransport / LibUsbTransport interface names",
+      "publication": "metadata only; reference source is not bundled"
+    },
+    "gimbal-reference": {
+      "project": "DJI Service Tool",
+      "path": "Moduller/kalibrasyon/gimbal_kalibrasyon.py",
+      "sha256": "6ea5733dd189961540a19e7a934b6a4f6e4f29f6fcc6a8fbf81779439ea9e23f",
+      "scope": "Function inventory; per-model behavior not imported",
+      "publication": "metadata only; reference source is not bundled"
+    },
+    "parameter-reference": {
+      "project": "DJI Service Tool",
+      "path": "Moduller/editor/parametre_editor.py",
+      "sha256": "5ae9932529be5c2072ba6d7ddd27eabee60a48e8f7dda7af2ef8480af806a5d3",
+      "scope": "Generic reader/writer inventory; exact model mapping unresolved",
+      "publication": "metadata only; reference source is not bundled"
+    },
+    "air3s-tof-reference": {
+      "project": "DJI Service Tool",
+      "path": "Moduller/SeriNoKontrol/air3s_tof_bundle.py",
+      "sha256": "a737844741883d4dd0f0429465fd081ac8ddf9ae6b611b78a94b4556b4de7b84",
+      "scope": "Air 3S bundle inspection helpers; not evidence of a calibration algorithm",
+      "publication": "metadata only; reference source is not bundled"
+    },
+    "advanced-gimbal-source": {
+      "project": "DJI Service Tool",
+      "path": "android/digitech-gimbal/src/smali/com/openfcc/advcali121v3/MainActivity.smali",
+      "sha256": "9ce3b73d92efb9fd9912d900cde19ec5e8e9e865e838c2f1efbbd445a5e03bf4",
+      "scope": "23 model recognition entries; current source manifest version differs from supplied APK",
+      "publication": "metadata only; reference source is not bundled"
+    },
+    "advanced-gimbal-apk": {
+      "project": "Advanced Gimbal Calibration APK",
+      "path": "gelismis-gimbal-kalibrasyonuv3.apk",
+      "sha256": "620c88c1d2c011198406a30ad9bfeb9a4b171efdd019663b631379904243d942",
+      "package": "com.openfcc.advcali121v3",
+      "version": "1.21.4",
+      "scope": "Offline manifest/DEX recognition metadata; not executed",
+      "publication": "metadata only; APK is not bundled"
+    },
+    "board-collection": {
+      "project": "DJI FREE board collection",
+      "scope": "Local filenames and format decoding validation; model/board revision mapping remains unverified.",
+      "publication": "no drawings, PCB files or viewer bundled"
+    },
+    "battery-distribution": {
+      "project": "DJI Battery Killer supplied example",
+      "scope": "Binary distribution inventory only; no source or battery compatibility established",
+      "publication": "no executable or DLL bundled"
+    },
+    "flexbv-reference": {
+      "filename": "flexbv.exe",
+      "sha256": "085f7f63ddf7e2c10837f9cee78227a28e4e564a15013cc75cf90dcbc5628824",
+      "bytes": 29190768,
+      "format": "native PE32+",
+      "version_metadata": {
+        "CompanyName": "Paul L Daniels",
+        "FileDescription": "FlexBV Board Viewer",
+        "FileVersion": "5.3162",
+        "InternalName": "flexbv.exe",
+        "LegalCopyright": "Copyright (C) Paul L Daniels",
+        "OriginalFilename": "flexbv.exe",
+        "ProductName": "FlexBV",
+        "ProductVersion": "5.3162"
+      },
+      "scope": "Static metadata only; executable not run, copied or required by OSDSS."
+    }
+  },
+  "primary_registry": {
+    "models": {
+      "WM100": "DJI Spark",
+      "WM160": "Mavic Mini",
+      "WM161": "DJI Mini 2",
+      "WM1605": "DJI Mini SE",
+      "WM1615": "DJI Mini 2 SE",
+      "WM162": "DJI Mini 3 Pro",
+      "WM163": "DJI Mini 3",
+      "WM169": "DJI Avata",
+      "WM170": "DJI FPV",
+      "WM220": "Mavic Pro",
+      "WM230": "Mavic Air",
+      "WM231": "DJI Air 2",
+      "WM232": "DJI Air 2S",
+      "WM240": "Mavic 2",
+      "WM245": "Mavic 2 Enterprise",
+      "WM246": "Mavic 2 Enterprise Dual",
+      "WM247": "Mavic 2 Enterprise (RTK)",
+      "WM260": "Mavic 3",
+      "WM2605": "Mavic 3 Classic",
+      "WM261": "Mavic 3 Pro",
+      "WM265E": "Mavic 3 Enterprise",
+      "WM265M": "Mavic 3 Multispectral",
+      "WM265T": "Mavic 3 Thermal",
+      "WM321": "Phantom 3 Standard",
+      "WM322": "Phantom 3 Advanced",
+      "WM323": "Phantom 3 Professional",
+      "WM325": "Phantom 3 4K",
+      "WM330": "Phantom 4 Standard",
+      "WM331": "Phantom 4 Professional",
+      "WM332": "Phantom 4 Advanced",
+      "WM334": "Phantom 4 RTK",
+      "WM335": "Phantom 4 Pro 2.0",
+      "WM336": "Phantom 4 Multispectral",
+      "WM600": "Inspire 1",
+      "WM610": "Inspire 1 Pro",
+      "WM620": "Inspire 2",
+      "WM630": "Inspire 3",
+      "WA140": "DJI Mini 4 Pro",
+      "WA1617": "DJI Mini 4K",
+      "WA150": "DJI Mini 5 Pro",
+      "WA151": "DJI Lito X1",
+      "WA233": "DJI Air 3",
+      "WA234": "DJI Air 3S",
+      "WA341": "Mavic 4 Pro",
+      "WA020": "DJI Neo 2",
+      "WA141": "DJI Flip",
+      "WA520": "DJI Avata 2",
+      "WA521": "DJI Neo",
+      "WA530": "DJI Avata 360",
+      "P3X": "Phantom 3 Professional",
+      "P3S": "Phantom 3 Advanced",
+      "P3C": "Phantom 3 Standard",
+      "MAT100": "Matrice 100",
+      "MAT200": "Matrice 200",
+      "MAT600": "Matrice 600",
+      "MG1": "Agras MG-1",
+      "MG1S": "Agras MG-1S"
+    },
+    "factory_mode_excluded": [
+      "WA1617",
+      "WM100",
+      "WM160",
+      "WM1605",
+      "WM161",
+      "WM1615",
+      "WM220",
+      "WM230",
+      "WM231",
+      "WM232",
+      "WM240",
+      "WM245",
+      "WM246",
+      "WM247"
+    ],
+    "advanced_gimbal_excluded": [
+      "WM100",
+      "WM162",
+      "WM220",
+      "WM230",
+      "WM231",
+      "WM232",
+      "WM240",
+      "WM245",
+      "WM246",
+      "WM247"
+    ],
+    "joint_coarse_models": [
+      "WM260",
+      "WM2605",
+      "WM260CINE",
+      "WM261",
+      "WM265E",
+      "WM265M",
+      "WM265T"
+    ],
+    "phantom_usb_firmware_excluded": [
+      "P3C",
+      "P3S",
+      "P3X",
+      "WM321",
+      "WM322",
+      "WM323",
+      "WM325",
+      "WM330",
+      "WM331",
+      "WM332",
+      "WM334",
+      "WM335",
+      "WM336"
+    ],
+    "firmware_routes": [
+      {
+        "key": "spark",
+        "name": "DJI Spark",
+        "codes": [
+          "WM100"
+        ],
+        "line": 140
+      },
+      {
+        "key": "mavicpro",
+        "name": "DJI Mavic Pro / Platinum",
+        "codes": [
+          "WM220"
+        ],
+        "line": 147
+      },
+      {
+        "key": "inspire2",
+        "name": "DJI Inspire 2",
+        "codes": [
+          "WM620"
+        ],
+        "line": 155
+      },
+      {
+        "key": "mavicair",
+        "name": "DJI Mavic Air",
+        "codes": [
+          "WM230"
+        ],
+        "line": 166
+      },
+      {
+        "key": "mavic2",
+        "name": "DJI Mavic 2",
+        "codes": [
+          "WM240"
+        ],
+        "line": 174
+      },
+      {
+        "key": "mavic2enterprise",
+        "name": "DJI Mavic 2 Enterprise Ailesi",
+        "codes": [
+          "WM245",
+          "WM246",
+          "WM247"
+        ],
+        "line": 192
+      },
+      {
+        "key": "mini1",
+        "name": "DJI Mavic Mini",
+        "codes": [
+          "WM160"
+        ],
+        "line": 212
+      },
+      {
+        "key": "minise",
+        "name": "DJI Mini SE",
+        "codes": [
+          "WM1605"
+        ],
+        "line": 215
+      },
+      {
+        "key": "mini2",
+        "name": "DJI Mini 2",
+        "codes": [
+          "WM161"
+        ],
+        "line": 218
+      },
+      {
+        "key": "mini2se",
+        "name": "DJI Mini 2 SE",
+        "codes": [
+          "WM1615"
+        ],
+        "line": 221
+      },
+      {
+        "key": "mini4k",
+        "name": "DJI Mini 4K",
+        "codes": [
+          "WA1617"
+        ],
+        "line": 225
+      },
+      {
+        "key": "mini3",
+        "name": "DJI Mini 3",
+        "codes": [
+          "WM163"
+        ],
+        "line": 228
+      },
+      {
+        "key": "air2",
+        "name": "DJI Air 2",
+        "codes": [
+          "WM231"
+        ],
+        "line": 236
+      },
+      {
+        "key": "air2s",
+        "name": "DJI Air 2S",
+        "codes": [
+          "WM232"
+        ],
+        "line": 239
+      },
+      {
+        "key": "mini3pro",
+        "name": "DJI Mini 3 Pro",
+        "codes": [
+          "WM162"
+        ],
+        "line": 245
+      },
+      {
+        "key": "mavic3",
+        "name": "DJI Mavic 3 / Cine",
+        "codes": [
+          "WM260",
+          "WM260CINE"
+        ],
+        "line": 262
+      },
+      {
+        "key": "mavic3classic",
+        "name": "DJI Mavic 3 Classic",
+        "codes": [
+          "WM2605"
+        ],
+        "line": 265
+      },
+      {
+        "key": "mavic3pro",
+        "name": "DJI Mavic 3 Pro",
+        "codes": [
+          "WM261"
+        ],
+        "line": 270
+      },
+      {
+        "key": "mavic3enterprise",
+        "name": "DJI Mavic 3 Enterprise",
+        "codes": [
+          "WM265E"
+        ],
+        "line": 273
+      },
+      {
+        "key": "mavic3thermal",
+        "name": "DJI Mavic 3 Thermal",
+        "codes": [
+          "WM265T"
+        ],
+        "line": 276
+      },
+      {
+        "key": "mavic3multispectral",
+        "name": "DJI Mavic 3 Multispectral",
+        "codes": [
+          "WM265M"
+        ],
+        "line": 279
+      },
+      {
+        "key": "inspire3",
+        "name": "DJI Inspire 3",
+        "codes": [
+          "WM630"
+        ],
+        "line": 283
+      },
+      {
+        "key": "fpv",
+        "name": "DJI FPV",
+        "codes": [
+          "WM170"
+        ],
+        "line": 285
+      },
+      {
+        "key": "avata",
+        "name": "DJI Avata",
+        "codes": [
+          "WM169"
+        ],
+        "line": 288
+      },
+      {
+        "key": "air3",
+        "name": "DJI Air 3",
+        "codes": [
+          "WA233"
+        ],
+        "line": 291
+      },
+      {
+        "key": "air3s",
+        "name": "DJI Air 3S",
+        "codes": [
+          "WA234"
+        ],
+        "line": 293
+      },
+      {
+        "key": "mini4pro",
+        "name": "DJI Mini 4 Pro",
+        "codes": [
+          "WA140"
+        ],
+        "line": 295
+      },
+      {
+        "key": "mini5pro",
+        "name": "DJI Mini 5 Pro",
+        "codes": [
+          "WA150"
+        ],
+        "line": 297
+      },
+      {
+        "key": "flip",
+        "name": "DJI Flip",
+        "codes": [
+          "WA141"
+        ],
+        "line": 299
+      },
+      {
+        "key": "neo",
+        "name": "DJI Neo",
+        "codes": [
+          "WA521"
+        ],
+        "line": 301
+      },
+      {
+        "key": "neo2",
+        "name": "DJI Neo 2",
+        "codes": [
+          "WA020"
+        ],
+        "line": 303
+      },
+      {
+        "key": "avata2",
+        "name": "DJI Avata 2",
+        "codes": [
+          "WA520"
+        ],
+        "line": 305
+      },
+      {
+        "key": "mavic4pro",
+        "name": "DJI Mavic 4 Pro",
+        "codes": [
+          "WA341"
+        ],
+        "line": 307
+      }
+    ],
+    "explicit_updates": [
+      {
+        "code": "WA140",
+        "line": 542,
+        "preferred_transport": "LibUSB",
+        "features": {
+          "factory_mode": true,
+          "factory_state_telemetry": true,
+          "gimbal_40021": true,
+          "vision_serials": true,
+          "vision_live": false
+        }
+      },
+      {
+        "code": "WM231",
+        "line": 586,
+        "features": {
+          "gimbal_40021": true,
+          "vision_serials": false,
+          "vision_live": false
+        }
+      },
+      {
+        "code": "WM232",
+        "line": 608,
+        "features": {
+          "vision_serials": false,
+          "vision_live": false
+        }
+      },
+      {
+        "code": "WA341",
+        "line": 627,
+        "preferred_transport": "LibUSB",
+        "features": {
+          "vision_serials": true,
+          "vision_live": false
+        }
+      },
+      {
+        "code": "WA020",
+        "line": 644,
+        "preferred_transport": "LibUSB",
+        "features": {
+          "vision_serials": true,
+          "vision_live": false
+        }
+      }
+    ],
+    "source_sha256": "2e04a9dfda5cccbd2b45e38b77878c76afdc054985a2aca3ffb200255b476ba8",
+    "scope": "Aircraft entries only; controller records intentionally omitted from publication."
+  },
+  "android_reference": {
+    "apk": {
+      "filename": "gelismis-gimbal-kalibrasyonuv3.apk",
+      "size": 25060,
+      "sha256": "620c88c1d2c011198406a30ad9bfeb9a4b171efdd019663b631379904243d942",
+      "package": "com.openfcc.advcali121v3",
+      "version_name": "1.21.4",
+      "version_code": "1214",
+      "app_label": "Adv Gimbal Cali 1.21.4 (relay)",
+      "min_sdk": "21",
+      "target_sdk": "28",
+      "activity": "com.openfcc.advcali121v3.MainActivity"
+    },
+    "source_manifest": {
+      "path": "android/digitech-gimbal/src/AndroidManifest.xml",
+      "package": "com.digitech.gimbal",
+      "version_name": "1.25.3",
+      "version_code": "1253",
+      "same_version_as_supplied_apk": false
+    },
+    "model_map_scope": "Recognition table, not a calibration compatibility claim; same 23 pairs confirmed in original APK DEX Map.put declarations, original Java view, and current source smali Map.put declarations.",
+    "models": [
+      {
+        "code": "WM160",
+        "name": "Mavic Mini"
+      },
+      {
+        "code": "WM231",
+        "name": "Mavic Air 2"
+      },
+      {
+        "code": "WM232",
+        "name": "DJI Air 2S"
+      },
+      {
+        "code": "WM161",
+        "name": "DJI Mini 2"
+      },
+      {
+        "code": "WM260",
+        "name": "DJI Mavic 3"
+      },
+      {
+        "code": "WM1605",
+        "name": "DJI Mini SE"
+      },
+      {
+        "code": "WM162",
+        "name": "DJI Mini 3 Pro"
+      },
+      {
+        "code": "WM2605",
+        "name": "DJI Mavic 3 Classic"
+      },
+      {
+        "code": "WM261",
+        "name": "DJI Mavic 3 Pro"
+      },
+      {
+        "code": "WM163",
+        "name": "DJI Mini 3"
+      },
+      {
+        "code": "WM1615",
+        "name": "DJI Mini 2 SE"
+      },
+      {
+        "code": "WM1617",
+        "name": "DJI Mini 4K"
+      },
+      {
+        "code": "WA233",
+        "name": "DJI Air 3"
+      },
+      {
+        "code": "WA234",
+        "name": "DJI Air 3S"
+      },
+      {
+        "code": "WA140",
+        "name": "DJI Mini 4 Pro"
+      },
+      {
+        "code": "WA150",
+        "name": "DJI Mini 5 Pro"
+      },
+      {
+        "code": "WA151",
+        "name": "DJI Lito X1"
+      },
+      {
+        "code": "WA152",
+        "name": "DJI Lito 1"
+      },
+      {
+        "code": "WA341",
+        "name": "DJI Mavic 4 Pro"
+      },
+      {
+        "code": "WA521",
+        "name": "DJI Neo"
+      },
+      {
+        "code": "WA141",
+        "name": "DJI Flip"
+      },
+      {
+        "code": "WA020",
+        "name": "DJI Neo 2"
+      },
+      {
+        "code": "WA530",
+        "name": "DJI Avata 360"
+      }
+    ],
+    "operation_observations": [
+      {
+        "id": "calibrate",
+        "label": "Advanced Gimbal Calibration",
+        "kind": "declared single workflow",
+        "source": "android/digitech-gimbal/inceleme/decoded/sources/com/openfcc/advcali121v3/MainActivity.java",
+        "locators": [
+          "onCreate:320",
+          "confirmStart:404",
+          "runWorker:709"
+        ]
+      },
+      {
+        "id": "observe_progress",
+        "label": "Calibration progress / terminal outcome",
+        "kind": "part of calibration workflow; standalone status query not established",
+        "source": "android/digitech-gimbal/inceleme/decoded/sources/com/openfcc/advcali121v3/MainActivity.java",
+        "locators": [
+          "runWorker:776",
+          "runWorker:781",
+          "runWorker:800"
+        ]
+      },
+      {
+        "id": "cancel",
+        "label": "STOP",
+        "kind": "application-level stop request; device-side abort not established",
+        "source": "android/digitech-gimbal/inceleme/decoded/sources/com/openfcc/advcali121v3/MainActivity.java",
+        "locators": [
+          "onCreate:362",
+          "runWorker:821"
+        ]
+      }
+    ],
+    "limitations": [
+      "No APK execution, emulator, connection or hardware test.",
+      "No original/current-source build reproducibility proof; exact binary match established only for inceleme/original.apk.",
+      "Presence in a recognition map does not establish a functioning calibration path or firmware compatibility.",
+      "Exact required device mode for the advanced-calibration workflow remains unresolved; do not assume factory mode.",
+      "Code origin and redistribution licensing require review before implementation reuse.",
+      "No APK, binaries, raw device commands, credentials or implementation code copied into OSDSS."
+    ]
+  },
+  "conflicts": [
+    {
+      "model": "DJI Mini 4K",
+      "primary_registry_code": "WA1617",
+      "apk_and_android_source_code": "WM1617",
+      "resolution": "unresolved; do not silently alias or transfer capability"
+    },
+    {
+      "model": "DJI Mini 3 Pro",
+      "code": "WM162",
+      "primary_registry": "advanced DevTool exclusion",
+      "apk_and_android_source": "present in recognition table",
+      "resolution": "distinct reference observations; no proof APK calibration supports this model"
+    },
+    {
+      "model": "DJI Lito 1",
+      "code": "WA152",
+      "primary_registry": "absent from the 58-entry source model registry",
+      "apk_and_android_source": "present in recognition table",
+      "resolution": "may be added as reference-only model metadata with unverified identity"
+    }
+  ],
+  "board_collection": {
+    "files": [
+      "DJI 4P IMU/DJI 4P IMU-P02073.05 Mainbord image.pdf",
+      "DJI 4P IMU/DJI 4P IMU-P02073.05 PCB layer.pcb",
+      "DJI Mavic Air2/DJI Air2 Electrical regulation-PP001372.04 PCB layer.pcb",
+      "DJI Mavic Air2/DJI Air2 Electrical regulation-PP001372.04 image.pdf",
+      "DJI Mavic Air2/DJI Air2 PP002106.01 Mainbord image.pdf",
+      "DJI Mavic Air2/DJI Air2 PP002106.01 PCB layer.pcb",
+      "DJI Mavic Air2/DJI Air2-CPU Memory gasket PCB layer.pcb",
+      "DJI Mavic Air2/DJI Air2-CPU Memory gasket YiDianTong.pcb",
+      "DJI Mavic Air2/DJI Air2-CPU Memory short circuit PCB layer.pcb",
+      "DJI Mavic Air2/DJI Air2-CPU Memory short circuit YiDianTong.pcb",
+      "DJI Mavic Air2/DJI Air2-PP001529 PCB layer.pcb",
+      "DJI Mavic Air2/DJI Air2-PP001529 YiDianTong.pcb",
+      "DJI Mavic Air2S/Air 2S-PP002283 PCB Layer.pcb",
+      "DJI Mavic Air2S/Air 2S-PP002283 YiDianTong.pcb",
+      "DJI Mavic Air2S/Air 2S-PP002283-image.pdf",
+      "DJI Mavic Air3/DJI Mavic Air3-PP003520.03 image.pdf",
+      "DJI Mavic Pro/Mavic PRO-P024422 PCB layer.pcb",
+      "DJI Mavic Pro/Mavic PRO-P024422 yidiantong.pcb",
+      "DJI Mavic Pro/Mavic Pro-P02422 image.pdf",
+      "DJI Mavic2/Mavic2 PCB layer.pcb",
+      "DJI Mavic2/Mavic2 YiDianTong.pcb",
+      "DJI Mavic2/Mavic2 image.pdf",
+      "DJI Mavic3 Pro/DJI Mavic3 Pro-PP003253.03 PCB layer.pcb",
+      "DJI Mavic3 Pro/DJI Mavic3 Pro-PP003253.03 image.pdf",
+      "DJI Mavic3/DJI Mavic3 Electrical regulation-PP002163.04 Mainbord image.pdf",
+      "DJI Mavic3/DJI Mavic3 Electrical regulation-PP002163.04 PCB layer.pcb",
+      "DJI Mavic3/DJI Mavic3 PP002022.06 Mainbord image.pdf",
+      "DJI Mavic3/DJI Mavic3 PP002022.10 Mainbord image.pdf",
+      "DJI Mavic3/DJI Mavic3 PP002022.10 PCB layer.pcb",
+      "DJI Mavic3/DJI Mavic3-PP002022.06 PCB layer.pcb",
+      "DJI Mavic3/DJI Mavic3-PP002022.09 Mainbord image.pdf",
+      "DJI Mavic3/DJI Mavic3-PP002022.09 PCB Layer.pcb",
+      "DJI Mavic3/DJI Mavic3-PP002022.09 YiDianTong.pcb",
+      "DJI Mini1/DJI Mini1 PP001324.05 Mainbord image.pdf",
+      "DJI Mini1/DJI Mini1 PP001324.05 PCB layer.pcb",
+      "DJI Mini1/mavic_mini_esc_power_board/mavic_mini_esc_power_board_fix_diagnosis-2.pdf",
+      "DJI Mini1/mavic_mini_esc_power_board/mavic_mini_esc_power_board_fix_diagnosis.pdf",
+      "DJI Mini2/DJI Mini2-PP001950.03 PCB layer.pcb",
+      "DJI Mini2/DJI Mini2-PP001950.03-image.pdf",
+      "DJI Mini3 Pro/DJI mini3 Pro-PP002663 Mainbord image.pdf",
+      "DJI Mini3 Pro/DJI mini3 Pro-PP002663 PCB layer.pcb",
+      "DJI Mini3/Mini3-PP003401.01 PCB layer.pcb",
+      "DJI Mini3/Mini3-PP003401.01 image.pdf",
+      "DJI Mini4 Pro/Mini4 Pro-PP003675.04 MB PCB layer.pcb",
+      "DJI Mini4 Pro/Mini4 Pro-PP003675.04 YiDianTong.pcb",
+      "DJI Mini4 Pro/Mini4 Pro-PP003675.04 image.pdf",
+      "DJI Mini4 Pro/Mini4 Pro-SUB A PCB layer.pcb",
+      "DJI Mini4 Pro/Mini4 Pro-SUB B PCB layer.pcb"
+    ],
+    "mapping_status": "unverified filename and directory hints",
+    "unresolved": [
+      "DJI 4P IMU folder does not uniquely identify a model/revision",
+      "Mavic Pro P02422 and P024422 filenames disagree; no correction inferred"
+    ],
+    "reader_validation": {
+      "observed_on": "2026-12-05",
+      "pcb_format": "XZZPCB V1.0",
+      "pcb_files": 29,
+      "pdf_files": 19,
+      "pdf_pages_rendered": 19,
+      "pdf_files_with_extractable_text": 1,
+      "pcb_record_totals": {
+        "components": 51204,
+        "pins": 170779,
+        "nets": 28137,
+        "test_pads": 74,
+        "lines": 612949,
+        "arcs": 2901,
+        "vias": 72101,
+        "standalone_text": 0
+      },
+      "scope": "Structural file decoding and PDF rendering; not hardware/board-revision verification",
+      "source_files_bundled": false
+    }
+  }
+}

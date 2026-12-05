@@ -8,7 +8,9 @@
     "vision_tof": "Vision ve ToF kalibrasyonu",
     "firmware": "Firmware",
     "board_schematics": "Anakart şemaları ve PCB referansları",
-    "battery": "Batarya yönetimi"
+    "battery": "Batarya yönetimi",
+    "device_modes": "Cihaz modları",
+    "advanced_gimbal_calibration": "Gelişmiş gimbal kalibrasyonu"
   },
   "statuses": {
     "planned": "Planlandı",

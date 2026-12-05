@@ -1,6 +1,16 @@
 # Board schematics and PCB references
 
-The current module can **index local PDF/PCB files and search their paths**. It records file size and filename-derived board-code/revision hints. These hints are not verified model mappings.
+The library reads local **XZZPCB V1.0 boardviews and PDF pages**. It does not require FlexBV, an Android app, a GUI or a device connection. Filename/model/revision hints remain separate from document-content decoding.
+
+## Install the reader
+
+```bash
+python -m pip install ".[boards]"
+```
+
+The optional dependencies provide the XZZ format cipher, PDFium rendering and PNG output. The basic profile catalog still has no runtime dependencies. See [third-party notices](../THIRD_PARTY_NOTICES.md).
+
+## Find local documents
 
 ```bash
 python -m drone_service board-index "path/to/your/board-collection"
@@ -9,10 +19,63 @@ python -m drone_service board-index "path/to/your/board-collection" --query PP00
 
 Documents stay on the user's computer. The command does not upload them, launch a viewer or change their contents. It excludes executables and reports relative paths.
 
+## Read and search PCB records
+
+```bash
+python -m drone_service board-read "my-boards/board.pcb"
+python -m drone_service board-read "my-boards/board.pcb" --query GND
+python -m drone_service board-read "my-boards/board.pcb" --geometry
+```
+
+Output is JSON with components, pin names and coordinates, net IDs/names, test pads, source SHA-256, counts, coverage and warnings. Optional geometry includes supported line/arc records. A query selects matching component/pin/net names and linked records. Counts/coverage describe the original file; `selection` describes the filtered result.
+
+Python API:
+
+```python
+from drone_service.board_reader import read_board, search_board
+
+board = read_board("my-boards/board.pcb")
+print(board["counts"])
+matches = search_board(board, "GND", limit=20)
+print(matches["counts"], matches["truncated"])
+```
+
+The extension `.pcb` is not a universal format. Unsupported headers/layouts fail explicitly. Coordinates preserve the source frame in mils. Component/pin sides, mirroring and split-board pairing are unknown. Body labels are text, not verified BOM values. Vias, embedded images and annotation tails are counted but not fully decoded. These limitations are present in output; the reader does not invent missing fields.
+
+## Export PCB previews
+
+```bash
+python -m drone_service board-render "my-boards/board.pcb" "board-preview.svg" --query GND
+```
+
+This writes a static SVG using decoded line/arc/pin coordinates and component labels. The optional query highlights component or net matches without changing the view scale. Use `from drone_service.board_preview import render_board` for the same Python API. Existing outputs are never overwritten.
+
+The preview preserves the original coordinate frame with all decoded layers overlaid. Sides and mirroring remain unknown. Pin markers and strokes are display symbols, not manufacturing dimensions. No missing wiring, pad sizes or component outlines are inferred. This is a boardview preview, not an electrical schematic or an interactive viewer.
+
+## Read PDF pages and export images
+
+```bash
+python -m drone_service board-read "my-boards/board.pdf" --page 1
+python -m drone_service board-read "my-boards/board.pdf" --page 1 --query R1
+python -m drone_service board-render "my-boards/board.pdf" "preview.png" --page 1 --scale 2
+```
+
+Page numbers start at 1. PNG export refuses to overwrite an existing output. For very large pages, reduce the scale. PDF text extraction is not OCR or electrical-connectivity inference; image-only PDFs still render normally even when text is empty.
+
+The implementation uses the documented [PDFium Python API](https://pypdfium2.readthedocs.io/en/stable/python_api.html) to read and render local pages. It does not launch a viewer process or upload documents.
+
+## Verification and limits
+
+On 2026-12-05 the reader was checked against the maintainer's local collection: **29 XZZ PCB files** decoded, with **51,204 component records, 170,779 pins and 28,137 nets** across the files. Nonzero pin-net IDs resolved within each file. Duplicate/alternate board files can repeat the same physical parts; these are record counts, not counts of distinct real components. All **19 one-page PDFs** were read and rendered to PNG. Eighteen had no extractable text. Source files were unchanged.
+
+This establishes parsing/rendering for that collection, not universal PCB support or correctness of the original drawings. Public tests use synthetic files; the private documents are not test fixtures in GitHub.
+
 ## Different kinds of evidence
 
-A PDF may be an image of a board, a repair note or an electrical schematic. A `.pcb` extension does not identify one universal format. This foundation does not decode PCB nets/components or render PDF pages. Use a suitable existing viewer for the actual file format.
+A PDF may be a board photo, a repair note or an electrical schematic. A PCB boardview is not automatically an electrical schematic. Successful decoding does not prove the correct model, hardware revision or electrical interpretation.
 
 The next step is a reviewed document catalog recording aircraft model, board identifier, hardware revision, document type, author/source, license and permitted distribution. Incorrect board revision matches must remain unresolved rather than silently selecting a nearby match.
 
-The repository includes no third-party board drawings or viewer executables. Public document contributions need a clear redistribution basis and attribution. Local users may index their own collections without publishing them.
+The repository includes no third-party board drawings or viewer executables. Public document contributions need a clear redistribution basis and attribution. Local users can read their own collections without publishing them.
+
+[Türkçe kullanım rehberi](board-documents.tr.md)

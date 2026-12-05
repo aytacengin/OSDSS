@@ -10,6 +10,8 @@ from typing import Mapping
 from .catalog import MODULES
 
 STATUSES = frozenset({"planned", "experimental", "verified", "unsupported"})
+REFERENCE_STATES = frozenset({"declared", "excluded", "unmapped"})
+REQUIRED_MODES = frozenset({"unknown", "normal", "factory", "bootloader", "any"})
 
 
 class ProfileError(ValueError):
@@ -29,11 +31,39 @@ def _strings(value: object, field: str) -> tuple[str, ...]:
 
 
 @dataclass(frozen=True)
+class ReferenceInfo:
+    state: str
+    source_ids: tuple[str, ...]
+    notes: str
+
+
+def reference_catalog() -> dict:
+    """A fresh metadata snapshot; reference declarations are not support claims."""
+    path = files("drone_service").joinpath("reference_catalog.json")
+    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_keys)
+
+
+def _parse_reference(value: object, known_sources: set[str]) -> ReferenceInfo:
+    if not isinstance(value, dict) or not isinstance(value.get("state"), str) or value["state"] not in REFERENCE_STATES:
+        raise ProfileError("Invalid reference state")
+    sources = _strings(value.get("source_ids"), "reference.source_ids")
+    if not set(sources) <= known_sources:
+        raise ProfileError("Unknown reference source id")
+    if value["state"] in {"declared", "excluded"} and not sources:
+        raise ProfileError("A reference declaration or exclusion needs a source")
+    if not _nonempty(value.get("notes")):
+        raise ProfileError("Reference observations need explanatory notes")
+    return ReferenceInfo(value["state"], sources, value["notes"])
+
+
+@dataclass(frozen=True)
 class Capability:
     status: str
     firmware_versions: tuple[str, ...]
     evidence: tuple[str, ...]
     notes: str
+    required_mode: str
+    reference: ReferenceInfo
 
     def verified_for(self, firmware: str) -> bool:
         """Evidence status only; this does not implement or execute an operation."""
@@ -46,6 +76,10 @@ class DeviceProfile:
     name: str
     model_code: str
     capabilities: Mapping[str, Mapping[str, Capability]]
+    manufacturer: str
+    device_kind: str
+    reference_source_ids: tuple[str, ...]
+    transport_hints: tuple[str, ...]
 
     def capability(self, module: str, operation: str) -> Capability:
         try:
@@ -55,13 +89,22 @@ class DeviceProfile:
 
 
 def parse_profile(data: object) -> DeviceProfile:
-    if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data["schema_version"] != 1:
-        raise ProfileError("Expected profile schema_version 1")
+    if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data["schema_version"] != 2:
+        raise ProfileError("Expected profile schema_version 2")
     for field in ("id", "name", "model_code"):
         if not _nonempty(data.get(field)):
             raise ProfileError(f"Missing or invalid {field}")
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", data["id"]):
         raise ProfileError("Profile id must be a lowercase hyphenated identifier")
+    if not _nonempty(data.get("manufacturer")) or data.get("device_kind") != "aircraft":
+        raise ProfileError("Manufacturer is required; current profile scope is aircraft only")
+    known_sources = set(reference_catalog()["sources"])
+    source_ids = _strings(data.get("reference_source_ids"), "reference_source_ids")
+    if not source_ids or not set(source_ids) <= known_sources:
+        raise ProfileError("Model metadata needs known reference sources")
+    transport_hints = _strings(data.get("transport_hints"), "transport_hints")
+    if not set(transport_hints) <= {"libusb", "serial"}:
+        raise ProfileError("Transport hints must be libusb or serial")
     declared = data.get("modules")
     if not isinstance(declared, dict) or set(declared) != set(MODULES):
         raise ProfileError("A profile must explicitly declare every catalog module")
@@ -82,9 +125,13 @@ def parse_profile(data: object) -> DeviceProfile:
                 raise ProfileError("Verified capabilities require firmware versions and evidence")
             if not _nonempty(item.get("notes")):
                 raise ProfileError("Each capability needs explanatory notes")
-            parsed[operation_id] = Capability(item["status"], versions, evidence, item["notes"])
+            if not isinstance(item.get("required_mode"), str) or item["required_mode"] not in REQUIRED_MODES:
+                raise ProfileError("An explicit required_mode is required; use unknown until reviewed")
+            reference = _parse_reference(item.get("reference"), known_sources)
+            parsed[operation_id] = Capability(item["status"], versions, evidence, item["notes"], item["required_mode"], reference)
         capabilities[module_id] = MappingProxyType(parsed)
-    return DeviceProfile(data["id"], data["name"], data["model_code"], MappingProxyType(capabilities))
+    return DeviceProfile(data["id"], data["name"], data["model_code"], MappingProxyType(capabilities),
+                         data["manufacturer"], data["device_kind"], source_ids, transport_hints)
 
 
 def _unique_keys(pairs):
@@ -117,8 +164,11 @@ def load_profile(profile_id: str) -> DeviceProfile:
 
 
 def list_profiles() -> tuple[DeviceProfile, ...]:
-    return tuple(
+    profiles = tuple(
         load_profile(path.name[:-5])
         for path in sorted(_profile_files().iterdir(), key=lambda item: item.name)
         if path.name.endswith(".json")
     )
+    if len({profile.model_code for profile in profiles}) != len(profiles):
+        raise ProfileError("Model codes must be unique; variants require explicit records")
+    return profiles

@@ -8,7 +8,9 @@
     "vision_tof": "معايرة الرؤية وToF",
     "firmware": "البرامج الثابتة",
     "board_schematics": "مخططات اللوحات ومراجع PCB",
-    "battery": "إدارة البطارية"
+    "battery": "إدارة البطارية",
+    "device_modes": "أوضاع الجهاز",
+    "advanced_gimbal_calibration": "المعايرة المتقدمة لمثبت الكاميرا"
   },
   "statuses": {
     "planned": "مخطط له",

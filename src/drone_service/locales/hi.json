@@ -8,7 +8,9 @@
     "vision_tof": "Vision और ToF अंशांकन",
     "firmware": "फ़र्मवेयर",
     "board_schematics": "सर्किट आरेख और PCB संदर्भ",
-    "battery": "बैटरी प्रबंधन"
+    "battery": "बैटरी प्रबंधन",
+    "device_modes": "डिवाइस मोड",
+    "advanced_gimbal_calibration": "उन्नत गिम्बल कैलिब्रेशन"
   },
   "statuses": {
     "planned": "नियोजित",

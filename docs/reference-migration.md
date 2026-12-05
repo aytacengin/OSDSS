@@ -4,6 +4,14 @@ The primary technical reference is the maintainer's existing **DJI Service Tool*
 
 The initial open-source foundation uses the reference's model names/codes as catalog metadata and its architectural lessons. It does not import or execute the original application.
 
+The expanded inventory contains 57 aircraft codes from the primary registry plus two additional Android recognition codes. Controller records are excluded. Selected declarations are extracted using Python AST literals without importing the reference application. Source fingerprints, unresolved differences and board filename hints are in `reference_catalog.json`; see the [model inventory](model-matrix.md).
+
+This covers the central registry, selected current service components, Android gimbal reference, board archive and battery distribution. It is not an audit of every historical backup, binary or unrelated analysis folder. Exact model mappings that have not been established remain `unmapped`.
+
+## Advanced Android gimbal reference
+
+The source folder `android/digitech-gimbal` and supplied APK are tracked as separate versions. Only recognition metadata and procedure boundaries are used. See [artifact identity and unknowns](advanced-gimbal.md). No Android UI, APK or device-command implementation is imported.
+
 ## Review one component at a time
 
 For each proposed component, record:

@@ -1,0 +1,46 @@
+# Third-party notices
+
+## OpenBoardView format reference
+
+The XZZPCB reader in `src/drone_service/board_reader.py` was developed with the
+OpenBoardView format reader as a reference. The Python implementation adds bounded
+record parsing and explicit metadata limitations; it does not include FlexBV code.
+
+Reference revision: `cc76e697c85efd2285134dfe2df0b7809e4a49d0`.
+
+- [XZZPCBFile.cpp](https://github.com/OpenBoardView/OpenBoardView/blob/cc76e697c85efd2285134dfe2df0b7809e4a49d0/src/openboardview/FileFormats/XZZPCBFile.cpp)
+- [MIT license](https://github.com/OpenBoardView/OpenBoardView/blob/cc76e697c85efd2285134dfe2df0b7809e4a49d0/LICENSE)
+
+Copyright (c) 2016 Chloridite and OpenBoardView contributors
+
+The MIT License (MIT)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Additional format documentation
+
+The public [XZZ format specification](https://github.com/AlexeyInwerp/BoardRipper/blob/293e3a973559d8fcd891bb00747be53289389bcb/docs/formats/XZZ_FORMAT.md)
+was consulted for factual field layouts, text encoding and the published format
+interoperability key. No BoardRipper implementation or documentation text is
+included in this project. The same field offsets were checked against local files.
+
+## Local document ownership
+
+These notices cover software references, not the user's PDF/PCB documents.
+No third-party board documents, FlexBV executable or APK is distributed here.

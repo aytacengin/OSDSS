@@ -8,7 +8,9 @@
     "vision_tof": "Étalonnage Vision et ToF",
     "firmware": "Micrologiciel",
     "board_schematics": "Schémas de cartes et références PCB",
-    "battery": "Gestion des batteries"
+    "battery": "Gestion des batteries",
+    "device_modes": "Modes de l’appareil",
+    "advanced_gimbal_calibration": "Étalonnage avancé de la nacelle"
   },
   "statuses": {
     "planned": "Prévu",

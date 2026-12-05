@@ -8,7 +8,9 @@
     "vision_tof": "Калибровка Vision и ToF",
     "firmware": "Прошивка",
     "board_schematics": "Схемы плат и материалы PCB",
-    "battery": "Управление батареями"
+    "battery": "Управление батареями",
+    "device_modes": "Режимы устройства",
+    "advanced_gimbal_calibration": "Расширенная калибровка подвеса"
   },
   "statuses": {
     "planned": "Запланировано",

@@ -8,7 +8,9 @@
     "vision_tof": "การปรับเทียบ Vision และ ToF",
     "firmware": "เฟิร์มแวร์",
     "board_schematics": "แผนผังวงจรและข้อมูลอ้างอิง PCB",
-    "battery": "การจัดการแบตเตอรี่"
+    "battery": "การจัดการแบตเตอรี่",
+    "device_modes": "โหมดอุปกรณ์",
+    "advanced_gimbal_calibration": "การปรับเทียบกิมบอลขั้นสูง"
   },
   "statuses": {
     "planned": "วางแผนแล้ว",

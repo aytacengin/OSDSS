@@ -4,7 +4,7 @@ import unittest
 from importlib.resources import files
 
 from drone_service import MODULES, ProfileError, list_profiles, load_profile
-from drone_service.profiles import _unique_keys, parse_profile
+from drone_service.profiles import _unique_keys, parse_profile, reference_catalog
 
 
 class ProfileTests(unittest.TestCase):
@@ -25,7 +25,7 @@ class ProfileTests(unittest.TestCase):
         for profile in list_profiles():
             for operations in profile.capabilities.values():
                 for capability in operations.values():
-                    self.assertEqual(capability.status, "planned")
+                    self.assertIn(capability.status, {"planned", "unsupported"})
                     self.assertFalse(capability.verified_for("01.00.0000"))
 
     def test_read_and_write_are_separate(self):
@@ -92,6 +92,63 @@ class ProfileTests(unittest.TestCase):
     def test_mutating_operations_are_explicit(self):
         self.assertFalse(MODULES["parameters"].operation("read").changes_device)
         self.assertTrue(MODULES["parameters"].operation("write").changes_device)
+
+    def test_all_reference_codes_are_preserved_without_aliasing(self):
+        catalog = reference_catalog()
+        expected = set(catalog["primary_registry"]["models"])
+        expected.update(item["code"] for item in catalog["android_reference"]["models"])
+        actual = {profile.model_code for profile in list_profiles()}
+        self.assertEqual(actual, expected)
+        self.assertTrue({"WA1617", "WM1617", "WA152", "P3X", "WM323"} <= actual)
+
+    def test_reference_declaration_does_not_verify_capability(self):
+        capability = load_profile("air-3s").capability("firmware", "update")
+        self.assertEqual(capability.reference.state, "declared")
+        self.assertEqual(capability.status, "planned")
+        self.assertFalse(capability.verified_for("reference"))
+
+    def test_controller_profiles_are_outside_current_scope(self):
+        self.assertNotIn("RC2", {profile.model_code for profile in list_profiles()})
+        data = copy.deepcopy(self.data)
+        data["device_kind"] = "controller"
+        with self.assertRaises(ProfileError):
+            parse_profile(data)
+
+    def test_factory_exclusion_is_not_inherited_by_other_models(self):
+        self.assertEqual(load_profile("mavic-air-2").capability("device_modes", "enter_factory").status, "unsupported")
+        self.assertEqual(load_profile("air-3s").capability("device_modes", "enter_factory").status, "planned")
+
+    def test_phantom_firmware_read_is_separate_from_excluded_update(self):
+        phantom = load_profile("phantom-3-standard")
+        self.assertEqual(phantom.capability("firmware", "update").status, "unsupported")
+        self.assertEqual(phantom.capability("firmware", "read_version").status, "planned")
+
+    def test_android_recognition_does_not_override_devtool_exclusion(self):
+        cap = load_profile("mini-3-pro").capability("advanced_gimbal_calibration", "calibrate")
+        self.assertEqual(cap.reference.state, "excluded")
+        self.assertIn("advanced-gimbal-apk", cap.reference.source_ids)
+        self.assertEqual(cap.required_mode, "unknown")
+        self.assertFalse(cap.verified_for("1.21.4"))
+
+    def test_reference_and_required_mode_fields_are_validated(self):
+        for field, value in (("reference", {"state": "declared", "source_ids": [], "notes": "missing provenance"}),
+                             ("reference", {"state": "declared", "source_ids": ["not-a-source"], "notes": "unknown source"}),
+                             ("required_mode", "guess")):
+            data = copy.deepcopy(self.data)
+            data["modules"]["parameters"]["read"][field] = value
+            with self.subTest(field=field, value=value), self.assertRaises(ProfileError):
+                parse_profile(data)
+
+    def test_profile_schema_version_is_explicit(self):
+        for version in (1, True, "2", 999):
+            data = copy.deepcopy(self.data)
+            data["schema_version"] = version
+            with self.subTest(version=version), self.assertRaises(ProfileError):
+                parse_profile(data)
+
+    def test_standard_and_advanced_calibration_are_independent(self):
+        self.assertEqual({op.id for op in MODULES["gimbal_calibration"].operations}, {"calibrate"})
+        self.assertEqual({op.id for op in MODULES["advanced_gimbal_calibration"].operations}, {"calibrate", "observe_progress", "cancel"})
 
 
 if __name__ == "__main__":

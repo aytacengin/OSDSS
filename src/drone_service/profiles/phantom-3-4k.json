@@ -1,0 +1,409 @@
+{
+  "schema_version": 2,
+  "id": "phantom-3-4k",
+  "name": "DJI Phantom 3 4K",
+  "model_code": "WM325",
+  "manufacturer": "DJI",
+  "device_kind": "aircraft",
+  "reference_source_ids": [
+    "primary-registry"
+  ],
+  "transport_hints": [],
+  "modules": {
+    "gimbal_calibration": {
+      "calibrate": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [
+            "gimbal-reference"
+          ],
+          "notes": "Standard calibration and advanced routines coexist in the reference; the standard per-model procedure still needs review."
+        }
+      }
+    },
+    "advanced_gimbal_calibration": {
+      "calibrate": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support. Required mode remains unknown; do not borrow the separate 40021 repair preconditions.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "declared",
+          "source_ids": [
+            "primary-registry",
+            "gimbal-reference"
+          ],
+          "notes": "Primary registry enables an advanced variant through a bulk selection rule; this is not per-model test evidence."
+        }
+      },
+      "observe_progress": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support. Required mode remains unknown; do not borrow the separate 40021 repair preconditions.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No exact model-specific reference mapping established."
+        }
+      },
+      "cancel": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support. Required mode remains unknown; do not borrow the separate 40021 repair preconditions.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No exact model-specific reference mapping established."
+        }
+      }
+    },
+    "gimbal_errors": {
+      "read": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [
+            "primary-registry",
+            "gimbal-reference"
+          ],
+          "notes": "Generic gimbal error routines exist; an exact model-specific mapping is not established."
+        }
+      },
+      "clear_after_repair": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [
+            "primary-registry",
+            "gimbal-reference"
+          ],
+          "notes": "Generic gimbal error routines exist; an exact model-specific mapping is not established."
+        }
+      }
+    },
+    "parameters": {
+      "read": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [
+            "parameter-reference"
+          ],
+          "notes": "Generic parameter editor located; read and write support must each be established for this exact model/firmware."
+        }
+      },
+      "write": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [
+            "parameter-reference"
+          ],
+          "notes": "Generic parameter editor located; read and write support must each be established for this exact model/firmware."
+        }
+      }
+    },
+    "nfz_altitude": {
+      "inspect": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No exact model-specific reference mapping established."
+        }
+      },
+      "configure": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No exact model-specific reference mapping established."
+        }
+      }
+    },
+    "fcc": {
+      "inspect": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No exact model-specific reference mapping established."
+        }
+      },
+      "configure": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No exact model-specific reference mapping established."
+        }
+      }
+    },
+    "vision_tof": {
+      "calibrate_vision": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No exact model-specific reference mapping established."
+        }
+      },
+      "calibrate_tof": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No exact model-specific reference mapping established."
+        }
+      }
+    },
+    "firmware": {
+      "read_version": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [
+            "gimbal-reference"
+          ],
+          "notes": "Generic version information helpers found; no exact per-model adapter has been migrated."
+        }
+      },
+      "update": {
+        "status": "unsupported",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "The reference excludes this Phantom from its USB flasher and points to a separate SD-card workflow. OSDSS implements neither workflow yet.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "excluded",
+          "source_ids": [
+            "primary-registry"
+          ],
+          "notes": "PHANTOM_FIRMWARE_CODES: excluded from the reference USB firmware workflow."
+        }
+      }
+    },
+    "board_schematics": {
+      "find_documents": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Generic local indexing and supported-format reading work; exact model/board/revision association is unverified.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No exact model-specific reference mapping established."
+        }
+      },
+      "inspect_metadata": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Generic local indexing and supported-format reading work; exact model/board/revision association is unverified.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No exact model-specific reference mapping established."
+        }
+      },
+      "read_document": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Generic local indexing and supported-format reading work; exact model/board/revision association is unverified.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No exact model-specific reference mapping established."
+        }
+      },
+      "search_components": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Generic local indexing and supported-format reading work; exact model/board/revision association is unverified.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No exact model-specific reference mapping established."
+        }
+      },
+      "export_preview": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Generic local indexing and supported-format reading work; exact model/board/revision association is unverified.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No exact model-specific reference mapping established."
+        }
+      }
+    },
+    "battery": {
+      "read_info": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [
+            "battery-distribution",
+            "gimbal-reference"
+          ],
+          "notes": "Battery binary example and generic diagnostic helpers located. Aircraft identity alone does not establish battery/controller compatibility."
+        }
+      },
+      "read_cells": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [
+            "battery-distribution",
+            "gimbal-reference"
+          ],
+          "notes": "Battery binary example and generic diagnostic helpers located. Aircraft identity alone does not establish battery/controller compatibility."
+        }
+      },
+      "read_health": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [
+            "battery-distribution",
+            "gimbal-reference"
+          ],
+          "notes": "Battery binary example and generic diagnostic helpers located. Aircraft identity alone does not establish battery/controller compatibility."
+        }
+      },
+      "export_report": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [
+            "battery-distribution",
+            "gimbal-reference"
+          ],
+          "notes": "Battery binary example and generic diagnostic helpers located. Aircraft identity alone does not establish battery/controller compatibility."
+        }
+      }
+    },
+    "device_modes": {
+      "read_mode": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No exact model-specific reference mapping established."
+        }
+      },
+      "enter_factory": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "declared",
+          "source_ids": [
+            "primary-registry",
+            "gimbal-reference"
+          ],
+          "notes": "Factory-mode declaration comes from a bulk registry rule; exact firmware and reconnect evidence are pending."
+        }
+      },
+      "exit_factory": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "required_mode": "factory",
+        "reference": {
+          "state": "declared",
+          "source_ids": [
+            "primary-registry",
+            "gimbal-reference"
+          ],
+          "notes": "Factory-mode declaration comes from a bulk registry rule; exact firmware and reconnect evidence are pending."
+        }
+      }
+    }
+  }
+}
