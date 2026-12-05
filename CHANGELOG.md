@@ -10,6 +10,12 @@
 
 ### Added
 
+- Experimental serial/COM and LibUSB backends, explicit endpoint/model checks and normal-service CLI.
+- Indexed parameter read/backup and checked numeric writes for four declared profiles; separate experimental WM162 zero-point centering with fresh-state completion, cancellation and cleanup outcomes. [Service guide](docs/normal-services.md).
+
+- Downloadable original Air 2 `factory.img` and Air 2S `cali.img` reference archives, separate model records and SHA-256 manifests.
+- Read-only camera identity queries and local image identity inspection in separate `camera_service.air2` / `camera_service.air2s` Python modules; [five-language file guide](docs/air-camera-files.md). These components do not implement 10016 repair.
+
 - Five-language coverage and same-page language navigation for all maintained documents and issue forms.
 - A language-first contribution policy and CI checks for missing pages, navigation and stale translation-review records.
 
@@ -33,7 +39,7 @@
 
 ### Limitations
 
-- No hardware service operations or live transport adapters are implemented.
+- No advanced calibration, complete 10016 repair, factory-mode automation or firmware-writing workflow is implemented.
 - No device/firmware combination is marked verified.
 - No stable release or distributable EXE has been published.
 

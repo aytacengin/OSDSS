@@ -1,4 +1,4 @@
-"""Offline catalog CLI; no USB, serial, networking, or service command dispatch."""
+"""Offline catalog tools and explicitly selected normal device services."""
 
 import argparse
 import json
@@ -13,10 +13,11 @@ from .profiles import reference_catalog
 from .board_documents import read_document
 from .pdf_reader import render_pdf
 from .board_preview import render_board
+from .service_cli import add_parser as add_service_parser, dispatch as service_dispatch, json_value
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Inspect device profiles and planned service modules (offline).")
+    parser = argparse.ArgumentParser(description="Inspect DJI aircraft profiles, local files and normal service tools.")
     parser.add_argument("--language", choices=SUPPORTED_LANGUAGES, default="en", help="Language for module titles and status labels")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("profiles", help="List registered device profiles")
@@ -41,10 +42,14 @@ def main(argv=None) -> int:
     render_parser.add_argument("--query", default="", help="Highlight PCB components or nets")
     profile_parser = commands.add_parser("profile", help="Inspect one exact device profile")
     profile_parser.add_argument("id")
+    add_service_parser(commands)
     args = parser.parse_args(argv)
+    exit_code = 0
     try:
         labels = catalog_labels(args.language)
-        if args.command == "modules":
+        if args.command == "service":
+            output, exit_code = service_dispatch(args)
+        elif args.command == "modules":
             output = [{**asdict(module), "title": labels["modules"][module.id]} for module in MODULES.values()]
         elif args.command == "profiles":
             output = [{"id": profile.id, "name": profile.name, "model_code": profile.model_code,
@@ -88,12 +93,12 @@ def main(argv=None) -> int:
                 "module_titles": {key: labels["modules"][key] for key in profile.capabilities},
                 "modules": {key: {op: {**asdict(cap), "status_label": labels["statuses"][cap.status]} for op, cap in ops.items()} for key, ops in profile.capabilities.items()},
             }
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, RuntimeError, ImportError) as error:
         parser.error(str(error))
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    print(json.dumps(output, indent=2, ensure_ascii=False))
-    return 0
+    print(json.dumps(output, indent=2, ensure_ascii=False, default=json_value))
+    return exit_code
 
 
 if __name__ == "__main__":

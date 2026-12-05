@@ -43,21 +43,23 @@ The project grows from the maintainer's existing **DJI Service Tool** work. That
 
 ## Where we are today
 
-**Foundation stage — no hardware service operation is implemented in this repository yet.**
+**Experimental normal services are implemented:** serial/COM and LibUSB connections, model reading, parameter operations and narrowly scoped gimbal centering. Parameter CLI actions currently cover `WM231`, `WM232`, `WM162` and `WA140`; centering is limited to the `WM162` reference test context. [Service commands and API](docs/normal-services.md).
 
-You can install the Python package, inspect 59 aircraft code profiles, browse 11 module definitions, index local board documents and run offline tests. Module titles and status labels are available in 12 languages. The current commands do not connect to a drone or battery.
+**Air 2 / Air 2S files and code:** model-specific reference image downloads and read-only camera identification helpers are available. Air 2 (`WM231`) uses the `factory.img` reference; Air 2S (`WM232`) uses `cali.img`. These are not a complete 10016 repair. [Downloads and API](docs/air-camera-files.md).
 
-Device operations are `planned` or explicitly `unsupported`; none is hardware-verified in OSDSS. A model appearing in the catalog is **not a compatibility claim**. Existing reference code and historical test results must be reviewed separately before a capability becomes available here.
+The Python package also provides 59 aircraft-code profiles, 11 module definitions, local board tools and offline tests. Module titles and status labels are available in 12 languages. Catalog and board commands work offline; explicit `service` commands can connect to the selected aircraft.
+
+Implemented operations are marked `experimental` within their declared scope; other operations remain `planned` or `unsupported`. None is hardware-verified in OSDSS. A model appearing in the catalog is **not a compatibility claim**, and complete 10016 repair remains unimplemented.
 
 ## One module per service area
 
 | Module | Operations being organized | Current implementation |
 | --- | --- | --- |
-| `gimbal_calibration` | Model-specific gimbal calibration | Definition only |
+| `gimbal_calibration` | Model-specific gimbal calibration | Experimental WM162 zero-point centering; other calibration remains planned |
 | `advanced_gimbal_calibration` | Multi-stage calibration; progress; cancellation request | Reference mapped; hardware implementation pending |
 | `device_modes` | Observe mode; enter factory mode; return to normal | Per-model declarations/exclusions; hardware implementation pending |
 | `gimbal_errors` | Read errors; clear eligible errors after repair | Definition only |
-| `parameters` | Read parameters; write supported parameters | Definition only |
+| `parameters` | Read parameters; write supported parameters | Experimental indexed reading, bounded backup and typed numeric writes for four declared profiles |
 | `nfz_altitude` | Inspect and configure documented geozone/altitude settings | Research definition |
 | `fcc` | Inspect and configure documented radio-region settings | Research definition |
 | `vision_tof` | Vision calibration; ToF calibration | Definition only |
@@ -118,7 +120,7 @@ device = load_profile("mini-3-pro")
 reading = device.capability("parameters", "read")
 writing = device.capability("parameters", "write")
 print(device.name)
-print(reading.status, writing.status)  # planned planned
+print(reading.status, writing.status)  # experimental experimental
 ```
 
 ## Help build the first useful modules

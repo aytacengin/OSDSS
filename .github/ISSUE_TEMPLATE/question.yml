@@ -6,7 +6,7 @@ labels:
 body:
   - type: "markdown"
     attributes:
-      value: "**English** · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=question.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=question.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=question.hi.yml) · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=question.ar.yml)\n\nDescribe observed behavior. Hardware operations are not implemented yet. Remove credentials and private device information."
+      value: "**English** · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=question.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=question.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=question.hi.yml) · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=question.ar.yml)\n\nDescribe observed behavior and distinguish offline tests from actual device tests. Normal device services are experimental; no model/firmware combination is hardware-verified in OSDSS. Full 10016 repair is not implemented. Include the selected profile and code revision; remove credentials and private device information."
   - type: "textarea"
     id: "question"
     attributes:

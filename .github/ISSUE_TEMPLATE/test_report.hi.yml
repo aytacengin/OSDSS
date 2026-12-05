@@ -4,7 +4,7 @@ title: "[Test] "
 body:
   - type: "markdown"
     attributes:
-      value: "[English](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.yml) · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.zh.yml) · **हिन्दी** · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.ar.yml)\n\nदेखा गया व्यवहार लिखें। Hardware operations अभी नहीं बने हैं। Credentials और निजी device जानकारी हटाएँ।"
+      value: "[English](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.yml) · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.zh.yml) · **हिन्दी** · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.ar.yml)\n\nदेखा गया व्यवहार लिखें और offline tests को वास्तविक device tests से अलग बताएँ। सामान्य device services प्रयोगात्मक हैं; OSDSS में किसी मॉडल/फ़र्मवेयर संयोजन का वास्तविक उपकरण पर सत्यापन नहीं हुआ है। पूर्ण 10016 मरम्मत लागू नहीं है। चुनी हुई profile और code revision दें; credentials और निजी device जानकारी हटाएँ।"
   - type: "dropdown"
     id: "kind"
     attributes:

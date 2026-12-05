@@ -6,12 +6,21 @@
 
 </div>
 
-LibUSB और serial/COM साझा connection layer में हैं; factory mode हर aircraft profile का अलग service module है।
+LibUSB और serial/COM साझा connection layer उपयोग करते हैं। Factory mode में जाना और लौटना अभी अलग, गैर-लागू service capabilities हैं, जो हर aircraft profile में घोषित हैं।
 
-`transport.py` discovery/read/write/close contracts है, real drivers port नहीं हुए। Protocol adapters की model-specific framing/replies planned हैं। `device_session.py` synthetic tests वाला offline identity/connection/mode model है। `device_modes` query/factory entry/normal return की definitions है, hardware commands नहीं। Gimbal, parameter, Vision और battery implementations भविष्य में हैं।
+## लागू सामान्य कनेक्शन
 
-क्रम: exact profile चुनें→endpoints फिर खोजें→model, corroborated identity और physical topology जाँचें→implementation/firmware/required mode देखें→जरूरत पर reviewed model transition और पुराने observations invalid करें→उसी physical device को फिर पहचानकर expected mode जाँचें→shared session से operation→actual outcome और last known mode बताएँ। Connection/acknowledgement completion नहीं; normal return बिना verification सफल न कहें।
+- `transport.py`: साझा endpoint/discovery/read/write/close contracts।
+- `live_transport.py`: optional `SerialBackend`, `LibUSBBackend`, सटीक endpoint चयन, समय-सीमित reads/writes, short-write/disconnect reporting और close। `LegacyTransportAdapter` इन्हें reference service interfaces से जोड़ता है।
+- `identity.py` और `service_cli.py`: माँगे operation से पहले aircraft model पढ़कर तुलना करते हैं। हर command अपना connection रखता और अंत में बंद करता है। Model string authentication नहीं है।
+- सामान्य सेवाएँ: Air 2/Air 2S camera identity queries; WM231/WM232/WM162/WA140 में experimental parameter operations; केवल WM162 में अलग experimental centering। [कमांड और Python API](normal-services.hi.md)।
+- `device_session.py`: synthetic observations से जाँचा offline identity/reconnect/mode model। यह reconnect के बाद उसी physical device के होने का integrated proof नहीं है।
+- `device_modes`: mode query, factory entry और normal return की profile definitions; device-mode commands का implementation नहीं है।
 
-यह architectural contract है, कार्यशील device automation नहीं। Reboot में address/PID/interfaces/endpoints/COM बदल सकते हैं, उसी port पर दूसरा device हो सकता है। Missing/ambiguous identity पर automatic continuation रुके। Real drivers/adapters अलग बनने हैं।
+## Mode changes और reconnect भविष्य का काम
 
-`required_mode` prerequisite है, `unknown` अनिर्धारित है। अलग 40021 repair से advanced calibration की factory-mode शर्त सिद्ध नहीं होती।
+लक्षित क्रम है: exact profile चयन; current endpoints की खोज; model/identity/physical topology को कई प्रमाणों से जाँचना; implementation/firmware/required mode जाँचना; reviewed model-specific transition और पुराने observations invalid करना; expected mode में उसी physical device को फिर खोजना; operation तथा वास्तविक outcome/last known mode बताना। यह पूरा क्रम architectural contract है, मौजूदा सामान्य service commands का घोषित व्यवहार नहीं।
+
+Reboot USB address/PID/interfaces/endpoints/COM बदल सकता है; उसी port पर दूसरा device हो सकता है। वर्तमान CLI अपने आप reconnect नहीं करता या factory-mode transition verify नहीं करता। Connection या acknowledgment अकेला completion नहीं है; missing/ambiguous identity का अनुमान न लगाएँ।
+
+`required_mode` operation का prerequisite है; `unknown` अनिर्धारित है। अलग 40021 repair से advanced calibration की factory-mode आवश्यकता सिद्ध नहीं होती। सामान्य service source और offline tests हार्डवेयर/firmware compatibility सिद्ध नहीं करते। [संरचना](architecture.hi.md), [परीक्षण](testing.hi.md)।

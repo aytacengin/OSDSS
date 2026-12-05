@@ -1008,5 +1008,22 @@
       "Source configuration flags and maintainer reports are preserved separately; neither verifies an OSDSS adapter.",
       "No device commands, firmware modification or access-bypass implementation imported."
     ]
+  },
+  "normal_service_implementation": {
+    "implementation_state": "experimental",
+    "hardware_verified": false,
+    "parameter_cli_model_codes": [
+      "WA140",
+      "WM162",
+      "WM231",
+      "WM232"
+    ],
+    "parameter_scope": "Indexed table-zero reads and supported numeric updates with device metadata, acknowledgement and readback validation; no bulk restore.",
+    "gimbal_center_cli_model_codes": [
+      "WM162"
+    ],
+    "gimbal_scope": "Zero-point centering only; source fake-test context, not full/advanced calibration support.",
+    "connection_scope": "Explicit serial/LibUSB endpoints; normal model query; no automatic device/mode switching.",
+    "guide": "docs/normal-services.md"
   }
 }

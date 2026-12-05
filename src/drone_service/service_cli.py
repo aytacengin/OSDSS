@@ -1,0 +1,147 @@
+"""Explicit-device entry points for the normal service implementations."""
+
+from dataclasses import asdict, is_dataclass
+import json
+import math
+from pathlib import Path
+
+from .profiles import load_profile
+
+
+def json_value(value):
+    if callable(getattr(value, "to_dict", None)):
+        return value.to_dict()
+    if is_dataclass(value):
+        return asdict(value)
+    if isinstance(value, bytes):
+        return value.hex()
+    if isinstance(value, Path):
+        return str(value)
+    raise TypeError(f"Cannot serialize {type(value).__name__}")
+
+
+def _number(text):
+    try:
+        value = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError("Expected a JSON number") from exc
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError("Expected a numeric parameter value")
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("Parameter value must be finite")
+    return value
+
+
+def add_parser(commands):
+    service = commands.add_parser("service", help="Normal device services; explicit endpoint and model required")
+    actions = service.add_subparsers(dest="service_action", required=True)
+    devices = actions.add_parser("devices", help="List endpoints without opening a service session")
+    devices.add_argument("--kind", choices=("serial", "libusb"), required=True)
+    devices.add_argument("--baudrate", type=int, default=115200)
+
+    def operation(name, help_text):
+        command = actions.add_parser(name, help=help_text)
+        command.add_argument("--kind", choices=("serial", "libusb"), required=True)
+        command.add_argument("--locator", required=True, help="Exact locator returned by service devices")
+        command.add_argument("--profile", required=True, help="Exact OSDSS aircraft profile ID")
+        command.add_argument("--baudrate", type=int, default=115200)
+        command.add_argument("--timeout", type=float, default=2.0)
+        return command
+
+    operation("info", "Read and check the aircraft model")
+    operation("camera-serial", "Read camera identity on Air 2 or Air 2S")
+    operation("parameters-count", "Read the device parameter count")
+    reading = operation("parameters-read", "Read one indexed parameter and its definition")
+    reading.add_argument("index", type=int)
+    listing = operation("parameters-list", "Read a bounded list of indexed parameters")
+    listing.add_argument("--limit", type=int, default=100)
+    backup = operation("parameters-backup", "Save a bounded JSON parameter backup")
+    backup.add_argument("output", type=Path)
+    backup.add_argument("--limit", type=int, default=100)
+    writing = operation("parameters-write", "Write one supported numeric parameter and verify readback")
+    writing.add_argument("index", type=int)
+    writing.add_argument("value", help="JSON number within the device-reported bounds")
+    writing.add_argument("--expected", required=True, help="Expected current value as a JSON number")
+    writing.add_argument("--confirm-write", action="store_true", required=True)
+    center = operation("gimbal-center", "Experimental WM162 zero-point centering, not advanced calibration")
+    center.add_argument("--confirm-motion", action="store_true", required=True)
+
+
+def _backend(args):
+    from .live_transport import LibUSBBackend, SerialBackend
+    if args.kind == "serial":
+        return SerialBackend(baudrate=args.baudrate)
+    return LibUSBBackend()
+
+
+def dispatch(args):
+    if args.service_action == "devices":
+        return {"endpoints": _backend(args).discover(), "device_opened": False}, 0
+
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        raise ValueError("Timeout must be positive and finite")
+    if hasattr(args, "index") and not 0 <= args.index <= 65535:
+        raise ValueError("Parameter index must be in the range 0..65535")
+    if hasattr(args, "limit") and args.limit <= 0:
+        raise ValueError("List limit must be positive")
+    profile = load_profile(args.profile)
+    if profile.device_kind != "aircraft":
+        raise ValueError("Only aircraft profiles are in scope")
+    if args.service_action == "camera-serial" and profile.model_code not in {"WM231", "WM232"}:
+        raise ValueError("Camera identity helpers currently cover WM231 and WM232")
+    if args.service_action == "gimbal-center" and profile.model_code != "WM162":
+        raise ValueError("The experimental centering entry point is limited to the WM162 source test context")
+    if args.service_action.startswith("parameters-"):
+        operation = "write" if args.service_action == "parameters-write" else "read"
+        if profile.capability("parameters", operation).status not in {"experimental", "verified"}:
+            raise ValueError("Parameter operation is not enabled for this aircraft profile")
+    if args.service_action == "gimbal-center":
+        if profile.capability("gimbal_calibration", "center").status not in {"experimental", "verified"}:
+            raise ValueError("Centering is not enabled for this aircraft profile")
+    if args.service_action == "parameters-write":
+        value, expected = _number(args.value), _number(args.expected)
+    if args.service_action == "parameters-backup" and args.output.exists():
+        raise FileExistsError("Backup output already exists; choose another path")
+
+    from .live_transport import LegacyTransportAdapter, select_endpoint
+    from .identity import read_aircraft_identity
+
+    backend = _backend(args)
+    endpoint = select_endpoint(backend.discover(), args.locator)
+    connection = backend.open(endpoint, timeout=args.timeout)
+    with connection:
+        legacy = LegacyTransportAdapter(connection, timeout=min(args.timeout, 0.5))
+        identity = read_aircraft_identity(legacy, expected_model=profile.model_code, timeout=args.timeout)
+        status = 0
+        if args.service_action == "info":
+            result = identity
+        elif args.service_action == "camera-serial":
+            from .camera_service import air2, air2s
+            camera = air2 if profile.model_code == "WM231" else air2s
+            result = {"camera_serial": camera.read_camera_serial(legacy, timeout=args.timeout)}
+        elif args.service_action == "gimbal-center":
+            from .gimbal_service import center_gimbal
+            result = center_gimbal(legacy)
+            status = 0 if result.get("ok") else 3
+        else:
+            from .parameter_service import ParameterClient
+            client = ParameterClient(legacy, timeout=args.timeout)
+            if args.service_action == "parameters-count":
+                result = {"parameter_count": client.count()}
+            elif args.service_action == "parameters-read":
+                result = client.read(args.index)
+            elif args.service_action == "parameters-list":
+                result = list(client.read_all(limit=args.limit))
+            elif args.service_action == "parameters-backup":
+                result = client.backup_json(args.output, limit=args.limit)
+                if result is None:
+                    result = {"output": str(args.output)}
+            elif args.service_action == "parameters-write":
+                current = client.read(args.index)
+                if current.value != expected:
+                    raise ValueError("Current parameter value differs from --expected; nothing was written")
+                result = client.write(args.index, value, expected=current)
+            else:
+                raise ValueError("Unknown service action")
+        return {"profile": profile.id, "model_code": profile.model_code,
+                "hardware_verified_in_osdss": False, "result": result}, status

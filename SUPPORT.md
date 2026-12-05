@@ -15,6 +15,6 @@ Use [New issue](https://github.com/aytacengin/OSDSS/issues/new/choose) and choos
 
 Check existing issues first and add useful information to the original thread when appropriate. State the code revision or version and your operating system. Include model and firmware only when relevant.
 
-Reports can be written in English or Turkish. Maintainers may ask for more information. A submitted request is not a guarantee that a feature will be implemented.
+Reports can be written in English, Turkish, Simplified Chinese, Hindi or Arabic. Maintainers may ask for more information. A submitted request is not a guarantee that a feature will be implemented.
 
-The current release foundation provides catalog commands and offline tests. Hardware-operation support is not available yet. Sensitive security reports belong in the private route described in [SECURITY.md](SECURITY.md).
+Catalog/document tools and experimental normal device services are available, including serial/LibUSB connections, model reading, indexed parameters and narrowly scoped gimbal centering. No model/firmware combination is hardware-verified in OSDSS; full 10016 repair and the general UI/EXE are not implemented. Check the selected profile and the [normal-service guide](docs/normal-services.md) before reporting a result. Sensitive security reports belong in the private route described in [SECURITY.md](SECURITY.md).

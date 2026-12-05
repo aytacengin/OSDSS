@@ -26,6 +26,22 @@
           ],
           "notes": "Standard calibration and advanced routines coexist in the reference; the standard per-model procedure still needs review."
         }
+      },
+      "center": {
+        "status": "experimental",
+        "firmware_versions": [],
+        "evidence": [
+          "tests/test_gimbal_service.py (offline only)"
+        ],
+        "notes": "Zero-point centering is separate from full and advanced calibration. The callable implementation and CLI are available for this source test context; no physical-device/firmware verification is claimed.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "declared",
+          "source_ids": [
+            "gimbal-reference"
+          ],
+          "notes": "Normal zero-point routine and its WM162 fake-transport test context were reviewed. The reference has no verified per-model allowlist."
+        }
       }
     },
     "advanced_gimbal_calibration": {
@@ -116,10 +132,13 @@
     },
     "parameters": {
       "read": {
-        "status": "planned",
+        "status": "experimental",
         "firmware_versions": [],
-        "evidence": [],
-        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "evidence": [
+          "tests/test_parameter_service.py (offline only)",
+          "docs/normal-services.md"
+        ],
+        "notes": "An executable indexed-parameter engine is available for explicit experiments on this profile. This is not model/firmware compatibility evidence. Definitions, types and limits are read from the device; unknown layouts fail closed. Writes require a valid acknowledgement and matching readback. No firmware combination is verified.",
         "required_mode": "unknown",
         "reference": {
           "state": "unmapped",
@@ -130,10 +149,13 @@
         }
       },
       "write": {
-        "status": "planned",
+        "status": "experimental",
         "firmware_versions": [],
-        "evidence": [],
-        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "evidence": [
+          "tests/test_parameter_service.py (offline only)",
+          "docs/normal-services.md"
+        ],
+        "notes": "An executable indexed-parameter engine is available for explicit experiments on this profile. This is not model/firmware compatibility evidence. Definitions, types and limits are read from the device; unknown layouts fail closed. Writes require a valid acknowledgement and matching readback. No firmware combination is verified.",
         "required_mode": "unknown",
         "reference": {
           "state": "unmapped",

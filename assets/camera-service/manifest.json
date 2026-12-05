@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "model": "DJI Air 2",
+      "model_code": "WM231",
+      "image_filename": "factory.img",
+      "image_size": 17563648,
+      "image_sha256": "d295992743e40f0788952552e9bb842d1d4da07668d5ae9fd304a0ba88632a27",
+      "archive_filename": "air2-wm231-factory.zip",
+      "format": "ext4 reference image",
+      "contains_original_template_camera_identity": true,
+      "device_write_supported": false,
+      "source_reference": "DJI Service Tool / gerekliler/air2s_cali/factory.img",
+      "scope": "Reference data for offline inspection; not a universal calibration or an executable 10016 repair.",
+      "archive_sha256": "3eeb1bfbf14455ab35fd93153bde77dcd1eed81084eb18d15b7fdf4da8ff761c",
+      "archive_size": 248345
+    },
+    {
+      "model": "DJI Air 2S",
+      "model_code": "WM232",
+      "image_filename": "cali.img",
+      "image_size": 67108864,
+      "image_sha256": "d16c82fcd66ee9302fd6ee6df4fa07bd3fce5d94748fbfb759a92edbb4bb89de",
+      "archive_filename": "air2s-wm232-cali.zip",
+      "format": "ext4 reference image",
+      "contains_original_template_camera_identity": true,
+      "device_write_supported": false,
+      "source_reference": "DJI Service Tool / gerekliler/air2s_cali/cali.img",
+      "scope": "Reference data for offline inspection; not a universal calibration or an executable 10016 repair.",
+      "archive_sha256": "932fcbd34cbf3eacd79483348a22a1eb5d6ece03f837468f170f6b73ee62a8d0",
+      "archive_size": 3854069
+    }
+  ]
+}

@@ -8,15 +8,23 @@
 
 The primary technical reference is the maintainer's existing **DJI Service Tool** project. It contains separate connection/protocol code, a central model registry, gimbal work and a parameter editor, alongside the original application.
 
-The initial open-source foundation uses the reference's model names/codes as catalog metadata and its architectural lessons. It does not import or execute the original application.
+The initial open-source foundation used model names/codes as catalog metadata and architectural reference. Selected normal service implementations are now ported as independent library components. OSDSS does not import or execute the original application as a whole.
 
 The expanded inventory contains 57 aircraft codes from the primary registry plus two additional Android recognition codes. Controller records are excluded. Selected declarations are extracted using Python AST literals without importing the reference application. Source fingerprints, unresolved differences and board filename hints are in `reference_catalog.json`; see the [model inventory](model-matrix.md).
 
 This covers the central registry, selected current service components, Android gimbal reference, board archive and battery distribution. It is not an audit of every historical backup, binary or unrelated analysis folder. Exact model mappings that have not been established remain `unmapped`.
 
+## Migrated executable components and files
+
+`live_transport` provides explicit serial/COM and LibUSB endpoint selection and bounded I/O; `identity` reads the aircraft model. `camera_service.air2` and `camera_service.air2s` port the normal camera-identity and read-only local image inspection functions. `parameter_service` ports indexed count/definition/value/list/backup and single numeric writes with decoded type/bounds, a matching acknowledgment and readback. Parameter CLI trial profiles are WM231, WM232, WM162 and WA140. `gimbal_service` ports normal zero-point centering only within the WM162 reference test context; it is separate from general and advanced calibration. Source files and adaptations are recorded in the modules; [normal-service usage](normal-services.md) describes the runtime limits.
+
+Actual reference image archives are available under `assets/camera-service/`: Air 2 / WM231 uses `factory.img`; Air 2S / WM232 uses `cali.img`. They preserve the provided image contents and include file-size/hash manifests. [Air camera files](air-camera-files.md) links each archive and its model distinction. Their presence is not a complete 10016 repair implementation.
+
+This migration covers selected components, not all capabilities or files from the original project. Complete 10016 repair, the advanced Android service workflow and general application UI/EXE remain unimplemented. Tests use simulated connections and local assets; no OSDSS model/firmware combination is hardware-verified.
+
 ## Advanced Android gimbal reference
 
-The source folder `android/digitech-gimbal` and supplied APK are tracked as separate versions. Recognition metadata, shared-workflow control flow and procedure boundaries were inspected. Desktop registry exclusions and source-reported device-test results are recorded separately; see [artifact identity and method-specific findings](advanced-gimbal.md). No Android UI, APK or device-command implementation is imported.
+The source folder `android/digitech-gimbal` and supplied APK are tracked as separate versions. Recognition metadata, shared-workflow control flow and procedure boundaries were inspected. Desktop registry exclusions and source-reported device-test results are recorded separately; see [artifact identity and method-specific findings](advanced-gimbal.md). No Android UI, APK or complete advanced Android service workflow is imported.
 
 ## Review one component at a time
 

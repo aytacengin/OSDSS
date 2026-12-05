@@ -6,11 +6,11 @@
 
 </div>
 
-दायरा DJI ड्रोन है; कंट्रोलर और अन्य ब्रांड अलग भविष्य का निर्णय हैं। Python API/CLI सटीक प्रोफ़ाइल चुनता है। स्वतंत्र मॉड्यूल साझा session उपयोग करते हैं; भविष्य के protocol adapters सामान्य transport contract से LibUSB/COM drivers तक पहुँचेंगे। स्थानीय दस्तावेज़ उपकरण से स्वतंत्र हैं।
+दायरा DJI ड्रोन है; controllers और अन्य brands अलग भविष्य का निर्णय हैं। Python API/CLI सटीक profile चुनती है। `service_cli` सामान्य operations में स्पष्ट रूप से चुना endpoint खोलता है, मॉडल जाँचता है और अंत में connection बंद करता है। स्थानीय board/document tools डिवाइस से स्वतंत्र हैं।
 
-Schema 2 स्रोत के कथन और OSDSS कार्यान्वयन अलग रखता है। मुख्य स्रोत के 57 और Android के 2 अतिरिक्त कोड कुल 59 रिकॉर्ड हैं, 59 प्रमाणित उत्पाद नहीं। 11 मॉड्यूल सामान्य/उन्नत गिम्बल और device modes अलग रखते हैं। `transport.py` में `Endpoint`, `Transport`, `TransportBackend` contracts हैं; वास्तविक drivers नहीं। `device_session.py` synthetic observations से जाँचा offline identity/reconnect model है।
+Schema 2 reference declarations और OSDSS implementation अलग रखता है। मुख्य source के 57 तथा Android के 2 अतिरिक्त codes मिलाकर 59 records हैं, 59 verified products नहीं। 11 modules standard/advanced gimbal और device modes अलग रखते हैं। `transport.py` साझा contracts और `live_transport.py` optional serial/COM तथा LibUSB backends देता है। `device_session.py` अभी भी synthetic observations से जाँचा offline identity/reconnect model है।
 
-Transport bytes, partial writes, timeout और disconnect संभालता है, गिम्बल अर्थ या mode नहीं चुनता। Protocol adapter framing और मॉडल-विशिष्ट उत्तर संभालेगा। भविष्य का runtime एक connection रखेगा और transactions क्रम से चलाएगा।
+Transport bytes, partial writes, timeout और disconnect संभालता है; gimbal अर्थ या mode नहीं चुनता। सामान्य service code `camera_service.protocol` framing और `LegacyTransportAdapter` उपयोग करता है। हर CLI command एक connection का स्वामी है; Python API caller भी operations क्रम से चलाए। Camera queries, चार घोषित profiles में parameter operations और केवल WM162 का अलग experimental zero-point centering code है। सामान्य automatic/advanced calibration तथा mode-changing/reconnect का पूर्ण runtime अभी नहीं बना। Model check hardware authentication या firmware compatibility सिद्ध नहीं करता। [सामान्य सेवाएँ](normal-services.hi.md)।
 
 `DeviceSession` प्रोफ़ाइल, कई प्रमाणों से पुष्ट पहचान और physical topology रखता है। हर reconnect नया discovery generation माँगता है। USB address, PID या COM नाम पहचान नहीं है। कई matches, उसी port पर दूसरा device, अपूर्ण प्रमाण या गलत mode session को तैयार नहीं बनाते। Offline model केवल दिए observations जाँचता है; hardware authenticate नहीं करता। Adapter नई पहचान/mode evidence ले; bootloader पर्याप्त प्रमाण न दे तो अपने आप आगे न बढ़े।
 

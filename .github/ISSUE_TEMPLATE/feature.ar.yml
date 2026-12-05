@@ -6,7 +6,7 @@ labels:
 body:
   - type: "markdown"
     attributes:
-      value: "[English](https://github.com/aytacengin/OSDSS/issues/new?template=feature.yml) · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=feature.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=feature.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=feature.hi.yml) · **العربية**\n\nصف السلوك المشاهد. عمليات العتاد غير منفذة بعد. احذف بيانات الدخول ومعلومات الجهاز الخاصة."
+      value: "[English](https://github.com/aytacengin/OSDSS/issues/new?template=feature.yml) · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=feature.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=feature.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=feature.hi.yml) · **العربية**\n\nصف السلوك المشاهد وميّز الاختبارات دون جهاز عن اختبارات الأجهزة الفعلية. الخدمات العادية تجريبية؛ لا يوجد في OSDSS طراز/firmware موثّق باختبار عتاد فعلي. إصلاح 10016 الكامل غير منفّذ. اذكر الملف المختار ومراجعة الشيفرة واحذف بيانات الدخول ومعلومات الجهاز الخاصة."
   - type: "textarea"
     id: "problem"
     attributes:

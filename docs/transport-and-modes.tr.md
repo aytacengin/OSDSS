@@ -6,29 +6,21 @@
 
 </div>
 
-LibUSB ve COM bağlantısını her modüle ayrı yazmıyoruz. Ortak bağlantı altyapısını kullanıyoruz; fabrika modu ise her drone profilinde ayrı tanımlanan bir servis modülü.
+LibUSB ve seri/COM ortak bağlantı katmanını kullanır. Fabrika moduna giriş ve çıkış, drone profillerinde ayrı tanımlanan ve henüz uygulanmamış servis yetenekleridir.
 
-| Katman | Görevi | Bugünkü durum |
-| --- | --- | --- |
-| `transport.py` | LibUSB ve seri/COM sürücülerinin ortak keşif, okuma, yazma ve kapatma sözleşmesi | Arayüz tanımları hazır; gerçek sürücüler henüz taşınmadı |
-| Protokol adaptörü | Modele uygun mesajları oluşturmak ve yanıtları çözmek | Planlandı |
-| `device_session.py` | Fiziksel cihazı, bağlantı ve mod gözlemlerini takip etmek | Çevrimdışı durum modeli ve sentetik testler çalışıyor |
-| `device_modes` | Mod sorgulama, fabrika moduna giriş, normal moda dönüş | Profil tanımları hazır; cihaz komutları uygulanmadı |
-| Servis modülleri | Gimbal, parametre, Vision ve batarya işlemleri | Cihaza özel uygulamalar geliştirilecek |
+## Uygulanan normal bağlantılar
 
-## İşlem sırası
+- `transport.py`: ortak uç/keşif/okuma/yazma/kapatma sözleşmeleri.
+- `live_transport.py`: isteğe bağlı `SerialBackend` ve `LibUSBBackend`, tam uç seçimi, süre sınırları olan okuma/yazma, kısmi yazma/kopma bildirimi ve kapatma. `LegacyTransportAdapter` bunları referans servis arayüzlerine bağlar.
+- `identity.py` ve `service_cli.py`: istenen işlemden önce drone modelini okuyup karşılaştırır. Her komut kendi bağlantısına sahip olur ve sonunda kapatır. Model metni kimlik doğrulama değildir.
+- Normal servisler: Air 2/Air 2S kamera kimliği sorguları; WM231/WM232/WM162/WA140 üzerinde deneysel parametre işlemleri; yalnız WM162 için ayrı deneysel merkezleme. [Komutlar ve Python API](normal-services.tr.md).
+- `device_session.py`: sentetik gözlemlerle sınanan çevrimdışı kimlik/yeniden bağlantı/mod modeli. Yeniden bağlantı boyunca aynı fiziksel cihazın kaldığının entegre kanıtı değildir.
+- `device_modes`: mod sorgusu, fabrika giriş ve normal dönüş profil tanımları; cihaz modu komut uygulaması yoktur.
 
-1. Tam drone profili seçilir; benzer model adına otomatik geçiş yapılmaz.
-2. Mevcut USB/COM uçları yeniden keşfedilir.
-3. Model, doğrulanabilir cihaz kimliği ve fiziksel USB topolojisi birlikte değerlendirilir.
-4. İşlemin uygulanmış olup olmadığı, firmware kapsamı ve gerekli cihaz modu kontrol edilir.
-5. Gerekiyorsa modele özel mod işlemi çalıştırılır ve eski bağlantı bilgisi geçersiz kılınır.
-6. Geri gelen cihaz yeni adres/COM bilgisiyle tanımlanır; aynı fiziksel cihaz ve beklenen mod doğrulanır.
-7. Servis modülü ortak oturum üzerinden çalışır. Bağlantı kurulması veya komut kabulü işlem tamamlanması sayılmaz.
-8. Sonuç ve son bilinen mod raporlanır. Normal moda dönüş doğrulanmadan başarılı dönüş bildirilmez.
+## Mod değişimi ve yeniden bağlantı gelecekte
 
-Bu sıra mimari sözleşmedir; şu an cihazda çalışan otomasyon değildir. `DeviceSession` bu ayrımları sentetik gözlemlerle sınar. Gerçek sürücü ve işlem adaptörleri ayrıca uygulanacaktır.
+Hedeflenen mod değiştirme sırası şöyledir: tam profil seçimi; güncel uç keşfi; model, kimlik ve fiziksel topolojiyi destekleyici kanıtlarla kontrol; uygulama, firmware ve gerekli modun denetimi; gözden geçirilmiş modele özel geçiş ve eski gözlemlerin geçersiz kılınması; aynı fiziksel cihazı beklenen modda yeniden bulma; işlem ve gerçek sonuç/son bilinen modu raporlama. Bu tam sıra mimari sözleşmedir; mevcut normal servis komutlarının sunduğu davranış olarak ilan edilmez.
 
-Yeniden başlatmada USB adresi, PID, arayüz, uç noktalar ve COM adı değişebilir. Aynı COM adına farklı cihaz bağlanabilir. Kimlik eksik veya eşleşme belirsizse eski adresle devam edilmez.
+Yeniden başlatma USB adresi, PID, arayüz, uç ve COM adını değiştirebilir; aynı porta başka cihaz bağlanabilir. Mevcut CLI otomatik yeniden bağlanmaz ve fabrika modu geçişini doğrulamaz. Bağlantı veya onay tek başına tamamlanma değildir; eksik/belirsiz kimlik tahmin edilmez.
 
-`required_mode` her işlemin ön koşuludur. `unknown`, henüz belirlenmedi demektir. Gelişmiş kalibrasyona, ayrı 40021 onarım akışının fabrika modu şartını otomatik taşımıyoruz.
+`required_mode` işlemin ön koşulunu kaydeder; `unknown` çözümlenmemiştir. Ayrı 40021 onarımı, gelişmiş kalibrasyonun fabrika modu gerektirdiğini kanıtlamaz. Normal servis kaynak kodu ve çevrimdışı testler, donanım/firmware uyumluluğunu kanıtlamaz. [Mimari](architecture.tr.md), [testler](testing.tr.md).

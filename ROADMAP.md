@@ -21,21 +21,24 @@ This is a sequence of goals, not a delivery-date promise. Device support will gr
 
 ## First useful integration
 
-- [ ] Review one read-only component from the primary DJI Service Tool reference.
-- [ ] Record its source, dependencies and redistribution rights.
+- [x] Review and port selected normal service components from the primary DJI Service Tool reference, with source/dependency records.
 - [x] Introduce transport contracts and a synthetic identity/reconnect state model without GUI dependencies.
-- [ ] Implement and verify real LibUSB and serial/COM drivers against those contracts.
-- [ ] Select one model and one exact firmware combination for the first supported operation.
-- [ ] Document identification, timeouts, disconnection and reconnection behavior.
-- [ ] Publish reproducible offline tests and a separate hardware validation report.
+- [x] Implement serial/COM and LibUSB backends with explicit endpoint selection, bounded I/O and model queries; test them with simulated drivers.
+- [x] Port read-only Air 2/Air 2S camera identification and publish separate reference image archives: WM231 `factory.img`, WM232 `cali.img`.
+- [x] Implement indexed parameter count/read/list/backup and single numeric writes with metadata checks, acknowledgment and readback. CLI trial profiles: WM231, WM232, WM162 and WA140.
+- [x] Implement normal zero-point gimbal centering within the WM162 reference test context; keep it separate from general and advanced calibration.
+- [x] Document the implemented APIs, selection, timeouts and disconnect behavior, and publish reproducible offline tests. See [normal services](docs/normal-services.md) and [Air reference files](docs/air-camera-files.md).
+- [ ] Collect separate hardware validation reports for exact model/firmware combinations; none is hardware-verified in OSDSS.
+- [ ] Implement and verify any future automatic reconnect/mode-transition runtime separately from the existing offline session model.
+- [ ] Review the source, dependencies and distribution conditions of each additional component before migration.
 
 ## Service modules
 
-- [ ] Gimbal calibration: model-specific implementation and completion evidence.
+- [ ] General gimbal calibration: model-specific implementation and completion evidence; the separate experimental WM162 centering routine is already implemented.
 - [ ] Advanced gimbal calibration: review the Android workflow, mode prerequisites, progress and cancellation.
 - [ ] Device modes: per-model entry/exit adapters and independent post-transition verification.
-- [ ] Gimbal errors: diagnosis and post-repair clearing as separate capabilities.
-- [ ] Parameters: first documented reads, then individually validated writes.
+- [ ] Gimbal errors: diagnosis and post-repair clearing as separate capabilities; complete 10016 repair remains unimplemented.
+- [ ] Parameters: exact model/firmware hardware validation and broader metadata coverage for the existing read and single numeric write implementation.
 - [ ] Vision/ToF: independent procedures and test reports for each sensor operation.
 - [ ] Firmware: version reporting before any original-package update workflow.
 - [ ] NFZ/altitude and FCC: document the supported settings and authorized configuration interfaces before deciding implementation scope.

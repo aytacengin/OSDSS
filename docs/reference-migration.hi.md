@@ -6,9 +6,15 @@
 
 </div>
 
-DJI Service Tool मुख्य संदर्भ है: connection/protocol, model registry, gimbal और parameter editor। OSDSS मूल app import/execute नहीं करता; नाम/कोड metadata और वास्तु सीख उपयोग करता है। Python AST literals से चुनी घोषणाएँ: 57 मुख्य और 2 अतिरिक्त Android aircraft codes, controllers बाहर। Hash, code differences और board filename hints [catalog](../src/drone_service/reference_catalog.json) में हैं; अपुष्ट mapping `unmapped` है। सभी historical backups/binaries/analysis folders का audit नहीं हुआ।
+DJI Service Tool मुख्य संदर्भ है: connection/protocol, model registry, gimbal और parameter editor। शुरुआती OSDSS आधार ने नाम/कोड metadata और वास्तु सीख उपयोग की; अब चुने हुए सामान्य service implementations स्वतंत्र library components के रूप में स्थानांतरित हैं। मूल app को पूरा import/execute नहीं किया जाता। Python AST literals से चुनी घोषणाएँ: 57 मुख्य और 2 अतिरिक्त Android aircraft codes, controllers बाहर। Hash, code differences और board filename hints [catalog](../src/drone_service/reference_catalog.json) में हैं; अपुष्ट mapping `unmapped` है। सभी historical backups/binaries/analysis folders का audit नहीं हुआ।
 
-Android folder और APK अलग versions हैं। Recognition, साझा flow और operation boundaries जाँचे; desktop exclusions तथा source-reported tests अलग हैं। [विवरण](advanced-gimbal.hi.md)। Android UI, APK या device commands migrate नहीं हुए।
+**स्थानांतरित executable components और files:** `live_transport` explicit serial/COM तथा LibUSB endpoint selection और bounded I/O देता है; `identity` aircraft model पढ़ता है। `camera_service.air2` और `camera_service.air2s` सामान्य camera identity तथा read-only local image inspection functions लाते हैं। `parameter_service` indexed count/definition/value/list/backup और decoded type/bounds, matching acknowledgment तथा readback सहित एक numeric value लिखने का कार्य देता है। Parameter CLI trial profiles WM231, WM232, WM162 और WA140 हैं। `gimbal_service` केवल WM162 reference test context में सामान्य zero-point centering लाता है; यह general/advanced calibration से अलग है। स्रोत और adaptations modules में, runtime limits [सामान्य सेवा मार्गदर्शिका](normal-services.hi.md) में दर्ज हैं।
+
+वास्तविक reference image archives `assets/camera-service/` में हैं: Air 2 / WM231 के लिए `factory.img`, Air 2S / WM232 के लिए `cali.img`। दिए गए image contents अपरिवर्तित रहते हैं और file-size/hash manifests शामिल हैं। [Air camera files](air-camera-files.hi.md) प्रत्येक archive और model distinction दिखाता है। ये files मौजूद होना पूर्ण 10016 मरम्मत का implementation नहीं है।
+
+यह migration केवल चुने components का है, मूल परियोजना की सभी capabilities या files का नहीं। पूर्ण 10016 repair, advanced Android service workflow और सामान्य UI/EXE लागू नहीं हैं। Tests simulated connections और local assets उपयोग करते हैं; OSDSS में किसी model/firmware combination का वास्तविक उपकरण पर सत्यापन नहीं है।
+
+Android folder और APK अलग versions हैं। Recognition, साझा flow और operation boundaries जाँचे; desktop exclusions तथा source-reported tests अलग हैं। [विवरण](advanced-gimbal.hi.md)। Android UI, APK या पूरा advanced Android service workflow migrate नहीं हुआ।
 
 हर घटक का file/author, permission/license, vendor binaries सहित dependencies, अलग किए जाने वाले UI/activation/account/payment संबंध, model/firmware assumptions, offline tests और अलग hardware evidence लिखें। Source/behavior/compatibility review से पहले command implementation न लें; attribution रखें।
 

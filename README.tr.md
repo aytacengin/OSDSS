@@ -41,19 +41,23 @@ Ana teknik referansımız daha önce geliştirdiğimiz **DJI Service Tool** proj
 
 ## Bugün ne çalışıyor?
 
-Proje başlangıç aşamasındadır. Kütüphane kurulabilir; **59 drone kod profilini ve 11 modülü listeleme, profil doğrulama ve çevrimdışı testler** çalışır.
+**Deneysel normal servis kodları uygulanmıştır:** seri/COM ve LibUSB bağlantısı, model okuma, parametre işlemleri ve dar kapsamlı gimbal merkezleme. Parametre CLI işlemleri şu anda `WM231`, `WM232`, `WM162` ve `WA140` ile sınırlıdır; merkezleme yalnız `WM162` referans test bağlamına açıktır. [Servis komutları ve API](docs/normal-services.tr.md).
 
-**Bu depoda henüz gerçek drone üzerinde servis işlemi yapan bir uygulama bulunmuyor.** Modül dosyaları şu anda işlev tanımlarını içerir. Cihaz işlemleri `planned` veya açıkça `unsupported` olarak kayıtlıdır; bu, cihazın desteklendiği veya işlemin çalıştığı anlamına gelmez.
+**Air 2 / Air 2S dosyaları ve kodu:** modele özel referans imajları indirilebilir; kamera kimliği okumaya yönelik kod da mevcuttur. Air 2 (`WM231`) için `factory.img`, Air 2S (`WM232`) için `cali.img` referansı kullanılır. Bunlar tamamlanmış bir 10016 onarımı değildir. [İndirmeler ve API](docs/air-camera-files.tr.md).
+
+Python paketi ayrıca 59 drone kod profili, 11 modül tanımı, yerel kart araçları ve çevrimdışı testler sunar. Modül adları ve durum etiketleri 12 dilde mevcuttur. Katalog ve kart komutları çevrimdışıdır; açıkça seçilen `service` komutları seçilmiş drone'a bağlanabilir.
+
+Uygulanan işlemler belirtilen kapsamda `experimental`, diğerleri `planned` veya `unsupported` durumundadır. OSDSS içinde hiçbiri donanımda doğrulanmış değildir. Katalogda model bulunması **uyumluluk iddiası değildir**; tam 10016 onarımı henüz uygulanmadı.
 
 ## Modüller
 
 | Modül | İçindeki işlemler |
 | --- | --- |
-| Gimbal kalibrasyonu | Cihaza özel kalibrasyon |
+| Gimbal kalibrasyonu | Deneysel WM162 sıfır noktası merkezleme; diğer kalibrasyonlar planlandı |
 | Gelişmiş gimbal kalibrasyonu | Çok aşamalı kalibrasyon, ilerleme ve iptal isteği; Android referansı ayrı izlendi |
 | Cihaz modları | Mod sorgulama, fabrika moduna giriş ve normal moda dönüş; destek her modelde ayrı |
 | Gimbal hata işlemleri | Hata okuma, onarım sonrası uygun hataların temizlenmesi |
-| Parametreler | Okuma ve yazma için ayrı yetenek tanımları |
+| Parametreler | Dört belirtilen profilde deneysel indeksli okuma, sınırlı yedek ve türü belirli sayısal yazma |
 | NFZ ve irtifa | Belgelenmiş ayarların incelenmesi ve desteklenen yapılandırmaların araştırılması |
 | FCC | Radyo bölgesi ayarlarının incelenmesi ve desteklenen yapılandırmaların araştırılması |
 | Vision ve ToF | Vision kalibrasyonu ve ToF kalibrasyonu için ayrı işlemler |

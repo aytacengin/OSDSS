@@ -24,7 +24,7 @@ class CliTests(unittest.TestCase):
     def test_one_profile(self):
         profile = self.run_cli("profile", "mini-4-pro")
         self.assertEqual(profile["model_code"], "WA140")
-        self.assertEqual(profile["modules"]["parameters"]["write"]["status"], "planned")
+        self.assertEqual(profile["modules"]["parameters"]["write"]["status"], "experimental")
 
     def test_module_list(self):
         self.assertEqual(len(self.run_cli("modules")), 11)
@@ -47,8 +47,8 @@ class CliTests(unittest.TestCase):
         self.assertEqual(parameters["title"], "Parametreler")
         profile = self.run_cli("--language", "tr", "profile", "mini-3-pro")
         reading = profile["modules"]["parameters"]["read"]
-        self.assertEqual(reading["status"], "planned")
-        self.assertEqual(reading["status_label"], "Planlandı")
+        self.assertEqual(reading["status"], "experimental")
+        self.assertEqual(reading["status_label"], "Deneysel")
 
     def test_profile_validation_reports_its_scope(self):
         output = self.run_cli("check-profiles")

@@ -4,7 +4,7 @@ title: "[Test] "
 body:
   - type: "markdown"
     attributes:
-      value: "**English** · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.hi.yml) · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.ar.yml)\n\nDescribe observed behavior. Hardware operations are not implemented yet. Remove credentials and private device information."
+      value: "**English** · [Türkçe](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.tr.yml) · [简体中文](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.zh.yml) · [हिन्दी](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.hi.yml) · [العربية](https://github.com/aytacengin/OSDSS/issues/new?template=test_report.ar.yml)\n\nDescribe observed behavior and distinguish offline tests from actual device tests. Normal device services are experimental; no model/firmware combination is hardware-verified in OSDSS. Full 10016 repair is not implemented. Include the selected profile and code revision; remove credentials and private device information."
   - type: "dropdown"
     id: "kind"
     attributes:

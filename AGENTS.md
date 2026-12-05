@@ -13,4 +13,4 @@ After reviewing all five texts, update their source/content hashes using `python
 
 Keep API identifiers, model codes and executable commands stable. Preserve original license notices. Documentation has five languages; catalog labels have twelve; PCB controls currently have two. Do not claim broader runtime translation or hardware support.
 
-Current product scope is DJI aircraft. A native PCB component exists; the complete application UI, EXE packaging and live hardware adapters remain future work. Do not modify another contributor's work unnecessarily.
+Current product scope is DJI aircraft. A native PCB component and experimental normal serial/LibUSB service runtime exist. Selected parameter operations and WM162 gimbal centering are callable; no model/firmware combination is hardware-verified in OSDSS. Complete 10016 repair, the general application UI and EXE packaging remain future work. Keep implementation availability separate from hardware compatibility. Do not modify another contributor's work unnecessarily.

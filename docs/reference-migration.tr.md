@@ -6,9 +6,15 @@
 
 </div>
 
-Ana kaynak DJI Service Tool; bağlantı/protokol, model kaydı, gimbal ve parametre düzenleyicisi içerir. OSDSS uygulamayı içe aktarıp çalıştırmaz; ad/kod metadatası ve mimari bilgi kullanır. Ana kaynaktan 57 ve Android'den 2 ek drone kodu alınmıştır. Seçili beyanlar Python AST sabitlerinden okunur; kumandalar hariçtir. Hash, kod farkları ve kart adı ipuçları [katalogdadır](../src/drone_service/reference_catalog.json); eşleşmeyenler `unmapped` kalır. Bu, bütün tarihî yedek/binary klasörlerinin denetimi değildir.
+Ana kaynak DJI Service Tool; bağlantı/protokol, model kaydı, gimbal ve parametre düzenleyicisi içerir. İlk OSDSS temeli ad/kod metadatası ve mimari bilgi kullandı; artık seçili normal servis uygulamaları bağımsız kütüphane bileşenleri olarak aktarılmıştır. Özgün uygulama bütünüyle içe aktarılıp çalıştırılmaz. Ana kaynaktan 57 ve Android'den 2 ek drone kodu alınmıştır. Seçili beyanlar Python AST sabitlerinden okunur; kumandalar hariçtir. Hash, kod farkları ve kart adı ipuçları [katalogdadır](../src/drone_service/reference_catalog.json); eşleşmeyenler `unmapped` kalır. Bu, bütün tarihî yedek/binary klasörlerinin denetimi değildir.
 
-Android klasörü ve APK ayrı sürümlerdir. Tanıma, ortak kontrol akışı ve işlem sınırları incelendi; masaüstü dışlamaları ve kaynak cihaz sonuçları ayrıdır. [Ayrıntı](advanced-gimbal.tr.md). Android arayüzü, APK ve cihaz komutları aktarılmadı.
+**Aktarılan çalıştırılabilir bileşenler ve dosyalar:** `live_transport`, açık seri/COM ve LibUSB uç nokta seçimi ile sınırlı I/O sağlar; `identity` drone modelini okur. `camera_service.air2` ve `camera_service.air2s`, normal kamera kimliği ve yerel imajı salt-okunur inceleme işlevlerini taşır. `parameter_service`, indeksli sayma/tanım/değer/listeleme/yedekleme ve çözümlenmiş tür/sınır, eşleşen kabul yanıtı ve geri okuma denetimli tek sayısal yazmayı aktarır. Parametre CLI deneme profilleri WM231, WM232, WM162 ve WA140'tır. `gimbal_service`, yalnız WM162 kaynak test bağlamında normal sıfır-noktası merkezlemeyi aktarır; genel ve gelişmiş kalibrasyondan ayrıdır. Kaynak dosyaları ve uyarlamalar modüllerde, çalışma sınırları [normal servis rehberinde](normal-services.tr.md) kayıtlıdır.
+
+Gerçek referans imaj arşivleri `assets/camera-service/` altındadır: Air 2 / WM231 için `factory.img`, Air 2S / WM232 için `cali.img`. Sağlanan imaj içeriğini aynen korur, dosya boyutu/hash manifesti içerir. [Air kamera dosyaları](air-camera-files.tr.md) her arşivi ve model ayrımını gösterir. Dosyaların mevcut olması tam 10016 onarımı anlamına gelmez.
+
+Bu aktarım seçili bileşenleri kapsar; özgün projenin bütün yetenekleri veya dosyaları aktarılmış değildir. Tam 10016 onarımı, gelişmiş Android servis akışı ve genel arayüz/EXE uygulanmadı. Testler simüle bağlantılar ve yerel dosyalar kullanır; OSDSS içinde hiçbir model/firmware bileşimi cihaz üzerinde doğrulanmış değildir.
+
+Android klasörü ve APK ayrı sürümlerdir. Tanıma, ortak kontrol akışı ve işlem sınırları incelendi; masaüstü dışlamaları ve kaynak cihaz sonuçları ayrıdır. [Ayrıntı](advanced-gimbal.tr.md). Android arayüzü, APK ve tam gelişmiş Android servis akışı aktarılmadı.
 
 Her bileşen için kaynak/yazar, paylaşım izni/lisans, vendor binary dahil bağımlılıklar, ayrılacak arayüz/aktivasyon/hesap/ödeme bağımlılıkları, model/firmware varsayımları, çevrimdışı test ve ayrı cihaz kanıtı kaydet. Kaynak/davranış/uyumluluk incelenmeden komut uygulaması aktarılmaz; lisans atıfları korunur.
 

@@ -21,11 +21,11 @@ class ProfileTests(unittest.TestCase):
                 self.assertEqual(set(profile.capabilities[key]), {op.id for op in module.operations})
 
     def test_initial_profiles_do_not_claim_hardware_verification(self):
-        # Update this assertion only alongside reviewed public hardware evidence.
+        # Executable experimental code is distinct from reviewed hardware evidence.
         for profile in list_profiles():
             for operations in profile.capabilities.values():
                 for capability in operations.values():
-                    self.assertIn(capability.status, {"planned", "unsupported"})
+                    self.assertIn(capability.status, {"planned", "experimental", "unsupported"})
                     self.assertFalse(capability.verified_for("01.00.0000"))
 
     def test_read_and_write_are_separate(self):
@@ -41,7 +41,7 @@ class ProfileTests(unittest.TestCase):
         profile = load_profile("mini-3-pro")
         with self.assertRaises(TypeError):
             profile.capabilities["parameters"]["read"] = None
-        self.assertEqual(load_profile("mini-4-pro").capability("parameters", "read").status, "planned")
+        self.assertEqual(load_profile("mini-4-pro").capability("parameters", "read").status, "experimental")
 
     def test_unknown_models_do_not_fall_back_to_another_model(self):
         for value in ("mini-3-pro-unknown", "WM162", "../mini-3-pro", "MINI-3-PRO", "", None):
@@ -60,6 +60,7 @@ class ProfileTests(unittest.TestCase):
             {"status": "verified", "firmware_versions": ["*"], "evidence": ["a report"]},
         ):
             data = copy.deepcopy(self.data)
+            data["modules"]["parameters"]["read"].update(firmware_versions=[], evidence=[])
             data["modules"]["parameters"]["read"].update(change)
             with self.subTest(change=change), self.assertRaises(ProfileError):
                 parse_profile(data)
@@ -147,8 +148,21 @@ class ProfileTests(unittest.TestCase):
                 parse_profile(data)
 
     def test_standard_and_advanced_calibration_are_independent(self):
-        self.assertEqual({op.id for op in MODULES["gimbal_calibration"].operations}, {"calibrate"})
+        self.assertEqual({op.id for op in MODULES["gimbal_calibration"].operations}, {"calibrate", "center"})
         self.assertEqual({op.id for op in MODULES["advanced_gimbal_calibration"].operations}, {"calibrate", "observe_progress", "cancel"})
+
+    def test_experimental_access_does_not_spread_to_unmapped_profiles(self):
+        focus = {"WM231", "WM232", "WM162", "WA140"}
+        for profile in list_profiles():
+            for operation in ("read", "write"):
+                cap = profile.capability("parameters", operation)
+                self.assertEqual(cap.status == "experimental", profile.model_code in focus)
+                self.assertEqual(cap.firmware_versions, ())
+                self.assertFalse(cap.verified_for("any-firmware"))
+            center = profile.capability("gimbal_calibration", "center")
+            self.assertEqual(center.status == "experimental", profile.model_code == "WM162")
+            self.assertFalse(center.verified_for("any-firmware"))
+            self.assertNotEqual(profile.capability("advanced_gimbal_calibration", "calibrate").status, "verified")
 
 
 if __name__ == "__main__":

@@ -8,6 +8,6 @@
 
 [Yeni issue](https://github.com/aytacengin/OSDSS/issues/new/choose) açarken uygun formu seç: mevcut kütüphanedeki yanlış davranış için hata, model/modül/işlem önerisi için özellik, yapılan testin sonucu ve kapsamı için test raporu, kurulum/mimari/katkı için soru. Formların üstünden beş dilden birini seçebilirsin.
 
-Önce mevcut kayıtları kontrol et; uygunsa aynı konuşmaya bilgi ekle. Commit/sürüm ve işletim sistemini, ilgiliyse model ile firmware'i belirt. İngilizce veya Türkçe yazabilirsin; bakımcı ek bilgi isteyebilir. Talep, özelliğin yapılacağı garantisi değildir.
+Önce mevcut kayıtları kontrol et; uygunsa aynı konuşmaya bilgi ekle. Commit/sürüm ve işletim sistemini, ilgiliyse model ile firmware'i belirt. İngilizce, Türkçe, Basitleştirilmiş Çince, Hintçe veya Arapça yazabilirsin; bakımcı ek bilgi isteyebilir. Talep, özelliğin yapılacağı garantisi değildir.
 
-Katalog komutları ve çevrimdışı testler çalışıyor; cihaz işlemleri henüz yok. Hassas güvenlik bildirimleri [özel kanalı](SECURITY.tr.md) kullanmalı.
+Katalog/belge araçları ve deneysel normal cihaz servisleri mevcuttur: seri/LibUSB bağlantısı, model okuma, indeksli parametreler ve sınırlı gimbal merkezleme. OSDSS içinde hiçbir model/firmware bileşimi cihaz üzerinde doğrulanmış değildir; tam 10016 onarımı ve genel arayüz/EXE uygulanmadı. Sonuç bildirmeden seçili profili ve [normal servis rehberini](docs/normal-services.tr.md) kontrol et. Hassas güvenlik bildirimleri [özel kanalı](SECURITY.tr.md) kullanmalı.

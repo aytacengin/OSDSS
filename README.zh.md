@@ -43,21 +43,23 @@
 
 ## 当前进展
 
-**项目处于基础建设阶段：本仓库尚未实现任何实际硬件维修操作。**
+**已实现实验性的常规服务代码：**串口/COM 和 LibUSB 连接、机型读取、参数操作及限定范围的云台回中。参数 CLI 目前仅覆盖 `WM231`、`WM232`、`WM162`、`WA140`；回中仅开放给 `WM162` 的参考测试上下文。[服务命令与 API](docs/normal-services.zh.md)。
 
-目前可以安装 Python 包、查看 59 条无人机代码配置和 11 个模块定义、索引本地电路板文档，以及运行离线测试。模块名称和状态标签支持 12 种语言。现有命令不会连接无人机或电池。
+**Air 2 / Air 2S 文件与代码：**现已提供按机型区分的参考镜像下载和只读相机身份查询函数。Air 2（`WM231`）使用 `factory.img` 参考文件；Air 2S（`WM232`）使用 `cali.img`。这些内容并非完整的 10016 修复实现。[下载与 API](docs/air-camera-files.zh.md) 。
 
-设备操作目前标记为 `planned` 或明确的 `unsupported`；尚无 OSDSS 实机验证。某个机型出现在目录中，**并不代表已经兼容或经过实机验证**。参考代码和历史测试结果需要分别审查，才能将相应功能引入本项目。
+Python 包还提供 59 条无人机代码配置、11 个模块定义、本地板图工具及离线测试。模块名称和状态标签有 12 种语言。目录与板图命令离线工作；明确选择的 `service` 命令可以连接所选无人机。
+
+已实现操作在声明范围内标记为 `experimental`，其他操作仍为 `planned` 或 `unsupported`。OSDSS 中尚无硬件验证通过的操作。机型出现在目录中**不代表兼容性承诺**；完整的 10016 修复仍未实现。
 
 ## 按维修领域划分模块
 
 | 模块 | 规划中的操作 | 当前实现情况 |
 | --- | --- | --- |
-| `gimbal_calibration` | 针对具体机型进行云台校准 | 仅有功能定义 |
+| `gimbal_calibration` | 针对具体机型进行云台校准 | 实验性 WM162 零点回中；其他校准仍在计划中 |
 | `advanced_gimbal_calibration` | 多阶段校准、进度观察、取消请求 | 已记录参考；硬件实现待完成 |
 | `device_modes` | 查询模式、进入工厂模式、返回正常模式 | 按机型记录声明及排除项；硬件实现待完成 |
 | `gimbal_errors` | 读取错误；维修后清除符合条件的错误 | 仅有功能定义 |
-| `parameters` | 读取参数；写入受支持的参数 | 仅有功能定义 |
+| `parameters` | 读取参数；写入受支持的参数 | 四个声明配置的实验性索引读取、有界备份和数值类型写入 |
 | `nfz_altitude` | 查看有文档说明的地理区域和高度设置，并研究受支持的配置方式 | 研究阶段的定义 |
 | `fcc` | 查看有文档说明的无线电区域设置，并研究受支持的配置方式 | 研究阶段的定义 |
 | `vision_tof` | 视觉传感器校准；ToF 传感器校准 | 仅有功能定义 |
@@ -125,7 +127,7 @@ device = load_profile("mini-3-pro")
 reading = device.capability("parameters", "read")
 writing = device.capability("parameters", "write")
 print(device.name)
-print(reading.status, writing.status)  # planned planned
+print(reading.status, writing.status)  # experimental experimental
 ```
 
 ## 一起开发实用功能

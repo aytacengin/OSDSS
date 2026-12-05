@@ -6,16 +6,21 @@
 
 </div>
 
-LibUSB and serial/COM belong to one shared connection layer. Factory mode is a service module declared separately for each aircraft profile.
+LibUSB and serial/COM share one connection layer. Factory-mode entry and exit remain separate, unimplemented service capabilities declared per aircraft profile.
 
-- `transport.py`: common discovery/read/write/close contracts; real drivers are not yet ported.
-- Protocol adapters: planned model-specific framing and reply interpretation.
-- `device_session.py`: an offline state model for identity, connection and mode observations, with synthetic tests.
-- `device_modes`: per-profile mode query, factory entry and normal-mode return definitions; no hardware commands implemented.
-- Service modules: future model-specific gimbal, parameter, Vision and battery operations.
+## Implemented normal connections
 
-The intended sequence is: select the exact profile; discover current endpoints; corroborate model, device identity and physical USB topology; check implementation, exact firmware and required mode; perform a reviewed model-specific transition if needed and invalidate old observations; rediscover and verify the same physical device in the expected mode; run the operation through the common session; report the actual result and last known mode. A connection or acknowledgement is not completion, and a normal-mode return cannot be called successful without verification.
+- `transport.py`: shared endpoint/discovery/read/write/close contracts.
+- `live_transport.py`: optional `SerialBackend` and `LibUSBBackend`, exact endpoint selection, bounded reads/writes, short-write/disconnection reporting and close. `LegacyTransportAdapter` connects these backends to the reference service interfaces.
+- `identity.py` and `service_cli.py`: read and compare the aircraft model before the requested operation. Each command owns its connection and closes it afterwards. A model string is not authentication.
+- Normal services: camera identity queries on Air 2/Air 2S; experimental parameter operations on WM231/WM232/WM162/WA140; separate experimental centering on WM162 only. [Commands and Python API](normal-services.md).
+- `device_session.py`: the existing offline identity/reconnect/mode observation model, tested with synthetic observations. It is not integrated proof of physical device continuity across reconnects.
+- `device_modes`: profile definitions for mode query, factory entry and normal return; no device-mode command implementation.
 
-This is an architectural contract, not working device automation. Reboot may change USB address, PID, interfaces, endpoints and COM name; another device may occupy the same port. Missing or ambiguous identity must stop automatic continuation. Real drivers and operation adapters remain to be implemented.
+## Mode changes and reconnects remain future work
 
-`required_mode` is each operation's prerequisite. `unknown` means unresolved. The separate 40021 repair workflow does not establish a factory-mode requirement for advanced calibration.
+The intended mode-changing sequence is: select the exact profile; discover current endpoints; corroborate model, identity and physical topology; check implementation, firmware and required mode; make a reviewed model-specific transition and invalidate old observations; rediscover the same physical device in the expected mode; perform the operation and report the actual outcome and last known mode. This complete sequence is an architectural contract, not the behavior promised by the current normal-service commands.
+
+Reboot may change USB address, PID, interfaces, endpoints and COM name. Another device can occupy the same port. The current CLI does not automatically reconnect or validate a factory-mode transition. A connection or acknowledgment alone does not prove completion, and missing/ambiguous identity must not be guessed.
+
+`required_mode` records an operation's prerequisite; `unknown` means unresolved. The separate 40021 repair does not establish a factory-mode requirement for advanced calibration. Existing normal-service source and offline tests do not establish hardware/firmware compatibility. [Architecture](architecture.md), [testing](testing.md).

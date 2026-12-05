@@ -26,6 +26,20 @@
           ],
           "notes": "Standard calibration and advanced routines coexist in the reference; the standard per-model procedure still needs review."
         }
+      },
+      "center": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Zero-point centering is separate from full and advanced calibration. This model is not enabled for the centering CLI; support must not be inferred from another aircraft.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [
+            "gimbal-reference"
+          ],
+          "notes": "Normal zero-point routine and its WM162 fake-transport test context were reviewed. The reference has no verified per-model allowlist."
+        }
       }
     },
     "advanced_gimbal_calibration": {
@@ -118,7 +132,7 @@
         "status": "planned",
         "firmware_versions": [],
         "evidence": [],
-        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "notes": "A generic indexed-parameter engine exists, but this profile is not enabled for its live CLI. Exact model/firmware mapping remains planned; reference metadata does not establish hardware support.",
         "required_mode": "unknown",
         "reference": {
           "state": "unmapped",
@@ -132,7 +146,7 @@
         "status": "planned",
         "firmware_versions": [],
         "evidence": [],
-        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "notes": "A generic indexed-parameter engine exists, but this profile is not enabled for its live CLI. Exact model/firmware mapping remains planned; reference metadata does not establish hardware support.",
         "required_mode": "unknown",
         "reference": {
           "state": "unmapped",

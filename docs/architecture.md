@@ -11,15 +11,14 @@ OSDSS currently focuses on DJI drones. Controllers and other brands are outside 
 ```mermaid
 flowchart TD
     API[Python API / CLI] --> Profiles[Exact aircraft profiles]
-    API --> Service[Independent service modules]
-    Profiles --> Service
-    Service --> Modes[device_modes: observe / enter / exit]
-    Service --> Session[device_session: identity and reconnect state]
-    Modes --> Session
-    Session --> Protocol[Future model-specific protocol adapters]
-    Protocol --> Contract[transport: common I/O contract]
-    Contract --> USB[Future LibUSB driver]
-    Contract --> COM[Future serial / COM driver]
+    API --> Runtime[service_cli: explicit endpoint and model check]
+    Profiles --> Runtime
+    Runtime --> Normal[Identity / camera / parameters / centering]
+    Normal --> Legacy[LegacyTransportAdapter]
+    Legacy --> Contract[transport: common I/O contract]
+    Contract --> USB[live_transport: LibUSBBackend]
+    Contract --> COM[live_transport: SerialBackend]
+    Profiles -. future mode integration .-> Session[device_session: offline reconnect model]
     API --> Offline[Local board documents and reference metadata]
 ```
 
@@ -32,13 +31,14 @@ flowchart TD
 - Schema 2 profiles separate OSDSS implementation status from reference declarations.
 - The inventory contains 57 aircraft codes from the primary registry plus two additional Android recognition codes: 59 reference records, including alternative legacy codes. It is not 59 verified aircraft products.
 - Eleven service modules separate standard and advanced gimbal calibration and device-mode management.
-- `transport.py` defines `Endpoint`, `Transport` and `TransportBackend` contracts. Real LibUSB and serial drivers have not been ported yet.
+- `transport.py` defines `Endpoint`, `Transport` and `TransportBackend` contracts. `live_transport.py` implements optional serial/COM and LibUSB backends with explicit endpoint selection and bounded I/O.
+- `service_cli.py` owns one connection per command, reads the aircraft model, applies the declared profile scope and closes the connection after the operation. Normal camera queries, indexed parameter operations and separate experimental WM162 centering have executable code. [Service guide](normal-services.md).
 - `device_session.py` implements an offline identity/reconnect state model. Tests use synthetic observations and perform no device communication.
 - Local document tools, translated catalog labels and CLI inspection work without hardware.
 
 ## Connection responsibilities
 
-Transport moves bytes and reports partial writes, timeouts and disconnects. It does not interpret gimbal operations, choose a device mode or assume a USB address identifies a physical device. Protocol adapters will handle framing and documented model-specific messages. A future session runtime will own one connection and serialize transactions from modules, instead of letting modules compete for an endpoint.
+Transport moves bytes and reports partial writes, timeouts and disconnects. It does not interpret gimbal operations, choose a device mode or assume a USB address identifies a physical device. The normal-service implementations use `camera_service.protocol` framing and `LegacyTransportAdapter`. Each CLI command owns its selected connection; callers of the Python API must also serialize access. The complete mode-changing/reconnect session runtime remains future work.
 
 `DeviceSession` tracks the selected profile, a corroborated device identity and physical topology. Each reconnection requires a new discovery generation. Changing USB addresses, PIDs or COM names must not change the target identity. Multiple matches, another device on the same port, missing evidence or an unexpected mode leave the session unready.
 
@@ -50,11 +50,11 @@ This offline model checks caller-supplied observations; it cannot authenticate h
 
 Each capability has `required_mode`: `unknown`, `normal`, `factory`, `bootloader` or `any`. Unknown means unresolved. Do not borrow the separate 40021 repair preconditions for advanced Android calibration.
 
-Future execution must check implementation availability, exact model/firmware support, prerequisites and completion separately. Neither `session.ready` nor a `verified` metadata value dispatches a command. On failure, report the actual known mode and outcome; do not claim successful cleanup or blindly send commands to an unverified device.
+Future mode-changing execution must check implementation availability, exact model/firmware support, prerequisites and completion separately. Current normal-service CLI model checks do not authenticate hardware or establish firmware compatibility. Neither `session.ready` nor a `verified` metadata value dispatches a command. On failure, report the actual known mode and outcome; do not claim successful cleanup or blindly send commands to an unverified device.
 
 ## Module boundaries
 
-- Standard and advanced gimbal calibration are separate. Position changes are procedure stages, not additional verified capabilities.
+- Normal zero-point centering has a separate experimental WM162 entry point; general automatic and advanced calibration remain separate, pending capabilities. Standard and advanced gimbal calibration are separate. Position changes are procedure stages, not additional verified capabilities.
 - Advanced progress observation and cancellation are proposed API boundaries; device-side abort is not established by a STOP button.
 - Gimbal errors, parameters, Vision/ToF, firmware, radio settings, board documents and battery diagnostics remain separate modules.
 - Batteries require battery/controller identity and boards require explicit board/revision matching. Aircraft identity alone is insufficient.
