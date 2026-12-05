@@ -49,11 +49,11 @@ The service panel can read the aircraft model, read camera serial numbers for Ai
 
 Experimental classic Joint/Linear calibration is callable for WM231, WM232, WM162 and WA140 with motion confirmation. Its final result reports completed observation, not verified calibration; no terminal calibration-success evidence is available.
 
-A normal firmware-transfer engine is available in Python source for WM231/WM232/WM162/WA140, with separate transfer/install/version results. Its 22 offline tests are not hardware verification. It is not connected to an embedded firmware UI in this update.
+The embedded Firmware panel lists packages for the selected aircraft and ARB level, with Download and Flash actions. The normal transfer engine supports four experimental trial profiles (WM231/WM232/WM162/WA140) and reports transfer, installation and version verification separately. Offline tests do not establish hardware compatibility. The runtime checks the actual aircraft model before transfer; ARB remains a user declaration, and transfer alone does not count as successful installation.
 
 [![Gray and turquoise reference interface](examples/reference-ui/preview-tr.png)](examples/reference-ui/README.md)
 
-[Interface guide](examples/reference-ui/README.md). No service EXE has been published. The complete 11-module service application still requires additional backends and integration.
+[Interface guide](examples/reference-ui/README.md). Windows x64 test build: [v0.1.0-alpha.1](https://github.com/aytacengin/OSDSS/releases/tag/v0.1.0-alpha.1). This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
 
 ## Where we are today
 
@@ -87,7 +87,7 @@ Implemented operations are marked `experimental` within their declared scope; ot
 | `nfz_altitude` | Inspect and configure documented geozone/altitude settings | Research definition |
 | `fcc` | Inspect and configure documented radio-region settings | Research definition |
 | `vision_tof` | Vision calibration; ToF calibration | Definition only |
-| `firmware` | Read version; supported original firmware update workflows | Experimental Python transfer core for four trial profiles; no embedded firmware UI or hardware verification |
+| `firmware` | Read version; supported original firmware update workflows | Experimental transfer core and embedded firmware panel for four trial profiles; empty catalog and no hardware verification |
 | `board_schematics` | Find schematics, board images and PCB references by model/board revision | Local XZZ PCB reading, search, PDF text, PCB SVG and PDF PNG export; verified model mappings pending |
 | `battery` | Read identity, cell voltages, temperatures, cycles, capacity and health; export reports | Definition only; battery/controller profiles pending |
 

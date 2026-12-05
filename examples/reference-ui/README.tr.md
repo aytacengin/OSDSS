@@ -8,15 +8,20 @@
 
 Python/PySide6 arayüzünde **12 arayüz dili, dört drone profili ve 11 modül grubu** vardır. Yerel profil bilgilerini okur ve artık mevcut normal servis motorunu açar. Modüllerdeki bütün işlemler henüz uygulanmış değildir.
 
+
+Windows x64 test sürümü: [v0.1.0-alpha.1](https://github.com/aytacengin/OSDSS/releases/tag/v0.1.0-alpha.1). Bu alpha uygulanmış servisleri içerir; 11 modülün tümünü kapsayan uygulama için ek motorlar ve entegrasyon gereklidir.
+
+[Windows x64 ZIP dosyasını](https://github.com/aytacengin/OSDSS/releases/download/v0.1.0-alpha.1/OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip) indirin, klasörün tamamını çıkarıp `OSDSS-Service-Test.exe` dosyasını açın. `_internal` ve yanındaki bütün dosyaları birlikte tutun. Paket DLL’leri, `LICENSES/`, `application-source.zip` ve `build-manifest.json` dosyalarını içerir; `SHA256SUMS.txt` sürüm ZIP’inin yanında sunulur. İşletim sistemi cihaz sürücüleri ayrıdır.
+
 ![Gri ve turkuaz referans arayüz](preview-tr.png)
 
 Servis paneli drone modelini, Air 2/Air 2S kamera seri numarasını okuyabilir; WM231/WM232/WM162/WA140 için parametre okuma/sayma/listeleme/yedekleme ve desteklenen sayısal parametre yazma işlemlerini, WM162 için gimbal merkezlemeyi çalıştırabilir. İşlemler deneyseldir; OSDSS içinde hiçbir model/firmware bileşimi cihaz üzerinde doğrulanmamıştır.
 
 Deneysel klasik Joint/Linear kalibrasyonu WM231, WM232, WM162 ve WA140 için hareket onayıyla çağrılabilir. Sonuç, doğrulanmış kalibrasyon değil tamamlanmış gözlem bildirir; kalibrasyonun başarıyla bittiğini doğrulayan terminal kanıt yoktur.
 
-WM231/WM232/WM162/WA140 için normal firmware aktarım motoru Python kaynak kodunda mevcuttur; aktarım/kurulum/sürüm sonuçları ayrıdır. 22 çevrimdışı testi cihaz doğrulaması değildir. Bu güncellemede gömülü firmware arayüzüne bağlanmamıştır.
+Gömülü Firmware paneli seçilen drone ve ARB seviyesine göre paketleri İndir ve Firmware yükle işlemleriyle listeler. Normal aktarım motoru dört deneysel deneme profilini (WM231/WM232/WM162/WA140) kapsar; aktarım, kurulum ve sürüm doğrulama sonuçlarını ayrı bildirir. Çevrimdışı testler cihaz uyumluluğunu doğrulamaz.
 
-Başlangıçta donanıma bağlanılmaz. Servis kontrollerini açıp seri veya LibUSB bağlantısını seçin, cihazları arayın ve bağlantı noktasını açıkça seçin. Parametre yazmak mevcut değer ve yazma onayı; gimbal merkezleme hareket onayı gerektirir. Her işlem mevcut CLI motorunu kullanır ve bağlantısını kapatır. Servis/protokol hata mesajları İngilizcedir.
+Başlangıçta donanıma bağlanılmaz. Servis kontrollerini açıp seri veya LibUSB bağlantısını seçin, cihazları arayın ve bağlantı noktasını açıkça seçin. Parametre yazmak mevcut değer ve yazma onayı; gimbal merkezleme hareket onayı gerektirir. Her işlem mevcut CLI motorunu kullanır ve bağlantısını kapatır. Teknik günlükler kaynak dilini korur.
 
 Şema modülü yerel, tıklanabilir PCB bileşenini açar. Kontroller İngilizce/Türkçedir; diğer arayüz dillerinde İngilizce PCB kontrolleri kullanılır. Model/dil/modül seçimi, inceleme ve oturum günlüğü de çalışır.
 
@@ -37,8 +42,17 @@ python examples/reference-ui/main.py --screenshot reference-ui-tr.png --language
 
 [coder: aytacengin](https://github.com/aytacengin/OSDSS)
 
-Kalibrasyon firmware kataloğu ve kayıt/indirme motoru mevcuttur; başlangıç kataloğu boştur. Bu güncellemede gömülü firmware yükleme akışının hazır olduğu iddia edilmez. [Kalibrasyon firmware kataloğu](../../assets/gimbal-calibration-firmware/README.tr.md).
+Kalibrasyon firmware kataloğu başlangıçta boştur; henüz indirilecek veya yüklenecek paket satırı yoktur. Kataloğu yenileme ve dosya indirme kullanıcı işlemiyle yapılır. İndirme tam boyutu ve SHA-256’yı doğrular; firmware yükleme ayrıca açık cihaz seçimi ve model/ARB eşleşmesi onayı gerektirir. ARB otomatik okunmaz. [Kalibrasyon firmware kataloğu](../../assets/gimbal-calibration-firmware/README.tr.md).
 
-Servis EXE’si henüz yayımlanmadı. 11 modülün tümünü kapsayan servis uygulaması için ek motorlar ve entegrasyon gereklidir.
+Aktarım öncesinde çalışma motoru gerçek drone modelini okuyup kontrol eder. Yalnız aktarımın bitmesi başarı sayılmaz: aktarım, kurulum ve sürüm doğrulama kanıtları ayrı tutulur. `--demo` modunda Firmware bu panel yerine yerel işlem bilgilerini gösterir; ağ veya cihaz işlemi yapmaz.
 
 [GPLv3](../../LICENSE) · [Qt/PySide6](https://doc.qt.io/qtforpython-6/licenses.html)
+
+Aynı Windows x64 test paketini Python 3.11 ile depo kökünde derleyin:
+
+```bash
+python -m pip install -r tools/windows-build-requirements.txt
+python tools/build_windows.py
+```
+
+Çıktı: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip`. `--prepare-only` yalnız metadata/lisans hazırlığı yapar; EXE üretmez.

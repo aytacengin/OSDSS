@@ -268,17 +268,19 @@
         }
       },
       "update": {
-        "status": "planned",
+        "status": "experimental",
         "firmware_versions": [],
-        "evidence": [],
-        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "evidence": [
+          "tests/test_firmware_service.py (offline only)"
+        ],
+        "notes": "Normal firmware transfer, install telemetry and version verification are implemented for this trial profile. The Qt catalog requires an explicitly selected device and user-confirmed model/ARB. The calibration catalog is initially empty. No model/firmware hardware verification or vendor signature validation is claimed.",
         "required_mode": "unknown",
         "reference": {
           "state": "declared",
           "source_ids": [
             "primary-registry"
           ],
-          "notes": "FIRMWARE_PROFILE_SPECS.mini4pro: route declaration only; no firmware/package or command implementation imported."
+          "notes": "Normal legacy-air2/modern transfer settings and source FirmwareFlasher were reviewed and ported. Access setup and legacy FTP routes are not part of this implementation."
         }
       }
     },

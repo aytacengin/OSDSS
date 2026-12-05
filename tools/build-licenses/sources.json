@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "upstream_license_texts": [
+    {
+      "path": "pyside-6.12.1/LGPL-3.0-only.txt",
+      "url": "https://raw.githubusercontent.com/pyside/pyside-setup/v6.12.1/LICENSES/LGPL-3.0-only.txt",
+      "size_bytes": 7651,
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    },
+    {
+      "path": "pyside-6.12.1/GPL-3.0-only.txt",
+      "url": "https://raw.githubusercontent.com/pyside/pyside-setup/v6.12.1/LICENSES/GPL-3.0-only.txt",
+      "size_bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "path": "pyside-6.12.1/GPL-2.0-only.txt",
+      "url": "https://raw.githubusercontent.com/pyside/pyside-setup/v6.12.1/LICENSES/GPL-2.0-only.txt",
+      "size_bytes": 18092,
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    {
+      "path": "pyserial-3.5/LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/pyserial/pyserial/v3.5/LICENSE.txt",
+      "size_bytes": 1885,
+      "sha256": "f91cb9813de6a5b142b8f7f2dede630b5134160aedaeaf55f4d6a7e2593ca3f3"
+    },
+    {
+      "path": "libusb-1.0.30/COPYING.txt",
+      "url": "https://raw.githubusercontent.com/libusb/libusb/v1.0.30/COPYING",
+      "size_bytes": 26436,
+      "sha256": "5df07007198989c622f5d41de8d703e7bef3d0e79d62e24332ee739a452af62a"
+    }
+  ]
+}

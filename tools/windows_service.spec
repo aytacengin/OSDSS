@@ -1,0 +1,45 @@
+# PyInstaller onedir bundle. Run through tools/build_windows.py.
+import sys
+from pathlib import Path
+
+from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, collect_submodules
+
+ROOT = Path(SPECPATH).parent
+UI = ROOT / "examples" / "reference-ui"
+sys.path[:0] = [str(ROOT / "src"), str(UI)]
+
+hidden = ["service_panel", "firmware_panel", "drone_service.firmware_runtime",
+          "serial.tools.list_ports_windows", "Crypto.Cipher.AES", "PIL.Image"]
+hidden += collect_submodules("drone_service")
+hidden += collect_submodules("usb")
+hidden += collect_submodules("libusb_package")
+hidden += collect_submodules("pypdfium2")
+hidden += collect_submodules("pypdfium2_raw")
+
+datas = collect_data_files("drone_service", includes=["profiles/*.json", "locales/*.json", "reference_catalog.json"])
+datas += collect_data_files("pypdfium2") + collect_data_files("pypdfium2_raw")
+datas += [
+    (str(UI / "strings.json"), "reference-ui"),
+    (str(ROOT / "src/drone_service/profiles"), "src/drone_service/profiles"),
+    (str(ROOT / "src/drone_service/locales"), "src/drone_service/locales"),
+    (str(ROOT / "src/drone_service/reference_catalog.json"), "src/drone_service"),
+    (str(ROOT / "assets/gimbal-calibration-firmware/catalog.json"), "assets/gimbal-calibration-firmware"),
+]
+binaries = collect_dynamic_libs("libusb_package") + collect_dynamic_libs("pypdfium2_raw")
+binaries += collect_dynamic_libs("Crypto")
+
+a = Analysis(
+    [str(UI / "main.py")], pathex=[str(ROOT / "src"), str(UI)],
+    binaries=binaries, datas=datas, hiddenimports=sorted(set(hidden)),
+    hookspath=[], runtime_hooks=[],
+    excludes=["tkinter", "PyQt5", "PyQt6", "PySide2", "Crypto.SelfTest", "pytest"],
+    noarchive=False,
+)
+pyz = PYZ(a.pure)
+exe = EXE(
+    pyz, a.scripts, [], exclude_binaries=True, name="OSDSS-Service-Test",
+    debug=False, bootloader_ignore_signals=False, strip=False, upx=False,
+    console=False, disable_windowed_traceback=False, uac_admin=False,
+    contents_directory="_internal",
+)
+coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="OSDSS-Service-Test")

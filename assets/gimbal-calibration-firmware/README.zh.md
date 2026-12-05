@@ -33,6 +33,8 @@ python tools/register_calibration_firmware.py --file FILE --profile PROFILE --ar
 
 小于 100 MiB 的文件原样复制到 `PROFILE/arb-N/VERSION/FILENAME`。100 MiB 及以上文件必须提供 `--download-url EXISTING_RELEASE_URL`，不会复制进 Git。登记不会上传或执行文件。下载仅限本项目的 raw 资源/发布附件，并检查精确大小及 SHA-256。
 
-已提供校准固件目录及登记/下载引擎；初始目录为空。此次更新不宣称已实现内嵌刷写流程。
+校准固件目录初始为空，因此尚无可下载或刷写的包记录。刷新目录及下载均需用户主动操作。下载验证精确大小和 SHA-256；刷写还要求明确选择设备并确认机型/ARB 匹配。不会自动读取 ARB。
+
+传输前，运行引擎读取并检查实际无人机型号。仅传输完成不算成功：传输、安装及版本验证证据保持独立。在 `--demo` 下，Firmware 显示本地操作元数据而不打开此面板，也不执行网络/设备操作。
 
 [catalog.json](catalog.json) · [界面指南](../../examples/reference-ui/README.zh.md)

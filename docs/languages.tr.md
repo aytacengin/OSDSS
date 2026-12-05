@@ -16,7 +16,7 @@ Karşılama, teknik rehberler, model listesi, katkı/destek/güvenlik, yol harit
 
 Kontrol eksik dosya, gezinme, bozuk belge bağlantısı ve incelemeden sonra değişen metni yakalar; çeviri kalitesi/anlamı insan incelemesi ister. Topluluk dil düzeltmelerine açıktır.
 
-Referans arayüz ve katalog etiketleri 12 dildedir: `en`, `tr`, `zh`, `hi`, `ar`, `de`, `fr`, `it`, `ru`, `sw`, `th`, `zh_tw`. GitHub belgeleri/formları beş dildedir; mevcut PCB kontrolleri İngilizce/Türkçedir. CLI ve servis/protokol hataları İngilizcedir. Varsayılan arayüz modu, açık cihaz seçiminden sonra uygulanmış deneysel servisleri çalıştırabilir; `--demo` cihaz işlemlerini kapatır. [Arayüz rehberi](../examples/reference-ui/README.tr.md).
+Referans arayüz ve katalog etiketleri 12 dildedir: `en`, `tr`, `zh`, `hi`, `ar`, `de`, `fr`, `it`, `ru`, `sw`, `th`, `zh_tw`. GitHub belgeleri/formları beş dildedir; mevcut PCB kontrolleri İngilizce/Türkçedir. CLI yardımı İngilizcedir; teknik günlükler kaynak dilini korur. Varsayılan arayüz modu, açık cihaz seçiminden sonra uygulanmış deneysel servisleri çalıştırabilir; `--demo` cihaz işlemlerini kapatır. [Arayüz rehberi](../examples/reference-ui/README.tr.md).
 
 Modül/işlem kimlikleri, model kodları, durum değerleri, komutlar ve dosya adları değişmez; betikler çevrilmiş etiketi değil sabit anahtarı kullanır. Özgün lisans korunur; Arapça metin sağdan sola, komutlar soldan sağa olabilir. On iki katalog aynı anahtarlara sahip olmalı, dil değişimi cihaz iletişimini etkilememeli.
 

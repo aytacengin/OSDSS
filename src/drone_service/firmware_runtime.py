@@ -1,0 +1,99 @@
+"""Explicit normal firmware service with model checks and connection cleanup."""
+from __future__ import annotations
+
+from contextlib import ExitStack
+import hashlib
+import time
+from pathlib import Path
+
+from .calibration_firmware import validate_catalog
+from .camera_service.transport import validate_timeout
+from .firmware_service import FirmwareFlasher
+from .identity import read_aircraft_identity
+from .live_transport import LegacyTransportAdapter, select_endpoint, SelectionError
+
+
+class FirmwareUpdateError(RuntimeError):
+    """Runtime failure retaining truthful transfer/install/version evidence."""
+    def __init__(self, message, result):
+        super().__init__(message)
+        self.result = result
+
+
+def flash_catalog_firmware(record, path, *, backend, endpoint, confirm_model_arb,
+                           timeout=2.0, log=None, progress=None, flasher_factory=FirmwareFlasher):
+    """Flash one verified catalog file through a caller-selected endpoint.
+
+    ARB is explicitly confirmed by the user, never measured or modified here.
+    Automatic reconnect requires an unchanged stable physical USB location and a
+    matching model response. Every connection is closed, including failed ones.
+    The injected factory is for offline tests; production uses FirmwareFlasher.
+    """
+    timeout = validate_timeout(timeout)
+    record, = validate_catalog({"schema_version": 1, "firmware": [record.to_dict()]})
+    if confirm_model_arb is not True:
+        raise ValueError("Confirm the device model and ARB level before flashing")
+    path = Path(path).resolve(strict=True)
+    if not path.is_file() or path.stat().st_size != record.size_bytes:
+        raise ValueError("Firmware file size differs from the catalog")
+    with path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != record.sha256:
+            raise ValueError("Firmware file SHA256 differs from the catalog")
+    declarations = {str(path): {"model_code": record.model_code, "sha256": record.sha256}}
+    # Validate package structure and model binding before opening the device.
+    planner = flasher_factory(None, record.model_code)
+    plan = planner.flash([str(path)], dry_run=True, raw_model_declarations=declarations)
+    selected = select_endpoint(backend.discover(), endpoint.locator)
+    if selected != endpoint:
+        raise SelectionError("Selected endpoint changed; rediscover the device")
+    if (plan.get("version_verification_required") and
+            not selected.topology.startswith(("usb-port:", "serial-location:"))):
+        raise SelectionError("Version verification requires a stable physical endpoint location")
+    with ExitStack() as connections:
+        active = []
+
+        def open_checked(candidate, operation_timeout=timeout):
+            connection = connections.enter_context(backend.open(candidate, timeout=operation_timeout))
+            legacy = LegacyTransportAdapter(connection, timeout=min(operation_timeout, 0.5))
+            try:
+                read_aircraft_identity(legacy, expected_model=record.model_code, timeout=operation_timeout)
+            except Exception:
+                connection.close()
+                raise
+            active[:] = [connection]
+            return legacy
+
+        transport = open_checked(selected)
+
+        def reconnect(seconds):
+            for connection in active:
+                connection.close()
+            active.clear()
+            if not selected.topology.startswith(("usb-port:", "serial-location:")):
+                raise SelectionError("This endpoint has no stable physical location for automatic reconnect")
+            deadline = time.monotonic() + validate_timeout(seconds)
+            last_error = None
+            while time.monotonic() < deadline:
+                candidates = [item for item in backend.discover()
+                              if item.kind == selected.kind and item.topology == selected.topology]
+                if len(candidates) > 1:
+                    raise SelectionError("Reconnect location is ambiguous")
+                if candidates:
+                    try:
+                        remaining = deadline - time.monotonic()
+                        if remaining <= 0:
+                            break
+                        return open_checked(candidates[0], min(timeout, remaining))
+                    except (ConnectionError, OSError, TimeoutError) as error:
+                        last_error = error
+                time.sleep(min(0.25, max(0, deadline - time.monotonic())))
+            raise TimeoutError("Selected aircraft did not return at its physical location") from last_error
+
+        flasher = flasher_factory(transport, record.model_code, log=log, progress=progress,
+                                  reconnect=reconnect)
+        try:
+            result = flasher.flash([str(path)], raw_model_declarations=declarations)
+        except Exception as error:
+            raise FirmwareUpdateError(str(error), flasher.last_result) from error
+        return {"profile": record.profile_id, "catalog_arb": record.arb,
+                "arb_confirmation": "user_confirmed", "result": result}

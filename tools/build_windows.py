@@ -1,0 +1,272 @@
+"""Prepare/build the Windows x64 onedir test ZIP without operating a device.
+
+Install tools/windows-build-requirements.txt in a CPython 3.11 x64 environment.
+--prepare-only collects license/metadata and validates the build environment;
+it never invokes PyInstaller. Actual builds first run the language checker.
+Output files live under .test-output/windows-release by default. Dependencies
+are pinned and ZIP timestamps/order normalized; binary bit-for-bit identity
+across different toolchains/machines is not asserted.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.metadata as metadata
+import json
+import os
+from pathlib import Path, PurePosixPath
+import platform
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import time
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+APP_NAME = "OSDSS-Service-Test"
+DEFAULT_VERSION = "0.1.0-alpha.1"
+SOURCE_EPOCH = 315532800  # 1980-01-01; ZIP's minimum representable timestamp.
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def required_versions():
+    values = {}
+    for line in (ROOT / "tools/windows-build-requirements.txt").read_text(encoding="utf-8").splitlines():
+        line = line.partition("#")[0].strip()
+        if line:
+            name, version = line.split("==", 1)
+            values[name] = version
+    return values
+
+
+def verify_environment():
+    if sys.platform != "win32" or struct.calcsize("P") != 8 or sys.version_info[:2] != (3, 11):
+        raise RuntimeError("Build requires Windows x64 and CPython 3.11")
+    versions = required_versions()
+    for name, required in versions.items():
+        actual = metadata.version(name)
+        if actual != required:
+            raise RuntimeError(f"Pinned build dependency mismatch: {name} requires {required}, installed {actual}")
+    return versions
+
+
+def collect_licenses(destination):
+    destination.mkdir(parents=True, exist_ok=True)
+    distributions = []
+    for distribution in sorted(metadata.distributions(), key=lambda item: item.metadata["Name"].casefold()):
+        name, version = distribution.metadata["Name"], distribution.version
+        folder = destination / "distributions" / (re.sub(r"[^A-Za-z0-9_.-]", "-", name) + "-" + version)
+        copied = []
+        for item in distribution.files or ():
+            parts = PurePosixPath(str(item).replace("\\", "/")).parts
+            index = next((i for i, part in enumerate(parts) if part.endswith(".dist-info")), None)
+            if index is None:
+                continue
+            relative = PurePosixPath(*parts[index + 1:])
+            if ".." in relative.parts:
+                raise RuntimeError("Unsafe installed metadata path")
+            lower = str(relative).lower()
+            is_notice = any(token in lower for token in ("license", "licence", "copying", "copyright", "notice"))
+            if not (relative.name == "METADATA" or is_notice):
+                continue
+            if relative.suffix.lower() in {".py", ".pyc", ".pyd", ".dll", ".exe"}:
+                continue
+            source = Path(distribution.locate_file(item))
+            if not source.is_file():
+                continue
+            target = folder / Path(*relative.parts)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            copied.append({"path": target.relative_to(destination).as_posix(), "sha256": sha256(target), "size_bytes": target.stat().st_size})
+        distributions.append({
+            "name": name, "version": version,
+            "license_expression": distribution.metadata.get("License-Expression"),
+            "license_field": distribution.metadata.get("License"),
+            "project_urls": distribution.metadata.get_all("Project-URL") or [],
+            "home_page": distribution.metadata.get("Home-page"),
+            "distribution_url": f"https://pypi.org/project/{name}/{version}/",
+            "metadata_and_notice_files": copied,
+        })
+    supplemental = ROOT / "tools/build-licenses"
+    provenance = json.loads((supplemental / "sources.json").read_text(encoding="utf-8"))
+    for item in provenance["upstream_license_texts"]:
+        source = supplemental / item["path"]
+        if sha256(source) != item["sha256"] or source.stat().st_size != item["size_bytes"]:
+            raise RuntimeError(f"Supplemental vendor notice changed: {item['path']}")
+        target = destination / "upstream" / item["path"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    shutil.copyfile(supplemental / "sources.json", destination / "upstream-sources.json")
+    python_notice = Path(sys.base_prefix) / "LICENSE.txt"
+    if not python_notice.is_file():
+        raise RuntimeError("The CPython distribution's LICENSE.txt was not found")
+    shutil.copyfile(python_notice, destination / "Python-LICENSE.txt")
+    shutil.copyfile(ROOT / "LICENSE", destination / "OSDSS-GPL-3.0.txt")
+    for source in ROOT.glob("THIRD_PARTY_NOTICES*.md"):
+        shutil.copyfile(source, destination / source.name)
+    information = {
+        "schema_version": 1,
+        "scope": "Installed build-environment license metadata; listing includes build tools and does not assert every listed package is runtime code.",
+        "distributions": distributions,
+        "supplemental_upstream_notices": provenance["upstream_license_texts"],
+        "source_references": {
+            "application": "https://github.com/aytacengin/OSDSS",
+            "cpython": f"https://github.com/python/cpython/tree/v{platform.python_version()}",
+            "pyside_shiboken": "https://github.com/pyside/pyside-setup/tree/v6.12.1",
+            "qtbase": "https://code.qt.io/cgit/qt/qtbase.git/tree/?h=v6.12.1",
+            "qtsvg": "https://code.qt.io/cgit/qt/qtsvg.git/tree/?h=v6.12.1",
+            "libusb": "https://github.com/libusb/libusb/tree/v1.0.30",
+            "pyserial": "https://github.com/pyserial/pyserial/tree/v3.5",
+        },
+        "python_license": {"sha256": sha256(python_notice), "size_bytes": python_notice.stat().st_size},
+    }
+    write_json(destination / "license-inventory.json", information)
+    return information
+
+
+def deterministic_zip(path, entries, epoch):
+    timestamp = time.gmtime(max(SOURCE_EPOCH, epoch))[:6]
+    with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for source, name in sorted(entries, key=lambda item: item[1]):
+            entry = zipfile.ZipInfo(name, date_time=timestamp)
+            entry.compress_type = zipfile.ZIP_DEFLATED
+            entry.external_attr = 0o644 << 16
+            entry.create_system = 3
+            with Path(source).open("rb") as incoming, archive.open(entry, "w") as output:
+                shutil.copyfileobj(incoming, output, length=1024 * 1024)
+
+
+def source_snapshot(path, epoch):
+    files = set()
+    for folder in (ROOT / "src", ROOT / "tests", ROOT / "tools", ROOT / "examples/reference-ui"):
+        for source in folder.rglob("*"):
+            if source.is_file() and "__pycache__" not in source.parts and source.suffix.lower() in {".py", ".json", ".spec", ".txt", ".md"}:
+                files.add(source)
+    for pattern in ("LICENSE", "pyproject.toml", "README*.md", "THIRD_PARTY_NOTICES*.md"):
+        files.update(ROOT.glob(pattern))
+    files.add(ROOT / "assets/gimbal-calibration-firmware/catalog.json")
+    deterministic_zip(path, [(source, source.relative_to(ROOT).as_posix()) for source in files], epoch)
+    return [{"path": source.relative_to(ROOT).as_posix(), "sha256": sha256(source)} for source in sorted(files)]
+
+
+def verify_bundle(bundle):
+    import pefile
+    files = list(bundle.rglob("*"))
+    names = {path.name.casefold() for path in files if path.is_file()}
+    required = {"osdss-service-test.exe", "python311.dll", "qt6core.dll", "qt6gui.dll", "qt6widgets.dll", "qwindows.dll", "shiboken6.abi3.dll", "libusb-1.0.dll", "pdfium.dll"}
+    missing = sorted(required - names)
+    if missing:
+        raise RuntimeError(f"Required bundled native files are missing: {missing}")
+    resources = ["reference-ui/strings.json", "src/drone_service/profiles/mini-3-pro.json",
+                 "drone_service/profiles/mini-3-pro.json", "src/drone_service/locales/ar.json",
+                 "assets/gimbal-calibration-firmware/catalog.json"]
+    for relative in resources:
+        if not (bundle / "_internal" / relative).is_file():
+            raise RuntimeError(f"Frozen application data is missing: {relative}")
+    system = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
+    unresolved, native = [], []
+    for path in files:
+        if path.suffix.lower() not in {".dll", ".pyd", ".exe"}:
+            continue
+        pe = pefile.PE(str(path), fast_load=True)
+        try:
+            if pe.FILE_HEADER.Machine != 0x8664:
+                raise RuntimeError(f"A bundled native file is not x64: {path.name}")
+            pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"], pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT"]])
+            imports = {entry.dll.decode("ascii").casefold() for field in ("DIRECTORY_ENTRY_IMPORT", "DIRECTORY_ENTRY_DELAY_IMPORT") for entry in getattr(pe, field, [])}
+            for dependency in imports:
+                if dependency in names or dependency.startswith(("api-ms-win-", "ext-ms-win-")) or (system / dependency).is_file():
+                    continue
+                unresolved.append({"file": path.relative_to(bundle).as_posix(), "dependency": dependency})
+            native.append({"path": path.relative_to(bundle).as_posix(), "imports": sorted(imports)})
+        finally:
+            pe.close()
+    if unresolved:
+        raise RuntimeError("Unresolved native dependencies: " + json.dumps(unresolved))
+    return {"method": "Static PE import audit; Windows system DLLs/API sets are external. This does not validate OS USB driver binding or hardware compatibility.", "files": native, "unresolved": unresolved}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prepare-only", action="store_true")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / ".test-output/windows-release")
+    parser.add_argument("--version", default=DEFAULT_VERSION)
+    parser.add_argument("--source-commit", "--source-revision", dest="source_commit", help="Exact 40-character published source commit; otherwise read this checkout's HEAD")
+    parser.add_argument("--release-notes", type=Path, help="Optional reviewed multilingual release notes to include")
+    options = parser.parse_args(argv)
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", options.version):
+        parser.error("Version must be a safe filename component")
+    output = options.output_dir.resolve()
+    if output == ROOT or output == Path(output.anchor) or any(output.is_relative_to(ROOT / name) for name in ("src", "tools", "assets", ".git")):
+        parser.error("Choose a separate generated-artifact directory")
+    for derived in (output / "dist", output / "work", output / "prepared", output / "dist" / APP_NAME):
+        if not derived.resolve().is_relative_to(output):
+            parser.error("Generated-artifact path resolves outside the selected output directory")
+    versions = verify_environment()
+    output.mkdir(parents=True, exist_ok=True)
+    license_info = collect_licenses(output / "prepared/LICENSES")
+    write_json(output / "build-preparation.json", {"python": platform.python_version(), "platform": platform.platform(), "dependencies": versions, "license_distribution_count": len(license_info["distributions"]), "built": False})
+    if options.prepare_only:
+        print(f"Prepared metadata and licenses: {output}; no executable was built.")
+        return 0
+    source_commit = options.source_commit
+    if source_commit is None and (ROOT / ".git").exists():
+        source_commit = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
+    if not source_commit or not re.fullmatch(r"[0-9a-fA-F]{40}", source_commit):
+        parser.error("Build from a Git checkout or pass --source-commit with the exact published 40-character commit")
+    source_commit = source_commit.lower()
+    required_sources = ["examples/reference-ui/main.py", "examples/reference-ui/service_panel.py", "examples/reference-ui/firmware_panel.py", "src/drone_service/firmware_runtime.py", "assets/gimbal-calibration-firmware/catalog.json"]
+    for relative in required_sources:
+        if not (ROOT / relative).is_file():
+            raise RuntimeError(f"Required final application source is not ready: {relative}")
+    subprocess.run([sys.executable, str(ROOT / "tools/check_languages.py")], cwd=ROOT, check=True)
+    epoch = int(os.environ.get("SOURCE_DATE_EPOCH", SOURCE_EPOCH))
+    environment = {**os.environ, "PYTHONHASHSEED": "0", "SOURCE_DATE_EPOCH": str(epoch)}
+    subprocess.run([
+        sys.executable, "-m", "PyInstaller", str(ROOT / "tools/windows_service.spec"),
+        "--distpath", str(output / "dist"), "--workpath", str(output / "work"),
+        "--noconfirm", "--clean",
+    ], cwd=ROOT, env=environment, check=True)
+    bundle = output / "dist" / APP_NAME
+    native_audit = verify_bundle(bundle)
+    shutil.copytree(output / "prepared/LICENSES", bundle / "LICENSES", dirs_exist_ok=True)
+    sources = source_snapshot(bundle / "application-source.zip", epoch)
+    if options.release_notes:
+        shutil.copyfile(options.release_notes, bundle / "RELEASE-NOTES.txt")
+    records = [{"path": path.relative_to(bundle).as_posix(), "size_bytes": path.stat().st_size, "sha256": sha256(path)} for path in sorted(bundle.rglob("*")) if path.is_file()]
+    manifest = {
+        "schema_version": 1, "application": APP_NAME, "version": options.version,
+        "source_commit": source_commit, "source_repository": "https://github.com/aytacengin/OSDSS",
+        "python": platform.python_version(), "platform": "windows-x64", "qt_version": versions["PySide6-Essentials"],
+        "dependencies": versions, "layout": "onedir", "entry_point": APP_NAME + ".exe",
+        "source_date_epoch": epoch, "native_dependency_audit": native_audit,
+        "source_snapshot_files": sources, "files": records,
+        "hardware_verified": False, "startup_device_operations": False,
+        "reference_helper_executables_included": False,
+        "source_snapshot_scope": "Application Python/UI/build sources and tests; the complete repository also contains documentation and separate reference assets.",
+    }
+    write_json(bundle / "build-manifest.json", manifest)
+    shutil.copyfile(bundle / "build-manifest.json", output / "build-manifest.json")
+    archive = output / f"{APP_NAME}-{options.version}-windows-x64.zip"
+    deterministic_zip(archive, [(path, APP_NAME + "/" + path.relative_to(bundle).as_posix()) for path in bundle.rglob("*") if path.is_file()], epoch)
+    (output / "SHA256SUMS.txt").write_text("\n".join(f"{sha256(path)}  {path.name}" for path in (archive, output / "build-manifest.json")) + "\n", encoding="ascii")
+    print(json.dumps({"archive": str(archive), "size_bytes": archive.stat().st_size, "sha256": sha256(archive), "manifest": str(output / "build-manifest.json")}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

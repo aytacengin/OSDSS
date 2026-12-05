@@ -142,7 +142,8 @@
     "service_joint": "Joint",
     "service_linear": "Linear",
     "service_both": "Joint + Linear",
-    "service_unverified": "Observation completed; calibration is not verified"
+    "service_unverified": "Observation completed; calibration is not verified",
+    "test_build": "TEST BUILD"
   },
   "tr": {
     "workspace": "SERVİS ÇALIŞMA ALANI",
@@ -287,7 +288,8 @@
     "service_joint": "Eksen",
     "service_linear": "Doğrusal",
     "service_both": "Eksen + Doğrusal",
-    "service_unverified": "Gözlem tamamlandı; kalibrasyon doğrulanmadı"
+    "service_unverified": "Gözlem tamamlandı; kalibrasyon doğrulanmadı",
+    "test_build": "TEST SÜRÜMÜ"
   },
   "zh": {
     "workspace": "维修工作区",
@@ -432,7 +434,8 @@
     "service_joint": "关节",
     "service_linear": "线性",
     "service_both": "关节 + 线性",
-    "service_unverified": "观察已完成；校准尚未验证"
+    "service_unverified": "观察已完成；校准尚未验证",
+    "test_build": "测试版本"
   },
   "hi": {
     "workspace": "सर्विस कार्यक्षेत्र",
@@ -577,7 +580,8 @@
     "service_joint": "जॉइंट",
     "service_linear": "लीनियर",
     "service_both": "जॉइंट + लीनियर",
-    "service_unverified": "अवलोकन पूरा हुआ; कैलिब्रेशन सत्यापित नहीं है"
+    "service_unverified": "अवलोकन पूरा हुआ; कैलिब्रेशन सत्यापित नहीं है",
+    "test_build": "परीक्षण संस्करण"
   },
   "ar": {
     "workspace": "مساحة عمل الصيانة",
@@ -722,7 +726,8 @@
     "service_joint": "المفاصل",
     "service_linear": "الخطية",
     "service_both": "المفاصل + الخطية",
-    "service_unverified": "اكتملت المراقبة؛ لم يتم التحقق من المعايرة"
+    "service_unverified": "اكتملت المراقبة؛ لم يتم التحقق من المعايرة",
+    "test_build": "نسخة اختبار"
   },
   "de": {
     "workspace": "SERVICE-ARBEITSBEREICH",
@@ -867,7 +872,8 @@
     "service_joint": "Gelenk",
     "service_linear": "Linear",
     "service_both": "Gelenk + Linear",
-    "service_unverified": "Beobachtung abgeschlossen; Kalibrierung nicht verifiziert"
+    "service_unverified": "Beobachtung abgeschlossen; Kalibrierung nicht verifiziert",
+    "test_build": "TESTVERSION"
   },
   "fr": {
     "workspace": "ESPACE DE MAINTENANCE",
@@ -1012,7 +1018,8 @@
     "service_joint": "Articulation",
     "service_linear": "Linéaire",
     "service_both": "Articulation + Linéaire",
-    "service_unverified": "Observation terminée ; calibration non vérifiée"
+    "service_unverified": "Observation terminée ; calibration non vérifiée",
+    "test_build": "VERSION DE TEST"
   },
   "it": {
     "workspace": "AREA DI ASSISTENZA",
@@ -1157,7 +1164,8 @@
     "service_joint": "Giunto",
     "service_linear": "Lineare",
     "service_both": "Giunto + Lineare",
-    "service_unverified": "Osservazione completata; calibrazione non verificata"
+    "service_unverified": "Osservazione completata; calibrazione non verificata",
+    "test_build": "VERSIONE DI TEST"
   },
   "ru": {
     "workspace": "РАБОЧАЯ ОБЛАСТЬ СЕРВИСА",
@@ -1302,7 +1310,8 @@
     "service_joint": "Шарниры",
     "service_linear": "Линейная",
     "service_both": "Шарниры + Линейная",
-    "service_unverified": "Наблюдение завершено; калибровка не подтверждена"
+    "service_unverified": "Наблюдение завершено; калибровка не подтверждена",
+    "test_build": "ТЕСТОВАЯ СБОРКА"
   },
   "sw": {
     "workspace": "ENEO LA HUDUMA",
@@ -1447,7 +1456,8 @@
     "service_joint": "Kiungo",
     "service_linear": "Mstari",
     "service_both": "Kiungo + Mstari",
-    "service_unverified": "Uangalizi umekamilika; urekebishaji haujathibitishwa"
+    "service_unverified": "Uangalizi umekamilika; urekebishaji haujathibitishwa",
+    "test_build": "TOLEO LA MAJARIBIO"
   },
   "th": {
     "workspace": "พื้นที่งานซ่อมบำรุง",
@@ -1592,7 +1602,8 @@
     "service_joint": "ข้อต่อ",
     "service_linear": "เชิงเส้น",
     "service_both": "ข้อต่อ + เชิงเส้น",
-    "service_unverified": "สังเกตการณ์เสร็จแล้ว ยังไม่ยืนยันการสอบเทียบ"
+    "service_unverified": "สังเกตการณ์เสร็จแล้ว ยังไม่ยืนยันการสอบเทียบ",
+    "test_build": "รุ่นทดสอบ"
   },
   "zh_tw": {
     "workspace": "維修工作區",
@@ -1737,6 +1748,7 @@
     "service_joint": "關節",
     "service_linear": "線性",
     "service_both": "關節 + 線性",
-    "service_unverified": "觀察已完成；校準尚未驗證"
+    "service_unverified": "觀察已完成；校準尚未驗證",
+    "test_build": "測試版本"
   }
 }

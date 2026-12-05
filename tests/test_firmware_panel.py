@@ -1,0 +1,262 @@
+"""Offscreen firmware UI checks with fake network/device functions only."""
+from contextlib import ExitStack
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import tempfile
+import threading
+import time
+import unittest
+from unittest.mock import Mock, patch
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+HAS_QT = importlib.util.find_spec("PySide6") is not None
+ROOT = Path(__file__).resolve().parents[1]
+if HAS_QT:
+    from PySide6.QtCore import QCoreApplication, QEvent
+    from PySide6.QtWidgets import QApplication
+    from drone_service.calibration_firmware import FirmwareRecord
+    from drone_service.transport import Endpoint
+    spec = importlib.util.spec_from_file_location("osdss_firmware_panel_test", ROOT / "examples/reference-ui/firmware_panel.py")
+    panel = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(panel)
+
+
+@unittest.skipUnless(HAS_QT, "Install optional board-ui dependencies")
+class FirmwarePanelTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        self.stack = ExitStack()
+        self.temp = self.stack.enter_context(tempfile.TemporaryDirectory())
+        self.catalog = Path(self.temp) / "catalog.json"
+        self.widgets = []
+        self.release = threading.Event()
+        self.fetch = self.stack.enter_context(patch.object(panel, "fetch_catalog"))
+        self.download = self.stack.enter_context(patch.object(panel, "download_firmware", return_value=Path(self.temp) / "verified.fw.sig"))
+        self.flash = self.stack.enter_context(patch.object(panel, "flash_catalog_firmware", return_value={"result": {"ok": True, "installation_completed": True}}))
+        self.backend = Mock()
+        self.backend.discover.return_value = (Endpoint("serial", "TEST-COM", "serial-location:synthetic"),)
+        self.serial = self.stack.enter_context(patch.object(panel, "SerialBackend", return_value=self.backend))
+        self.usb = self.stack.enter_context(patch.object(panel, "LibUSBBackend", return_value=self.backend))
+        self.stack.enter_context(patch.object(panel, "_cache_path", return_value=Path(self.temp) / "cache.fw.sig"))
+
+    def tearDown(self):
+        self.release.set()
+        for widget in self.widgets:
+            self.wait_idle(widget)
+            widget.close()
+            widget.deleteLater()
+        self.app.processEvents()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        self.stack.close()
+
+    def record(self, *, arb=2, version="1.0", profile="mini-4-pro", model="WA140"):
+        name = model.lower() + "_0400.fw.sig"
+        return FirmwareRecord(f"{profile}-{arb}-{version}", profile, model, arb, version, name,
+                              3, hashlib.sha256(b"abc").hexdigest(),
+                              f"https://github.com/aytacengin/OSDSS/releases/download/test/{name}")
+
+    def write_catalog(self, records):
+        self.catalog.write_text(json.dumps({"schema_version": 1, "firmware": [r.to_dict() for r in records]}), encoding="utf-8")
+
+    def make_panel(self, records=()):
+        self.write_catalog(records)
+        widget = panel.FirmwarePanel("mini-4-pro", {}, self.catalog)
+        self.widgets.append(widget)
+        widget.show()
+        self.app.processEvents()
+        return widget
+
+    def make_dialog(self):
+        dialog = panel.FlashDialog(self.record(), {})
+        self.widgets.append(dialog)
+        dialog.show()
+        self.app.processEvents()
+        return dialog
+
+    def wait_idle(self, widget):
+        deadline = time.monotonic() + 5
+        while widget.runner.busy and time.monotonic() < deadline:
+            self.app.processEvents()
+            time.sleep(0.005)
+        self.app.processEvents()
+        self.assertFalse(widget.runner.busy)
+
+    def select_endpoint(self, dialog):
+        dialog.discover_button.click()
+        self.wait_idle(dialog)
+        self.assertIsNone(dialog.endpoint_picker.currentData())
+        dialog.endpoint_picker.setCurrentIndex(1)
+
+    def test_startup_empty_catalog_has_no_network_or_device_io(self):
+        widget = self.make_panel()
+        self.assertEqual(widget.tree.topLevelItemCount(), 0)
+        self.assertEqual(widget.status.text(), panel.DEFAULT_WORDS["fw_empty"])
+        self.fetch.assert_not_called()
+        self.download.assert_not_called()
+        self.flash.assert_not_called()
+        self.backend.discover.assert_not_called()
+
+    def test_model_isolation_arb_order_and_two_real_buttons_per_row(self):
+        records = [self.record(arb=10, version="1.10"), self.record(arb=2, version="1.10"),
+                   self.record(arb=2, version="1.2"), self.record(profile="air-2s", model="WM232")]
+        widget = self.make_panel(records)
+        self.assertEqual([widget.arb_picker.itemData(i) for i in range(widget.arb_picker.count())], [None, 2, 10])
+        self.assertEqual([(r.arb, r.version) for r, _, _ in widget.row_buttons], [(2, "1.2"), (2, "1.10"), (10, "1.10")])
+        self.assertTrue(all(d.text() == "Download" and f.text() == "Flash" for _, d, f in widget.row_buttons))
+        widget.arb_picker.setCurrentIndex(widget.arb_picker.findData(10))
+        self.assertEqual(len(widget.row_buttons), 1)
+        self.assertEqual(widget.row_buttons[0][0].arb, 10)
+
+    def test_refresh_requires_click_and_filters_remote_catalog(self):
+        widget = self.make_panel()
+        self.fetch.return_value = (self.record(), self.record(profile="air-2s", model="WM232"))
+        widget.refresh_button.click()
+        self.wait_idle(widget)
+        self.fetch.assert_called_once_with()
+        self.assertEqual(widget.tree.topLevelItemCount(), 1)
+        self.assertEqual(widget.row_buttons[0][0].model_code, "WA140")
+
+    def test_download_click_passes_selected_record_and_explicit_destination(self):
+        record = self.record()
+        widget = self.make_panel([record])
+        destination = str(Path(self.temp) / "selected.fw.sig")
+        with patch.object(panel.QFileDialog, "getSaveFileName", return_value=(destination, "")):
+            widget.row_buttons[0][1].click()
+        self.wait_idle(widget)
+        self.download.assert_called_once_with(record, destination)
+        self.flash.assert_not_called()
+        self.assertIn(panel.DEFAULT_WORDS["fw_downloaded"], widget.status.text())
+
+    def test_panel_busy_signal_blocks_close_until_worker_finishes(self):
+        widget = self.make_panel()
+        states = []
+        widget.busy_changed.connect(states.append)
+        self.fetch.side_effect = lambda: self.release.wait(3) and ()
+        widget.refresh_button.click()
+        self.app.processEvents()
+        self.assertTrue(widget.is_busy)
+        widget.close()
+        self.assertTrue(widget.isVisible())
+        self.assertFalse(widget.refresh_button.isEnabled())
+        self.release.set()
+        self.wait_idle(widget)
+        self.assertEqual(states, [True, False])
+
+    def test_flash_dialog_has_no_startup_discovery_and_requires_exact_endpoint_and_consent(self):
+        dialog = self.make_dialog()
+        self.backend.discover.assert_not_called()
+        dialog.flash()
+        self.download.assert_not_called()
+        self.select_endpoint(dialog)
+        dialog.flash()
+        self.download.assert_not_called()
+        dialog.confirm.setChecked(True)
+        dialog.flash_button.click()
+        self.wait_idle(dialog)
+        self.download.assert_called_once()
+        self.assertEqual(self.flash.call_args.args[0], dialog.record)
+        self.assertEqual(self.flash.call_args.kwargs["endpoint"].locator, "TEST-COM")
+        self.assertIs(self.flash.call_args.kwargs["confirm_model_arb"], True)
+        self.assertFalse(dialog.confirm.isChecked())
+        self.assertTrue(dialog.last_result["result"]["ok"])
+
+    def test_failed_download_never_invokes_flasher(self):
+        dialog = self.make_dialog()
+        self.select_endpoint(dialog)
+        self.download.side_effect = ValueError("SHA256 mismatch")
+        dialog.confirm.setChecked(True)
+        dialog.flash_button.click()
+        self.wait_idle(dialog)
+        self.flash.assert_not_called()
+        self.assertIn("SHA256 mismatch", dialog.last_error)
+        self.assertEqual(dialog.status.text(), panel.DEFAULT_WORDS["fw_failed"])
+
+    def test_connection_change_invalidates_confirmation_and_endpoint(self):
+        dialog = self.make_dialog()
+        self.select_endpoint(dialog)
+        dialog.confirm.setChecked(True)
+        dialog.kind_picker.setCurrentIndex(1)
+        self.assertFalse(dialog.confirm.isChecked())
+        self.assertIsNone(dialog.endpoint_picker.currentData())
+        self.assertFalse(dialog.flash_button.isEnabled())
+
+    def test_real_progress_and_failure_evidence_do_not_turn_into_success(self):
+        dialog = self.make_dialog()
+        self.select_endpoint(dialog)
+        class Failure(RuntimeError):
+            result = {"ok": False, "transfer_completed": True, "installation_completed": False}
+        def update(*_args, **kwargs):
+            kwargs["progress"](96, "Transferred; waiting for device final")
+            kwargs["log"]("source evidence")
+            raise Failure("Device final missing")
+        self.flash.side_effect = update
+        dialog.confirm.setChecked(True)
+        dialog.flash_button.click()
+        self.wait_idle(dialog)
+        self.assertTrue(dialog.last_result["transfer_completed"])
+        self.assertFalse(dialog.last_result["installation_completed"])
+        self.assertEqual(dialog.progress.value(), 96)
+        self.assertIn("source evidence", dialog.log_view.toPlainText())
+        self.assertEqual(dialog.status.text(), panel.DEFAULT_WORDS["fw_failed"])
+
+    def test_flash_busy_blocks_dialog_close_and_waits_for_cleanup(self):
+        dialog = self.make_dialog()
+        self.select_endpoint(dialog)
+        self.flash.side_effect = lambda *_args, **_kwargs: (self.release.wait(3) and {"result": {"ok": True}})
+        dialog.confirm.setChecked(True)
+        dialog.flash_button.click()
+        self.app.processEvents()
+        dialog.reject()
+        dialog.close()
+        self.assertTrue(dialog.isVisible())
+        self.assertTrue(dialog.runner.busy)
+        self.release.set()
+        self.wait_idle(dialog)
+        self.assertFalse(dialog.runner.busy)
+
+    def test_main_window_honors_embedded_panel_busy_lifecycle(self):
+        main_spec = importlib.util.spec_from_file_location("firmware_main_integration", ROOT / "examples/reference-ui/main.py")
+        main = importlib.util.module_from_spec(main_spec)
+        main_spec.loader.exec_module(main)
+        window = main.ReferenceWindow("en")
+        try:
+            window.select_module("firmware")
+            window.show()
+            self.app.processEvents()
+            widget = window.firmware_panel
+            import firmware_panel as embedded
+            with patch.object(embedded, "fetch_catalog", side_effect=lambda: self.release.wait(3) and ()):
+                widget.refresh_button.click()
+                self.app.processEvents()
+                self.assertTrue(window.firmware_busy)
+                self.assertFalse(window.model_picker.isEnabled())
+                self.assertFalse(window.language_picker.isEnabled())
+                self.assertFalse(window.service_button.isEnabled())
+                state = (window.model_id, window.language, window.module_id)
+                window.change_model(1)
+                window.change_language(1)
+                window.select_module("parameters")
+                window.close()
+                self.assertEqual((window.model_id, window.language, window.module_id), state)
+                self.assertTrue(window.isVisible())
+                self.release.set()
+                self.wait_idle(widget)
+                self.assertFalse(window.firmware_busy)
+                self.assertTrue(window.model_picker.isEnabled())
+        finally:
+            self.release.set()
+            if window.firmware_panel is not None:
+                self.wait_idle(window.firmware_panel)
+            window.close()
+            window.deleteLater()
+            self.app.processEvents()
+
+
+if __name__ == "__main__":
+    unittest.main()

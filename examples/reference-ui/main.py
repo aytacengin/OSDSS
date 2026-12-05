@@ -244,6 +244,8 @@ class ReferenceWindow(QMainWindow):
             raise ValueError(f"Unknown interface language: {language}")
         self.language = language
         self.demo_only = bool(demo_only)
+        self.firmware_busy = False
+        self.firmware_panel = None
         self.model_id = MODEL_IDS[0]
         self.module_id = MODULE_IDS[0]
         self.demo = False
@@ -263,7 +265,7 @@ class ReferenceWindow(QMainWindow):
 
     def build(self):
         self.words = STRINGS[self.language]
-        self.setWindowTitle("OSDSS · " + self.text("preview"))
+        self.setWindowTitle("OSDSS · " + self.text("preview" if self.demo_only else "test_build"))
         self.catalog = json.loads((ROOT / "src/drone_service/locales" / f"{self.language}.json").read_text(encoding="utf-8"))
         self.profile_data = json.loads((ROOT / "src/drone_service/profiles" / f"{self.model_id}.json").read_text(encoding="utf-8"))
         root = QWidget()
@@ -287,7 +289,7 @@ class ReferenceWindow(QMainWindow):
         bar.addSpacing(20)
         bar.addWidget(label(self.text("brand_sub"), "muted"))
         bar.addStretch()
-        preview_badge = label(self.text("preview"), "badge")
+        preview_badge = label(self.text("preview" if self.demo_only else "test_build"), "badge")
         preview_badge.setFixedHeight(32)
         bar.addWidget(preview_badge)
         bar.addSpacing(13)
@@ -353,6 +355,7 @@ class ReferenceWindow(QMainWindow):
         head.addLayout(titles, 1)
         action_caption = ("close_demo" if self.demo else "open_demo") if self.demo_only else "service_title"
         demo_btn = QPushButton(self.text(action_caption))
+        self.service_button = demo_btn
         demo_btn.setObjectName("primary")
         demo_btn.clicked.connect(self.toggle_demo if self.demo_only else lambda: self.open_service("info"))
         head.addWidget(demo_btn, 0, Qt.AlignmentFlag.AlignVCenter)
@@ -459,6 +462,20 @@ class ReferenceWindow(QMainWindow):
         context_box.addLayout(axes)
         context_box.addWidget(label(self.text("angle_note"), "muted"))
         middle.addWidget(context, 1)
+        self.firmware_panel = None
+        if self.module_id == "firmware" and not self.demo_only:
+            while middle.count():
+                item = middle.takeAt(0)
+                if item.widget() is not None:
+                    item.widget().deleteLater()
+            from firmware_panel import FirmwarePanel
+            firmware_card, firmware_box = box(margins=21, spacing=12)
+            self.firmware_panel = FirmwarePanel(
+                self.model_id, self.words,
+                ROOT / "assets/gimbal-calibration-firmware/catalog.json", firmware_card)
+            self.firmware_panel.busy_changed.connect(self.set_firmware_busy)
+            firmware_box.addWidget(self.firmware_panel)
+            middle.addWidget(firmware_card)
         content.addLayout(middle, 1)
         log_frame, log_box = box(margins=16, spacing=8)
         log_frame.setFixedHeight(143)
@@ -502,7 +519,7 @@ class ReferenceWindow(QMainWindow):
         self.render_log()
 
     def change_model(self, index):
-        if index < 0:
+        if index < 0 or self.firmware_busy:
             return
         self.model_id = self.model_picker.itemData(index)
         self.demo = False
@@ -510,15 +527,29 @@ class ReferenceWindow(QMainWindow):
         self.add_log("selected", self.profile_data["name"])
 
     def change_language(self, index):
-        if index < 0:
+        if index < 0 or self.firmware_busy:
             return
         self.language = self.language_picker.itemData(index)
         self.build()
 
     def select_module(self, module_id):
+        if self.firmware_busy:
+            return
         self.module_id = module_id
         self.build()
         self.add_log("module_selected", self.catalog["modules"][module_id])
+
+    def set_firmware_busy(self, busy):
+        self.firmware_busy = busy
+        for control in (self.model_picker, self.language_picker, self.service_button,
+                        *self.nav_buttons.values()):
+            control.setEnabled(not busy)
+
+    def closeEvent(self, event):
+        if self.firmware_busy:
+            event.ignore()
+            return
+        super().closeEvent(event)
 
     def toggle_demo(self):
         if not self.demo_only:
@@ -628,13 +659,50 @@ def main():
     parser.add_argument("--language", choices=LANGUAGES, default="tr")
     parser.add_argument("--screenshot", type=Path)
     parser.add_argument("--demo", action="store_true", help="Keep service actions offline and enable the demo session toggle")
+    parser.add_argument("--module", choices=MODULE_IDS, default=MODULE_IDS[0])
+    parser.add_argument("--self-check", type=Path, help="Write an offline packaging check report; never open a device")
     options = parser.parse_args()
     if options.screenshot and sys.platform != "win32":
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     app = QApplication(sys.argv[:1])
+    app.setOrganizationName("OSDSS")
+    app.setApplicationName("OSDSS-Service-Test")
     app.setStyle("Fusion")
     app.setFont(QFont("Segoe UI", 10))
+    if options.self_check:
+        report = {"ok": False, "device_opened": False, "network_used": False}
+        try:
+            from Crypto.Cipher import AES
+            import pypdfium2
+            import serial
+            from drone_service.transport_backends import get_usb_backend
+            from drone_service.profiles import load_profile
+            from drone_service.board_widget import BoardWidget
+            from drone_service.calibration_firmware import load_catalog
+            from service_panel import ServiceDialog
+            from firmware_panel import FlashDialog
+            AES.new(bytes(16), AES.MODE_ECB).encrypt(bytes(16))
+            pdf = pypdfium2.PdfDocument.new()
+            pdf.close()
+            if get_usb_backend() is None:
+                raise RuntimeError("Bundled USB backend could not load")
+            profiles = [load_profile(path.stem) for path in (ROOT / "src/drone_service/profiles").glob("*.json")]
+            records = load_catalog(ROOT / "assets/gimbal-calibration-firmware/catalog.json")
+            for language in LANGUAGES:
+                checked = ReferenceWindow(language)
+                checked.select_module("firmware")
+                checked.close()
+                checked.deleteLater()
+            report.update(ok=True, ui_languages=len(LANGUAGES), profiles=len(profiles),
+                          catalog_records=len(records), native_dependencies_loaded=True)
+        except Exception as error:
+            report["error"] = f"{type(error).__name__}: {error}"
+        options.self_check.parent.mkdir(parents=True, exist_ok=True)
+        options.self_check.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        return 0 if report["ok"] else 1
     window = ReferenceWindow(options.language, demo_only=options.demo)
+    if options.module != window.module_id:
+        window.select_module(options.module)
     window.show()
     if options.screenshot:
         def capture():

@@ -47,11 +47,11 @@ Servis paneli drone modelini, Air 2/Air 2S kamera seri numarasını okuyabilir; 
 
 Deneysel klasik Joint/Linear kalibrasyonu WM231, WM232, WM162 ve WA140 için hareket onayıyla çağrılabilir. Sonuç, doğrulanmış kalibrasyon değil tamamlanmış gözlem bildirir; kalibrasyonun başarıyla bittiğini doğrulayan terminal kanıt yoktur.
 
-WM231/WM232/WM162/WA140 için normal firmware aktarım motoru Python kaynak kodunda mevcuttur; aktarım/kurulum/sürüm sonuçları ayrıdır. 22 çevrimdışı testi cihaz doğrulaması değildir. Bu güncellemede gömülü firmware arayüzüne bağlanmamıştır.
+Gömülü Firmware paneli seçilen drone ve ARB seviyesine göre paketleri İndir ve Firmware yükle işlemleriyle listeler. Normal aktarım motoru dört deneysel deneme profilini (WM231/WM232/WM162/WA140) kapsar; aktarım, kurulum ve sürüm doğrulama sonuçlarını ayrı bildirir. Çevrimdışı testler cihaz uyumluluğunu doğrulamaz. Çalışma motoru aktarım öncesinde gerçek drone modelini kontrol eder; ARB kullanıcı beyanı olarak kalır ve yalnız aktarım, başarılı kurulum sayılmaz.
 
 [![Gri ve turkuaz referans arayüz](examples/reference-ui/preview-tr.png)](examples/reference-ui/README.tr.md)
 
-[Arayüz rehberi](examples/reference-ui/README.tr.md). Servis EXE’si henüz yayımlanmadı. 11 modülün tümünü kapsayan servis uygulaması için ek motorlar ve entegrasyon gereklidir.
+[Arayüz rehberi](examples/reference-ui/README.tr.md). Windows x64 test sürümü: [v0.1.0-alpha.1](https://github.com/aytacengin/OSDSS/releases/tag/v0.1.0-alpha.1). Bu alpha uygulanmış servisleri içerir; 11 modülün tümünü kapsayan uygulama için ek motorlar ve entegrasyon gereklidir.
 
 ## Bugün ne çalışıyor?
 
@@ -85,7 +85,7 @@ Uygulanan işlemler belirtilen kapsamda `experimental`, diğerleri `planned` vey
 | NFZ ve irtifa | Belgelenmiş ayarların incelenmesi ve desteklenen yapılandırmaların araştırılması |
 | FCC | Radyo bölgesi ayarlarının incelenmesi ve desteklenen yapılandırmaların araştırılması |
 | Vision ve ToF | Vision kalibrasyonu ve ToF kalibrasyonu için ayrı işlemler |
-| Firmware | Dört deneme profili için deneysel Python aktarım motoru; gömülü firmware arayüzü veya cihaz doğrulaması yok |
+| Firmware | Dört deneme profili için deneysel aktarım motoru ve gömülü firmware paneli; katalog boş, cihaz doğrulaması yok |
 | Anakart şemaları ve PCB | Yerel XZZ PCB içeriği, bileşen/pin/net arama, PDF metni, PCB SVG ve PDF PNG çıktısı; model/kart eşleştirmesi doğrulanmadı |
 | Batarya yönetimi | Kimlik, hücre voltajı, sıcaklık, döngü, kapasite ve sağlık bilgisi okuma; raporlama hedefleniyor |
 

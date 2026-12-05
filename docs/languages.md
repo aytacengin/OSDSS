@@ -20,7 +20,7 @@ The checker detects missing pages, missing navigation, broken documentation link
 
 ## Documentation versus application language
 
-The reference interface and catalog labels have 12 languages: `en`, `tr`, `zh`, `hi`, `ar`, `de`, `fr`, `it`, `ru`, `sw`, `th`, `zh_tw`. GitHub documents/forms have five languages; existing PCB controls support English/Turkish. CLI and backend/protocol errors remain English. Default UI mode can invoke implemented experimental services after explicit device selection; `--demo` keeps service actions offline. [Interface guide](../examples/reference-ui/README.md).
+The reference interface and catalog labels have 12 languages: `en`, `tr`, `zh`, `hi`, `ar`, `de`, `fr`, `it`, `ru`, `sw`, `th`, `zh_tw`. GitHub documents/forms have five languages; existing PCB controls support English/Turkish. CLI help remains English; technical logs retain their source language. Default UI mode can invoke implemented experimental services after explicit device selection; `--demo` keeps service actions offline. [Interface guide](../examples/reference-ui/README.md).
 
 Keep module IDs, operation IDs, model codes, status values, commands and filenames stable. Scripts must consume machine-readable keys, not translated labels. Preserve original license texts. Arabic prose uses right-to-left direction where appropriate, with left-to-right commands.
 

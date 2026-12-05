@@ -33,6 +33,8 @@ python tools/register_calibration_firmware.py --file FILE --profile PROFILE --ar
 
 Files smaller than 100 MiB are copied unchanged under `PROFILE/arb-N/VERSION/FILENAME`. Files of 100 MiB or more require `--download-url EXISTING_RELEASE_URL` and are not copied into Git. Registration neither uploads nor executes the file. Downloads are limited to this project’s raw assets/releases and checked against exact size and SHA-256.
 
-The calibration-firmware catalog and registration/download backend are available; the initial catalog is empty. No embedded flashing workflow is claimed in this update.
+The calibration-firmware catalog is initially empty, so there are no package rows to download or flash yet. Refreshing the catalog and downloading files are explicit actions. Downloads verify exact size and SHA-256; Flash also requires explicit device selection and confirmation that the model and ARB match. ARB is not read automatically.
+
+Before transfer, the runtime reads and checks the actual aircraft model. Transfer completion alone is not success: transfer, installation and version-verification evidence remain separate. In `--demo`, Firmware shows local operation metadata instead of this panel and performs no network/device action.
 
 [catalog.json](catalog.json) · [Interface guide](../../examples/reference-ui/README.md)
