@@ -11,7 +11,7 @@ This is a sequence of goals, not a delivery-date promise. Device support will gr
 - [x] Contribution guide, issue forms and bilingual introduction.
 - [x] Local PDF/PCB indexing and filename search, without bundling third-party documents.
 - [x] Initial module/status labels in the reference project's 12 languages.
-- [ ] Confirm the first GitHub Actions run on the published commit.
+- [x] First GitHub Actions run passed: [run #1](https://github.com/aytacengin/OSDSS/actions/runs/47543513334).
 
 ## First useful integration
 

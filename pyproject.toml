@@ -19,8 +19,8 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/aytacengin/opensource-drone-service-software"
-Issues = "https://github.com/aytacengin/opensource-drone-service-software/issues"
+Repository = "https://github.com/aytacengin/OSDSS"
+Issues = "https://github.com/aytacengin/OSDSS/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

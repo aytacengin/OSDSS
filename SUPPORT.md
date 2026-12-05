@@ -1,6 +1,6 @@
 # Questions and support
 
-Use [New issue](https://github.com/aytacengin/opensource-drone-service-software/issues/new/choose) and choose the matching form:
+Use [New issue](https://github.com/aytacengin/OSDSS/issues/new/choose) and choose the matching form:
 
 - **Bug report:** something in the current library behaves incorrectly.
 - **Feature proposal:** suggest a model, module or operation.

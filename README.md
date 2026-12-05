@@ -1,10 +1,10 @@
-# OpenSource Drone Service Software
+# OpenSource Drone Service Software (OSDSS)
 
 **Shared knowledge. Repairable drones. Free tools built together.**
 
-[Türkçe](README.tr.md) · [Start contributing](CONTRIBUTING.md) · [Device profiles](docs/device-profiles.md) · [Roadmap](ROADMAP.md) · [Ask a question](https://github.com/aytacengin/opensource-drone-service-software/issues/new/choose)
+[Türkçe](README.tr.md) · [Start contributing](CONTRIBUTING.md) · [Device profiles](docs/device-profiles.md) · [Roadmap](ROADMAP.md) · [Ask a question](https://github.com/aytacengin/OSDSS/issues/new/choose)
 
-[![Offline tests](https://github.com/aytacengin/opensource-drone-service-software/actions/workflows/tests.yml/badge.svg)](https://github.com/aytacengin/opensource-drone-service-software/actions/workflows/tests.yml)
+[![Offline tests](https://github.com/aytacengin/OSDSS/actions/workflows/tests.yml/badge.svg)](https://github.com/aytacengin/OSDSS/actions/workflows/tests.yml)
 
 An open, community-built **Python library and command-line toolkit** for drone diagnostics and servicing. We want technicians, developers and researchers to share useful knowledge and build tools that everyone can access without a purchase or activation key.
 
@@ -59,8 +59,8 @@ Reading a parameter does not establish support for writing it. Vision calibratio
 Requirements: **Python 3.11 or newer and Git**. No drone, USB driver or external service is required for the current catalog.
 
 ```bash
-git clone https://github.com/aytacengin/opensource-drone-service-software.git
-cd opensource-drone-service-software
+git clone https://github.com/aytacengin/OSDSS.git
+cd OSDSS
 python -m venv .venv
 ```
 
@@ -96,7 +96,7 @@ The reference's 12 languages are preserved for catalog labels. Documentation is 
 
 Useful contributions include Python development, device-specific documentation, test fixtures, translations and reviewing existing repair knowledge. You do not need to own a drone to improve the library or its offline tests.
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md), then look for [`good first issue`](https://github.com/aytacengin/opensource-drone-service-software/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) or [`help wanted`](https://github.com/aytacengin/opensource-drone-service-software/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22). Propose the scope in an issue before investing time in a large change.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md), then look for [`good first issue`](https://github.com/aytacengin/OSDSS/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) or [`help wanted`](https://github.com/aytacengin/OSDSS/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22). Propose the scope in an issue before investing time in a large change.
 
 **A good first contribution:** improve one model's documentation, add a focused regression test, or help map an existing reference module into the library. Include what you checked and what remains unknown.
 

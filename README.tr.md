@@ -1,4 +1,4 @@
-# OpenSource Drone Service Software
+# OpenSource Drone Service Software (OSDSS)
 
 **Bilgi paylaşılsın. Drone'lar onarılabilsin. Araçlar herkes için ücretsiz olsun.**
 
@@ -52,8 +52,8 @@ Bir modelin işlemini başka modele otomatik uygulamayacağız. Parametre okuma 
 Python 3.11+ ve Git kurulu bir bilgisayar yeterlidir. İlk katalog denemesi için drone gerekmez.
 
 ```bash
-git clone https://github.com/aytacengin/opensource-drone-service-software.git
-cd opensource-drone-service-software
+git clone https://github.com/aytacengin/OSDSS.git
+cd OSDSS
 python -m venv .venv
 ```
 
