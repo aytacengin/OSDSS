@@ -1,4 +1,4 @@
-# Advanced gimbal calibration reference
+# Advanced gimbal calibration
 
 <div dir="ltr">
 
@@ -6,53 +6,71 @@
 
 </div>
 
-`advanced_gimbal_calibration` is separate from standard `gimbal_calibration`. No live calibration procedure has been ported.
+`advanced_gimbal_service` ports the Android reference's shared calibration workflow into a callable Python engine. It is separate from `gimbal_service.center_gimbal` and is **experimental, with no OSDSS hardware or firmware verification**. It does not implement 10016 repair. [Model records](model-matrix.md) distinguish reference recognition from implementation and test evidence.
 
-[Model-by-model table](model-matrix.md) · [Türkçe model listesi](model-matrix.md)
+## The connection environment matters
 
-## Model support depends on the method
+The Android reference talks to an existing controller relay at **`127.0.0.1:40007`**. That address means the machine running the client: it is not a drone connected to a PC COM port or direct USB. Running the command on an ordinary PC does not make the controller relay appear there. The appropriate local relay environment must already exist; OSDSS does not install the relay or create remote forwarding.
 
-The Android folder was rechecked beyond its model names: the current `MainActivity.smali` `runWorker` method and the saved original Java view both use a shared calibration routine. After detection, the model-specific branch changes the displayed name. A responding device whose model is unknown can also reach the same routine. There is no per-model compatibility allowlist in this path. The Android model guide itself calls these entries a recognition list.
+The controller is a transport intermediary for servicing the aircraft. No controller service profile is added. The engine accepts raw DUML frames through an already-open adapter; the relay transport handles its TCP envelope. This workflow does not automatically enter factory mode, reconnect through a mode change or inherit the separate 40021 repair's mode requirements.
 
-All 23 named Android codes therefore have **recognition plus a shared calibration path**, not 23 independently verified calibration implementations. Codes absent from that table cannot be marked incompatible on this evidence alone.
+## Command-line entry point
 
-The desktop project has a different rule: `_ADVANCED_DEVTOOL_UNSUPPORTED` disables 10 aircraft codes, and `uygulama.py` checks this before starting advanced calibration. This includes Air 2, Air 2S and Mini 3 Pro, which Android recognizes. Other primary codes are enabled by a bulk registry rule: six registered Mavic 3 family codes select Joint Coarse; the remaining enabled codes select DevMode. An enabled flag does not prove success on each model.
+Run only in the existing controller-relay environment described above. This separate command does not take `--kind` or `--locator`:
 
-Two source comments provide more specific results:
+```bash
+python -m drone_service service advanced-gimbal --profile mini-3-pro --confirm-motion --confirm-controller-relay --timeout 180
+```
 
-- **Mavic 3 Enterprise (`WM265E`):** a successful live Joint Coarse repair is reported on 2026-09-03; this is the only code marked `advanced_gimbal_live_verified` by that registry. The reviewed metadata does not include its exact firmware version or raw test log.
-- **Lito X1 (`WA151`):** a failed attempt is reported on 2026-09-04 because yaw did not center. Its enabled registry flag must not be presented as a passed test.
+The CLI gate permits only `mavic-air-2` (`WM231`), `air-2s` (`WM232`), `mini-3-pro` (`WM162`) and `mini-4-pro` (`WA140`). Choose the actual aircraft's profile. These four experimental entries are not compatibility guarantees. `calibrate` and its in-workflow `observe_progress` are experimental; device-side `cancel` remains `planned` because stopping the device has not been established.
 
-These are reference-project observations. OSDSS still needs its own implementation and model/firmware validation. File hashes and precise inspection locations are in `advanced_calibration_review` in the [reference catalog](../src/drone_service/reference_catalog.json).
+`--confirm-motion` acknowledges physical movement; `--confirm-controller-relay` acknowledges the required local relay environment. `--timeout` is a positive finite total time in seconds (default 180). Events are emitted immediately as JSON lines on stderr; the final result is one JSON object on stdout. Exit status is 0 for success, 3 for an unsuccessful operation and 130 for cancellation. Ctrl+C cancels monitoring only.
 
-## Artifact and source identity
+The relay uses Python's standard-library socket support; no additional pip dependency is needed. Android USB-host drivers and permission handling for RC-N1 are not ported. Before starting, close DJI Fly, keep the linked aircraft flat, level and still, stop its motors and keep the gimbal clear, as required by the source workflow.
 
-The supplied `gelismis-gimbal-kalibrasyonuv3.apk` is byte-identical to `android/digitech-gimbal/inceleme/original.apk` in the primary reference.
+## Python API and physical prompts
 
-| Reference | Identity |
-| --- | --- |
-| Supplied APK | `com.openfcc.advcali121v3`, version `1.21.4`, 25,060 bytes |
-| APK SHA-256 | `620c88c1d2c011198406a30ad9bfeb9a4b171efdd019663b631379904243d942` |
-| Current source manifest | `com.digitech.gimbal`, version `1.25.3` |
+Use the selected aircraft's exact model code. `confirm_motion=False` or an unrecognized expected code raises `ValueError` before any I/O. Before triggering calibration, the engine reads the aircraft identity and requires an exact `expected_model` match; this is not authentication or firmware compatibility validation. The transport must have bounded `read(size)` / `write(frame)` and a working `drain_input()` or `reset_input_buffer()` method, and must not be shared with concurrent readers.
 
-The current source is a different version, not a reproduced build of the supplied APK. The 23-entry recognition table was checked in APK DEX declarations, the saved original Java view and current `MainActivity.smali`. These are ordinary offline package/source observations, not runtime or hardware tests. Fingerprints and locations are in the [reference catalog](../src/drone_service/reference_catalog.json).
+The example opens the existing local relay through a context manager. Calling it requests physical movement; the host must present the prompts to the person handling the aircraft.
 
-## API boundaries
+```python
+from drone_service.advanced_gimbal_service import calibrate_advanced_gimbal
+from drone_service.controller_relay import open_controller_relay
 
-| Operation | Reference observation | Unresolved |
-| --- | --- | --- |
-| `calibrate` | One workflow with preparation and position-change stages | Exact model/firmware compatibility and required mode |
-| `observe_progress` | Progress and terminal messages inside the workflow | A standalone status query is not established |
-| `cancel` | Application STOP control | Device-side abort and physical stop require separate confirmation |
+def report(event):
+    print(event.kind, event.message, event.progress_percent)
 
-A vertical-position instruction is a stage, not another verified calibration capability. The newer source's separate 40021 Gimbal IMU Data repair belongs under `gimbal_errors`; its factory-mode behavior does not establish this workflow's prerequisites.
+with open_controller_relay() as transport:
+    result = calibrate_advanced_gimbal(
+        transport,
+        expected_model="WM162",
+        confirm_motion=True,
+        on_event=report,
+        cancelled=lambda: False,
+        timeout=180.0,
+    )
+print(result.to_dict())
+```
 
-## Preserved differences
+`on_event` receives `AdvancedGimbalEvent` with `kind`, `message`, `stage`, `state` and `progress_percent`; the last three may be `None`. Events include `detecting`, `starting`, `running`, `vertical_required`, `keep_still` and `completed`. At `vertical_required`, show the source's instruction to position the aircraft vertically/up; at `keep_still`, show the instruction to keep it still. These callbacks replace the Android screen prompts. A printed event alone does not move or verify the aircraft's orientation.
 
-- Mini 4K: `WA1617` in the primary registry, `WM1617` in Android recognition. Separate records preserve this unresolved disagreement; no automatic alias transfers capabilities.
-- Mini 3 Pro (`WM162`): desktop DevTool is disabled; Android recognizes it and reaches the shared workflow. Neither observation establishes verified OSDSS support.
-- Lito 1 (`WA152`): present only in Android recognition among the inspected model registries. Its profile remains reference-only.
+`cancelled()` and Ctrl+C stop monitoring. **No device Stop command is sent, and cancellation is not confirmation that the gimbal has stopped.** The result keeps `device_stop_confirmed=False`; if the trigger may have been sent, `calibration_may_continue` reports the remaining uncertainty. A callback failure can also end monitoring while calibration may continue.
 
-Only descriptive metadata is published. No APK, Android implementation or raw device command is bundled. Review origin, dependencies and redistribution permissions before reusing implementation code.
+## Results and tests
 
-**Türkçe:** Android kaynağında 23 model tanınıyor ve ortak kalibrasyon akışı bulunuyor; tanınmayan model de yanıt verirse aynı akışa girebiliyor. Masaüstü DevTool'un kapsam dışı bırakması ayrı bir yöntem kararıdır. [Türkçe tabloda](model-matrix.md) iki yöntem ile kaynakta kayıtlı başarılı/başarısız denemeler ayrı gösterilir. OSDSS'nin canlı cihaz uygulaması henüz tamamlanmadı.
+`AdvancedGimbalResult.to_dict()` includes `ok`, `status`, `expected_model`, `model_code`, `trigger_sent`, `ack_received`, `ack_code`, `calibration_completed`, `device_stop_confirmed`, `calibration_may_continue`, `progress_percent`, `stage`, `state`, `message` and `elapsed_seconds`, plus raw identity/state evidence fields. Review and redact identifying data before sharing these results publicly.
+
+Success requires a fresh running state followed by completion. An idle/completed packet, movement or vertical-position prompt alone is insufficient. The default total timeout is 180 seconds; waiting states do not extend it indefinitely. Other outcomes include `cancelled`, `model_mismatch`, `identity_timeout`, `start_timeout`, `link_lost`, `movement_timeout`, `timeout`, `device_failed`, `transport_error` and `callback_error`.
+
+Offline tests exercise simulated frames, prompts, completion, cancellation and failures. They do not establish successful calibration on an aircraft. CLI messages and callback messages currently use English; this guide is maintained in five languages.
+
+## Source identity and model boundaries
+
+The supplied APK matches `android/digitech-gimbal/inceleme/original.apk`: package `com.openfcc.advcali121v3`, version `1.21.4`, 25,060 bytes, SHA-256 `620c88c1d2c011198406a30ad9bfeb9a4b171efdd019663b631379904243d942`. The current source manifest is `com.digitech.gimbal`, version `1.25.3`; it is a different version, not proof of a reproducible build of that APK. The Python engine ports the reviewed workflow; it does not bundle the Android UI or APK.
+
+The APK DEX, saved Java and current smali contain 23 named recognition entries and a shared workflow. Model branches primarily change the displayed name; the original source can continue for an unknown responding device. OSDSS requires an explicitly recognized expected code. These 23 records are not a hardware compatibility allowlist, and an absent source record does not prove incompatibility.
+
+The separate desktop implementation excludes ten aircraft codes, including Air 2, Air 2S and Mini 3 Pro, and selects JointCoarse for six registered Mavic 3 codes; other enabled primary codes use DevMode. Those desktop decisions do not define the Android relay workflow's support. Source reports of WM265E success on 2026-09-03 and WA151 failure on 2026-09-04 are historical observations without exact firmware and reviewed raw logs; they are not OSDSS verification.
+
+Keep the Mini 4K `WA1617` / Android `WM1617` difference unresolved; there is no automatic alias. Mini 3 Pro `WM162` is recognized by Android despite the desktop exclusion. Lito 1 `WA152` is an Android-only source record. Detailed source locations, hashes and method findings remain in `advanced_calibration_review` in the [reference catalog](../src/drone_service/reference_catalog.json).

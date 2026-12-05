@@ -1025,5 +1025,22 @@
     "gimbal_scope": "Zero-point centering only; source fake-test context, not full/advanced calibration support.",
     "connection_scope": "Explicit serial/LibUSB endpoints; normal model query; no automatic device/mode switching.",
     "guide": "docs/normal-services.md"
+  },
+  "advanced_calibration_implementation": {
+    "module": "drone_service.advanced_gimbal_service",
+    "transport_module": "drone_service.controller_relay",
+    "source": "android/digitech-gimbal/src/smali/com/openfcc/advcali121v3/MainActivity.smali",
+    "source_sha256": "9ce3b73d92efb9fd9912d900cde19ec5e8e9e865e838c2f1efbbd445a5e03bf4",
+    "cli_experimental_model_codes": [
+      "WA140",
+      "WM162",
+      "WM231",
+      "WM232"
+    ],
+    "hardware_verified_model_codes": [],
+    "transport_scope": "Existing reference local controller relay at 127.0.0.1:40007; not generic desktop aircraft COM/USB. Android USB-host adapter is not ported.",
+    "completion": "Requires an observed running state followed by terminal completion; acknowledgment alone is not completion.",
+    "cancellation": "Stops Python monitoring only; no device abort command or confirmed physical stop.",
+    "guide": "docs/advanced-gimbal.md"
   }
 }

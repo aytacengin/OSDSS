@@ -45,6 +45,8 @@ The project grows from the maintainer's existing **DJI Service Tool** work. That
 
 **Experimental normal services are implemented:** serial/COM and LibUSB connections, model reading, parameter operations and narrowly scoped gimbal centering. Parameter CLI actions currently cover `WM231`, `WM232`, `WM162` and `WA140`; centering is limited to the `WM162` reference test context. [Service commands and API](docs/normal-services.md).
 
+Experimental advanced calibration now uses the Android-derived engine and the existing controller relay at `127.0.0.1:40007`. CLI trial profiles are WM231, WM232, WM162 and WA140; these are not hardware support claims. Physical-position prompts are delivered as events. Cancellation stops monitoring without confirming device stop; device-side `cancel` remains planned. No OSDSS model/firmware combination is hardware-verified. [Advanced calibration guide](docs/advanced-gimbal.md).
+
 **Air 2 / Air 2S files and code:** model-specific reference image downloads and read-only camera identification helpers are available. Air 2 (`WM231`) uses the `factory.img` reference; Air 2S (`WM232`) uses `cali.img`. These are not a complete 10016 repair. [Downloads and API](docs/air-camera-files.md).
 
 The Python package also provides 59 aircraft-code profiles, 11 module definitions, local board tools and offline tests. Module titles and status labels are available in 12 languages. Catalog and board commands work offline; explicit `service` commands can connect to the selected aircraft.
@@ -56,7 +58,7 @@ Implemented operations are marked `experimental` within their declared scope; ot
 | Module | Operations being organized | Current implementation |
 | --- | --- | --- |
 | `gimbal_calibration` | Model-specific gimbal calibration | Experimental WM162 zero-point centering; other calibration remains planned |
-| `advanced_gimbal_calibration` | Multi-stage calibration; progress; cancellation request | Reference mapped; hardware implementation pending |
+| `advanced_gimbal_calibration` | Multi-stage calibration and progress; stop monitoring | Experimental Android-derived relay workflow for four CLI trial profiles; device abort remains planned |
 | `device_modes` | Observe mode; enter factory mode; return to normal | Per-model declarations/exclusions; hardware implementation pending |
 | `gimbal_errors` | Read errors; clear eligible errors after repair | Definition only |
 | `parameters` | Read parameters; write supported parameters | Experimental indexed reading, bounded backup and typed numeric writes for four declared profiles |

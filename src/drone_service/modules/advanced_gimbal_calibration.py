@@ -1,6 +1,6 @@
 """Advanced multi-stage gimbal calibration, separate from standard calibration.
 
-The Android reference is an inventory source, not an executable dependency.
+An experimental Python engine is adapted from the Android reference workflow.
 Position changes are procedure stages, not independent model capabilities.
 """
 

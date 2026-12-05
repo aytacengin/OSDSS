@@ -20,11 +20,11 @@ This covers the central registry, selected current service components, Android g
 
 Actual reference image archives are available under `assets/camera-service/`: Air 2 / WM231 uses `factory.img`; Air 2S / WM232 uses `cali.img`. They preserve the provided image contents and include file-size/hash manifests. [Air camera files](air-camera-files.md) links each archive and its model distinction. Their presence is not a complete 10016 repair implementation.
 
-This migration covers selected components, not all capabilities or files from the original project. Complete 10016 repair, the advanced Android service workflow and general application UI/EXE remain unimplemented. Tests use simulated connections and local assets; no OSDSS model/firmware combination is hardware-verified.
+This migration covers selected components, not all capabilities or files from the original project. Complete 10016 repair and general application UI/EXE remain unimplemented. Tests use simulated connections and local assets; no OSDSS model/firmware combination is hardware-verified.
 
 ## Advanced Android gimbal reference
 
-The source folder `android/digitech-gimbal` and supplied APK are tracked as separate versions. Recognition metadata, shared-workflow control flow and procedure boundaries were inspected. Desktop registry exclusions and source-reported device-test results are recorded separately; see [artifact identity and method-specific findings](advanced-gimbal.md). No Android UI, APK or complete advanced Android service workflow is imported.
+The source folder `android/digitech-gimbal` and supplied APK are tracked as separate versions. Recognition metadata, shared-workflow control flow and procedure boundaries were inspected. Desktop registry exclusions and source-reported device-test results are recorded separately; see [artifact identity and method-specific findings](advanced-gimbal.md). The shared advanced workflow is now ported into `advanced_gimbal_service`, with physical prompts exposed as callbacks. The Android UI, APK and Android USB-host/permission layer are not imported.
 
 ## Review one component at a time
 
@@ -52,3 +52,5 @@ An existing DJI Battery Killer distribution was identified as an example supplie
 ## Related open-source work
 
 [o-gs/dji-firmware-tools](https://github.com/o-gs/dji-firmware-tools) is a useful example of a source-based tool collection with both file-oriented and hardware-oriented tools. It is a related reference, not the primary codebase or a dependency of this foundation.
+
+Experimental advanced calibration now uses the Android-derived engine and the existing controller relay at `127.0.0.1:40007`. CLI trial profiles are WM231, WM232, WM162 and WA140; these are not hardware support claims. Physical-position prompts are delivered as events. Cancellation stops monitoring without confirming device stop; device-side `cancel` remains planned. No OSDSS model/firmware combination is hardware-verified. [Advanced calibration guide](advanced-gimbal.md).

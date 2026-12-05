@@ -12,12 +12,14 @@ Ana kaynak DJI Service Tool; bağlantı/protokol, model kaydı, gimbal ve parame
 
 Gerçek referans imaj arşivleri `assets/camera-service/` altındadır: Air 2 / WM231 için `factory.img`, Air 2S / WM232 için `cali.img`. Sağlanan imaj içeriğini aynen korur, dosya boyutu/hash manifesti içerir. [Air kamera dosyaları](air-camera-files.tr.md) her arşivi ve model ayrımını gösterir. Dosyaların mevcut olması tam 10016 onarımı anlamına gelmez.
 
-Bu aktarım seçili bileşenleri kapsar; özgün projenin bütün yetenekleri veya dosyaları aktarılmış değildir. Tam 10016 onarımı, gelişmiş Android servis akışı ve genel arayüz/EXE uygulanmadı. Testler simüle bağlantılar ve yerel dosyalar kullanır; OSDSS içinde hiçbir model/firmware bileşimi cihaz üzerinde doğrulanmış değildir.
+Bu aktarım seçili bileşenleri kapsar; özgün projenin bütün yetenekleri veya dosyaları aktarılmış değildir. Tam 10016 onarımı ve genel arayüz/EXE uygulanmadı. Testler simüle bağlantılar ve yerel dosyalar kullanır; OSDSS içinde hiçbir model/firmware bileşimi cihaz üzerinde doğrulanmış değildir.
 
-Android klasörü ve APK ayrı sürümlerdir. Tanıma, ortak kontrol akışı ve işlem sınırları incelendi; masaüstü dışlamaları ve kaynak cihaz sonuçları ayrıdır. [Ayrıntı](advanced-gimbal.tr.md). Android arayüzü, APK ve tam gelişmiş Android servis akışı aktarılmadı.
+Android klasörü ve APK ayrı sürümlerdir. Tanıma, ortak kontrol akışı ve işlem sınırları incelendi; masaüstü dışlamaları ve kaynak cihaz sonuçları ayrıdır. [Ayrıntı](advanced-gimbal.tr.md). Ortak gelişmiş akış artık `advanced_gimbal_service` içine aktarılmıştır; fiziksel yönergeler geri çağrılarla sunulur. Android arayüzü, APK ve Android USB-host/izin katmanı aktarılmadı.
 
 Her bileşen için kaynak/yazar, paylaşım izni/lisans, vendor binary dahil bağımlılıklar, ayrılacak arayüz/aktivasyon/hesap/ödeme bağımlılıkları, model/firmware varsayımları, çevrimdışı test ve ayrı cihaz kanıtı kaydet. Kaynak/davranış/uyumluluk incelenmeden komut uygulaması aktarılmaz; lisans atıfları korunur.
 
 Özel PDF/PCB koleksiyonu yerinde indekslenir, depoda dağıtılmaz. Görüntüleyicinin lisansı belge paylaşım hakkı değildir. Fotoğraf, yerleşim ve elektrik şeması ayrıdır; ad/uzantı içerik veya revizyon kanıtı sayılmaz.
 
 DJI Battery Killer örnek klasöründe EXE/DLL bulundu; kaynak/belge envanterinde kaynak kod yoktu. Davranış, desteklenen bataryalar ve yeniden dağıtım hakları belirlenmedi; kod/binary aktarılmadı. [dji-firmware-tools](https://github.com/o-gs/dji-firmware-tools) ilgili açık kaynak örnektir, ana kaynak veya bağımlılık değildir.
+
+Deneysel gelişmiş kalibrasyon, Android kaynağından aktarılan motoru ve kumandada mevcut `127.0.0.1:40007` relay servisini kullanır. CLI deneme profilleri WM231, WM232, WM162 ve WA140'tır; donanım desteği iddiası değildir. Fiziksel konum yönergeleri olaylarla iletilir. İptal, cihazın durduğunu onaylamadan izlemeyi bırakır; cihaz tarafı `cancel` planlanmış durumdadır. OSDSS içinde hiçbir model/firmware bileşimi donanımda doğrulanmamıştır. [Gelişmiş kalibrasyon rehberi](advanced-gimbal.tr.md).

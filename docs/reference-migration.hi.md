@@ -12,12 +12,14 @@ DJI Service Tool मुख्य संदर्भ है: connection/protocol,
 
 वास्तविक reference image archives `assets/camera-service/` में हैं: Air 2 / WM231 के लिए `factory.img`, Air 2S / WM232 के लिए `cali.img`। दिए गए image contents अपरिवर्तित रहते हैं और file-size/hash manifests शामिल हैं। [Air camera files](air-camera-files.hi.md) प्रत्येक archive और model distinction दिखाता है। ये files मौजूद होना पूर्ण 10016 मरम्मत का implementation नहीं है।
 
-यह migration केवल चुने components का है, मूल परियोजना की सभी capabilities या files का नहीं। पूर्ण 10016 repair, advanced Android service workflow और सामान्य UI/EXE लागू नहीं हैं। Tests simulated connections और local assets उपयोग करते हैं; OSDSS में किसी model/firmware combination का वास्तविक उपकरण पर सत्यापन नहीं है।
+यह migration केवल चुने components का है, मूल परियोजना की सभी capabilities या files का नहीं। पूर्ण 10016 repair और सामान्य UI/EXE लागू नहीं हैं। Tests simulated connections और local assets उपयोग करते हैं; OSDSS में किसी model/firmware combination का वास्तविक उपकरण पर सत्यापन नहीं है।
 
-Android folder और APK अलग versions हैं। Recognition, साझा flow और operation boundaries जाँचे; desktop exclusions तथा source-reported tests अलग हैं। [विवरण](advanced-gimbal.hi.md)। Android UI, APK या पूरा advanced Android service workflow migrate नहीं हुआ।
+Android folder और APK अलग versions हैं। Recognition, साझा flow और operation boundaries जाँचे; desktop exclusions तथा source-reported tests अलग हैं। [विवरण](advanced-gimbal.hi.md)। साझा advanced क्रम अब `advanced_gimbal_service` में port हुआ है और भौतिक निर्देश callbacks से आते हैं। Android UI, APK और Android USB-host/permission layer migrate नहीं हुई।
 
 हर घटक का file/author, permission/license, vendor binaries सहित dependencies, अलग किए जाने वाले UI/activation/account/payment संबंध, model/firmware assumptions, offline tests और अलग hardware evidence लिखें। Source/behavior/compatibility review से पहले command implementation न लें; attribution रखें।
 
 निजी PDF/PCB संग्रह वहीं index होता है, वितरित नहीं। Viewer license दस्तावेज़ साझा करने की अनुमति नहीं। फोटो, layout और electrical schematic अलग हैं; filename/extension content या revision सिद्ध नहीं करते।
 
 DJI Battery Killer example में EXE/DLL मिले, source/document inventory में source code नहीं। व्यवहार, supported batteries और redistribution rights तय नहीं; implementation/binary शामिल नहीं। [dji-firmware-tools](https://github.com/o-gs/dji-firmware-tools) संबंधित open-source उदाहरण है, मुख्य codebase या dependency नहीं।
+
+Experimental advanced calibration अब Android स्रोत से आए engine और controller पर मौजूद `127.0.0.1:40007` relay का उपयोग करता है। CLI trial profiles WM231, WM232, WM162 और WA140 हैं; यह hardware support का दावा नहीं। भौतिक स्थिति के निर्देश events से आते हैं। Cancel केवल निगरानी रोकता है, device stop की पुष्टि नहीं; device-side `cancel` planned है। OSDSS में किसी model/firmware combination का hardware verification नहीं हुआ। [उन्नत कैलिब्रेशन गाइड](advanced-gimbal.hi.md)।

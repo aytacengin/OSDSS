@@ -24,3 +24,7 @@ Hedeflenen mod değiştirme sırası şöyledir: tam profil seçimi; güncel uç
 Yeniden başlatma USB adresi, PID, arayüz, uç ve COM adını değiştirebilir; aynı porta başka cihaz bağlanabilir. Mevcut CLI otomatik yeniden bağlanmaz ve fabrika modu geçişini doğrulamaz. Bağlantı veya onay tek başına tamamlanma değildir; eksik/belirsiz kimlik tahmin edilmez.
 
 `required_mode` işlemin ön koşulunu kaydeder; `unknown` çözümlenmemiştir. Ayrı 40021 onarımı, gelişmiş kalibrasyonun fabrika modu gerektirdiğini kanıtlamaz. Normal servis kaynak kodu ve çevrimdışı testler, donanım/firmware uyumluluğunu kanıtlamaz. [Mimari](architecture.tr.md), [testler](testing.tr.md).
+
+Deneysel gelişmiş kalibrasyon, Android kaynağından aktarılan motoru ve kumandada mevcut `127.0.0.1:40007` relay servisini kullanır. CLI deneme profilleri WM231, WM232, WM162 ve WA140'tır; donanım desteği iddiası değildir. Fiziksel konum yönergeleri olaylarla iletilir. İptal, cihazın durduğunu onaylamadan izlemeyi bırakır; cihaz tarafı `cancel` planlanmış durumdadır. OSDSS içinde hiçbir model/firmware bileşimi donanımda doğrulanmamıştır. [Gelişmiş kalibrasyon rehberi](advanced-gimbal.tr.md).
+
+Bu yerel kumanda relay bağlantısı, PC seri/COM ve LibUSB taşımalarından ayrıdır. Kumanda servis profili eklenmez; Android USB-host/izin katmanı aktarılmadı. `controller_relay.open_controller_relay` standart kütüphaneyi kullanır; relay kurmaz veya yönlendirme açmaz.

@@ -6,7 +6,7 @@
 
 </div>
 
-The library now contains real serial/COM and LibUSB backends, model reading, indexed parameter operations and a narrowly scoped gimbal-centering implementation. These are callable code paths; offline tests do not establish hardware compatibility for a particular model/firmware. No complete 10016 repair or advanced calibration is provided.
+The library now contains real serial/COM and LibUSB backends, model reading, indexed parameter operations and a narrowly scoped gimbal-centering implementation. These are callable code paths; offline tests do not establish hardware compatibility for a particular model/firmware. These normal services do not provide complete 10016 repair. The separate advanced relay workflow is described below.
 
 ## Install and select a device
 
@@ -63,3 +63,5 @@ Centering uses separate defaults of 5 seconds for action entry, 180 seconds for 
 - `gimbal_service.center_gimbal`: existing exclusive transport, finite timeouts, progress/log callbacks and optional `cancel_requested`. It requires `drain_input()` or `reset_input_buffer()` to separate sessions and rejects missing/failed draining. The transport itself must use bounded reads/writes.
 
 Tests use simulated transports and local reference assets. They check parsing, error handling, write prerequisites/readback and centering state transitions without operating a drone. No GUI, EXE, factory-mode automation or boot/partition-writing workflow is part of these services. [Architecture](architecture.md), [connections](transport-and-modes.md), [testing](testing.md).
+
+Experimental advanced calibration now uses the Android-derived engine and the existing controller relay at `127.0.0.1:40007`. CLI trial profiles are WM231, WM232, WM162 and WA140; these are not hardware support claims. Physical-position prompts are delivered as events. Cancellation stops monitoring without confirming device stop; device-side `cancel` remains planned. No OSDSS model/firmware combination is hardware-verified. [Advanced calibration guide](advanced-gimbal.md).

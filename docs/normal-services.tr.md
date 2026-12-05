@@ -6,7 +6,7 @@
 
 </div>
 
-Kütüphane artık gerçek seri/COM ve LibUSB bağlantı sınıfları, model okuma, indeksli parametre işlemleri ve kapsamı dar tutulmuş gimbal merkezleme uygulaması içerir. Bunlar çağrılabilir kodlardır; çevrimdışı testler belirli bir model/firmware için donanım uyumluluğunu kanıtlamaz. Tam 10016 onarımı veya gelişmiş kalibrasyon sunulmaz.
+Kütüphane artık gerçek seri/COM ve LibUSB bağlantı sınıfları, model okuma, indeksli parametre işlemleri ve kapsamı dar tutulmuş gimbal merkezleme uygulaması içerir. Bunlar çağrılabilir kodlardır; çevrimdışı testler belirli bir model/firmware için donanım uyumluluğunu kanıtlamaz. Bu normal servisler tam 10016 onarımı sunmaz. Ayrı gelişmiş relay akışı aşağıda açıklanır.
 
 ## Kurulum ve cihaz seçimi
 
@@ -63,3 +63,5 @@ Merkezlemenin ayrı varsayılanları komut girişi için 5, aktif ilerleme için
 - `gimbal_service.center_gimbal`: başka işlemle paylaşılmayan açık bağlantı, sonlu zaman aşımları, ilerleme/günlük geri çağrıları ve isteğe bağlı `cancel_requested`. Oturumları ayırmak için `drain_input()` veya `reset_input_buffer()` gerekir; eksik veya başarısız boşaltma reddedilir. Bağlantının kendi okuma/yazma işlemleri de süreyle sınırlı olmalıdır.
 
 Testler simüle bağlantılar ve yerel referans dosyaları kullanır. Ayrıştırmayı, hataları, yazma ön koşulları/yeniden okumayı ve merkezleme durum geçişlerini drone çalıştırmadan sınar. Bu servislerde GUI, EXE, fabrika modu otomasyonu veya boot/bölüm yazma akışı yoktur. [Mimari](architecture.tr.md), [bağlantılar](transport-and-modes.tr.md), [testler](testing.tr.md).
+
+Deneysel gelişmiş kalibrasyon, Android kaynağından aktarılan motoru ve kumandada mevcut `127.0.0.1:40007` relay servisini kullanır. CLI deneme profilleri WM231, WM232, WM162 ve WA140'tır; donanım desteği iddiası değildir. Fiziksel konum yönergeleri olaylarla iletilir. İptal, cihazın durduğunu onaylamadan izlemeyi bırakır; cihaz tarafı `cancel` planlanmış durumdadır. OSDSS içinde hiçbir model/firmware bileşimi donanımda doğrulanmamıştır. [Gelişmiş kalibrasyon rehberi](advanced-gimbal.tr.md).

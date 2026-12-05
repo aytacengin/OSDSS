@@ -6,7 +6,7 @@
 
 </div>
 
-59 aircraft-code records हैं, 59 verified products नहीं; controllers बाहर हैं। Android और desktop अलग columns हैं। “पहचान; साझा प्रक्रिया” का अर्थ common path है, अज्ञात लेकिन responding model भी जारी रह सकता है; यह hardware success नहीं। “सूची में नहीं” unsupported नहीं है। Desktop enabled registry rule है, प्रत्येक model का passed test नहीं; disabled केवल DevTool पर है। Mapping नहीं होने का अर्थ exact evidence नहीं। सभी OSDSS advanced calibrations planned हैं; live adapter port नहीं हुआ।
+59 aircraft-code records हैं, 59 verified products नहीं; controllers बाहर हैं। Android और desktop अलग columns हैं। “पहचान; साझा प्रक्रिया” का अर्थ common path है, अज्ञात लेकिन responding model भी जारी रह सकता है; यह hardware success नहीं। “सूची में नहीं” unsupported नहीं है। Desktop enabled registry rule है, प्रत्येक model का passed test नहीं; disabled केवल DevTool पर है। Mapping नहीं होने का अर्थ exact evidence नहीं। Experimental advanced calibration अब Android स्रोत से आए engine और controller पर मौजूद `127.0.0.1:40007` relay का उपयोग करता है। CLI trial profiles WM231, WM232, WM162 और WA140 हैं; यह hardware support का दावा नहीं। भौतिक स्थिति के निर्देश events से आते हैं। Cancel केवल निगरानी रोकता है, device stop की पुष्टि नहीं; device-side `cancel` planned है। OSDSS में किसी model/firmware combination का hardware verification नहीं हुआ। [उन्नत कैलिब्रेशन गाइड](advanced-gimbal.hi.md)।
 
 स्रोत WM265E पर 2026-09-03 Joint Coarse सफलता बताता है, पर exact firmware/reviewed log यहाँ नहीं। WA151 का 2026-09-04 प्रयास yaw center न होने से विफल है। ये Android या सभी firmware के निष्कर्ष नहीं।
 

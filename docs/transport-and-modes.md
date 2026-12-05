@@ -24,3 +24,7 @@ The intended mode-changing sequence is: select the exact profile; discover curre
 Reboot may change USB address, PID, interfaces, endpoints and COM name. Another device can occupy the same port. The current CLI does not automatically reconnect or validate a factory-mode transition. A connection or acknowledgment alone does not prove completion, and missing/ambiguous identity must not be guessed.
 
 `required_mode` records an operation's prerequisite; `unknown` means unresolved. The separate 40021 repair does not establish a factory-mode requirement for advanced calibration. Existing normal-service source and offline tests do not establish hardware/firmware compatibility. [Architecture](architecture.md), [testing](testing.md).
+
+Experimental advanced calibration now uses the Android-derived engine and the existing controller relay at `127.0.0.1:40007`. CLI trial profiles are WM231, WM232, WM162 and WA140; these are not hardware support claims. Physical-position prompts are delivered as events. Cancellation stops monitoring without confirming device stop; device-side `cancel` remains planned. No OSDSS model/firmware combination is hardware-verified. [Advanced calibration guide](advanced-gimbal.md).
+
+This local controller relay is a separate transport from PC serial/COM and LibUSB. No controller service profile is added, and the Android USB-host/permission layer is not ported. `controller_relay.open_controller_relay` uses the standard library; it does not install or forward a relay.

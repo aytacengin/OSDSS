@@ -20,7 +20,7 @@ How to read the table:
 - **Disabled: DevTool:** the desktop application blocks that method. It says nothing about the separate Android method.
 - **No registry entry / No mapping:** the reviewed source supplies no exact mapping.
 
-**OSDSS execution:** advanced calibration is still planned for every listed profile; no live calibration adapter has been ported. The table describes the reference projects.
+Experimental advanced calibration now uses the Android-derived engine and the existing controller relay at `127.0.0.1:40007`. CLI trial profiles are WM231, WM232, WM162 and WA140; these are not hardware support claims. Physical-position prompts are delivered as events. Cancellation stops monitoring without confirming device stop; device-side `cancel` remains planned. No OSDSS model/firmware combination is hardware-verified. [Advanced calibration guide](advanced-gimbal.md).
 
 ## Recorded device-test reports in the source
 

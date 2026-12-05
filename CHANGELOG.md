@@ -8,6 +8,8 @@
 
 ## Unreleased
 
+Experimental advanced calibration now uses the Android-derived engine and the existing controller relay at `127.0.0.1:40007`. CLI trial profiles are WM231, WM232, WM162 and WA140; these are not hardware support claims. Physical-position prompts are delivered as events. Cancellation stops monitoring without confirming device stop; device-side `cancel` remains planned. No OSDSS model/firmware combination is hardware-verified. [Advanced calibration guide](docs/advanced-gimbal.md).
+
 ### Added
 
 - Experimental serial/COM and LibUSB backends, explicit endpoint/model checks and normal-service CLI.
@@ -39,7 +41,7 @@
 
 ### Limitations
 
-- No advanced calibration, complete 10016 repair, factory-mode automation or firmware-writing workflow is implemented.
+- Complete 10016 repair, device-side advanced-calibration abort, factory-mode automation and firmware-writing workflows remain unimplemented.
 - No device/firmware combination is marked verified.
 - No stable release or distributable EXE has been published.
 

@@ -54,9 +54,13 @@ Future mode-changing execution must check implementation availability, exact mod
 
 ## Module boundaries
 
-- Normal zero-point centering has a separate experimental WM162 entry point; general automatic and advanced calibration remain separate, pending capabilities. Standard and advanced gimbal calibration are separate. Position changes are procedure stages, not additional verified capabilities.
-- Advanced progress observation and cancellation are proposed API boundaries; device-side abort is not established by a STOP button.
+- Normal zero-point centering has a separate experimental WM162 entry point; general automatic calibration remains planned, while advanced calibration has its own experimental relay engine. Standard and advanced gimbal calibration are separate. Position changes are procedure stages, not additional verified capabilities.
+- Advanced progress is delivered through engine callbacks. Cancellation stops monitoring; no device-side abort command is implemented.
 - Gimbal errors, parameters, Vision/ToF, firmware, radio settings, board documents and battery diagnostics remain separate modules.
 - Batteries require battery/controller identity and boards require explicit board/revision matching. Aircraft identity alone is insufficient.
 
 See [profiles](device-profiles.md), [model inventory](model-matrix.md), [advanced gimbal reference](advanced-gimbal.md) and [Türkçe bağlantı rehberi](transport-and-modes.md).
+
+Experimental advanced calibration now uses the Android-derived engine and the existing controller relay at `127.0.0.1:40007`. CLI trial profiles are WM231, WM232, WM162 and WA140; these are not hardware support claims. Physical-position prompts are delivered as events. Cancellation stops monitoring without confirming device stop; device-side `cancel` remains planned. No OSDSS model/firmware combination is hardware-verified. [Advanced calibration guide](advanced-gimbal.md).
+
+This local controller relay is a separate transport from PC serial/COM and LibUSB. No controller service profile is added, and the Android USB-host/permission layer is not ported. `controller_relay.open_controller_relay` uses the standard library; it does not install or forward a relay.

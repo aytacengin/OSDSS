@@ -44,10 +44,13 @@
     },
     "advanced_gimbal_calibration": {
       "calibrate": {
-        "status": "planned",
+        "status": "experimental",
         "firmware_versions": [],
-        "evidence": [],
-        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support. Required mode remains unknown; do not borrow the separate 40021 repair preconditions.",
+        "evidence": [
+          "tests/test_advanced_gimbal_service.py (offline only)",
+          "docs/advanced-gimbal.md"
+        ],
+        "notes": "Python port of the Android common workflow through an existing authorized controller relay. Exact model matching is required. Experimental implementation access is not model/firmware compatibility evidence; no OSDSS hardware verification. Progress is observed inside the workflow, not a standalone query. Device-side cancellation remains unimplemented.",
         "required_mode": "unknown",
         "reference": {
           "state": "excluded",
@@ -57,14 +60,17 @@
             "advanced-gimbal-apk",
             "advanced-gimbal-source"
           ],
-          "notes": "This reference.state describes the primary desktop route only: disabled for the desktop DevTool route. Android recognizes this code and uses a shared calibration workflow without a model-specific allowlist; successful model/firmware operation is unverified. See reference_catalog.advanced_calibration_review for method-specific evidence. OSDSS hardware execution remains unimplemented."
+          "notes": "This reference.state describes the primary desktop route only: disabled for the desktop DevTool route. Android recognizes this code and uses a shared calibration workflow without a model-specific allowlist; successful model/firmware operation is unverified. See reference_catalog.advanced_calibration_review for method-specific evidence. OSDSS now has an experimental Android-workflow port; exact model/firmware hardware support remains unverified."
         }
       },
       "observe_progress": {
-        "status": "planned",
+        "status": "experimental",
         "firmware_versions": [],
-        "evidence": [],
-        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support. Required mode remains unknown; do not borrow the separate 40021 repair preconditions.",
+        "evidence": [
+          "tests/test_advanced_gimbal_service.py (offline only)",
+          "docs/advanced-gimbal.md"
+        ],
+        "notes": "Python port of the Android common workflow through an existing authorized controller relay. Exact model matching is required. Experimental implementation access is not model/firmware compatibility evidence; no OSDSS hardware verification. Progress is observed inside the workflow, not a standalone query. Device-side cancellation remains unimplemented.",
         "required_mode": "unknown",
         "reference": {
           "state": "unmapped",
@@ -81,7 +87,7 @@
         "status": "planned",
         "firmware_versions": [],
         "evidence": [],
-        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support. Required mode remains unknown; do not borrow the separate 40021 repair preconditions.",
+        "notes": "The Python workflow can stop monitoring and close its caller-owned connection. It does not send or confirm a device abort. Device-side cancellation is still planned.",
         "required_mode": "unknown",
         "reference": {
           "state": "unmapped",

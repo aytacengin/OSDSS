@@ -1,4 +1,4 @@
-# مرجع المعايرة المتقدمة للجيمبال
+# المعايرة المتقدمة للجيمبال
 
 <div dir="ltr">
 
@@ -8,16 +8,85 @@
 
 <div dir="rtl">
 
-وحدة `advanced_gimbal_calibration` مستقلة عن `gimbal_calibration` العادية. لم تُنقل المعايرة الفعلية إلى OSDSS بعد. [جدول الطرازات](model-matrix.ar.md).
+ينقل `advanced_gimbal_service` مسار المعايرة المشترك في مرجع Android إلى محرك Python قابل للاستدعاء. وهو منفصل عن `gimbal_service.center_gimbal` و**تجريبي، دون أي تحقق على جهاز أو firmware داخل OSDSS**. لا ينفذ إصلاح 10016. تميز [سجلات الطرازات](model-matrix.ar.md) بين التعرف في المصدر والتنفيذ وأدلة الاختبار.
 
-يستخدم `runWorker` في `MainActivity.smali` الحالي وعرض Java الأصلي مساراً مشتركاً. يغيّر فرع الطراز الاسم المعروض؛ ويمكن لجهاز مجهول مستجيب متابعة المسار. لا قائمة سماح خاصة بتوافق الطرازات. سجلات التعرف الـ23 ليست 23 تطبيقاً ناجحاً على العتاد، والغياب لا يثبت عدم التوافق.
+## بيئة الاتصال
 
-يمنع سطح المكتب 10 رموز عبر `_ADVANCED_DEVTOOL_UNSUPPORTED` ويُفحص قبل البدء، ومنها Air 2 وAir 2S وMini 3 Pro التي يتعرف عليها Android. تختار ستة رموز Mavic 3 المسجلة Joint Coarse، والبقية المفعلة DevMode؛ العلم الجماعي ليس دليلاً على النجاح. يذكر المصدر نجاح إصلاح حي لـWM265E في 2026-09-03 وفشل WA151 في 2026-09-04 لعدم تمركز yaw؛ لا تتضمن البيانات إصدار firmware الدقيق أو سجلاً خاماً مراجعاً.
+يستخدم مرجع Android خدمة relay محلية موجودة على وحدة التحكم عند **`127.0.0.1:40007`**. يشير هذا العنوان إلى الجهاز الذي يشغل العميل، ولا يعني طائرة متصلة بمنفذ COM أو USB مباشر في الحاسوب. تشغيل الأمر على حاسوب عادي لا ينشئ خدمة وحدة التحكم فيه. يجب أن تتوفر بيئة relay المحلية المناسبة مسبقاً؛ لا يثبت OSDSS الخدمة ولا ينشئ إعادة توجيه منافذ بعيدة.
 
-APK المقدم مطابق لـ`android/digitech-gimbal/inceleme/original.apk`: الحزمة `com.openfcc.advcali121v3`، الإصدار `1.21.4`، الحجم 25,060 بايت، SHA-256 `620c88c1d2c011198406a30ad9bfeb9a4b171efdd019663b631379904243d942`. بيان المصدر الحالي `com.digitech.gimbal`، `1.25.3`؛ ليس إثبات إعادة بناء APK. فُحصت الأزواج الـ23 في DEX وJava المحفوظ وsmali الحالي دون اختبار جهاز.
+وحدة التحكم وسيط نقل لخدمة الطائرة هنا، ولم يُضف ملف خدمة لوحدة تحكم. يستقبل المحرك إطارات DUML الخام عبر محول مفتوح مسبقاً؛ وتتولى طبقة relay تغليف TCP. لا يدخل هذا المسار وضع المصنع تلقائياً، ولا يعيد الاتصال بعد تغيير الوضع، ولا يرث شروط إصلاح 40021 المنفصل.
 
-`calibrate` مسار واحد يتضمن التحضير وتغيير الوضعية؛ الطراز/firmware والوضع المطلوب غير محسومين. `observe_progress` رسائل داخل المسار، لا استعلام مستقل مثبت. `cancel` طلب STOP بالتطبيق ولا يثبت إيقاف الجهاز. الوضع الرأسي مرحلة لا قدرة إضافية. شروط وضع المصنع لإصلاح 40021 Gimbal IMU المنفصل لا تُورث هنا.
+## سطر الأوامر
 
-يبقى اختلاف Mini 4K بين `WA1617` و`WM1617` دون دمج تلقائي. Mini 3 Pro معطل سطح المكتب ومعروف في مسار Android المشترك؛ Lito 1 `WA152` سجل Android فقط. تُراجع الأصول والاعتماديات وحقوق التوزيع قبل النقل، ولا تُنشر APK أو الأوامر الخام. مواضع المصدر وبصماته في `advanced_calibration_review` ضمن [الكتالوج](../src/drone_service/reference_catalog.json).
+شغّل الأمر فقط داخل بيئة relay الموجودة على وحدة التحكم والمبيّنة أعلاه. لا يقبل هذا الأمر المستقل `--kind` أو `--locator`:
+
+</div>
+<div dir="ltr">
+
+```bash
+python -m drone_service service advanced-gimbal --profile mini-3-pro --confirm-motion --confirm-controller-relay --timeout 180
+```
+
+</div>
+<div dir="rtl">
+
+يسمح CLI فقط بملفات `mavic-air-2` (`WM231`) و`air-2s` (`WM232`) و`mini-3-pro` (`WM162`) و`mini-4-pro` (`WA140`). اختر ملف الطائرة الفعلية. هذه المداخل التجريبية الأربعة ليست ضمان توافق. `calibrate` و`observe_progress` داخل المسار تجريبيان؛ ويبقى `cancel` من جهة الجهاز `planned` لعدم إثبات إيقافه.
+
+يؤكد `--confirm-motion` الحركة الفعلية و`--confirm-controller-relay` بيئة relay المحلية المطلوبة. `--timeout` مدة إجمالية موجبة ومحدودة بالثواني، افتراضياً 180. تُرسل الأحداث فوراً كسطور JSON على stderr والنتيجة النهائية كائن JSON واحد على stdout. رمز الخروج 0 للنجاح و3 لفشل العملية و130 للإلغاء. يوقف Ctrl+C المراقبة فقط.
+
+يستخدم relay مكتبة socket القياسية في Python، ولا يحتاج اعتماد pip إضافياً. لم تُنقل سواقات Android USB-host وطبقة الأذونات لـRC-N1. قبل البدء أغلق DJI Fly، وضع الطائرة المرتبطة أفقياً ومستوية وساكنة وأوقف محركاتها واترك مجال حركة الجيمبال خالياً، وفق متطلبات المصدر.
+
+## واجهة Python وتعليمات الوضعية
+
+استخدم رمز الطائرة المحدد بدقة. يؤدي `confirm_motion=False` أو رمز متوقع غير معروف في المصدر إلى `ValueError` قبل أي I/O. يقرأ المحرك هوية الطائرة قبل بدء المعايرة ويطلب تطابقاً تاماً مع `expected_model`؛ هذا ليس مصادقة أو تحققاً من توافق firmware. يجب أن يوفر النقل `read(size)` / `write(frame)` بمهل محدودة، وطريقة عاملة `drain_input()` أو `reset_input_buffer()`، وألا يشترك فيه قارئ آخر بالتزامن.
+
+يستخدم المثال مدير سياق relay. يطلب الاستدعاء حركة فعلية؛ وعلى التطبيق المضيف عرض التعليمات للشخص الذي يمسك الطائرة.
+
+</div>
+<div dir="ltr">
+
+```python
+from drone_service.advanced_gimbal_service import calibrate_advanced_gimbal
+from drone_service.controller_relay import open_controller_relay
+
+def report(event):
+    print(event.kind, event.message, event.progress_percent)
+
+with open_controller_relay() as transport:
+    result = calibrate_advanced_gimbal(
+        transport,
+        expected_model="WM162",
+        confirm_motion=True,
+        on_event=report,
+        cancelled=lambda: False,
+        timeout=180.0,
+    )
+print(result.to_dict())
+```
+
+</div>
+<div dir="rtl">
+
+يتلقى `on_event` كائن `AdvancedGimbalEvent` بحقول `kind` و`message` و`stage` و`state` و`progress_percent`؛ ويمكن أن تكون الثلاثة الأخيرة `None`. تشمل الأحداث `detecting` و`starting` و`running` و`vertical_required` و`keep_still` و`completed`. عند `vertical_required` اعرض تعليمات المصدر لوضع الطائرة رأسياً/إلى أعلى؛ وعند `keep_still` اعرض تعليمات إبقائها ساكنة. تحل هذه الاستدعاءات محل رسائل شاشة Android. طباعة الحدث وحدها لا تحرك الطائرة ولا تتحقق من وضعيتها.
+
+يوقف `cancelled()` وCtrl+C المراقبة فقط. **لا يُرسل أمر Stop إلى الجهاز، والإلغاء ليس تأكيداً لتوقف الجيمبال.** يبقى `device_stop_confirmed=False`؛ وإذا كان أمر البدء ربما أُرسل، يوضح `calibration_may_continue` هذا الاحتمال. وقد ينهي خطأ في callback المراقبة مع استمرار المعايرة.
+
+## النتائج والاختبارات
+
+يتضمن `AdvancedGimbalResult.to_dict()` الحقول `ok` و`status` و`expected_model` و`model_code` و`trigger_sent` و`ack_received` و`ack_code` و`calibration_completed` و`device_stop_confirmed` و`calibration_may_continue` و`progress_percent` و`stage` و`state` و`message` و`elapsed_seconds`، إضافة إلى حقول أدلة الهوية/الحالة الخام. راجع بيانات التعريف وأخفها قبل نشر النتائج علناً.
+
+يتطلب النجاح حالة عمل جديدة تليها حالة اكتمال. حزمة الخمول/الاكتمال وحدها أو الحركة أو طلب الوضع الرأسي ليست كافية. المهلة الإجمالية الافتراضية 180 ثانية، ولا تمددها حالات الانتظار بلا نهاية. تشمل النتائج الأخرى `cancelled` و`model_mismatch` و`identity_timeout` و`start_timeout` و`link_lost` و`movement_timeout` و`timeout` و`device_failed` و`transport_error` و`callback_error`.
+
+تفحص الاختبارات دون جهاز الإطارات المصطنعة والتعليمات والاكتمال والإلغاء والأخطاء، ولا تثبت نجاح معايرة طائرة فعلية. رسائل CLI وcallback حالياً بالإنجليزية، وهذا الدليل متاح بخمس لغات.
+
+## هوية المصدر وحدود الطرازات
+
+APK المقدم مطابق لـ`android/digitech-gimbal/inceleme/original.apk`: الحزمة `com.openfcc.advcali121v3`، الإصدار `1.21.4`، 25,060 بايت، SHA-256 `620c88c1d2c011198406a30ad9bfeb9a4b171efdd019663b631379904243d942`. بيان المصدر الحالي `com.digitech.gimbal`، الإصدار `1.25.3`؛ إنه إصدار مختلف، وليس إثبات بناء APK نفسه بصورة قابلة للتكرار. ينقل محرك Python المسار المراجع دون تضمين واجهة Android أو APK.
+
+تحتوي APK DEX وJava المحفوظة وsmali الحالية على 23 سجل تعرف مسمى ومسار مشترك. تغير فروع الطراز الاسم المعروض أساساً؛ ويمكن للمصدر الأصلي المتابعة مع جهاز مجهول يستجيب. يتطلب OSDSS رمزاً متوقعاً صريحاً معروفاً. السجلات الـ23 ليست قائمة توافق مثبت على الأجهزة، والغياب عن المصدر لا يثبت عدم التوافق.
+
+يستبعد تنفيذ سطح المكتب المنفصل عشرة رموز طائرات منها Air 2 وAir 2S وMini 3 Pro، ويختار JointCoarse لستة رموز Mavic 3 مسجلة وDevMode لبقية الرموز الأساسية المفعلة. لا تحدد تلك القرارات دعم مسار Android relay. تقارير المصدر عن نجاح WM265E في 2026-09-03 وفشل WA151 في 2026-09-04 مشاهدات تاريخية دون firmware دقيق وسجلات خام مراجعة، وليست تحققاً في OSDSS.
+
+يبقى اختلاف Mini 4K بين `WA1617` وAndroid `WM1617` دون حل أو اسم بديل تلقائي. يتعرف Android على Mini 3 Pro `WM162` رغم استبعاده سطح المكتب. Lito 1 `WA152` سجل من Android وحده. تبقى مواقع المصدر وبصماته ونتائج الطرق في `advanced_calibration_review` داخل [كتالوج المراجع](../src/drone_service/reference_catalog.json).
 
 </div>

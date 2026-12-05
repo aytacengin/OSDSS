@@ -25,7 +25,7 @@ The suite covers profiles, exact model selection, separate capabilities, immutab
 
 ## Hardware testing: a separate activity
 
-The [normal-service guide](normal-services.md) describes the implemented experimental entry points. Parameter CLI access is limited to WM231, WM232, WM162 and WA140; gimbal centering is limited to the WM162 reference test context. No model/firmware combination is hardware-verified in OSDSS. Full 10016 repair, general UI/EXE, advanced calibration, flashing and battery workflows are not provided by these services. A hardware test needs a separate model/firmware-specific plan and suitable equipment; contributors run it locally, not on GitHub-hosted test machines. Record preconditions and verify the actual outcome; report a timeout or uncertain result as such.
+The [normal-service guide](normal-services.md) describes the implemented experimental entry points. Parameter CLI access is limited to WM231, WM232, WM162 and WA140; gimbal centering is limited to the WM162 reference test context. No model/firmware combination is hardware-verified in OSDSS. Full 10016 repair, general UI/EXE, flashing and battery workflows remain unimplemented; advanced calibration has a separate experimental relay entry point. A hardware test needs a separate model/firmware-specific plan and suitable equipment; contributors run it locally, not on GitHub-hosted test machines. Record preconditions and verify the actual outcome; report a timeout or uncertain result as such.
 
 Record these facts in a test report:
 
@@ -46,3 +46,5 @@ Track identity using corroborating device information and USB topology. A COM na
 Do not repeatedly perform firmware or patch operations just to validate a recorder. Prefer existing recordings, offline tests and suitable read-only diagnostics. Distinguish a command acknowledgement from actual completion and state any unresolved outcome.
 
 Do not publish raw captures until sensitive data and redistribution rights have been reviewed. Synthetic fixtures must be labeled synthetic and cannot establish hardware compatibility.
+
+Experimental advanced calibration now uses the Android-derived engine and the existing controller relay at `127.0.0.1:40007`. CLI trial profiles are WM231, WM232, WM162 and WA140; these are not hardware support claims. Physical-position prompts are delivered as events. Cancellation stops monitoring without confirming device stop; device-side `cancel` remains planned. No OSDSS model/firmware combination is hardware-verified. [Advanced calibration guide](advanced-gimbal.md).

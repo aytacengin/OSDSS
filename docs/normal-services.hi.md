@@ -6,7 +6,7 @@
 
 </div>
 
-लाइब्रेरी में अब वास्तविक serial/COM और LibUSB बैकएंड, मॉडल पढ़ना, इंडेक्स से पैरामीटर संचालन और सीमित दायरे का गिम्बल सेंटरिंग कार्यान्वयन है। ये चलाए जा सकने वाले कोड पथ हैं; ऑफ़लाइन परीक्षण किसी विशेष मॉडल/firmware की हार्डवेयर संगतता सिद्ध नहीं करते। पूर्ण 10016 मरम्मत या advanced calibration उपलब्ध नहीं है।
+लाइब्रेरी में अब वास्तविक serial/COM और LibUSB बैकएंड, मॉडल पढ़ना, इंडेक्स से पैरामीटर संचालन और सीमित दायरे का गिम्बल सेंटरिंग कार्यान्वयन है। ये चलाए जा सकने वाले कोड पथ हैं; ऑफ़लाइन परीक्षण किसी विशेष मॉडल/firmware की हार्डवेयर संगतता सिद्ध नहीं करते। ये सामान्य सेवाएँ पूर्ण 10016 मरम्मत नहीं देतीं। अलग advanced relay क्रम नीचे बताया गया है।
 
 ## स्थापना और डिवाइस का चयन
 
@@ -63,3 +63,5 @@ Centering के अलग defaults हैं: action entry के लिए 5 �
 - `gimbal_service.center_gimbal`: पहले से खुला exclusive transport, finite timeouts, progress/log callbacks और वैकल्पिक `cancel_requested`। Sessions अलग रखने के लिए `drain_input()` या `reset_input_buffer()` आवश्यक है; इनके न होने या विफल होने पर operation रुकता है। Transport की अपनी reads/writes भी समय-सीमित हों।
 
 परीक्षण simulated transports और स्थानीय reference assets का उपयोग करते हैं। Parsing, errors, write prerequisites/readback और centering states बिना ड्रोन चलाए जाँचे जाते हैं। इन सेवाओं में GUI, EXE, factory-mode automation या boot/partition-writing workflow नहीं है। [संरचना](architecture.hi.md), [कनेक्शन](transport-and-modes.hi.md), [परीक्षण](testing.hi.md)।
+
+Experimental advanced calibration अब Android स्रोत से आए engine और controller पर मौजूद `127.0.0.1:40007` relay का उपयोग करता है। CLI trial profiles WM231, WM232, WM162 और WA140 हैं; यह hardware support का दावा नहीं। भौतिक स्थिति के निर्देश events से आते हैं। Cancel केवल निगरानी रोकता है, device stop की पुष्टि नहीं; device-side `cancel` planned है। OSDSS में किसी model/firmware combination का hardware verification नहीं हुआ। [उन्नत कैलिब्रेशन गाइड](advanced-gimbal.hi.md)।

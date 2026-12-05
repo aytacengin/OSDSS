@@ -35,7 +35,7 @@ This is a sequence of goals, not a delivery-date promise. Device support will gr
 ## Service modules
 
 - [ ] General gimbal calibration: model-specific implementation and completion evidence; the separate experimental WM162 centering routine is already implemented.
-- [ ] Advanced gimbal calibration: review the Android workflow, mode prerequisites, progress and cancellation.
+- [ ] Advanced gimbal calibration: validate exact model/firmware and mode prerequisites for the implemented relay workflow; establish a device-side abort separately from monitoring cancellation.
 - [ ] Device modes: per-model entry/exit adapters and independent post-transition verification.
 - [ ] Gimbal errors: diagnosis and post-repair clearing as separate capabilities; complete 10016 repair remains unimplemented.
 - [ ] Parameters: exact model/firmware hardware validation and broader metadata coverage for the existing read and single numeric write implementation.
@@ -60,3 +60,5 @@ The current package version `0.1.0.dev0` identifies development work. It is not 
 
 - [x] Native Python component: click selection, exact net highlighting, logical links, source-layer controls, pan/zoom and search.
 - [ ] Verify side/mirroring interpretation and broaden board-format coverage.
+
+Experimental advanced calibration now uses the Android-derived engine and the existing controller relay at `127.0.0.1:40007`. CLI trial profiles are WM231, WM232, WM162 and WA140; these are not hardware support claims. Physical-position prompts are delivered as events. Cancellation stops monitoring without confirming device stop; device-side `cancel` remains planned. No OSDSS model/firmware combination is hardware-verified. [Advanced calibration guide](docs/advanced-gimbal.md).

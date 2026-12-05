@@ -20,7 +20,7 @@ Tablodaki ifadeler:
 - **Kapalı: DevTool:** masaüstü uygulama bu yöntemi engelliyor. Android yöntemi hakkında karar vermiyor.
 - **Kayıt yok / Eşleştirme yok:** incelenen kaynakta bu koda ait eşleştirme bulunamadı.
 
-**OSDSS'de durum:** gelişmiş kalibrasyon tüm profillerde geliştirme planında; canlı cihazda çalıştıracak adaptör henüz aktarılmadı. Aşağıdaki tablo referans projelerin durumunu gösteriyor.
+Deneysel gelişmiş kalibrasyon, Android kaynağından aktarılan motoru ve kumandada mevcut `127.0.0.1:40007` relay servisini kullanır. CLI deneme profilleri WM231, WM232, WM162 ve WA140'tır; donanım desteği iddiası değildir. Fiziksel konum yönergeleri olaylarla iletilir. İptal, cihazın durduğunu onaylamadan izlemeyi bırakır; cihaz tarafı `cancel` planlanmış durumdadır. OSDSS içinde hiçbir model/firmware bileşimi donanımda doğrulanmamıştır. [Gelişmiş kalibrasyon rehberi](advanced-gimbal.tr.md).
 
 ## Kaynakta kayıtlı cihaz denemeleri
 

@@ -6,7 +6,7 @@
 
 </div>
 
-库中现有实际的串口/COM 与 LibUSB 后端、机型读取、按索引访问参数，以及范围明确的云台回中实现。这些是可调用的代码；离线测试不证明特定机型/固件的硬件兼容性。不提供完整的 10016 修复或高级校准。
+库中现有实际的串口/COM 与 LibUSB 后端、机型读取、按索引访问参数，以及范围明确的云台回中实现。这些是可调用的代码；离线测试不证明特定机型/固件的硬件兼容性。这些常规服务不提供完整的 10016 修复，独立高级 relay 流程见下文。
 
 ## 安装与选择设备
 
@@ -63,3 +63,5 @@ python -m drone_service service gimbal-center --confirm-motion --kind serial --l
 - `gimbal_service.center_gimbal`：要求独占的已打开连接、有限超时，可提供进度/日志回调及 `cancel_requested`。必须有 `drain_input()` 或 `reset_input_buffer()` 来分隔会话；缺失或失败时拒绝操作。底层连接自身的读写也必须有时间边界。
 
 测试使用模拟连接和本地参考资产，检查解析、错误处理、写入前提/回读及回中状态转换，不操作无人机。这些服务不包含 GUI、EXE、工厂模式自动化或启动/分区写入流程。[架构](architecture.zh.md)、[连接](transport-and-modes.zh.md)、[测试](testing.zh.md)。
+
+实验性高级校准现使用从 Android 来源迁移的引擎及遥控器上已有的 `127.0.0.1:40007` relay。CLI 试用配置为 WM231、WM232、WM162、WA140，不代表实机支持声明。姿态提示通过事件传递。取消只停止监测，不确认设备停止；设备端 `cancel` 仍为计划状态。OSDSS 尚无机型/固件组合经过实机验证。[高级校准指南](advanced-gimbal.zh.md)。

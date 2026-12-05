@@ -45,6 +45,8 @@
 
 **Experimental सामान्य सेवा कोड उपलब्ध है:** serial/COM और LibUSB कनेक्शन, मॉडल पढ़ना, पैरामीटर operations और सीमित गिम्बल सेंटरिंग। पैरामीटर CLI अभी केवल `WM231`, `WM232`, `WM162`, `WA140` के लिए है; सेंटरिंग केवल `WM162` के संदर्भ परीक्षण दायरे में है। [सेवा कमांड और API](docs/normal-services.hi.md)।
 
+Experimental advanced calibration अब Android स्रोत से आए engine और controller पर मौजूद `127.0.0.1:40007` relay का उपयोग करता है। CLI trial profiles WM231, WM232, WM162 और WA140 हैं; यह hardware support का दावा नहीं। भौतिक स्थिति के निर्देश events से आते हैं। Cancel केवल निगरानी रोकता है, device stop की पुष्टि नहीं; device-side `cancel` planned है। OSDSS में किसी model/firmware combination का hardware verification नहीं हुआ। [उन्नत कैलिब्रेशन गाइड](docs/advanced-gimbal.hi.md)।
+
 **Air 2 / Air 2S की फ़ाइलें और कोड:** मॉडल के अनुसार संदर्भ इमेज डाउनलोड और कैमरा पहचान पढ़ने वाले फ़ंक्शन उपलब्ध हैं। Air 2 (`WM231`) के लिए `factory.img` और Air 2S (`WM232`) के लिए `cali.img` संदर्भ है। यह पूर्ण 10016 मरम्मत नहीं है। [डाउनलोड और API](docs/air-camera-files.hi.md)।
 
 Python पैकेज में 59 ड्रोन-code profiles, 11 module definitions, स्थानीय board tools और offline tests भी हैं। Module नाम और status labels 12 भाषाओं में हैं। Catalog और board commands offline हैं; स्पष्ट रूप से चुने `service` commands चयनित ड्रोन से कनेक्ट कर सकते हैं।
@@ -56,7 +58,7 @@ Python पैकेज में 59 ड्रोन-code profiles, 11 module def
 | मॉड्यूल | नियोजित कार्य | वर्तमान स्थिति |
 | --- | --- | --- |
 | `gimbal_calibration` | मॉडल के अनुसार गिम्बल कैलिब्रेशन | Experimental WM162 zero-point centering; अन्य calibration planned |
-| `advanced_gimbal_calibration` | कई चरणों वाला कैलिब्रेशन, प्रगति और रद्द करने का अनुरोध | संदर्भ दर्ज; हार्डवेयर कार्यान्वयन बाकी |
+| `advanced_gimbal_calibration` | कई चरण, प्रगति और निगरानी रोकना | चार CLI trial profiles के लिए experimental Android-derived relay क्रम; device abort planned |
 | `device_modes` | मोड पढ़ना, फ़ैक्टरी मोड में जाना और सामान्य मोड में लौटना | हर मॉडल के लिए अलग घोषणाएँ और अपवाद; हार्डवेयर कार्यान्वयन बाकी |
 | `gimbal_errors` | त्रुटियाँ पढ़ना; मरम्मत के बाद उपयुक्त त्रुटियाँ साफ़ करना | केवल कार्य की परिभाषा |
 | `parameters` | पैरामीटर पढ़ना; समर्थित पैरामीटर लिखना | चार घोषित profiles में experimental indexed read, सीमित backup और typed numeric write |

@@ -4,6 +4,7 @@ from dataclasses import asdict, is_dataclass
 import json
 import math
 from pathlib import Path
+import sys
 
 from .profiles import load_profile
 
@@ -65,6 +66,12 @@ def add_parser(commands):
     writing.add_argument("--confirm-write", action="store_true", required=True)
     center = operation("gimbal-center", "Experimental WM162 zero-point centering, not advanced calibration")
     center.add_argument("--confirm-motion", action="store_true", required=True)
+    advanced = actions.add_parser("advanced-gimbal", help="Experimental Android-reference workflow over an existing local controller relay")
+    advanced.add_argument("--profile", required=True, help="Exact experimental aircraft profile ID")
+    advanced.add_argument("--timeout", type=float, default=180.0, help="Total workflow deadline in seconds")
+    advanced.add_argument("--confirm-motion", action="store_true", required=True)
+    advanced.add_argument("--confirm-controller-relay", action="store_true", required=True,
+                          help="Confirm this environment already provides the reference localhost relay")
 
 
 def _backend(args):
@@ -87,6 +94,8 @@ def dispatch(args):
     profile = load_profile(args.profile)
     if profile.device_kind != "aircraft":
         raise ValueError("Only aircraft profiles are in scope")
+    if args.service_action == "advanced-gimbal":
+        return _advanced_dispatch(args, profile)
     if args.service_action == "camera-serial" and profile.model_code not in {"WM231", "WM232"}:
         raise ValueError("Camera identity helpers currently cover WM231 and WM232")
     if args.service_action == "gimbal-center" and profile.model_code != "WM162":
@@ -145,3 +154,27 @@ def dispatch(args):
                 raise ValueError("Unknown service action")
         return {"profile": profile.id, "model_code": profile.model_code,
                 "hardware_verified_in_osdss": False, "result": result}, status
+
+
+def _advanced_dispatch(args, profile):
+    if not args.confirm_motion or not args.confirm_controller_relay:
+        raise ValueError("Explicit motion and existing-controller-relay confirmation are required")
+    if (profile.model_code not in {"WM231", "WM232", "WM162", "WA140"}
+            or profile.capability("advanced_gimbal_calibration", "calibrate").status
+            not in {"experimental", "verified"}):
+        raise ValueError("The Android-reference workflow is not enabled for this aircraft profile")
+    from .controller_relay import open_controller_relay
+    from .advanced_gimbal_service import calibrate_advanced_gimbal
+
+    def event_callback(event):
+        print(json.dumps({"event": event}, ensure_ascii=False, default=json_value),
+              file=sys.stderr, flush=True)
+
+    with open_controller_relay() as connection:
+        result = calibrate_advanced_gimbal(
+            connection, expected_model=profile.model_code, confirm_motion=True,
+            on_event=event_callback, timeout=args.timeout)
+    exit_code = 0 if result.ok else (130 if result.status == "cancelled" else 3)
+    return {"profile": profile.id, "model_code": profile.model_code,
+            "transport": "existing local controller relay 127.0.0.1:40007",
+            "hardware_verified_in_osdss": False, "result": result}, exit_code

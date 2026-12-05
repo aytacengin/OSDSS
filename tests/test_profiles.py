@@ -162,7 +162,12 @@ class ProfileTests(unittest.TestCase):
             center = profile.capability("gimbal_calibration", "center")
             self.assertEqual(center.status == "experimental", profile.model_code == "WM162")
             self.assertFalse(center.verified_for("any-firmware"))
-            self.assertNotEqual(profile.capability("advanced_gimbal_calibration", "calibrate").status, "verified")
+            for operation in ("calibrate", "observe_progress"):
+                advanced = profile.capability("advanced_gimbal_calibration", operation)
+                self.assertEqual(advanced.status == "experimental", profile.model_code in focus)
+                self.assertEqual(advanced.firmware_versions, ())
+                self.assertFalse(advanced.verified_for("any-firmware"))
+            self.assertEqual(profile.capability("advanced_gimbal_calibration", "cancel").status, "planned")
 
 
 if __name__ == "__main__":
