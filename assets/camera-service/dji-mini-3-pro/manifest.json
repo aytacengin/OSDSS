@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "model": "DJI Mini 3 Pro",
+  "model_code": "WM162",
+  "files": [
+    {
+      "model": "DJI Mini 3 Pro",
+      "model_code": "WM162",
+      "path": "dji-mini-3-pro/mini3p.cali",
+      "filename": "mini3p.cali",
+      "kind": "camera_calibration_template_json",
+      "bytes": 1282413,
+      "sha256": "9ffd22a92cf241965719c5efa3264983bda71f81eb7320a664d2135cf9c0d1ed",
+      "source_reference": "DJI Service Tool / gerekliler/cali/mini3p.cali",
+      "unchanged_reference_bytes": true,
+      "device_write_supported": false,
+      "hardware_verified_in_osdss": false
+    }
+  ],
+  "scope": "Reference files for this model source path; not a universal calibration, verified hardware support or a complete executable 10016 repair.",
+  "calibration_archives": [],
+  "e1e_mapping": "No E1E file is mapped by the reviewed Mini camera-service profile; .cali is JSON calibration data, not an E1E boot image.",
+  "preserves_original_template_identity": false
+}

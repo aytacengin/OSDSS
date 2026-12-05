@@ -1,4 +1,4 @@
-# Air 2 和 Air 2S 摄像头源码与镜像下载
+# 按机型分类的摄像头维护文件
 
 <div dir="ltr">
 
@@ -6,18 +6,45 @@
 
 </div>
 
-本页提供按机型分开的真实参考镜像文件和只读 Python 组件，不提供完整的可执行 10016 修复流程。
+本页提供四个飞行器文件夹中的真实参考文件，以及 Air 2/Air 2S 的只读 Python 组件。文件类型分别为 Air 校准文件系统镜像、Air E1E 启动/恢复参考及 Mini JSON 校准模板。这些文件不提供完整的可执行 10016 修复流程。
 
 ## 下载与机型区别
 
 | 无人机 | 代码 | 参考镜像 | 解压后大小 | 下载 |
 | --- | --- | --- | --- | --- |
-| DJI Air 2 | `WM231` | `factory.img` | 17,563,648 字节 | [Air 2 ZIP](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/air2-wm231-factory.zip) |
-| DJI Air 2S | `WM232` | `cali.img` | 67,108,864 字节 | [Air 2S ZIP](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/air2s-wm232-cali.zip) |
+| DJI Air 2 | `WM231` | `factory.img` | 17,563,648 字节 | [Air 2 ZIP](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-air-2/air2-wm231-factory.zip) |
+| DJI Air 2S | `WM232` | `cali.img` | 67,108,864 字节 | [Air 2S ZIP](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-air-2s/air2s-wm232-cali.zip) |
 
-每个 ZIP 包含对应的原始镜像和 `manifest.json`。镜像字节与维护者参考集合中的文件完全一致。[文件清单](../assets/camera-service/manifest.json)记录机型、文件名、大小，以及镜像和压缩包的 SHA-256。
+每个 ZIP 包含对应原始镜像和 `manifest.json`。镜像字节与维护者参考集合中的文件一致。[文件清单](../assets/camera-service/manifest.json)记录机型/文件信息及散列，每个设备文件夹也有自己的 `manifest.json`。
 
 Air 2 镜像包含摄像头校准数据和板卡标识。Air 2S 镜像还包含视觉、ToF 和射频校准数据。它们是不同的文件系统快照，不能互换。两个镜像都保留原模板的摄像头标识，不是适用于所有摄像头或固件的通用校准文件。
+
+## 设备文件夹与 E1E 参考文件
+
+`assets/camera-service` 下有四个按设备命名的文件夹：`dji-air-2/`、`dji-air-2s/`、`dji-mini-3-pro/`、`dji-mini-4-pro/`，每个都包含真实参考文件。ZIP 名称及内部 `factory.img` / `cali.img` 未变，Air 下载路径现包含设备文件夹。
+
+每个 Air 文件夹还包含同一个 **163,840 字节**的 E1E 文件 `e1e-bootarea.img.pro.enc`，来自参考项目的临时摄像头维护启动/恢复资源。它是独立的启动相关参考文件，不是任一机型的校准文件系统镜像。
+
+| 无人机 | 文件夹 | 下载 |
+| --- | --- | --- |
+| DJI Air 2 / `WM231` | `dji-air-2/` | [E1E](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-air-2/e1e-bootarea.img.pro.enc) |
+| DJI Air 2S / `WM232` | `dji-air-2s/` | [E1E](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-air-2s/e1e-bootarea.img.pro.enc) |
+
+两个副本的 SHA-256 均为 `96ff0da46fe56e7ebdafe349b00a09cb8373c042923a61e7f862c85b01409fdb`。与来源字节一致仅证明文件相同，不证明它是厂家原装文件、固件兼容性或已通过实机测试。提供此文件不等于实现启动加载器适配器、分区写入或自动 10016 修复。下方只读镜像函数针对 `factory.img` / `cali.img`，不会解析或启动 E1E 文件。
+
+## Mini JSON 校准模板
+
+`mini3p.cali` 和 `mini4p.cali` 包含静态 JSON 摄像头校准表。机型映射已对照参考来源的 `MINI_CALI_PROFILES` / `cali_hazirlama` 常量检查。它们是不同机型的模板，不是 Air E1E 文件或启动镜像。本次未加入 `.sig` 固件包。发布模板不等于实现设备写入或自动修复流程，也不证明机型/固件的实机兼容性。 Mini 3 Pro 模板原样保留，Mini 4 Pro 模板保留原始 `SERIAL_NUMBER` 字段；二者都不是可以直接写入任意摄像头的通用文件。
+
+| 无人机 | 代码 | 文件 | 字节 | 下载 |
+| --- | --- | --- | --- | --- |
+| DJI Mini 3 Pro | `WM162` | `mini3p.cali` | 1,282,413 | [Mini 3 Pro](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-mini-3-pro/mini3p.cali) |
+| DJI Mini 4 Pro | `WA140` | `mini4p.cali` | 1,038,948 | [Mini 4 Pro](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-mini-4-pro/mini4p.cali) |
+
+SHA-256:
+
+- `mini3p.cali`: `9ffd22a92cf241965719c5efa3264983bda71f81eb7320a664d2135cf9c0d1ed`.
+- `mini4p.cali`: `478ad835f3bfe11add9bcb744627e46db0e213f4c10b4cdb723d04ac4be00c99`.
 
 ## 只读源码
 
@@ -45,6 +72,6 @@ print(air2s.packaged_camera_serial(Path("cali.img")))
 
 ## 范围与验证
 
-离线测试覆盖镜像/压缩包完整性，以及通过模拟连接解析序列号响应的行为。这不证明已在实体设备上成功修复。本次移植不包含启动加载器、启动镜像、分区写入或镜像个性化流程。配置中的 `gimbal_errors.clear_after_repair` 状态仍为 `planned`。
+离线测试覆盖镜像/压缩包完整性，以及通过模拟连接解析序列号响应的行为。这不证明已在实体设备上成功修复。已提供上述 E1E 启动相关参考文件，尚未实现启动加载器驱动、分区写入或镜像个性化流程。配置中的 `gimbal_errors.clear_after_repair` 状态仍为 `planned`。
 
 参见 [10016 机型记录](error-10016.zh.md)和[测试指南](testing.zh.md)。

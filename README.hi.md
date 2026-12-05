@@ -49,6 +49,8 @@ Experimental advanced calibration अब Android स्रोत से आए e
 
 **Air 2 / Air 2S की फ़ाइलें और कोड:** मॉडल के अनुसार संदर्भ इमेज डाउनलोड और कैमरा पहचान पढ़ने वाले फ़ंक्शन उपलब्ध हैं। Air 2 (`WM231`) के लिए `factory.img` और Air 2S (`WM232`) के लिए `cali.img` संदर्भ है। यह पूर्ण 10016 मरम्मत नहीं है। [डाउनलोड और API](docs/air-camera-files.hi.md)।
 
+Camera-service downloads अब `assets/camera-service` के चार device folders में हैं: `dji-air-2/`, `dji-air-2s/`, `dji-mini-3-pro/` और `dji-mini-4-pro/`। Air folders में अपने अलग `factory.img` / `cali.img` archives और वही 163,840-byte `e1e-bootarea.img.pro.enc` boot/recovery संदर्भ है। Mini folders में model-specific `mini3p.cali` / `mini4p.cali` JSON templates हैं, E1E boot images नहीं। ये संदर्भ assets हैं; automatic 10016 repair या hardware compatibility स्थापित नहीं है।
+
 Python पैकेज में 59 ड्रोन-code profiles, 11 module definitions, स्थानीय board tools और offline tests भी हैं। Module नाम और status labels 12 भाषाओं में हैं। Catalog और board commands offline हैं; स्पष्ट रूप से चुने `service` commands चयनित ड्रोन से कनेक्ट कर सकते हैं।
 
 लागू operations अपने घोषित दायरे में `experimental` हैं; बाकी `planned` या `unsupported` हैं। OSDSS में कोई operation हार्डवेयर-verified नहीं है। Catalog में मॉडल होना **संगतता का दावा नहीं है**; पूर्ण 10016 repair अभी लागू नहीं हुआ।

@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "assets": [
     {
       "model": "DJI Air 2",
@@ -7,7 +7,7 @@
       "image_filename": "factory.img",
       "image_size": 17563648,
       "image_sha256": "d295992743e40f0788952552e9bb842d1d4da07668d5ae9fd304a0ba88632a27",
-      "archive_filename": "air2-wm231-factory.zip",
+      "archive_filename": "dji-air-2/air2-wm231-factory.zip",
       "format": "ext4 reference image",
       "contains_original_template_camera_identity": true,
       "device_write_supported": false,
@@ -22,7 +22,7 @@
       "image_filename": "cali.img",
       "image_size": 67108864,
       "image_sha256": "d16c82fcd66ee9302fd6ee6df4fa07bd3fce5d94748fbfb759a92edbb4bb89de",
-      "archive_filename": "air2s-wm232-cali.zip",
+      "archive_filename": "dji-air-2s/air2s-wm232-cali.zip",
       "format": "ext4 reference image",
       "contains_original_template_camera_identity": true,
       "device_write_supported": false,
@@ -30,6 +30,60 @@
       "scope": "Reference data for offline inspection; not a universal calibration or an executable 10016 repair.",
       "archive_sha256": "932fcbd34cbf3eacd79483348a22a1eb5d6ece03f837468f170f6b73ee62a8d0",
       "archive_size": 3854069
+    }
+  ],
+  "service_references": [
+    {
+      "model": "DJI Air 2",
+      "model_code": "WM231",
+      "path": "dji-air-2/e1e-bootarea.img.pro.enc",
+      "filename": "e1e-bootarea.img.pro.enc",
+      "kind": "temporary_service_boot_reference",
+      "bytes": 163840,
+      "sha256": "96ff0da46fe56e7ebdafe349b00a09cb8373c042923a61e7f862c85b01409fdb",
+      "source_reference": "DJI Service Tool / gerekliler/air2s_cali/e1e-bootarea.img.pro.enc",
+      "unchanged_reference_bytes": true,
+      "device_write_supported": false,
+      "hardware_verified_in_osdss": false
+    },
+    {
+      "model": "DJI Air 2S",
+      "model_code": "WM232",
+      "path": "dji-air-2s/e1e-bootarea.img.pro.enc",
+      "filename": "e1e-bootarea.img.pro.enc",
+      "kind": "temporary_service_boot_reference",
+      "bytes": 163840,
+      "sha256": "96ff0da46fe56e7ebdafe349b00a09cb8373c042923a61e7f862c85b01409fdb",
+      "source_reference": "DJI Service Tool / gerekliler/air2s_cali/e1e-bootarea.img.pro.enc",
+      "unchanged_reference_bytes": true,
+      "device_write_supported": false,
+      "hardware_verified_in_osdss": false
+    },
+    {
+      "model": "DJI Mini 3 Pro",
+      "model_code": "WM162",
+      "path": "dji-mini-3-pro/mini3p.cali",
+      "filename": "mini3p.cali",
+      "kind": "camera_calibration_template_json",
+      "bytes": 1282413,
+      "sha256": "9ffd22a92cf241965719c5efa3264983bda71f81eb7320a664d2135cf9c0d1ed",
+      "source_reference": "DJI Service Tool / gerekliler/cali/mini3p.cali",
+      "unchanged_reference_bytes": true,
+      "device_write_supported": false,
+      "hardware_verified_in_osdss": false
+    },
+    {
+      "model": "DJI Mini 4 Pro",
+      "model_code": "WA140",
+      "path": "dji-mini-4-pro/mini4p.cali",
+      "filename": "mini4p.cali",
+      "kind": "camera_calibration_template_json",
+      "bytes": 1038948,
+      "sha256": "478ad835f3bfe11add9bcb744627e46db0e213f4c10b4cdb723d04ac4be00c99",
+      "source_reference": "DJI Service Tool / gerekliler/cali/mini4p.cali",
+      "unchanged_reference_bytes": true,
+      "device_write_supported": false,
+      "hardware_verified_in_osdss": false
     }
   ]
 }

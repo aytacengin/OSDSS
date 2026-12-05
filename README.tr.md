@@ -47,6 +47,8 @@ Deneysel gelişmiş kalibrasyon, Android kaynağından aktarılan motoru ve kuma
 
 **Air 2 / Air 2S dosyaları ve kodu:** modele özel referans imajları indirilebilir; kamera kimliği okumaya yönelik kod da mevcuttur. Air 2 (`WM231`) için `factory.img`, Air 2S (`WM232`) için `cali.img` referansı kullanılır. Bunlar tamamlanmış bir 10016 onarımı değildir. [İndirmeler ve API](docs/air-camera-files.tr.md).
 
+Kamera servis indirmeleri artık `assets/camera-service` altındaki dört cihaz klasöründedir: `dji-air-2/`, `dji-air-2s/`, `dji-mini-3-pro/` ve `dji-mini-4-pro/`. Air klasörlerinde ayrı `factory.img` / `cali.img` arşivleri ve aynı 163.840 baytlık `e1e-bootarea.img.pro.enc` boot/recovery referansı bulunur. Mini klasörleri modele özel `mini3p.cali` / `mini4p.cali` JSON şablonlarını içerir; bunlar E1E boot imajı değildir. Bunlar referans dosyalarıdır; otomatik 10016 onarımı veya cihaz uyumluluğu doğrulanmış değildir.
+
 Python paketi ayrıca 59 drone kod profili, 11 modül tanımı, yerel kart araçları ve çevrimdışı testler sunar. Modül adları ve durum etiketleri 12 dilde mevcuttur. Katalog ve kart komutları çevrimdışıdır; açıkça seçilen `service` komutları seçilmiş drone'a bağlanabilir.
 
 Uygulanan işlemler belirtilen kapsamda `experimental`, diğerleri `planned` veya `unsupported` durumundadır. OSDSS içinde hiçbiri donanımda doğrulanmış değildir. Katalogda model bulunması **uyumluluk iddiası değildir**; tam 10016 onarımı henüz uygulanmadı.

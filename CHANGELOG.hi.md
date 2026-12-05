@@ -8,6 +8,8 @@
 
 ## अभी जारी नहीं
 
+Camera-service downloads अब `assets/camera-service` के चार device folders में हैं: `dji-air-2/`, `dji-air-2s/`, `dji-mini-3-pro/` और `dji-mini-4-pro/`। Air folders में अपने अलग `factory.img` / `cali.img` archives और वही 163,840-byte `e1e-bootarea.img.pro.enc` boot/recovery संदर्भ है। Mini folders में model-specific `mini3p.cali` / `mini4p.cali` JSON templates हैं, E1E boot images नहीं। ये संदर्भ assets हैं; automatic 10016 repair या hardware compatibility स्थापित नहीं है। [फ़ाइल गाइड](docs/air-camera-files.hi.md).
+
 Experimental advanced calibration अब Android स्रोत से आए engine और controller पर मौजूद `127.0.0.1:40007` relay का उपयोग करता है। CLI trial profiles WM231, WM232, WM162 और WA140 हैं; यह hardware support का दावा नहीं। भौतिक स्थिति के निर्देश events से आते हैं। Cancel केवल निगरानी रोकता है, device stop की पुष्टि नहीं; device-side `cancel` planned है। OSDSS में किसी model/firmware combination का hardware verification नहीं हुआ। [उन्नत कैलिब्रेशन गाइड](docs/advanced-gimbal.hi.md)।
 
 Experimental serial/COM और LibUSB backends, स्पष्ट endpoint/model checks तथा सामान्य service CLI जोड़े गए। चार घोषित profiles में indexed parameter read/backup और जाँची हुई numeric writes हैं। अलग experimental WM162 zero-point centering नए active state के बाद completion, cancellation और cleanup परिणाम देता है। [सेवा मार्गदर्शिका](docs/normal-services.hi.md)।

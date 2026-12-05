@@ -49,6 +49,8 @@ Experimental advanced calibration now uses the Android-derived engine and the ex
 
 **Air 2 / Air 2S files and code:** model-specific reference image downloads and read-only camera identification helpers are available. Air 2 (`WM231`) uses the `factory.img` reference; Air 2S (`WM232`) uses `cali.img`. These are not a complete 10016 repair. [Downloads and API](docs/air-camera-files.md).
 
+Camera-service downloads now use four device folders under `assets/camera-service`: `dji-air-2/`, `dji-air-2s/`, `dji-mini-3-pro/` and `dji-mini-4-pro/`. Air folders contain their separate `factory.img` / `cali.img` archives and the same 163,840-byte `e1e-bootarea.img.pro.enc` boot/recovery reference. Mini folders contain model-specific JSON templates `mini3p.cali` / `mini4p.cali`, not E1E boot images. These are reference assets; no automatic 10016 repair or hardware compatibility is established.
+
 The Python package also provides 59 aircraft-code profiles, 11 module definitions, local board tools and offline tests. Module titles and status labels are available in 12 languages. Catalog and board commands work offline; explicit `service` commands can connect to the selected aircraft.
 
 Implemented operations are marked `experimental` within their declared scope; other operations remain `planned` or `unsupported`. None is hardware-verified in OSDSS. A model appearing in the catalog is **not a compatibility claim**, and complete 10016 repair remains unimplemented.

@@ -21,6 +21,34 @@ REFERENCES = {
 
 
 class CameraAssetTests(unittest.TestCase):
+    def test_model_folders_preserve_service_reference_files(self):
+        manifest = json.loads((ASSETS / "manifest.json").read_text(encoding="utf-8"))
+        expected = {
+            "WM231": ("dji-air-2", "e1e-bootarea.img.pro.enc", "96ff0da46fe56e7ebdafe349b00a09cb8373c042923a61e7f862c85b01409fdb"),
+            "WM232": ("dji-air-2s", "e1e-bootarea.img.pro.enc", "96ff0da46fe56e7ebdafe349b00a09cb8373c042923a61e7f862c85b01409fdb"),
+            "WM162": ("dji-mini-3-pro", "mini3p.cali", "9ffd22a92cf241965719c5efa3264983bda71f81eb7320a664d2135cf9c0d1ed"),
+            "WA140": ("dji-mini-4-pro", "mini4p.cali", "478ad835f3bfe11add9bcb744627e46db0e213f4c10b4cdb723d04ac4be00c99"),
+        }
+        records = {row["model_code"]: row for row in manifest["service_references"]}
+        self.assertEqual(set(records), set(expected))
+        self.assertEqual(len(records), len(manifest["service_references"]))
+        for model, (folder, filename, digest) in expected.items():
+            with self.subTest(model=model):
+                row = records[model]
+                self.assertEqual(row["path"], f"{folder}/{filename}")
+                data = (ASSETS / row["path"]).read_bytes()
+                self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+                self.assertEqual(row["sha256"], digest)
+                self.assertEqual(row["bytes"], len(data))
+                self.assertFalse(row["hardware_verified_in_osdss"])
+                self.assertFalse(row["device_write_supported"])
+                local = json.loads((ASSETS / folder / "manifest.json").read_text(encoding="utf-8"))
+                self.assertEqual(local["model_code"], model)
+                self.assertEqual(local["files"], [row])
+                if filename.endswith(".cali"):
+                    self.assertIsInstance(json.loads(data), dict)
+                    self.assertEqual(row["kind"], "camera_calibration_template_json")
+
     def test_downloads_preserve_original_images_and_model_assignments(self):
         manifest = json.loads((ASSETS / "manifest.json").read_text(encoding="utf-8"))
         records = {row["model_code"]: row for row in manifest["assets"]}

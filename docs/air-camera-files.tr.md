@@ -1,4 +1,4 @@
-# Air 2 ve Air 2S kamera kaynak kodu ve imaj dosyaları
+# Modele göre kamera servis dosyaları
 
 <div dir="ltr">
 
@@ -6,18 +6,45 @@
 
 </div>
 
-Bu sayfa, modele göre ayrılmış gerçek referans imajlarını ve salt okunur Python bileşenlerini sunar. Tamamlanmış, çalıştırılabilir bir 10016 onarımı sunmaz.
+Bu sayfa dört drone klasöründeki gerçek referans dosyalarını ve Air 2/Air 2S için salt okunur Python bileşenlerini sunar. Air kalibrasyon dosya sistemi imajları, Air E1E boot/recovery referansı ve Mini JSON kalibrasyon şablonları ayrı dosya türleridir. Dosyalar tamamlanmış, çalıştırılabilir bir 10016 onarımı sunmaz.
 
 ## İndirmeler ve model farkı
 
 | Drone | Kod | Referans imajı | Açılmış boyut | İndir |
 | --- | --- | --- | --- | --- |
-| DJI Air 2 | `WM231` | `factory.img` | 17.563.648 bayt | [Air 2 ZIP](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/air2-wm231-factory.zip) |
-| DJI Air 2S | `WM232` | `cali.img` | 67.108.864 bayt | [Air 2S ZIP](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/air2s-wm232-cali.zip) |
+| DJI Air 2 | `WM231` | `factory.img` | 17.563.648 bayt | [Air 2 ZIP](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-air-2/air2-wm231-factory.zip) |
+| DJI Air 2S | `WM232` | `cali.img` | 67.108.864 bayt | [Air 2S ZIP](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-air-2s/air2s-wm232-cali.zip) |
 
-Her ZIP, ilgili orijinal imajı ve `manifest.json` dosyasını içerir. İmajın baytları, proje sahibinin referans koleksiyonundaki dosyayla aynıdır. [Dosya manifesti](../assets/camera-service/manifest.json), model, dosya adı, boyut ve imaj/arşiv SHA-256 değerlerini kaydeder.
+Her ZIP, ilgili orijinal imajı ve `manifest.json` dosyasını içerir. İmajın baytları, proje sahibinin referans koleksiyonundaki dosyayla aynıdır. [Dosya manifesti](../assets/camera-service/manifest.json), model/dosya bilgilerini ve özetlerini kaydeder; her cihaz klasöründe ayrıca kendi `manifest.json` dosyası bulunur.
 
 Air 2 imajı kamera kalibrasyon verisi ve kart kimliği içerir. Air 2S imajında ayrıca vision, ToF ve RF kalibrasyon verileri bulunur. Bunlar farklı dosya sistemi görüntüleridir; birbirlerinin yerine kullanılamazlar. İkisinde de şablonun orijinal kamera kimliği korunur; herhangi bir kamera veya firmware için evrensel kalibrasyon dosyası değildirler.
+
+## Cihaz klasörleri ve E1E referans dosyası
+
+`assets/camera-service` altında cihaz adını taşıyan dört klasör vardır: `dji-air-2/`, `dji-air-2s/`, `dji-mini-3-pro/` ve `dji-mini-4-pro/`. Her klasörde gerçek referans dosyaları bulunur. ZIP adları ve içlerindeki `factory.img` / `cali.img` değişmedi; Air indirme yollarına cihaz klasörü eklendi.
+
+Her Air klasöründe ayrıca referans projenin geçici kamera-servis boot/recovery kaynaklarından aynı **163.840 baytlık** `e1e-bootarea.img.pro.enc` E1E dosyası bulunur. Bu, açılışla ilgili ayrı bir referans dosyasıdır; iki modelin kalibrasyon dosya sistemi imajından biri değildir.
+
+| Drone | Klasör | İndir |
+| --- | --- | --- |
+| DJI Air 2 / `WM231` | `dji-air-2/` | [E1E](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-air-2/e1e-bootarea.img.pro.enc) |
+| DJI Air 2S / `WM232` | `dji-air-2s/` | [E1E](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-air-2s/e1e-bootarea.img.pro.enc) |
+
+İki kopyanın SHA-256 değeri `96ff0da46fe56e7ebdafe349b00a09cb8373c042923a61e7f862c85b01409fdb`. Kaynak baytlarıyla eşleşme dosya kimliğini gösterir; üreticinin orijinal stok dosyası olduğunu, firmware uyumluluğunu veya gerçek cihazda başarılı testi kanıtlamaz. Dosyanın bulunması bootloader adaptörü, bölüm yazma işlemi veya otomatik 10016 onarımı sağlamaz. Aşağıdaki salt okunur imaj işlevleri `factory.img` / `cali.img` içindir; E1E dosyasını ayrıştırmaz veya başlatmaz.
+
+## Mini JSON kalibrasyon şablonları
+
+`mini3p.cali` ve `mini4p.cali`, statik JSON kamera kalibrasyon tabloları içerir. Model eşleştirmeleri referans kaynağın `MINI_CALI_PROFILES` / `cali_hazirlama` sabitleriyle karşılaştırıldı. Bunlar farklı modellere ait şablonlardır; Air E1E dosyası veya boot imajı değildir. Bu eklemede `.sig` firmware paketi yoktur. Şablonların yayımlanması cihaza yazma veya otomatik onarım akışı uygulamaz; model/firmware donanım uyumluluğunu kanıtlamaz. Mini 3 Pro şablonu değiştirilmeden, Mini 4 Pro şablonu da özgün `SERIAL_NUMBER` alanı korunarak sunulur; hiçbiri herhangi bir kameraya doğrudan yazılabilecek evrensel dosya değildir.
+
+| Drone | Kod | Dosya | Bayt | İndir |
+| --- | --- | --- | --- | --- |
+| DJI Mini 3 Pro | `WM162` | `mini3p.cali` | 1,282,413 | [Mini 3 Pro](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-mini-3-pro/mini3p.cali) |
+| DJI Mini 4 Pro | `WA140` | `mini4p.cali` | 1,038,948 | [Mini 4 Pro](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-mini-4-pro/mini4p.cali) |
+
+SHA-256:
+
+- `mini3p.cali`: `9ffd22a92cf241965719c5efa3264983bda71f81eb7320a664d2135cf9c0d1ed`.
+- `mini4p.cali`: `478ad835f3bfe11add9bcb744627e46db0e213f4c10b4cdb723d04ac4be00c99`.
 
 ## Salt okunur kaynak kodu
 
@@ -45,6 +72,6 @@ Cihaz sorgusu, `read(size)`, `write(bytes)` ve isteğe bağlı `reset_input_buff
 
 ## Kapsam ve doğrulama
 
-Çevrimdışı testler, imaj/arşiv bütünlüğünü ve simüle bağlantılarla seri numarası yanıtlarının ayrıştırılmasını kapsar. Fiziksel cihazda başarılı onarım yapıldığını kanıtlamaz. Bu aktarımda boot yükleyicisi, boot imajı, bölüm yazma veya imaj kişiselleştirme akışı yoktur. Profillerdeki `gimbal_errors.clear_after_repair` durumu `planned` olarak kalır.
+Çevrimdışı testler, imaj/arşiv bütünlüğünü ve simüle bağlantılarla seri numarası yanıtlarının ayrıştırılmasını kapsar. Fiziksel cihazda başarılı onarım yapıldığını kanıtlamaz. Yukarıda açıklandığı gibi E1E açılış referans dosyası dahildir. Bootloader sürücüsü, bölüm yazma veya imaj kişiselleştirme akışı uygulanmadı. Profillerdeki `gimbal_errors.clear_after_repair` durumu `planned` olarak kalır.
 
 [10016 model kayıtlarına](error-10016.tr.md) ve [test rehberine](testing.tr.md) bakın.

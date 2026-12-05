@@ -8,6 +8,8 @@
 
 ## Yayımlanmamış
 
+Kamera servis indirmeleri artık `assets/camera-service` altındaki dört cihaz klasöründedir: `dji-air-2/`, `dji-air-2s/`, `dji-mini-3-pro/` ve `dji-mini-4-pro/`. Air klasörlerinde ayrı `factory.img` / `cali.img` arşivleri ve aynı 163.840 baytlık `e1e-bootarea.img.pro.enc` boot/recovery referansı bulunur. Mini klasörleri modele özel `mini3p.cali` / `mini4p.cali` JSON şablonlarını içerir; bunlar E1E boot imajı değildir. Bunlar referans dosyalarıdır; otomatik 10016 onarımı veya cihaz uyumluluğu doğrulanmış değildir. [Dosya rehberi](docs/air-camera-files.tr.md).
+
 Deneysel gelişmiş kalibrasyon, Android kaynağından aktarılan motoru ve kumandada mevcut `127.0.0.1:40007` relay servisini kullanır. CLI deneme profilleri WM231, WM232, WM162 ve WA140'tır; donanım desteği iddiası değildir. Fiziksel konum yönergeleri olaylarla iletilir. İptal, cihazın durduğunu onaylamadan izlemeyi bırakır; cihaz tarafı `cancel` planlanmış durumdadır. OSDSS içinde hiçbir model/firmware bileşimi donanımda doğrulanmamıştır. [Gelişmiş kalibrasyon rehberi](docs/advanced-gimbal.tr.md).
 
 Deneysel seri/COM ve LibUSB bağlantı sınıfları, açık uç/model kontrolü ve normal servis CLI eklendi. Dört belirtilen profilde indeksli parametre okuma/yedekleme ve denetimli sayısal yazma; ayrıca yeni çalışma durumuyla tamamlanmayı doğrulayan, iptal ve çıkış sonucunu bildiren deneysel WM162 sıfır noktası merkezleme eklendi. [Servis rehberi](docs/normal-services.tr.md).

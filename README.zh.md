@@ -49,6 +49,8 @@
 
 **Air 2 / Air 2S 文件与代码：**现已提供按机型区分的参考镜像下载和只读相机身份查询函数。Air 2（`WM231`）使用 `factory.img` 参考文件；Air 2S（`WM232`）使用 `cali.img`。这些内容并非完整的 10016 修复实现。[下载与 API](docs/air-camera-files.zh.md) 。
 
+摄像头维护文件现按设备存放在 `assets/camera-service` 下的四个文件夹：`dji-air-2/`、`dji-air-2s/`、`dji-mini-3-pro/`、`dji-mini-4-pro/`。Air 文件夹包含各自的 `factory.img` / `cali.img` 归档和相同的 163,840 字节 `e1e-bootarea.img.pro.enc` 启动/恢复参考。Mini 文件夹包含对应机型的 `mini3p.cali` / `mini4p.cali` JSON 模板，不是 E1E 启动镜像。这些是参考文件，不证明自动 10016 修复或硬件兼容性。
+
 Python 包还提供 59 条无人机代码配置、11 个模块定义、本地板图工具及离线测试。模块名称和状态标签有 12 种语言。目录与板图命令离线工作；明确选择的 `service` 命令可以连接所选无人机。
 
 已实现操作在声明范围内标记为 `experimental`，其他操作仍为 `planned` 或 `unsupported`。OSDSS 中尚无硬件验证通过的操作。机型出现在目录中**不代表兼容性承诺**；完整的 10016 修复仍未实现。

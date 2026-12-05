@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "model": "DJI Air 2",
+  "model_code": "WM231",
+  "files": [
+    {
+      "model": "DJI Air 2",
+      "model_code": "WM231",
+      "path": "dji-air-2/e1e-bootarea.img.pro.enc",
+      "filename": "e1e-bootarea.img.pro.enc",
+      "kind": "temporary_service_boot_reference",
+      "bytes": 163840,
+      "sha256": "96ff0da46fe56e7ebdafe349b00a09cb8373c042923a61e7f862c85b01409fdb",
+      "source_reference": "DJI Service Tool / gerekliler/air2s_cali/e1e-bootarea.img.pro.enc",
+      "unchanged_reference_bytes": true,
+      "device_write_supported": false,
+      "hardware_verified_in_osdss": false
+    }
+  ],
+  "scope": "Reference files for this model source path; not a universal calibration, verified hardware support or a complete executable 10016 repair.",
+  "calibration_archives": [
+    {
+      "model": "DJI Air 2",
+      "model_code": "WM231",
+      "image_filename": "factory.img",
+      "image_size": 17563648,
+      "image_sha256": "d295992743e40f0788952552e9bb842d1d4da07668d5ae9fd304a0ba88632a27",
+      "archive_filename": "dji-air-2/air2-wm231-factory.zip",
+      "format": "ext4 reference image",
+      "contains_original_template_camera_identity": true,
+      "device_write_supported": false,
+      "source_reference": "DJI Service Tool / gerekliler/air2s_cali/factory.img",
+      "scope": "Reference data for offline inspection; not a universal calibration or an executable 10016 repair.",
+      "archive_sha256": "3eeb1bfbf14455ab35fd93153bde77dcd1eed81084eb18d15b7fdf4da8ff761c",
+      "archive_size": 248345
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# مصادر كاميرا Air 2 وAir 2S وتنزيل صور الملفات
+# ملفات خدمة الكاميرا بحسب الطراز
 
 <div dir="ltr">
 
@@ -8,18 +8,57 @@
 
 <div dir="rtl">
 
-تقدم هذه الصفحة صوراً مرجعية فعلية ومكونات Python للقراءة فقط، مفصولة بحسب الطائرة. ولا تقدم مسار إصلاح تنفيذي كاملاً للخطأ 10016.
+تقدم هذه الصفحة ملفات مرجعية فعلية في أربعة مجلدات للطائرات، ومكونات Python للقراءة فقط لـAir 2/Air 2S. تُفصل الأنواع بين صور نظام ملفات معايرة Air ومرجع Air E1E للإقلاع/الاستعادة وقوالب معايرة Mini بصيغة JSON. لا تقدم هذه الملفات إصلاح 10016 تنفيذياً كاملاً.
 
 ## التنزيلات والفروق بين الطرازين
 
 | الطائرة | الرمز | الصورة المرجعية | الحجم بعد فك الضغط | التنزيل |
 | --- | --- | --- | --- | --- |
-| DJI Air 2 | `WM231` | `factory.img` | 17,563,648 بايت | [Air 2 ZIP](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/air2-wm231-factory.zip) |
-| DJI Air 2S | `WM232` | `cali.img` | 67,108,864 بايت | [Air 2S ZIP](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/air2s-wm232-cali.zip) |
+| DJI Air 2 | `WM231` | `factory.img` | 17,563,648 بايت | [Air 2 ZIP](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-air-2/air2-wm231-factory.zip) |
+| DJI Air 2S | `WM232` | `cali.img` | 67,108,864 بايت | [Air 2S ZIP](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-air-2s/air2s-wm232-cali.zip) |
 
-يحتوي كل ZIP على الصورة الأصلية المذكورة وملف `manifest.json`. بايتات الصورة مطابقة لملف مجموعة المراجع لدى صاحب المشروع، دون تغيير. يسجل [بيان الملفات](../assets/camera-service/manifest.json) الطراز واسم الملف وحجمه وقيم SHA-256 للصورة والأرشيف.
+يحتوي كل ZIP على الصورة الأصلية المذكورة و`manifest.json`. بايتات الصورة مطابقة لمجموعة المراجع لدى صاحب المشروع. يسجل [بيان الملفات](../assets/camera-service/manifest.json) بيانات الطراز/الملف وبصماته، ولكل مجلد جهاز أيضاً ملف `manifest.json` خاص به.
 
 تحتوي صورة Air 2 على بيانات معايرة الكاميرا ومعرّف اللوحة. وتحتوي صورة Air 2S أيضاً على بيانات معايرة الرؤية وToF والترددات الراديوية. إنهما لقطتان مختلفتان لنظام الملفات ولا تصلح إحداهما بديلاً للأخرى. تحتفظ كلتاهما بهوية كاميرا القالب الأصلي؛ وليستا ملفي معايرة عامين لكل كاميرا أو إصدار firmware.
+
+## مجلدات الأجهزة وملف E1E المرجعي
+
+توجد أربعة مجلدات بأسماء الأجهزة تحت `assets/camera-service`: `dji-air-2/` و`dji-air-2s/` و`dji-mini-3-pro/` و`dji-mini-4-pro/`؛ ويحتوي كل منها ملفات مرجعية فعلية. لم تتغير أسماء ZIP ولا محتويات `factory.img` / `cali.img`؛ أضيف مجلد الجهاز إلى مسارات تنزيل Air.
+
+يحتوي كل مجلد Air أيضاً على ملف E1E نفسه `e1e-bootarea.img.pro.enc` بحجم **163,840 بايت**، من موارد الإقلاع/الاستعادة المؤقتة لخدمة الكاميرا في المشروع المرجعي. إنه ملف مرجعي مستقل متعلق بالإقلاع، وليس صورة نظام ملفات المعايرة لأي من الطرازين.
+
+</div>
+<div dir="ltr">
+
+| الطائرة | المجلد | التنزيل |
+| --- | --- | --- |
+| DJI Air 2 / `WM231` | `dji-air-2/` | [E1E](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-air-2/e1e-bootarea.img.pro.enc) |
+| DJI Air 2S / `WM232` | `dji-air-2s/` | [E1E](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-air-2s/e1e-bootarea.img.pro.enc) |
+
+</div>
+<div dir="rtl">
+
+بصمة SHA-256 للنسختين هي `96ff0da46fe56e7ebdafe349b00a09cb8373c042923a61e7f862c85b01409fdb`. تطابق البايتات مع المصدر يثبت هوية الملف فقط، ولا يثبت أنه ملف المصنع الأصلي أو توافق firmware أو نجاح اختبار فعلي. إتاحة الملف لا تنفذ محول bootloader أو كتابة الأقسام أو إصلاح 10016 التلقائي. دوال قراءة الصور أدناه مخصصة لـ`factory.img` / `cali.img`، ولا تحلل ملف E1E أو تشغله.
+
+## قوالب معايرة Mini بصيغة JSON
+
+يحتوي `mini3p.cali` و`mini4p.cali` على جداول JSON ثابتة لمعايرة الكاميرا. فُحص ربط الطرازات مقابل ثوابت `MINI_CALI_PROFILES` / `cali_hazirlama` في المصدر المرجعي. إنهما قالبان لطرازين مختلفين، وليسا ملفات Air E1E أو صور إقلاع. لا تتضمن هذه الإضافة حزمة firmware من نوع `.sig`. نشر القوالب لا ينفذ الكتابة إلى الجهاز أو إصلاحاً تلقائياً ولا يثبت توافق العتاد لطراز/firmware. يُحفظ قالب Mini 3 Pro دون تعديل ويحتفظ قالب Mini 4 Pro بحقل `SERIAL_NUMBER` الأصلي؛ وليس أي منهما ملفاً عاماً جاهزاً للكتابة مباشرة إلى أي كاميرا.
+
+</div>
+<div dir="ltr">
+
+| الطائرة | الرمز | الملف | البايتات | التنزيل |
+| --- | --- | --- | --- | --- |
+| DJI Mini 3 Pro | `WM162` | `mini3p.cali` | 1,282,413 | [Mini 3 Pro](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-mini-3-pro/mini3p.cali) |
+| DJI Mini 4 Pro | `WA140` | `mini4p.cali` | 1,038,948 | [Mini 4 Pro](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/camera-service/dji-mini-4-pro/mini4p.cali) |
+
+</div>
+<div dir="rtl">
+
+SHA-256:
+
+- `mini3p.cali`: `9ffd22a92cf241965719c5efa3264983bda71f81eb7320a664d2135cf9c0d1ed`.
+- `mini4p.cali`: `478ad835f3bfe11add9bcb744627e46db0e213f4c10b4cdb723d04ac4be00c99`.
 
 ## المصدر المخصص للقراءة فقط
 
@@ -53,7 +92,7 @@ print(air2s.packaged_camera_serial(Path("cali.img")))
 
 ## النطاق والتحقق
 
-تغطي الاختبارات دون جهاز سلامة الصورة والأرشيف وتحليل ردود الرقم التسلسلي عبر اتصالات محاكاة. ولا تثبت نجاح إصلاح على جهاز فعلي. لا يتضمن هذا النقل محمّل إقلاع أو صورة إقلاع أو مسار كتابة أقسام أو تخصيص صور. تبقى حالة `gimbal_errors.clear_after_repair` في ملفات الطرازات `planned`.
+تغطي الاختبارات دون جهاز سلامة الصورة والأرشيف وتحليل ردود الرقم التسلسلي عبر اتصالات محاكاة. ولا تثبت نجاح إصلاح على جهاز فعلي. أُدرج ملف E1E المرجعي المتعلق بالإقلاع كما هو موضح أعلاه. لم يُنفذ برنامج تشغيل bootloader أو مسار كتابة الأقسام أو تخصيص الصور. تبقى حالة `gimbal_errors.clear_after_repair` في ملفات الطرازات `planned`.
 
 راجع [سجلات طرازات 10016](error-10016.ar.md) و[دليل الاختبارات](testing.ar.md).
 

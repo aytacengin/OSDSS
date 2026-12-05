@@ -1042,5 +1042,31 @@
     "completion": "Requires an observed running state followed by terminal completion; acknowledgment alone is not completion.",
     "cancellation": "Stops Python monitoring only; no device abort command or confirmed physical stop.",
     "guide": "docs/advanced-gimbal.md"
+  },
+  "camera_service_assets": {
+    "manifest": "assets/camera-service/manifest.json",
+    "model_folders": {
+      "WM231": "assets/camera-service/dji-air-2",
+      "WM232": "assets/camera-service/dji-air-2s",
+      "WM162": "assets/camera-service/dji-mini-3-pro",
+      "WA140": "assets/camera-service/dji-mini-4-pro"
+    },
+    "air_e1e_reference": {
+      "filename": "e1e-bootarea.img.pro.enc",
+      "bytes": 163840,
+      "sha256": "96ff0da46fe56e7ebdafe349b00a09cb8373c042923a61e7f862c85b01409fdb",
+      "source_model_routes": [
+        "WM231",
+        "WM232"
+      ],
+      "scope": "Shared temporary boot/recovery reference used by the Air camera-service source routes; no universal compatibility or official provenance verification."
+    },
+    "mini_templates": {
+      "WM162": "mini3p.cali",
+      "WA140": "mini4p.cali"
+    },
+    "mini_e1e_mapping": null,
+    "device_write_workflow_included": false,
+    "hardware_verified_models": []
   }
 }
