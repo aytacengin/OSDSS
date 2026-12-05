@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "id": "air-3",
+  "name": "DJI Air 3",
+  "model_code": "WA233",
+  "modules": {
+    "gimbal_calibration": {
+      "calibrate": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      }
+    },
+    "gimbal_errors": {
+      "read": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      },
+      "clear_after_repair": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      }
+    },
+    "parameters": {
+      "read": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      },
+      "write": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      }
+    },
+    "nfz_altitude": {
+      "inspect": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      },
+      "configure": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      }
+    },
+    "fcc": {
+      "inspect": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      },
+      "configure": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      }
+    },
+    "vision_tof": {
+      "calibrate_vision": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      },
+      "calibrate_tof": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      }
+    },
+    "firmware": {
+      "read_version": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      },
+      "update": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      }
+    },
+    "board_schematics": {
+      "find_documents": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Model-specific mapping, implementation and verification are pending. Generic local document indexing is available independently of model compatibility."
+      },
+      "inspect_metadata": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Model-specific mapping, implementation and verification are pending. Generic local document indexing is available independently of model compatibility."
+      }
+    },
+    "battery": {
+      "read_info": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      },
+      "read_cells": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      },
+      "read_health": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      },
+      "export_report": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "Hardware implementation and model-specific verification are pending. This catalog entry does not establish device support."
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "modules": {
+    "gimbal_calibration": "Калибровка подвеса",
+    "gimbal_errors": "Ошибки подвеса",
+    "parameters": "Параметры",
+    "nfz_altitude": "NFZ и высота",
+    "fcc": "FCC и радиорегион",
+    "vision_tof": "Калибровка Vision и ToF",
+    "firmware": "Прошивка",
+    "board_schematics": "Схемы плат и материалы PCB",
+    "battery": "Управление батареями"
+  },
+  "statuses": {
+    "planned": "Запланировано",
+    "experimental": "Экспериментально",
+    "verified": "Проверено",
+    "unsupported": "Не поддерживается"
+  }
+}

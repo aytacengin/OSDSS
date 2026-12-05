@@ -1,0 +1,19 @@
+{
+  "modules": {
+    "gimbal_calibration": "Gimbal-Kalibrierung",
+    "gimbal_errors": "Gimbal-Fehler",
+    "parameters": "Parameter",
+    "nfz_altitude": "NFZ und Flughöhe",
+    "fcc": "FCC und Funkregion",
+    "vision_tof": "Vision- und ToF-Kalibrierung",
+    "firmware": "Firmware",
+    "board_schematics": "Schaltpläne und PCB-Referenzen",
+    "battery": "Batterieverwaltung"
+  },
+  "statuses": {
+    "planned": "Geplant",
+    "experimental": "Experimentell",
+    "verified": "Verifiziert",
+    "unsupported": "Nicht unterstützt"
+  }
+}

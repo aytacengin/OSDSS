@@ -1,0 +1,19 @@
+{
+  "modules": {
+    "gimbal_calibration": "การปรับเทียบกิมบอล",
+    "gimbal_errors": "ข้อผิดพลาดของกิมบอล",
+    "parameters": "พารามิเตอร์",
+    "nfz_altitude": "เขตห้ามบินและระดับความสูง",
+    "fcc": "FCC และภูมิภาควิทยุ",
+    "vision_tof": "การปรับเทียบ Vision และ ToF",
+    "firmware": "เฟิร์มแวร์",
+    "board_schematics": "แผนผังวงจรและข้อมูลอ้างอิง PCB",
+    "battery": "การจัดการแบตเตอรี่"
+  },
+  "statuses": {
+    "planned": "วางแผนแล้ว",
+    "experimental": "ขั้นทดลอง",
+    "verified": "ตรวจสอบแล้ว",
+    "unsupported": "ไม่รองรับ"
+  }
+}

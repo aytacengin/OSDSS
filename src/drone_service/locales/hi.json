@@ -1,0 +1,19 @@
+{
+  "modules": {
+    "gimbal_calibration": "गिम्बल अंशांकन",
+    "gimbal_errors": "गिम्बल त्रुटियाँ",
+    "parameters": "पैरामीटर",
+    "nfz_altitude": "NFZ और ऊँचाई",
+    "fcc": "FCC और रेडियो क्षेत्र",
+    "vision_tof": "Vision और ToF अंशांकन",
+    "firmware": "फ़र्मवेयर",
+    "board_schematics": "सर्किट आरेख और PCB संदर्भ",
+    "battery": "बैटरी प्रबंधन"
+  },
+  "statuses": {
+    "planned": "नियोजित",
+    "experimental": "प्रयोगात्मक",
+    "verified": "सत्यापित",
+    "unsupported": "असमर्थित"
+  }
+}

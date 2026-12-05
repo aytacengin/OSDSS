@@ -1,0 +1,19 @@
+{
+  "modules": {
+    "gimbal_calibration": "Étalonnage de la nacelle",
+    "gimbal_errors": "Erreurs de la nacelle",
+    "parameters": "Paramètres",
+    "nfz_altitude": "NFZ et altitude",
+    "fcc": "FCC et région radio",
+    "vision_tof": "Étalonnage Vision et ToF",
+    "firmware": "Micrologiciel",
+    "board_schematics": "Schémas de cartes et références PCB",
+    "battery": "Gestion des batteries"
+  },
+  "statuses": {
+    "planned": "Prévu",
+    "experimental": "Expérimental",
+    "verified": "Vérifié",
+    "unsupported": "Non pris en charge"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "modules": {
+    "gimbal_calibration": "雲台校準",
+    "gimbal_errors": "雲台錯誤處理",
+    "parameters": "參數",
+    "nfz_altitude": "禁飛區與高度",
+    "fcc": "FCC 與無線電區域",
+    "vision_tof": "視覺與 ToF 校準",
+    "firmware": "韌體",
+    "board_schematics": "電路板原理圖與 PCB 參考資料",
+    "battery": "電池管理"
+  },
+  "statuses": {
+    "planned": "已規劃",
+    "experimental": "實驗性",
+    "verified": "已驗證",
+    "unsupported": "不支援"
+  }
+}

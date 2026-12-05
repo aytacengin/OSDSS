@@ -1,0 +1,40 @@
+name: Bug report / Hata bildirimi
+description: Report a problem in the current project. Türkçe veya English.
+title: '[Bug] '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 'Describe observed behavior. Hardware operations are not implemented yet. Do not include credentials or private device data.'
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit / Sürüm veya commit
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system and Python / İşletim sistemi ve Python
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Model and firmware, if relevant / İlgiliyse model ve firmware
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Tekrarlama adımları
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result / Beklenen ve görülen sonuç
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence / Kişisel veriden arındırılmış kanıt

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opensource-drone-service-software"
+version = "0.1.0.dev0"
+description = "Community drone service toolkit with explicit device profiles and independent modules"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{name = "OpenSource Drone Service Software contributors"}]
+dependencies = []
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.urls]
+Repository = "https://github.com/aytacengin/opensource-drone-service-software"
+Issues = "https://github.com/aytacengin/opensource-drone-service-software/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+drone_service = ["profiles/*.json", "locales/*.json"]

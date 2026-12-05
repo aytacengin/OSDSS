@@ -1,0 +1,15 @@
+name: Question / Soru
+description: Ask about installation, contributing or project scope.
+title: '[Question] '
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question / Sorun
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: What have you tried? / Neleri denedin?

@@ -1,0 +1,19 @@
+{
+  "modules": {
+    "gimbal_calibration": "Urekebishaji wa gimbal",
+    "gimbal_errors": "Hitilafu za gimbal",
+    "parameters": "Vigezo",
+    "nfz_altitude": "NFZ na urefu wa kuruka",
+    "fcc": "FCC na eneo la redio",
+    "vision_tof": "Urekebishaji wa Vision na ToF",
+    "firmware": "Programu dhibiti",
+    "board_schematics": "Michoro ya saketi na marejeo ya PCB",
+    "battery": "Usimamizi wa betri"
+  },
+  "statuses": {
+    "planned": "Imepangwa",
+    "experimental": "Ya majaribio",
+    "verified": "Imethibitishwa",
+    "unsupported": "Haitumiki"
+  }
+}

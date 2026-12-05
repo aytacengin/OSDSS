@@ -1,0 +1,19 @@
+{
+  "modules": {
+    "gimbal_calibration": "معايرة الجيمبال",
+    "gimbal_errors": "أخطاء الجيمبال",
+    "parameters": "المعلمات",
+    "nfz_altitude": "مناطق حظر الطيران والارتفاع",
+    "fcc": "FCC والمنطقة الراديوية",
+    "vision_tof": "معايرة الرؤية وToF",
+    "firmware": "البرامج الثابتة",
+    "board_schematics": "مخططات اللوحات ومراجع PCB",
+    "battery": "إدارة البطارية"
+  },
+  "statuses": {
+    "planned": "مخطط له",
+    "experimental": "تجريبي",
+    "verified": "تم التحقق",
+    "unsupported": "غير مدعوم"
+  }
+}

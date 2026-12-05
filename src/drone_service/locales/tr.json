@@ -1,0 +1,19 @@
+{
+  "modules": {
+    "gimbal_calibration": "Gimbal kalibrasyonu",
+    "gimbal_errors": "Gimbal hata işlemleri",
+    "parameters": "Parametreler",
+    "nfz_altitude": "NFZ ve irtifa",
+    "fcc": "FCC ve radyo bölgesi",
+    "vision_tof": "Vision ve ToF kalibrasyonu",
+    "firmware": "Firmware",
+    "board_schematics": "Anakart şemaları ve PCB referansları",
+    "battery": "Batarya yönetimi"
+  },
+  "statuses": {
+    "planned": "Planlandı",
+    "experimental": "Deneysel",
+    "verified": "Doğrulandı",
+    "unsupported": "Desteklenmiyor"
+  }
+}
