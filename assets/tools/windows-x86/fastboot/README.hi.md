@@ -21,7 +21,7 @@
 
 `fastboot.exe`, `AdbWinApi.dll` और `AdbWinUsbApi.dll` को एक ही folder में रखें। दोनों companion DLL उसी upstream archive से हैं। `NOTICE.txt` और `source.properties` सुरक्षित रखें; `manifest.json` स्रोत और file hashes दर्ज करता है।
 
-Executable और दोनों companion DLL Windows x86 PE files हैं। Windows system libraries/UCRT और उचित device driver फिर भी आवश्यक हैं। यह bundle OS USB device driver install या bind नहीं करता, permissions नहीं बदलता और DJI model/firmware compatibility सिद्ध नहीं करता। `libusbex` शामिल नहीं है और उसका runtime adapter लागू नहीं है।
+Executable और दोनों companion DLL Windows x86 PE files हैं। Windows system libraries/UCRT और उचित device driver फिर भी आवश्यक हैं। यह bundle OS USB device driver install या bind नहीं करता, permissions नहीं बदलता और DJI model/firmware compatibility सिद्ध नहीं करता। इस आधिकारिक Google bundle में `libusbex` नहीं है; अलग Air reference bundle में यह file है। किसी bundle को invoke करने वाला OSDSS execution adapter नहीं है। [Air helper files और विवरण](../air-camera-service/README.hi.md).
 
 ## स्रोत और जाँच
 

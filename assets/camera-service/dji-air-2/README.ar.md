@@ -41,4 +41,12 @@ SHA-256:
 
 [بيانات الطراز](manifest.json) · [كل ملفات خدمة الكاميرا](../../../docs/air-camera-files.ar.md)
 
+## ملفات مساعدة مرجعية مشتركة لـWindows x86
+
+[fastboot.exe](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/fastboot.exe) · [libusbex.exe](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/libusbex.exe) · [libusb0.dll](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/libusb0.dll) · [AdbWinApi.dll](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/AdbWinApi.dll) · [AdbWinUsbApi.dll](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/AdbWinUsbApi.dll)
+
+يشترك Air 2 وAir 2S في هذه الملفات المساعدة القابلة للتنزيل. `libusb0.dll` القديم منفصل عن دعم Python libusb1؛ ولا تثبت هذه التنزيلات برنامج تشغيل USB للنظام.
+
+[ملفات Air المساعدة وتفاصيلها](../../tools/windows-x86/air-camera-service/README.ar.md)
+
 </div>

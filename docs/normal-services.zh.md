@@ -68,4 +68,4 @@ python -m drone_service service gimbal-center --confirm-motion --kind serial --l
 
 实验性高级校准现使用从 Android 来源迁移的引擎及遥控器上已有的 `127.0.0.1:40007` relay。CLI 试用配置为 WM231、WM232、WM162、WA140，不代表实机支持声明。姿态提示通过事件传递。取消只停止监测，不确认设备停止；设备端 `cancel` 仍为计划状态。OSDSS 尚无机型/固件组合经过实机验证。[高级校准指南](advanced-gimbal.zh.md)。
 
-`transport` 可选依赖现在会在既有 PyUSB 系统后端之后尝试 `libusb-package`。另提供 Google Platform-Tools 33.0.3 Windows x86 fastboot 工具包，含配套 DLL 和原始声明。二者均不安装操作系统 USB 驱动或完成 10016 修复；未包含 `libusbex` 和 OSDSS fastboot 运行适配器。 [Fastboot 文件](../assets/tools/windows-x86/fastboot/README.zh.md).
+`transport` 可选依赖现在会在既有 PyUSB 系统后端之后尝试 `libusb-package`。另提供 Google Platform-Tools 33.0.3 Windows x86 fastboot 工具包，含配套 DLL 和原始声明。二者均不安装操作系统 USB 驱动或完成 10016 修复；包括 `libusbex.exe` 的 Air 参考文件单独提供，OSDSS 执行适配器尚未实现。 [Air 辅助文件与详情](../assets/tools/windows-x86/air-camera-service/README.zh.md). [Fastboot 文件](../assets/tools/windows-x86/fastboot/README.zh.md).

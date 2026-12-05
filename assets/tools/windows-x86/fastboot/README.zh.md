@@ -21,7 +21,7 @@
 
 将 `fastboot.exe`、`AdbWinApi.dll` 和 `AdbWinUsbApi.dll` 放在同一文件夹。两个配套 DLL 来自同一上游归档。请保留 `NOTICE.txt` 和 `source.properties`；`manifest.json` 记录来源和文件散列。
 
-可执行文件及两个配套 DLL 均为 Windows x86 PE 文件，仍依赖 Windows 系统库/UCRT 和适当的设备驱动。本工具包不安装或绑定操作系统 USB 设备驱动，不修改权限，也不证明 DJI 机型/固件兼容性。不包含 `libusbex`，其运行适配器尚未实现。
+可执行文件及两个配套 DLL 均为 Windows x86 PE 文件，仍依赖 Windows 系统库/UCRT 和适当的设备驱动。本工具包不安装或绑定操作系统 USB 设备驱动，不修改权限，也不证明 DJI 机型/固件兼容性。本 Google 官方工具包不含 `libusbex`，该文件在独立 Air 参考工具包中提供。尚无 OSDSS 执行适配器调用这两个工具包。 [Air 辅助文件与详情](../air-camera-service/README.zh.md).
 
 ## 来源与检查
 

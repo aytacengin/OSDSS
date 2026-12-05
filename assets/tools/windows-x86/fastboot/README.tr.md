@@ -21,7 +21,7 @@ Bu klasör, Google'ın resmî Android SDK Platform-Tools 33.0.3 Windows arşivin
 
 `fastboot.exe`, `AdbWinApi.dll` ve `AdbWinUsbApi.dll` dosyalarını aynı klasörde birlikte tutun. İki yardımcı DLL de aynı kaynak arşivden gelir. `NOTICE.txt` ve `source.properties` dosyalarını koruyun; `manifest.json` kökeni ve dosya özetlerini kaydeder.
 
-EXE ve iki yardımcı DLL, Windows x86 PE dosyalarıdır. Windows sistem kütüphaneleri/UCRT ve uygun cihaz sürücüsü yine gereklidir. Paket işletim sistemine USB cihaz sürücüsü kurmaz veya bağlamaz, izinleri değiştirmez ve DJI model/firmware uyumluluğunu kanıtlamaz. `libusbex` dahil değildir; çalışma adaptörü uygulanmadı.
+EXE ve iki yardımcı DLL, Windows x86 PE dosyalarıdır. Windows sistem kütüphaneleri/UCRT ve uygun cihaz sürücüsü yine gereklidir. Paket işletim sistemine USB cihaz sürücüsü kurmaz veya bağlamaz, izinleri değiştirmez ve DJI model/firmware uyumluluğunu kanıtlamaz. Bu resmî Google paketinde `libusbex` yoktur; ayrı Air referans paketinde bu dosya bulunur. İki paketi çağıran bir OSDSS çalıştırma adaptörü uygulanmadı. [Air yardımcı dosyaları ve ayrıntılar](../air-camera-service/README.tr.md).
 
 ## Kaynak ve kontroller
 

@@ -32,3 +32,11 @@ SHA-256:
 The files preserve the reference bytes; the calibration image retains the original template camera identity. They are not universal camera templates, a complete executable 10016 repair or evidence of hardware/firmware compatibility; source hashes do not establish manufacturer stock authenticity.
 
 [Model metadata](manifest.json) · [All camera-service files](../../../docs/air-camera-files.md)
+
+## Shared Windows x86 reference helpers
+
+[fastboot.exe](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/fastboot.exe) · [libusbex.exe](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/libusbex.exe) · [libusb0.dll](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/libusb0.dll) · [AdbWinApi.dll](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/AdbWinApi.dll) · [AdbWinUsbApi.dll](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/AdbWinUsbApi.dll)
+
+Air 2 and Air 2S share these downloadable helper files. The legacy `libusb0.dll` is separate from Python's libusb1 support; these file downloads do not install an OS USB driver.
+
+[Air helper files and details](../../tools/windows-x86/air-camera-service/README.md)

@@ -10,7 +10,9 @@
 
 ## غير منشور
 
-تتضمن الإضافة `transport` الآن `libusb-package` كخيار بديل بعد واجهات PyUSB النظامية الموجودة. وتتوفر حزمة fastboot مستقلة من Google Platform-Tools 33.0.3 لويندوز x86 مع مكتبات DLL المرافقة والإشعارات الأصلية. لا يثبت أي منهما برامج تشغيل USB للنظام أو يكمل إصلاح 10016؛ ولا تتضمن الحزمة `libusbex` أو محول تشغيل fastboot في OSDSS. [ملفات Fastboot](assets/tools/windows-x86/fastboot/README.ar.md) · [دليل الخدمات العادية](docs/normal-services.ar.md).
+أضيفت حزمة Air مرجعية مستقلة لـWindows x86 تتضمن `fastboot.exe` و`libusbex.exe` و`libusb0.dll` ومكتبتي Android المرافقتين. توفر صفحتا Air 2 وAir 2S تنزيلات مباشرة. هذا نشر ملفات دون مسار جهاز أو ربط بطرازات Mini.
+
+تتضمن الإضافة `transport` الآن `libusb-package` كخيار بديل بعد واجهات PyUSB النظامية الموجودة. وتتوفر حزمة fastboot مستقلة من Google Platform-Tools 33.0.3 لويندوز x86 مع مكتبات DLL المرافقة والإشعارات الأصلية. لا يثبت أي منهما برامج تشغيل USB للنظام أو يكمل إصلاح 10016؛ وتتوفر ملفات Air المرجعية، بما فيها `libusbex.exe`، منفصلة؛ ولم يُنفذ محول تشغيلها في OSDSS. [ملفات Air المساعدة وتفاصيلها](assets/tools/windows-x86/air-camera-service/README.ar.md). [ملفات Fastboot](assets/tools/windows-x86/fastboot/README.ar.md) · [دليل الخدمات العادية](docs/normal-services.ar.md).
 
 يشترط فاحص اللغات الآن تسجيل خمس لغات لوثائق Markdown تحت `assets/` أيضاً، مع اختبار انحدار لملفات asset README غير المسجلة.
 

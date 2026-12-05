@@ -45,3 +45,7 @@ Public XZZ specification से field layout, encoding और format interoperab
 ## Google Android SDK Platform-Tools फ़ाइलें
 
 आधिकारिक 33.0.3 archive की चुनी हुई Windows x86 files अपरिवर्तित रखी गई हैं। Upstream [NOTICE.txt](assets/tools/windows-x86/fastboot/NOTICE.txt) और [source.properties](assets/tools/windows-x86/fastboot/source.properties) साथ हैं; [manifest.json](assets/tools/windows-x86/fastboot/manifest.json) source archive और hashes दर्ज करता है। ये अलग third-party files हैं जिनके upstream notices सुरक्षित हैं।
+
+## Air reference helper files
+
+Air helper folder में reference `fastboot.exe` / `libusbex.exe`, legacy `libusb0.dll` और आधिकारिक Google companion DLL हैं। मूल notices और libusb license text [folder](assets/tools/windows-x86/air-camera-service/README.hi.md) में सुरक्षित हैं; [manifest.json](assets/tools/windows-x86/air-camera-service/manifest.json) हर file का स्रोत और verification limits दर्ज करता है। दिए गए `libusbex.exe` का अलग origin/license स्थापित नहीं है; इन files को project license से दोबारा license नहीं किया गया। रखा गया `COPYING_LGPL.txt` वर्तमान upstream का LGPLv3 text है; 1.2.6.0 release notice से मिलान स्थापित नहीं है।

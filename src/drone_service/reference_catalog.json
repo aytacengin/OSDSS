@@ -1088,6 +1088,19 @@
       "included_in_git_checkout": false,
       "source_executed_for_extraction": false,
       "manufacturer_signature_verified": false
+    },
+    "air_reference_tools": {
+      "id": "air-camera-service-windows-x86",
+      "manifest": "assets/tools/windows-x86/air-camera-service/manifest.json",
+      "path_base": "repository_root",
+      "reference_models": [
+        "WM231",
+        "WM232"
+      ],
+      "platform": "windows",
+      "architecture": "x86",
+      "runtime_adapter": false,
+      "hardware_verified_in_osdss": false
     }
   }
 }

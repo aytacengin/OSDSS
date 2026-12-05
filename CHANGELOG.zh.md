@@ -8,7 +8,9 @@
 
 ## 尚未发布
 
-`transport` 可选依赖现在会在既有 PyUSB 系统后端之后尝试 `libusb-package`。另提供 Google Platform-Tools 33.0.3 Windows x86 fastboot 工具包，含配套 DLL 和原始声明。二者均不安装操作系统 USB 驱动或完成 10016 修复；未包含 `libusbex` 和 OSDSS fastboot 运行适配器。 [Fastboot 文件](assets/tools/windows-x86/fastboot/README.zh.md) · [常规服务指南](docs/normal-services.zh.md).
+新增独立 Windows x86 Air 参考工具包，含 `fastboot.exe`、`libusbex.exe`、`libusb0.dll` 和两个 Android 配套 DLL。Air 2 与 Air 2S 页面提供直接下载。本次仅发布文件，不增加设备流程或 Mini 映射。
+
+`transport` 可选依赖现在会在既有 PyUSB 系统后端之后尝试 `libusb-package`。另提供 Google Platform-Tools 33.0.3 Windows x86 fastboot 工具包，含配套 DLL 和原始声明。二者均不安装操作系统 USB 驱动或完成 10016 修复；包括 `libusbex.exe` 的 Air 参考文件单独提供，OSDSS 执行适配器尚未实现。 [Air 辅助文件与详情](assets/tools/windows-x86/air-camera-service/README.zh.md). [Fastboot 文件](assets/tools/windows-x86/fastboot/README.zh.md) · [常规服务指南](docs/normal-services.zh.md).
 
 语言检查器现在也要求 `assets/` 下的 Markdown 文档登记五种语言，并新增未登记 asset README 的回归测试。
 

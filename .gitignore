@@ -19,6 +19,11 @@ dist/
 !assets/tools/windows-x86/fastboot/fastboot.exe
 !assets/tools/windows-x86/fastboot/AdbWinApi.dll
 !assets/tools/windows-x86/fastboot/AdbWinUsbApi.dll
+!assets/tools/windows-x86/air-camera-service/libusbex.exe
+!assets/tools/windows-x86/air-camera-service/fastboot.exe
+!assets/tools/windows-x86/air-camera-service/libusb0.dll
+!assets/tools/windows-x86/air-camera-service/AdbWinApi.dll
+!assets/tools/windows-x86/air-camera-service/AdbWinUsbApi.dll
 local-evidence/
 .test-output/
 .test-install/

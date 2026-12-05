@@ -34,5 +34,18 @@
       "archive_sha256": "3eeb1bfbf14455ab35fd93153bde77dcd1eed81084eb18d15b7fdf4da8ff761c",
       "archive_size": 248345
     }
-  ]
+  ],
+  "tool_bundle": {
+    "id": "air-camera-service-windows-x86",
+    "manifest": "assets/tools/windows-x86/air-camera-service/manifest.json",
+    "path_base": "repository_root",
+    "reference_models": [
+      "WM231",
+      "WM232"
+    ],
+    "platform": "windows",
+    "architecture": "x86",
+    "runtime_adapter": false,
+    "hardware_verified_in_osdss": false
+  }
 }

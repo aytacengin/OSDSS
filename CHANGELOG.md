@@ -8,7 +8,9 @@
 
 ## Unreleased
 
-The `transport` extra now includes `libusb-package` as a fallback after existing PyUSB system backends. A separate Google Platform-Tools 33.0.3 Windows x86 fastboot bundle is available with companion DLLs and original notices. Neither installs OS USB drivers or completes 10016 repair; `libusbex` and an OSDSS fastboot runtime adapter are not included. [Fastboot files](assets/tools/windows-x86/fastboot/README.md) · [Normal-service guide](docs/normal-services.md).
+Added a separate Windows x86 Air reference helper bundle with `fastboot.exe`, `libusbex.exe`, `libusb0.dll` and both Android companion DLLs. Air 2 and Air 2S pages now provide direct downloads. This is file publication, without a device workflow or Mini association.
+
+The `transport` extra now includes `libusb-package` as a fallback after existing PyUSB system backends. A separate Google Platform-Tools 33.0.3 Windows x86 fastboot bundle is available with companion DLLs and original notices. Neither installs OS USB drivers or completes 10016 repair; Air reference files, including `libusbex.exe`, are available separately; an OSDSS execution adapter is not implemented. [Air helper files and details](assets/tools/windows-x86/air-camera-service/README.md). [Fastboot files](assets/tools/windows-x86/fastboot/README.md) · [Normal-service guide](docs/normal-services.md).
 
 The language checker now also requires five-language registration for Markdown documents under `assets/`; a regression test checks unregistered asset README files.
 

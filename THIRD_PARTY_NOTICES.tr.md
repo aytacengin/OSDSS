@@ -45,3 +45,7 @@ Yayımlanmış XZZ tanımı alan düzeni, metin kodlaması ve biçim uyumluluğu
 ## Google Android SDK Platform-Tools dosyaları
 
 Resmî 33.0.3 arşivinden seçilen Windows x86 dosyaları değiştirilmeden korunur. Kaynaktaki [NOTICE.txt](assets/tools/windows-x86/fastboot/NOTICE.txt) ve [source.properties](assets/tools/windows-x86/fastboot/source.properties) dosyaları da bulunur; [manifest.json](assets/tools/windows-x86/fastboot/manifest.json) kaynak arşivi ve dosya özetlerini kaydeder. Bunlar kaynak bildirimleri korunan ayrı üçüncü taraf dosyalarıdır.
+
+## Air referans yardımcı dosyaları
+
+Air yardımcı klasöründe referanstaki `fastboot.exe` / `libusbex.exe`, eski `libusb0.dll` ve resmî Google yardımcı DLL'leri korunur. Orijinal bildirimler ve libusb lisans metni [klasördedir](assets/tools/windows-x86/air-camera-service/README.tr.md); [manifest.json](assets/tools/windows-x86/air-camera-service/manifest.json) dosya bazında kaynak ve doğrulama sınırlarını kaydeder. Verilen `libusbex.exe` dosyasının ayrı kökeni/lisansı belirlenmedi; bu dosyalar projenin lisansıyla yeniden lisanslanmaz. Korunan `COPYING_LGPL.txt`, güncel kaynaktaki LGPLv3 metnidir; 1.2.6.0 sürümünün bildirimiyle eşleşmesi doğrulanmadı.

@@ -52,4 +52,8 @@ SOFTWARE.
 
 حُفظت ملفات Windows x86 المختارة من الأرشيف الرسمي 33.0.3 دون تعديل، مع [NOTICE.txt](assets/tools/windows-x86/fastboot/NOTICE.txt) و[source.properties](assets/tools/windows-x86/fastboot/source.properties) الأصليين. ويسجل [manifest.json](assets/tools/windows-x86/fastboot/manifest.json) أرشيف المصدر وبصمات الملفات. هذه ملفات مستقلة لطرف ثالث مع الحفاظ على إشعاراتها الأصلية.
 
+## ملفات Air المساعدة المرجعية
+
+يحفظ مجلد Air المساعد `fastboot.exe` / `libusbex.exe` المرجعيين و`libusb0.dll` القديم ومكتبات Google الرسمية المرافقة. تُحفظ الإشعارات الأصلية ونص ترخيص libusb في [المجلد](assets/tools/windows-x86/air-camera-service/README.ar.md)، ويسجل [manifest.json](assets/tools/windows-x86/air-camera-service/manifest.json) المصدر وحدود التحقق لكل ملف. لم يُثبت مصدر/ترخيص `libusbex.exe` المقدم بصورة مستقلة، ولا يعاد ترخيص هذه الملفات برخصة المشروع. نص `COPYING_LGPL.txt` المحفوظ من المصدر الحالي هو LGPLv3، ولم يُثبت تطابقه مع إشعار الإصدار 1.2.6.0.
+
 </div>

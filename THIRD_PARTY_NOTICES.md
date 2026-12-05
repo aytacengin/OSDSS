@@ -58,3 +58,7 @@ No third-party board documents, FlexBV executable or APK is distributed here.
 ## Google Android SDK Platform-Tools files
 
 Selected Windows x86 files from the official 33.0.3 archive are retained unchanged. The upstream [NOTICE.txt](assets/tools/windows-x86/fastboot/NOTICE.txt) and [source.properties](assets/tools/windows-x86/fastboot/source.properties) accompany them; [manifest.json](assets/tools/windows-x86/fastboot/manifest.json) records the source archive and file hashes. These are separate third-party files, with their upstream notices preserved.
+
+## Air reference helper files
+
+The Air helper folder preserves reference `fastboot.exe` / `libusbex.exe`, a legacy `libusb0.dll`, and the official Google companion DLLs. Original notices and libusb license text are retained in the [folder](assets/tools/windows-x86/air-camera-service/README.md); [manifest.json](assets/tools/windows-x86/air-camera-service/manifest.json) records file-specific provenance and verification limits. The separate origin/license of the supplied `libusbex.exe` remains unestablished; these files are not relicensed under the project license. The retained `COPYING_LGPL.txt` comes from current upstream and contains LGPLv3; a match to the 1.2.6.0 release notice has not been established.

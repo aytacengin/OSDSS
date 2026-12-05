@@ -32,3 +32,11 @@ SHA-256:
 Dosyalar referans baytlarını; kalibrasyon imajı da şablonun özgün kamera kimliğini korur. Evrensel kamera şablonu, tamamlanmış çalıştırılabilir 10016 onarımı veya cihaz/firmware uyumluluk kanıtı değildir; kaynak özetleri üreticinin orijinal stok dosyası olduğunu doğrulamaz.
 
 [Model metadatası](manifest.json) · [Tüm kamera servis dosyaları](../../../docs/air-camera-files.tr.md)
+
+## Ortak Windows x86 referans yardımcıları
+
+[fastboot.exe](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/fastboot.exe) · [libusbex.exe](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/libusbex.exe) · [libusb0.dll](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/libusb0.dll) · [AdbWinApi.dll](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/AdbWinApi.dll) · [AdbWinUsbApi.dll](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/AdbWinUsbApi.dll)
+
+Air 2 ve Air 2S bu indirilebilir yardımcı dosyaları ortak kullanır. Eski `libusb0.dll`, Python libusb1 desteğinden ayrıdır; dosyaları indirmek işletim sistemine USB sürücüsü kurmaz.
+
+[Air yardımcı dosyaları ve ayrıntılar](../../tools/windows-x86/air-camera-service/README.tr.md)

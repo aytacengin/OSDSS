@@ -21,7 +21,7 @@ This folder contains selected, unchanged files from Google's official Android SD
 
 Keep `fastboot.exe`, `AdbWinApi.dll` and `AdbWinUsbApi.dll` together in the same folder. Both companion DLLs come from the same upstream archive. Preserve `NOTICE.txt` and `source.properties` with the files; `manifest.json` records their provenance and hashes.
 
-The executable and its two companion DLLs are Windows x86 PE files. They still depend on Windows system libraries/UCRT and a suitable device driver. This bundle does not install or bind an operating-system USB driver, change permissions or establish DJI model/firmware compatibility. `libusbex` is not included and its runtime adapter is not implemented.
+The executable and its two companion DLLs are Windows x86 PE files. They still depend on Windows system libraries/UCRT and a suitable device driver. This bundle does not install or bind an operating-system USB driver, change permissions or establish DJI model/firmware compatibility. This official Google bundle does not contain `libusbex`; the separate Air reference bundle includes that file. No OSDSS execution adapter invokes either bundle. [Air helper files and details](../air-camera-service/README.md).
 
 ## Source and checks
 

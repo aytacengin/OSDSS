@@ -32,3 +32,11 @@ SHA-256:
 文件保留参考字节，校准镜像保留模板原始摄像头标识。它们不是通用摄像头模板、完整可执行的 10016 修复或实机/固件兼容性证明；来源散列也不能证明厂家原装文件身份。
 
 [机型元数据](manifest.json) · [全部摄像头维护文件](../../../docs/air-camera-files.zh.md)
+
+## 共用 Windows x86 参考辅助文件
+
+[fastboot.exe](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/fastboot.exe) · [libusbex.exe](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/libusbex.exe) · [libusb0.dll](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/libusb0.dll) · [AdbWinApi.dll](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/AdbWinApi.dll) · [AdbWinUsbApi.dll](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/tools/windows-x86/air-camera-service/AdbWinUsbApi.dll)
+
+Air 2 与 Air 2S 共用这些可下载的辅助文件。旧版 `libusb0.dll` 与 Python libusb1 支持分开，下载这些文件不会安装系统 USB 驱动。
+
+[Air 辅助文件与详情](../../tools/windows-x86/air-camera-service/README.zh.md)

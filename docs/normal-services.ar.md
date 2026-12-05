@@ -94,6 +94,6 @@ python -m drone_service service gimbal-center --confirm-motion --kind serial --l
 
 تستخدم المعايرة المتقدمة التجريبية الآن المحرك المنقول من مصدر Android وخدمة relay الموجودة على وحدة التحكم عند `127.0.0.1:40007`. ملفات تجربة CLI هي WM231 وWM232 وWM162 وWA140، وليست ادعاء دعم مثبت للأجهزة. تصل تعليمات الوضعية كأحداث. الإلغاء يوقف المراقبة دون تأكيد توقف الجهاز؛ ويبقى `cancel` من جهة الجهاز مخططاً. لا يوجد في OSDSS طراز/firmware موثّق باختبار عتاد فعلي. [دليل المعايرة المتقدمة](advanced-gimbal.ar.md).
 
-تتضمن الإضافة `transport` الآن `libusb-package` كخيار بديل بعد واجهات PyUSB النظامية الموجودة. وتتوفر حزمة fastboot مستقلة من Google Platform-Tools 33.0.3 لويندوز x86 مع مكتبات DLL المرافقة والإشعارات الأصلية. لا يثبت أي منهما برامج تشغيل USB للنظام أو يكمل إصلاح 10016؛ ولا تتضمن الحزمة `libusbex` أو محول تشغيل fastboot في OSDSS. [ملفات Fastboot](../assets/tools/windows-x86/fastboot/README.ar.md).
+تتضمن الإضافة `transport` الآن `libusb-package` كخيار بديل بعد واجهات PyUSB النظامية الموجودة. وتتوفر حزمة fastboot مستقلة من Google Platform-Tools 33.0.3 لويندوز x86 مع مكتبات DLL المرافقة والإشعارات الأصلية. لا يثبت أي منهما برامج تشغيل USB للنظام أو يكمل إصلاح 10016؛ وتتوفر ملفات Air المرجعية، بما فيها `libusbex.exe`، منفصلة؛ ولم يُنفذ محول تشغيلها في OSDSS. [ملفات Air المساعدة وتفاصيلها](../assets/tools/windows-x86/air-camera-service/README.ar.md). [ملفات Fastboot](../assets/tools/windows-x86/fastboot/README.ar.md).
 
 </div>

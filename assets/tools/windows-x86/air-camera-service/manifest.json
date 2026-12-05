@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "artifact_id": "air-camera-service-reference-helpers-windows-x86",
+  "name": "Air camera-service reference helper files",
+  "platform": "windows",
+  "architecture": "x86",
+  "source_reference_models": [
+    "WM231",
+    "WM232"
+  ],
+  "hardware_verified": false,
+  "runtime_adapter": false,
+  "scope": "Unchanged standalone Air reference helper executables and compatible Windows library dependencies. This file bundle does not implement or execute an OSDSS repair workflow.",
+  "checked_at_utc": "2026-12-05T22:32:15.280178+00:00",
+  "provenance": {
+    "air_helper_executables": "User-provided Air camera-service reference, retained byte-for-byte; publisher provenance is not independently authenticated.",
+    "google_dependencies": {
+      "archive_url": "https://dl.google.com/android/repository/platform-tools_r33.0.3-windows.zip",
+      "archive_sha256": "1e59afd40a74c5c0eab0a9fad3f0faf8a674267106e0b19921be9f67081808c2",
+      "archive_version": "33.0.3"
+    },
+    "legacy_libusb": {
+      "declared_version": "1.2.6.0",
+      "upstream_release_url": "https://sourceforge.net/projects/libusb-win32/files/libusb-win32-releases/1.2.6.0/",
+      "upstream_binary_archive_url": "https://sourceforge.net/projects/libusb-win32/files/libusb-win32-releases/1.2.6.0/libusb-win32-bin-1.2.6.0.zip/download",
+      "upstream_source_archive_url": "https://sourceforge.net/projects/libusb-win32/files/libusb-win32-releases/1.2.6.0/libusb-win32-src-1.2.6.0.zip/download",
+      "upstream_binary_hash_authenticated": false,
+      "verification_limit": "Official downloads returned HTML rather than ZIP; the publisher-generated download URL returned HTTP 403. The included DLL is the unchanged local x86 reference; no exact upstream archive match is claimed."
+    }
+  },
+  "fastboot_reference_comparison": {
+    "reference_sha256": "3b14a75b128a2064c59e865929a6ebc7e973319f851e8c1c3968c2a5b256e4a1",
+    "official_33_0_3_sha256": "0fcd728122cfd2ed6ab2baaf98070ab484c1d55a4b4b20f6ae663ec3837801fb",
+    "byte_identical": false,
+    "independent_comparison_result": "Independent static review reported identical runtime PE sections with differences confined to PE-header metadata. The Air reference binary is preserved unchanged.",
+    "generic_official_bundle": "../fastboot/manifest.json"
+  },
+  "licenses": {
+    "android_files": {
+      "notice_file": "NOTICE.txt",
+      "scope": "Unmodified complete Google Platform-Tools vendor notice for the matching Android dependencies."
+    },
+    "libusb0.dll": {
+      "license_text_file": "COPYING_LGPL.txt",
+      "license_text_source": "Current upstream libusb-win32 repository; unmodified GNU LGPL Version 3 text. This is not asserted to be a byte-matched notice from the 1.2.6.0 release archive.",
+      "copyright_from_pe_resource": "2002-2009 S. Meyer; 2010 T. Robinson",
+      "exact_local_binary_source_provenance_authenticated": false
+    },
+    "libusbex.exe": {
+      "status": "not_established_from_provided_reference",
+      "notice": "No separate license or publisher provenance was located for this user-provided executable. No automatic GPL assignment is made."
+    },
+    "project_license_applies_to_vendor_binaries": false
+  },
+  "dependencies": {
+    "bundled": [
+      "AdbWinApi.dll",
+      "AdbWinUsbApi.dll",
+      "libusb0.dll"
+    ],
+    "immediate_non_system_imports": {
+      "fastboot.exe": [
+        "AdbWinApi.dll"
+      ],
+      "libusbex.exe": [
+        "libusb0.dll"
+      ],
+      "AdbWinUsbApi.dll": [
+        "AdbWinApi.dll"
+      ]
+    },
+    "dynamic_dependency": {
+      "AdbWinApi.dll": "AdbWinUsbApi.dll"
+    },
+    "external": [
+      "Windows system libraries",
+      "Windows Universal C Runtime for fastboot",
+      "A separately installed compatible USB device driver for later device access"
+    ],
+    "legacy_libusb_abi": "libusb-win32/libusb-0.1; separate from the Python transport extra and libusb-1.0 backend"
+  },
+  "validation": {
+    "binary_executed": false,
+    "device_io_performed": false,
+    "all_binary_architectures_x86": true,
+    "reference_binary_hashes_preserved": true,
+    "required_exports_present": true,
+    "required_exports_scope": "Previously verified PE import/export tables: fastboot requires 12 AdbWinApi exports; libusbex requires 13 libusb0 exports. No runtime operation was performed."
+  },
+  "limitations": [
+    "No camera calibration or 10016 repair is executed by this file bundle.",
+    "File and dependency checks do not establish DJI model or firmware compatibility.",
+    "The Air reference association does not establish the same workflow for Mini models.",
+    "No Windows USB driver is included or installed."
+  ],
+  "files": [
+    {
+      "path": "fastboot.exe",
+      "size_bytes": 1775104,
+      "sha256": "3b14a75b128a2064c59e865929a6ebc7e973319f851e8c1c3968c2a5b256e4a1",
+      "preserved_bytes": true,
+      "kind": "executable",
+      "platform": "windows",
+      "architecture": "x86",
+      "pe_machine": "0x014c",
+      "pe_bitness": 32,
+      "source": {
+        "type": "user_provided_air_reference",
+        "path_label": "Dji-Service-Tool/gerekliler/air2s_cali/fastboot.exe"
+      }
+    },
+    {
+      "path": "libusbex.exe",
+      "size_bytes": 149504,
+      "sha256": "ab941bb09aa98fe34cdf265fa888a88e1bfb05e10c027098fa24b08166e1b706",
+      "preserved_bytes": true,
+      "kind": "executable",
+      "platform": "windows",
+      "architecture": "x86",
+      "pe_machine": "0x014c",
+      "pe_bitness": 32,
+      "source": {
+        "type": "user_provided_air_reference",
+        "path_label": "Dji-Service-Tool/gerekliler/air2s_cali/libusbex.exe"
+      }
+    },
+    {
+      "path": "libusb0.dll",
+      "size_bytes": 65592,
+      "sha256": "fc4d38225ecc729970930d991994fd63623a789551b23a7ed5d2a6c4b6e6d1f7",
+      "preserved_bytes": true,
+      "kind": "library",
+      "platform": "windows",
+      "architecture": "x86",
+      "pe_machine": "0x014c",
+      "pe_bitness": 32,
+      "source": {
+        "type": "local_reference_library",
+        "path_label": "Dji-Service-Tool/gerekliler/cali/air3s/recovery/libusb0.dll",
+        "upstream_binary_hash_authenticated": false
+      }
+    },
+    {
+      "path": "COPYING_LGPL.txt",
+      "size_bytes": 7651,
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+      "preserved_bytes": true,
+      "kind": "upstream_license_text",
+      "unmodified_vendor_bytes": true,
+      "source": {
+        "type": "current_upstream_license_text",
+        "url": "https://raw.githubusercontent.com/mcuee/libusb-win32/master/libusb/COPYING_LGPL.txt",
+        "text_version": "GNU LGPL Version 3, 29 June 2007",
+        "exact_1_2_6_release_notice_authenticated": false
+      }
+    },
+    {
+      "path": "AdbWinApi.dll",
+      "size_bytes": 97792,
+      "sha256": "d60103a5e99bc9888f786ee916f5d6e45493c3247972cb053833803de7e95cf9",
+      "preserved_bytes": true,
+      "kind": "library",
+      "platform": "windows",
+      "architecture": "x86",
+      "pe_machine": "0x014c",
+      "pe_bitness": 32,
+      "source": {
+        "type": "official_google_archive",
+        "archive_member": "platform-tools/AdbWinApi.dll"
+      }
+    },
+    {
+      "path": "AdbWinUsbApi.dll",
+      "size_bytes": 62976,
+      "sha256": "25207c506d29c4e8dceb61b4bd50e8669ba26012988a43fbf26a890b1e60fc97",
+      "preserved_bytes": true,
+      "kind": "library",
+      "platform": "windows",
+      "architecture": "x86",
+      "pe_machine": "0x014c",
+      "pe_bitness": 32,
+      "source": {
+        "type": "official_google_archive",
+        "archive_member": "platform-tools/AdbWinUsbApi.dll"
+      }
+    },
+    {
+      "path": "NOTICE.txt",
+      "size_bytes": 1073883,
+      "sha256": "df5fb9fbfa6764fdf6b4fe484f4884537b9bd6ddc3e6a51590a313835c310bed",
+      "preserved_bytes": true,
+      "kind": "vendor_notice",
+      "unmodified_vendor_bytes": true,
+      "source": {
+        "type": "official_google_archive",
+        "archive_member": "platform-tools/NOTICE.txt"
+      }
+    }
+  ]
+}

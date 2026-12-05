@@ -45,3 +45,7 @@ SOFTWARE.
 ## Google Android SDK Platform-Tools 文件
 
 从官方 33.0.3 归档中选取的 Windows x86 文件保持不变，同时保留上游 [NOTICE.txt](assets/tools/windows-x86/fastboot/NOTICE.txt) 和 [source.properties](assets/tools/windows-x86/fastboot/source.properties)。[manifest.json](assets/tools/windows-x86/fastboot/manifest.json) 记录来源归档及文件散列。这些是独立第三方文件，保留其上游声明。
+
+## Air 参考辅助文件
+
+Air 辅助文件夹保留参考 `fastboot.exe` / `libusbex.exe`、旧版 `libusb0.dll` 和 Google 官方配套 DLL。原始声明与 libusb 许可文本保存在[文件夹](assets/tools/windows-x86/air-camera-service/README.zh.md)，[manifest.json](assets/tools/windows-x86/air-camera-service/manifest.json) 记录逐文件来源和验证范围。所提供 `libusbex.exe` 的独立来源/许可尚未确定，这些文件未按项目许可证重新许可。 保留的 `COPYING_LGPL.txt` 来自当前上游，内容为 LGPLv3，尚未证实与 1.2.6.0 发布声明匹配。
