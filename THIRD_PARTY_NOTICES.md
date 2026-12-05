@@ -50,3 +50,11 @@ included in this project. The same field offsets were checked against local file
 
 These notices cover software references, not the user's PDF/PCB documents.
 No third-party board documents, FlexBV executable or APK is distributed here.
+
+## Optional USB library dependency
+
+`libusb-package` is an optional `transport` dependency. Its Python code uses Apache 2.0; its native libusb library/source uses LGPLv2.1. See the [upstream license information](https://github.com/pyocd/libusb-package/blob/main/README.md#license).
+
+## Google Android SDK Platform-Tools files
+
+Selected Windows x86 files from the official 33.0.3 archive are retained unchanged. The upstream [NOTICE.txt](assets/tools/windows-x86/fastboot/NOTICE.txt) and [source.properties](assets/tools/windows-x86/fastboot/source.properties) accompany them; [manifest.json](assets/tools/windows-x86/fastboot/manifest.json) records the source archive and file hashes. These are separate third-party files, with their upstream notices preserved.

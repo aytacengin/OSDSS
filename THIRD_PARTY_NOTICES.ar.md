@@ -44,4 +44,12 @@ SOFTWARE.
 
 استُشير توصيف XZZ العام لتخطيط الحقول والترميز ومفتاح توافق التنسيق؛ لا يتضمن المشروع تنفيذ BoardRipper أو نص وثائقه، وقورنت الإزاحات بملفات محلية. تخص الإشعارات مراجع البرنامج لا ملفات PDF/PCB الخاصة، ولا تُوزع رسومات الغير أو FlexBV EXE أو APK.
 
+## اعتمادية مكتبة USB الاختيارية
+
+`libusb-package` اعتمادية اختيارية ضمن `transport`. شيفرتها Python بترخيص Apache 2.0 ومكتبة libusb الأصلية/مصدرها بترخيص LGPLv2.1؛ انظر [بيانات الترخيص الأصلية](https://github.com/pyocd/libusb-package/blob/main/README.md#license).
+
+## ملفات Google Android SDK Platform-Tools
+
+حُفظت ملفات Windows x86 المختارة من الأرشيف الرسمي 33.0.3 دون تعديل، مع [NOTICE.txt](assets/tools/windows-x86/fastboot/NOTICE.txt) و[source.properties](assets/tools/windows-x86/fastboot/source.properties) الأصليين. ويسجل [manifest.json](assets/tools/windows-x86/fastboot/manifest.json) أرشيف المصدر وبصمات الملفات. هذه ملفات مستقلة لطرف ثالث مع الحفاظ على إشعاراتها الأصلية.
+
 </div>

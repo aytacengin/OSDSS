@@ -16,9 +16,11 @@ python -m drone_service service devices --kind serial
 python -m drone_service service devices --kind libusb
 ```
 
-The `transport` extra installs `pyserial` and `pyusb`. LibUSB also requires a native libusb backend available to PyUSB; the Python extra does not install a native USB driver. The backends discover endpoints and open only the explicitly selected locator. Listing endpoints does not open a service session.
+The `transport` extra installs `pyserial`, `pyusb` and `libusb-package`. Native backend selection first follows PyUSB's system order: `libusb1`, `openusb`, then `libusb0`. If none loads, it tries `libusb_package.get_libusb1_backend()`. If neither path provides a usable backend, `USBBackendUnavailable` reports the missing native support. Installing a package without a usable native library is not enough. The selected backend is not replaced merely because opening a device later fails.
 
-Replace `COM3` below with the exact locator reported by discovery, and choose the actual aircraft profile. Every operation except `devices` requires `--kind`, `--locator` and `--profile`; the runtime reads the aircraft model and rejects a mismatch before the requested operation. This model check is not authentication or proof of firmware compatibility. `--timeout` defaults to 2 seconds; serial `--baudrate` defaults to 115200. CLI help and errors remain English.
+This supplies a user-space native library where available; it does not install an OS USB device driver, change driver binding or grant permissions. The backends discover endpoints and open only the explicitly selected locator. Listing endpoints does not open a service session. An explicitly supplied backend is preserved; callers that inject a test `usb_core` do not trigger automatic native-backend discovery.
+
+Replace `COM3` below with the exact locator reported by discovery, and choose the actual aircraft profile. For the normal serial/LibUSB commands below, every operation except `devices` requires `--kind`, `--locator` and `--profile`; the runtime reads the aircraft model and rejects a mismatch before the requested operation. This model check is not authentication or proof of firmware compatibility. `--timeout` defaults to 2 seconds; serial `--baudrate` defaults to 115200. CLI help and errors remain English.
 
 ## Read information and save a local backup
 
@@ -65,3 +67,5 @@ Centering uses separate defaults of 5 seconds for action entry, 180 seconds for 
 Tests use simulated transports and local reference assets. They check parsing, error handling, write prerequisites/readback and centering state transitions without operating a drone. No GUI, EXE, factory-mode automation or boot/partition-writing workflow is part of these services. [Architecture](architecture.md), [connections](transport-and-modes.md), [testing](testing.md).
 
 Experimental advanced calibration now uses the Android-derived engine and the existing controller relay at `127.0.0.1:40007`. CLI trial profiles are WM231, WM232, WM162 and WA140; these are not hardware support claims. Physical-position prompts are delivered as events. Cancellation stops monitoring without confirming device stop; device-side `cancel` remains planned. No OSDSS model/firmware combination is hardware-verified. [Advanced calibration guide](advanced-gimbal.md).
+
+The `transport` extra now includes `libusb-package` as a fallback after existing PyUSB system backends. A separate Google Platform-Tools 33.0.3 Windows x86 fastboot bundle is available with companion DLLs and original notices. Neither installs OS USB drivers or completes 10016 repair; `libusbex` and an OSDSS fastboot runtime adapter are not included. [Fastboot files](../assets/tools/windows-x86/fastboot/README.md).

@@ -21,6 +21,35 @@ REFERENCES = {
 
 
 class CameraAssetTests(unittest.TestCase):
+    def test_external_firmware_downloads_match_model_manifests_and_catalog(self):
+        manifest = json.loads((ASSETS / "manifest.json").read_text(encoding="utf-8"))
+        catalog_path = ASSETS.parents[1] / "src/drone_service/reference_catalog.json"
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        release = catalog["camera_service_assets"]["mini_firmware_release"]
+        records = manifest["release_assets"]
+        self.assertEqual({row["model_code"] for row in records}, {"WM162", "WA140"})
+        self.assertEqual(len(records), 2)
+        for row in records:
+            with self.subTest(model=row["model_code"]):
+                local = json.loads((ASSETS / row["model_folder"] / "manifest.json").read_text(encoding="utf-8"))
+                self.assertEqual(local["model_code"], row["model_code"])
+                self.assertEqual(local["release_assets"], [row])
+                self.assertTrue(row["filename"].startswith(row["model_code"].lower() + "_"))
+                self.assertTrue(row["filename"].endswith(".fw.sig"))
+                self.assertGreater(row["bytes"], 100 * 1024 * 1024)
+                self.assertRegex(row["sha256"], r"^[0-9a-f]{64}$")
+                self.assertEqual(row["download_url"], "https://github.com/aytacengin/OSDSS/releases/download/"
+                                 + release["tag"] + "/" + row["filename"])
+                self.assertEqual(row["release_url"], release["url"])
+                self.assertEqual(row["storage"], "github_release")
+                self.assertEqual(release["assets"][row["model_code"]],
+                                 {key: row[key] for key in ("filename", "bytes", "sha256", "download_url")})
+                self.assertFalse(row["source_executed_for_extraction"])
+                self.assertFalse(row["device_write_supported"])
+                self.assertFalse(row["hardware_verified_in_osdss"])
+                self.assertFalse(row["manufacturer_signature_verified"])
+                self.assertFalse((ASSETS / row["model_folder"] / row["filename"]).exists())
+
     def test_model_folders_preserve_service_reference_files(self):
         manifest = json.loads((ASSETS / "manifest.json").read_text(encoding="utf-8"))
         expected = {

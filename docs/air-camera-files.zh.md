@@ -34,7 +34,7 @@ Air 2 镜像包含摄像头校准数据和板卡标识。Air 2S 镜像还包含�
 
 ## Mini JSON 校准模板
 
-`mini3p.cali` 和 `mini4p.cali` 包含静态 JSON 摄像头校准表。机型映射已对照参考来源的 `MINI_CALI_PROFILES` / `cali_hazirlama` 常量检查。它们是不同机型的模板，不是 Air E1E 文件或启动镜像。本次未加入 `.sig` 固件包。发布模板不等于实现设备写入或自动修复流程，也不证明机型/固件的实机兼容性。 Mini 3 Pro 模板原样保留，Mini 4 Pro 模板保留原始 `SERIAL_NUMBER` 字段；二者都不是可以直接写入任意摄像头的通用文件。
+`mini3p.cali` 和 `mini4p.cali` 包含静态 JSON 摄像头校准表。机型映射已对照参考来源的 `MINI_CALI_PROFILES` / `cali_hazirlama` 常量检查。它们是不同机型的模板，不是 Air E1E 文件或启动镜像。独立 `.sig` 固件下载见下文。发布模板不等于实现设备写入或自动修复流程，也不证明机型/固件的实机兼容性。 Mini 3 Pro 模板原样保留，Mini 4 Pro 模板保留原始 `SERIAL_NUMBER` 字段；二者都不是可以直接写入任意摄像头的通用文件。
 
 | 无人机 | 代码 | 文件 | 字节 | 下载 |
 | --- | --- | --- | --- | --- |
@@ -45,6 +45,28 @@ SHA-256:
 
 - `mini3p.cali`: `9ffd22a92cf241965719c5efa3264983bda71f81eb7320a664d2135cf9c0d1ed`.
 - `mini4p.cali`: `478ad835f3bfe11add9bcb744627e46db0e213f4c10b4cdb723d04ac4be00c99`.
+
+## 独立 Mini 固件文件
+
+以下未修改的 `.sig` 文件是所示准确机型的独立固件下载，与 Mini JSON `.cali` 模板及 Air E1E 参考不同。各机型文件夹提供元数据和链接，固件二进制文件本身作为 GitHub Release 附件提供。
+
+| 文件 | 无人机 / 代码 | 字节 | 下载 |
+| --- | --- | --- | --- |
+| `wm162_0802_v10.01.39.28_20230414.pro.fw.sig` | DJI Mini 3 Pro / `WM162` | 221,913,280 | [下载固件](https://github.com/aytacengin/OSDSS/releases/download/camera-service-firmware-v1/wm162_0802_v10.01.39.28_20230414.pro.fw.sig) |
+| `wa140_0802_v10.08.04.08_20231220.pro.fw.sig` | DJI Mini 4 Pro / `WA140` | 165,668,256 | [下载固件](https://github.com/aytacengin/OSDSS/releases/download/camera-service-firmware-v1/wa140_0802_v10.08.04.08_20231220.pro.fw.sig) |
+
+每个 `.sig` 文件都超过 100 MiB，因此放在 `camera-service-firmware-v1` 发布的附件中，不在 Git 检出目录中。**`git clone` 和 GitHub 的“Code → Download ZIP”不包含它。** 请使用上方固件下载链接。每个机型文件夹包含自己的 `.cali` 模板、元数据和直接下载链接。
+
+SHA-256:
+
+- `wm162_0802_v10.01.39.28_20230414.pro.fw.sig`: `f6b772bb7d3e673b4e70808f8f3e4d96c6c3c8355880571c611b5e2f50605381`.
+- `wa140_0802_v10.08.04.08_20231220.pro.fw.sig`: `9d11a28cb5ec1e5bfff7f21b5d3ef99ed6e633ed46fbc18079d4544bdcc42085`.
+
+固件从参考 v3_4 EXE 的 CArchive `fw` 成员中原样提取，未运行该 EXE；其字节也与对应参考 `cali_fw` 副本一致。来源 EXE SHA-256：`ad65f863d5fde018c99f233a89d01f2f5df737a199beaa54943a61a4487c3f5f`。
+
+这些散列确认所提供文件的身份，不验证厂家签名真实性或硬件/固件兼容性。本次发布提供独立文件，不提供可执行的访问流程或完整 10016 修复流程。
+
+[DJI Mini 3 Pro (WM162)](../assets/camera-service/dji-mini-3-pro/README.zh.md) · [DJI Mini 4 Pro (WA140)](../assets/camera-service/dji-mini-4-pro/README.zh.md)
 
 ## 只读源码
 

@@ -152,6 +152,47 @@ class LiveTransportTests(unittest.TestCase):
             probe.SerialBackend()
             probe.LibUSBBackend()
 
+    def test_usb_default_backend_is_resolved_once_and_passed_to_pyusb(self):
+        core, util, native = FakeCore([]), FakeUtil(), object()
+        modules = {"usb": SimpleNamespace(core=core, util=util),
+                   "usb.core": core, "usb.util": util}
+        with patch.dict(sys.modules, modules), patch(
+                "drone_service.live_transport.get_usb_backend", return_value=native) as resolve:
+            backend = LibUSBBackend()
+            resolve.assert_not_called()  # Construction stays lazy.
+            self.assertEqual(backend.discover(), ())
+            self.assertEqual(backend.discover(), ())
+        resolve.assert_called_once_with()
+        self.assertEqual(core.find_calls, [
+            {"find_all": True, "idVendor": 0x2CA3, "backend": native},
+            {"find_all": True, "idVendor": 0x2CA3, "backend": native},
+        ])
+        self.assertEqual(util.claimed, [])
+
+    def test_usb_injected_core_or_backend_does_not_resolve_native_libraries(self):
+        core, util, native = FakeCore([]), FakeUtil(), object()
+        modules = {"usb": SimpleNamespace(core=core, util=util),
+                   "usb.core": core, "usb.util": util}
+        with patch.dict(sys.modules, modules), patch(
+                "drone_service.live_transport.get_usb_backend") as resolve:
+            self.assertEqual(LibUSBBackend(usb_core=core, usb_util=util).discover(), ())
+            self.assertEqual(LibUSBBackend(backend=native).discover(), ())
+            resolve.assert_not_called()
+        self.assertNotIn("backend", core.find_calls[0])
+        self.assertIs(core.find_calls[1]["backend"], native)
+
+    def test_usb_discovery_error_does_not_retry_with_another_backend(self):
+        core, util, native = FakeCore([]), FakeUtil(), object()
+        modules = {"usb": SimpleNamespace(core=core, util=util),
+                   "usb.core": core, "usb.util": util}
+        with patch.dict(sys.modules, modules), patch(
+                "drone_service.live_transport.get_usb_backend", return_value=native) as resolve, patch.object(
+                core, "find", side_effect=PermissionError("USB access denied")) as find:
+            with self.assertRaisesRegex(PermissionError, "USB access denied"):
+                LibUSBBackend().discover()
+        resolve.assert_called_once_with()
+        find.assert_called_once()
+
     def test_serial_exact_selection_and_bounded_legacy_adapter(self):
         backend, ports, opened = self.make_serial()
         endpoints = backend.discover()

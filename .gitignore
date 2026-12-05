@@ -16,6 +16,9 @@ dist/
 *.bin
 *.exe
 *.dll
+!assets/tools/windows-x86/fastboot/fastboot.exe
+!assets/tools/windows-x86/fastboot/AdbWinApi.dll
+!assets/tools/windows-x86/fastboot/AdbWinUsbApi.dll
 local-evidence/
 .test-output/
 .test-install/

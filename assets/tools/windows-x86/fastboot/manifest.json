@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "artifact_id": "google-platform-tools-fastboot-33.0.3-windows-x86",
+  "name": "Android Fastboot",
+  "version": "33.0.3",
+  "build": "8952118",
+  "platform": "windows",
+  "architecture": "x86",
+  "scope": "Generic fastboot executable and its matching Windows USB libraries; a subset of Android SDK Platform-Tools.",
+  "hardware_verified": false,
+  "runtime_adapter": false,
+  "provenance": {
+    "distributor": "Google / Android SDK Platform-Tools",
+    "archive_url": "https://dl.google.com/android/repository/platform-tools_r33.0.3-windows.zip",
+    "release_notes_url": "https://developer.android.com/tools/releases/platform-tools",
+    "archive_filename": "platform-tools_r33.0.3-windows.zip",
+    "archive_size_bytes": 5642796,
+    "archive_sha256": "1e59afd40a74c5c0eab0a9fad3f0faf8a674267106e0b19921be9f67081808c2",
+    "verified_at_utc": "2026-12-05T22:00:21.613750+00:00",
+    "verification": "Retrieved from the official Google HTTPS distribution endpoint; selected members matched archive size and SHA-256 after ZIP CRC verification."
+  },
+  "reference_comparison": {
+    "reference_label": "User-provided Code10016 fastboot.exe",
+    "reference_size_bytes": 1775104,
+    "reference_sha256": "3b14a75b128a2064c59e865929a6ebc7e973319f851e8c1c3968c2a5b256e4a1",
+    "matches_official_fastboot": false,
+    "decision": "This bundle intentionally contains the official Google binary. It is a separate generic tool, not a byte-identical copy or validation of the reviewed custom reference."
+  },
+  "license": {
+    "notice_file": "NOTICE.txt",
+    "notice_scope": "Complete original Platform-Tools vendor notice, preserved unchanged; it contains third-party component notices.",
+    "project_license_applies_to_vendor_files": false
+  },
+  "dependencies": {
+    "bundled": [
+      "AdbWinApi.dll",
+      "AdbWinUsbApi.dll"
+    ],
+    "dynamic_library_evidence": "AdbWinApi.dll contains the AdbWinUsbApi.dll runtime library name.",
+    "external": [
+      "Windows system libraries",
+      "Windows Universal C Runtime",
+      "An appropriate Windows USB device driver for any later device use"
+    ],
+    "platform_tools_subset": true,
+    "additional_platform_tools_programs_included": false
+  },
+  "validation": {
+    "all_binary_architectures_x86": true,
+    "required_AdbWinApi_exports_present": true,
+    "binary_executed": false,
+    "device_io_performed": false,
+    "hardware_compatibility_established": false
+  },
+  "limitations": [
+    "No OSDSS service command or device workflow invokes this supplied tool.",
+    "File and dependency verification does not establish DJI model, firmware or 10016-repair compatibility.",
+    "Windows runtime and USB driver prerequisites are external; complete Platform-Tools auxiliary programs are not included."
+  ],
+  "files": [
+    {
+      "path": "fastboot.exe",
+      "archive_member": "platform-tools/fastboot.exe",
+      "size_bytes": 1775104,
+      "sha256": "0fcd728122cfd2ed6ab2baaf98070ab484c1d55a4b4b20f6ae663ec3837801fb",
+      "matches_upstream_archive": true,
+      "kind": "executable",
+      "platform": "windows",
+      "architecture": "x86",
+      "pe_machine": "0x014c",
+      "pe_bitness": 32,
+      "imported_dlls": [
+        "AdbWinApi.dll",
+        "ADVAPI32.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-multibyte-l1-1-0.dll",
+        "api-ms-win-crt-private-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "KERNEL32.dll",
+        "USER32.dll",
+        "WS2_32.dll"
+      ]
+    },
+    {
+      "path": "AdbWinApi.dll",
+      "archive_member": "platform-tools/AdbWinApi.dll",
+      "size_bytes": 97792,
+      "sha256": "d60103a5e99bc9888f786ee916f5d6e45493c3247972cb053833803de7e95cf9",
+      "matches_upstream_archive": true,
+      "kind": "library",
+      "platform": "windows",
+      "architecture": "x86",
+      "pe_machine": "0x014c",
+      "pe_bitness": 32,
+      "imported_dlls": [
+        "KERNEL32.dll",
+        "ole32.dll",
+        "SETUPAPI.dll"
+      ]
+    },
+    {
+      "path": "AdbWinUsbApi.dll",
+      "archive_member": "platform-tools/AdbWinUsbApi.dll",
+      "size_bytes": 62976,
+      "sha256": "25207c506d29c4e8dceb61b4bd50e8669ba26012988a43fbf26a890b1e60fc97",
+      "matches_upstream_archive": true,
+      "kind": "library",
+      "platform": "windows",
+      "architecture": "x86",
+      "pe_machine": "0x014c",
+      "pe_bitness": 32,
+      "imported_dlls": [
+        "AdbWinApi.DLL",
+        "KERNEL32.dll",
+        "ole32.dll",
+        "WINUSB.DLL"
+      ]
+    },
+    {
+      "path": "NOTICE.txt",
+      "archive_member": "platform-tools/NOTICE.txt",
+      "size_bytes": 1073883,
+      "sha256": "df5fb9fbfa6764fdf6b4fe484f4884537b9bd6ddc3e6a51590a313835c310bed",
+      "matches_upstream_archive": true,
+      "kind": "vendor_notice",
+      "unmodified_vendor_bytes": true
+    },
+    {
+      "path": "source.properties",
+      "archive_member": "platform-tools/source.properties",
+      "size_bytes": 38,
+      "sha256": "16f09ff68887d7c5eebd7c9642101ba2ec691e40cc78ccbfc0bb032f50ab99b2",
+      "matches_upstream_archive": true,
+      "kind": "vendor_package_metadata",
+      "unmodified_vendor_bytes": true
+    }
+  ]
+}

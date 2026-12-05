@@ -16,9 +16,11 @@ python -m drone_service service devices --kind serial
 python -m drone_service service devices --kind libusb
 ```
 
-`transport` ek bağımlılığı `pyserial` ve `pyusb` kurar. LibUSB için ayrıca PyUSB'nin erişebildiği yerel bir libusb arka ucu gerekir; Python ek bağımlılığı yerel USB sürücüsü kurmaz. Bağlantı sınıfları uçları keşfeder ve yalnız açıkça seçilen konumu açar. Uçları listelemek servis oturumu açmaz.
+`transport` ek bağımlılığı `pyserial`, `pyusb` ve `libusb-package` kurar. Yerel bağlantı altyapısı önce PyUSB sistem sırasına göre aranır: `libusb1`, `openusb`, ardından `libusb0`. Hiçbiri yüklenmezse `libusb_package.get_libusb1_backend()` denenir. İki yol da kullanılabilir altyapı sağlayamazsa `USBBackendUnavailable`, eksik yerel desteği bildirir. Kullanılabilir yerel kütüphane içermeyen bir paketin kurulmuş olması yeterli değildir. Daha sonra cihaz açma başarısız oldu diye seçilmiş altyapı değiştirilmez.
 
-Aşağıdaki `COM3` yerine keşfin verdiği tam konumu yazın ve gerçek drone profilini seçin. `devices` dışındaki işlemler `--kind`, `--locator` ve `--profile` ister; çalışma zamanı istenen işlemden önce drone modelini okuyup uyuşmazlığı reddeder. Bu model kontrolü kimlik doğrulama veya firmware uyumluluğu kanıtı değildir. `--timeout` varsayılanı 2 saniye, seri bağlantıda `--baudrate` varsayılanı 115200'dür. CLI yardımı ve hataları İngilizcedir.
+Bu mekanizma bulunabildiğinde kullanıcı alanında çalışan yerel kütüphaneyi sağlar; işletim sistemine USB cihaz sürücüsü kurmaz, sürücü eşlemesini veya izinleri değiştirmez. Bağlantı sınıfları uçları keşfeder ve yalnız açıkça seçilen konumu açar. Uçları listelemek servis oturumu açmaz. Açıkça verilen bağlantı altyapısı korunur; test için `usb_core` sağlayan çağıranlar otomatik yerel altyapı aramasını tetiklemez.
+
+Aşağıdaki `COM3` yerine keşfin verdiği tam konumu yazın ve gerçek drone profilini seçin. Aşağıdaki normal seri/LibUSB komutlarında `devices` dışındaki işlemler `--kind`, `--locator` ve `--profile` ister; çalışma zamanı istenen işlemden önce drone modelini okuyup uyuşmazlığı reddeder. Bu model kontrolü kimlik doğrulama veya firmware uyumluluğu kanıtı değildir. `--timeout` varsayılanı 2 saniye, seri bağlantıda `--baudrate` varsayılanı 115200'dür. CLI yardımı ve hataları İngilizcedir.
 
 ## Bilgi okuma ve yerel yedek
 
@@ -65,3 +67,5 @@ Merkezlemenin ayrı varsayılanları komut girişi için 5, aktif ilerleme için
 Testler simüle bağlantılar ve yerel referans dosyaları kullanır. Ayrıştırmayı, hataları, yazma ön koşulları/yeniden okumayı ve merkezleme durum geçişlerini drone çalıştırmadan sınar. Bu servislerde GUI, EXE, fabrika modu otomasyonu veya boot/bölüm yazma akışı yoktur. [Mimari](architecture.tr.md), [bağlantılar](transport-and-modes.tr.md), [testler](testing.tr.md).
 
 Deneysel gelişmiş kalibrasyon, Android kaynağından aktarılan motoru ve kumandada mevcut `127.0.0.1:40007` relay servisini kullanır. CLI deneme profilleri WM231, WM232, WM162 ve WA140'tır; donanım desteği iddiası değildir. Fiziksel konum yönergeleri olaylarla iletilir. İptal, cihazın durduğunu onaylamadan izlemeyi bırakır; cihaz tarafı `cancel` planlanmış durumdadır. OSDSS içinde hiçbir model/firmware bileşimi donanımda doğrulanmamıştır. [Gelişmiş kalibrasyon rehberi](advanced-gimbal.tr.md).
+
+`transport` ek bağımlılığı artık mevcut PyUSB sistem altyapısından sonra `libusb-package` ile alternatif yerel kütüphane sağlar. Google Platform-Tools 33.0.3 Windows x86 fastboot paketi, yardımcı DLL'leri ve orijinal bildirimleriyle ayrıca sunulur. Bunlar işletim sistemine USB sürücüsü kurmaz veya 10016 onarımını tamamlamaz; `libusbex` ve OSDSS fastboot çalışma adaptörü dahil değildir. [Fastboot dosyaları](../assets/tools/windows-x86/fastboot/README.tr.md).

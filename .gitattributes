@@ -1,3 +1,7 @@
 assets/camera-service/**/*.zip binary
 assets/camera-service/**/*.enc binary
 assets/camera-service/**/*.cali binary
+assets/tools/windows-x86/fastboot/*.exe binary
+assets/tools/windows-x86/fastboot/*.dll binary
+assets/tools/windows-x86/fastboot/NOTICE.txt -text -whitespace
+assets/tools/windows-x86/fastboot/source.properties -text

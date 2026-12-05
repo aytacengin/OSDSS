@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "model": "DJI Mini 4 Pro",
   "model_code": "WA140",
   "files": [
@@ -20,5 +20,29 @@
   "scope": "Reference files for this model source path; not a universal calibration, verified hardware support or a complete executable 10016 repair.",
   "calibration_archives": [],
   "e1e_mapping": "No E1E file is mapped by the reviewed Mini camera-service profile; .cali is JSON calibration data, not an E1E boot image.",
-  "preserves_original_template_identity": true
+  "preserves_original_template_identity": true,
+  "release_assets": [
+    {
+      "model": "DJI Mini 4 Pro",
+      "model_code": "WA140",
+      "model_folder": "dji-mini-4-pro",
+      "filename": "wa140_0802_v10.08.04.08_20231220.pro.fw.sig",
+      "kind": "camera_service_firmware_container",
+      "storage": "github_release",
+      "bytes": 165668256,
+      "sha256": "9d11a28cb5ec1e5bfff7f21b5d3ef99ed6e633ed46fbc18079d4544bdcc42085",
+      "release_tag": "camera-service-firmware-v1",
+      "release_url": "https://github.com/aytacengin/OSDSS/releases/tag/camera-service-firmware-v1",
+      "download_url": "https://github.com/aytacengin/OSDSS/releases/download/camera-service-firmware-v1/wa140_0802_v10.08.04.08_20231220.pro.fw.sig",
+      "source_exe": "Camera_lens_LOCAL_MINI3P_TAM_YEREL_v3_4.exe",
+      "source_exe_sha256": "ad65f863d5fde018c99f233a89d01f2f5df737a199beaa54943a61a4487c3f5f",
+      "source_archive_member": "fw/wa140_0802_v10.08.04.08_20231220.pro.fw.sig",
+      "source_reference": "DJI Service Tool / gerekliler/cali_fw/wa140_0802_v10.08.04.08_20231220.pro.fw.sig",
+      "unchanged_reference_bytes": true,
+      "source_executed_for_extraction": false,
+      "manufacturer_signature_verified": false,
+      "device_write_supported": false,
+      "hardware_verified_in_osdss": false
+    }
+  ]
 }

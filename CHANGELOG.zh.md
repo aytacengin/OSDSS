@@ -8,6 +8,14 @@
 
 ## 尚未发布
 
+`transport` 可选依赖现在会在既有 PyUSB 系统后端之后尝试 `libusb-package`。另提供 Google Platform-Tools 33.0.3 Windows x86 fastboot 工具包，含配套 DLL 和原始声明。二者均不安装操作系统 USB 驱动或完成 10016 修复；未包含 `libusbex` 和 OSDSS fastboot 运行适配器。 [Fastboot 文件](assets/tools/windows-x86/fastboot/README.zh.md) · [常规服务指南](docs/normal-services.zh.md).
+
+语言检查器现在也要求 `assets/` 下的 Markdown 文档登记五种语言，并新增未登记 asset README 的回归测试。
+
+Mini 3 Pro（`WM162`）和 Mini 4 Pro（`WA140`）还在 `camera-service-firmware-v1` 发布中提供独立、未修改的 `.sig` 固件下载。文件超过 100 MiB，不包含在 `git clone` 或 Download ZIP 中。它们不是 E1E 镜像，也不是完整的 10016 修复；文件身份不证明厂家签名真实性或实机兼容性。
+
+[DJI Mini 3 Pro (WM162)](assets/camera-service/dji-mini-3-pro/README.zh.md) · [DJI Mini 4 Pro (WA140)](assets/camera-service/dji-mini-4-pro/README.zh.md)
+
 摄像头维护文件现按设备存放在 `assets/camera-service` 下的四个文件夹：`dji-air-2/`、`dji-air-2s/`、`dji-mini-3-pro/`、`dji-mini-4-pro/`。Air 文件夹包含各自的 `factory.img` / `cali.img` 归档和相同的 163,840 字节 `e1e-bootarea.img.pro.enc` 启动/恢复参考。Mini 文件夹包含对应机型的 `mini3p.cali` / `mini4p.cali` JSON 模板，不是 E1E 启动镜像。这些是参考文件，不证明自动 10016 修复或硬件兼容性。 [文件指南](docs/air-camera-files.zh.md).
 
 实验性高级校准现使用从 Android 来源迁移的引擎及遥控器上已有的 `127.0.0.1:40007` relay。CLI 试用配置为 WM231、WM232、WM162、WA140，不代表实机支持声明。姿态提示通过事件传递。取消只停止监测，不确认设备停止；设备端 `cancel` 仍为计划状态。OSDSS 尚无机型/固件组合经过实机验证。[高级校准指南](docs/advanced-gimbal.zh.md)。

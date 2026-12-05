@@ -34,7 +34,7 @@ Her Air klasöründe ayrıca referans projenin geçici kamera-servis boot/recove
 
 ## Mini JSON kalibrasyon şablonları
 
-`mini3p.cali` ve `mini4p.cali`, statik JSON kamera kalibrasyon tabloları içerir. Model eşleştirmeleri referans kaynağın `MINI_CALI_PROFILES` / `cali_hazirlama` sabitleriyle karşılaştırıldı. Bunlar farklı modellere ait şablonlardır; Air E1E dosyası veya boot imajı değildir. Bu eklemede `.sig` firmware paketi yoktur. Şablonların yayımlanması cihaza yazma veya otomatik onarım akışı uygulamaz; model/firmware donanım uyumluluğunu kanıtlamaz. Mini 3 Pro şablonu değiştirilmeden, Mini 4 Pro şablonu da özgün `SERIAL_NUMBER` alanı korunarak sunulur; hiçbiri herhangi bir kameraya doğrudan yazılabilecek evrensel dosya değildir.
+`mini3p.cali` ve `mini4p.cali`, statik JSON kamera kalibrasyon tabloları içerir. Model eşleştirmeleri referans kaynağın `MINI_CALI_PROFILES` / `cali_hazirlama` sabitleriyle karşılaştırıldı. Bunlar farklı modellere ait şablonlardır; Air E1E dosyası veya boot imajı değildir. Ayrı `.sig` firmware indirmeleri aşağıda açıklanır. Şablonların yayımlanması cihaza yazma veya otomatik onarım akışı uygulamaz; model/firmware donanım uyumluluğunu kanıtlamaz. Mini 3 Pro şablonu değiştirilmeden, Mini 4 Pro şablonu da özgün `SERIAL_NUMBER` alanı korunarak sunulur; hiçbiri herhangi bir kameraya doğrudan yazılabilecek evrensel dosya değildir.
 
 | Drone | Kod | Dosya | Bayt | İndir |
 | --- | --- | --- | --- | --- |
@@ -45,6 +45,28 @@ SHA-256:
 
 - `mini3p.cali`: `9ffd22a92cf241965719c5efa3264983bda71f81eb7320a664d2135cf9c0d1ed`.
 - `mini4p.cali`: `478ad835f3bfe11add9bcb744627e46db0e213f4c10b4cdb723d04ac4be00c99`.
+
+## Bağımsız Mini firmware dosyaları
+
+Aşağıdaki değiştirilmemiş `.sig` dosyaları, belirtilen tam modellere ait ayrı firmware indirmeleridir. Mini JSON `.cali` şablonlarından ve Air E1E referansından farklıdır. Her model klasöründe metadata ve bağlantılar vardır; firmware dosyalarının kendileri GitHub Release dosyalarıdır.
+
+| Dosya | Drone / kod | Bayt | İndir |
+| --- | --- | --- | --- |
+| `wm162_0802_v10.01.39.28_20230414.pro.fw.sig` | DJI Mini 3 Pro / `WM162` | 221,913,280 | [Firmware dosyasını indir](https://github.com/aytacengin/OSDSS/releases/download/camera-service-firmware-v1/wm162_0802_v10.01.39.28_20230414.pro.fw.sig) |
+| `wa140_0802_v10.08.04.08_20231220.pro.fw.sig` | DJI Mini 4 Pro / `WA140` | 165,668,256 | [Firmware dosyasını indir](https://github.com/aytacengin/OSDSS/releases/download/camera-service-firmware-v1/wa140_0802_v10.08.04.08_20231220.pro.fw.sig) |
+
+Her `.sig` dosyası 100 MiB sınırını aştığı için Git deposunun dışında, `camera-service-firmware-v1` yayınının dosyası olarak sunulur. **`git clone` ve GitHub “Code → Download ZIP” indirmesi bu dosyayı içermez.** Yukarıdaki firmware indirme bağlantısını kullanın. Her model klasöründe kendi `.cali` şablonu, metadata ve doğrudan indirme bağlantıları bulunur.
+
+SHA-256:
+
+- `wm162_0802_v10.01.39.28_20230414.pro.fw.sig`: `f6b772bb7d3e673b4e70808f8f3e4d96c6c3c8355880571c611b5e2f50605381`.
+- `wa140_0802_v10.08.04.08_20231220.pro.fw.sig`: `9d11a28cb5ec1e5bfff7f21b5d3ef99ed6e633ed46fbc18079d4544bdcc42085`.
+
+Firmware, referans v3_4 EXE dosyasının CArchive içindeki `fw` üyelerinden EXE çalıştırılmadan ve baytları değiştirilmeden çıkarıldı. İlgili referans `cali_fw` kopyasıyla da aynıdır. Kaynak EXE SHA-256: `ad65f863d5fde018c99f233a89d01f2f5df737a199beaa54943a61a4487c3f5f`.
+
+Bu özetler verilen dosyaların kimliğini belirler; üretici imzasının özgünlüğünü veya cihaz/firmware uyumluluğunu doğrulamaz. Bu yayın bağımsız dosyalar sunar; çalıştırılabilir erişim ya da tamamlanmış 10016 onarım akışı sunmaz.
+
+[DJI Mini 3 Pro (WM162)](../assets/camera-service/dji-mini-3-pro/README.tr.md) · [DJI Mini 4 Pro (WA140)](../assets/camera-service/dji-mini-4-pro/README.tr.md)
 
 ## Salt okunur kaynak kodu
 

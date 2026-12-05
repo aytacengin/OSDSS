@@ -12,6 +12,7 @@ import time
 from collections.abc import Callable, Iterable
 
 from .transport import Endpoint
+from .transport_backends import get_usb_backend
 
 
 class SelectionError(ConnectionError):
@@ -173,7 +174,8 @@ def _usb_topology(device) -> str:
 class LibUSBBackend:
     """Normal PyUSB bulk I/O with exact device/configuration/interface selection.
 
-    Uses PyUSB's installed backend, or an explicitly supplied backend object.
+    Uses a system backend, then libusb-package's native library if needed.
+    An explicitly supplied backend or USB core keeps its own driver selection.
     It never searches the working directory for DLLs, installs drivers, detaches
     kernel drivers, selects the first device or changes USB configurations.
     """
@@ -185,6 +187,7 @@ class LibUSBBackend:
         self._backend = backend
         self._core = usb_core
         self._util = usb_util
+        self._resolve_backend = backend is None and usb_core is None
 
     def _load(self):
         if self._core is None or self._util is None:
@@ -192,9 +195,13 @@ class LibUSBBackend:
                 import usb.core
                 import usb.util
             except ImportError as exc:
-                raise ImportError("USB support requires .[transport] and an installed libusb backend") from exc
-            self._core = self._core or usb.core
-            self._util = self._util or usb.util
+                raise ImportError("USB support requires installation of .[transport]") from exc
+            if self._core is None:
+                self._core = usb.core
+            if self._util is None:
+                self._util = usb.util
+        if self._resolve_backend and self._backend is None:
+            self._backend = get_usb_backend()
 
     def _candidates(self):
         self._load()

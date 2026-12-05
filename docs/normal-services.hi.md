@@ -16,9 +16,11 @@ python -m drone_service service devices --kind serial
 python -m drone_service service devices --kind libusb
 ```
 
-`transport` अतिरिक्त निर्भरता `pyserial` और `pyusb` स्थापित करती है। LibUSB के लिए PyUSB को उपलब्ध native libusb बैकएंड भी चाहिए; Python अतिरिक्त निर्भरता native USB ड्राइवर नहीं लगाती। बैकएंड endpoints खोजते हैं और केवल स्पष्ट रूप से चुना locator खोलते हैं। Endpoints की सूची बनाना service session नहीं खोलता।
+`transport` अतिरिक्त निर्भरता `pyserial`, `pyusb` और `libusb-package` लगाती है। Native backend पहले PyUSB system order में चुना जाता है: `libusb1`, `openusb`, फिर `libusb0`। कोई load न हो तो `libusb_package.get_libusb1_backend()` आजमाया जाता है। दोनों रास्तों से usable backend न मिले तो `USBBackendUnavailable` missing native support बताता है। Usable native library के बिना package install होना पर्याप्त नहीं। बाद में device खोलने में failure होने पर चुना backend बदला नहीं जाता।
 
-नीचे `COM3` को खोज में मिले सटीक locator से बदलें और वास्तविक ड्रोन की प्रोफ़ाइल चुनें। `devices` के अलावा हर operation को `--kind`, `--locator` और `--profile` चाहिए। Runtime पहले मॉडल पढ़ता है और मेल न होने पर माँगा operation नहीं करता। मॉडल की यह जाँच प्रमाणीकरण या firmware संगतता का प्रमाण नहीं है। `--timeout` का default 2 सेकंड और serial `--baudrate` का default 115200 है। CLI सहायता और त्रुटियाँ अंग्रेज़ी में हैं।
+यह उपलब्ध होने पर user-space native library देता है; OS USB device driver install नहीं करता, driver binding या permissions नहीं बदलता। Backends endpoints खोजते हैं और केवल स्पष्ट चुना locator खोलते हैं। Endpoints सूची service session नहीं खोलती। Explicitly supplied backend रखा जाता है; test `usb_core` inject करने वाले callers automatic native-backend discovery नहीं चलाते।
+
+नीचे `COM3` को खोज में मिले सटीक locator से बदलें और वास्तविक ड्रोन की प्रोफ़ाइल चुनें। नीचे दिए सामान्य serial/LibUSB commands में `devices` के अलावा हर operation को `--kind`, `--locator` और `--profile` चाहिए। Runtime पहले मॉडल पढ़ता है और मेल न होने पर माँगा operation नहीं करता। मॉडल की यह जाँच प्रमाणीकरण या firmware संगतता का प्रमाण नहीं है। `--timeout` का default 2 सेकंड और serial `--baudrate` का default 115200 है। CLI सहायता और त्रुटियाँ अंग्रेज़ी में हैं।
 
 ## जानकारी पढ़ना और स्थानीय बैकअप
 
@@ -65,3 +67,5 @@ Centering के अलग defaults हैं: action entry के लिए 5 �
 परीक्षण simulated transports और स्थानीय reference assets का उपयोग करते हैं। Parsing, errors, write prerequisites/readback और centering states बिना ड्रोन चलाए जाँचे जाते हैं। इन सेवाओं में GUI, EXE, factory-mode automation या boot/partition-writing workflow नहीं है। [संरचना](architecture.hi.md), [कनेक्शन](transport-and-modes.hi.md), [परीक्षण](testing.hi.md)।
 
 Experimental advanced calibration अब Android स्रोत से आए engine और controller पर मौजूद `127.0.0.1:40007` relay का उपयोग करता है। CLI trial profiles WM231, WM232, WM162 और WA140 हैं; यह hardware support का दावा नहीं। भौतिक स्थिति के निर्देश events से आते हैं। Cancel केवल निगरानी रोकता है, device stop की पुष्टि नहीं; device-side `cancel` planned है। OSDSS में किसी model/firmware combination का hardware verification नहीं हुआ। [उन्नत कैलिब्रेशन गाइड](advanced-gimbal.hi.md)।
+
+`transport` extra अब मौजूदा PyUSB system backends के बाद `libusb-package` fallback देता है। अलग Google Platform-Tools 33.0.3 Windows x86 fastboot bundle companion DLL और मूल notices सहित उपलब्ध है। इनमें से कोई OS USB driver install या 10016 repair पूरा नहीं करता; `libusbex` और OSDSS fastboot runtime adapter शामिल नहीं हैं। [Fastboot फ़ाइलें](../assets/tools/windows-x86/fastboot/README.hi.md).

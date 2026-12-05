@@ -8,6 +8,14 @@
 
 ## Unreleased
 
+The `transport` extra now includes `libusb-package` as a fallback after existing PyUSB system backends. A separate Google Platform-Tools 33.0.3 Windows x86 fastboot bundle is available with companion DLLs and original notices. Neither installs OS USB drivers or completes 10016 repair; `libusbex` and an OSDSS fastboot runtime adapter are not included. [Fastboot files](assets/tools/windows-x86/fastboot/README.md) · [Normal-service guide](docs/normal-services.md).
+
+The language checker now also requires five-language registration for Markdown documents under `assets/`; a regression test checks unregistered asset README files.
+
+Mini 3 Pro (`WM162`) and Mini 4 Pro (`WA140`) also have separate, unchanged `.sig` firmware downloads in the `camera-service-firmware-v1` release. These files are larger than 100 MiB and are not included by `git clone` or Download ZIP. They are not E1E images or a complete 10016 repair; file identity does not establish manufacturer-signature authenticity or hardware compatibility.
+
+[DJI Mini 3 Pro (WM162)](assets/camera-service/dji-mini-3-pro/README.md) · [DJI Mini 4 Pro (WA140)](assets/camera-service/dji-mini-4-pro/README.md)
+
 Camera-service downloads now use four device folders under `assets/camera-service`: `dji-air-2/`, `dji-air-2s/`, `dji-mini-3-pro/` and `dji-mini-4-pro/`. Air folders contain their separate `factory.img` / `cali.img` archives and the same 163,840-byte `e1e-bootarea.img.pro.enc` boot/recovery reference. Mini folders contain model-specific JSON templates `mini3p.cali` / `mini4p.cali`, not E1E boot images. These are reference assets; no automatic 10016 repair or hardware compatibility is established. [File guide](docs/air-camera-files.md).
 
 Experimental advanced calibration now uses the Android-derived engine and the existing controller relay at `127.0.0.1:40007`. CLI trial profiles are WM231, WM232, WM162 and WA140; these are not hardware support claims. Physical-position prompts are delivered as events. Cancellation stops monitoring without confirming device stop; device-side `cancel` remains planned. No OSDSS model/firmware combination is hardware-verified. [Advanced calibration guide](docs/advanced-gimbal.md).

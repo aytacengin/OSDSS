@@ -16,9 +16,11 @@ python -m drone_service service devices --kind serial
 python -m drone_service service devices --kind libusb
 ```
 
-`transport` 可选依赖安装 `pyserial` 和 `pyusb`。LibUSB 还需要 PyUSB 能找到的本机 libusb 后端；Python 可选依赖不会安装本机 USB 驱动。后端发现端点后，只打开明确选中的定位符。列出端点不会打开服务会话。
+`transport` 可选依赖安装 `pyserial`、`pyusb` 和 `libusb-package`。本机后端首先按 PyUSB 系统顺序选择：`libusb1`、`openusb`、`libusb0`。若都无法加载，则尝试 `libusb_package.get_libusb1_backend()`。若两条路径均无法提供可用后端，`USBBackendUnavailable` 会报告缺少本机支持。仅安装一个不含可用本机库的包并不足够。随后打开设备失败不会触发后端替换。
 
-将下方 `COM3` 替换为发现结果中的准确定位符，并选择实际无人机配置。除 `devices` 外，每项操作都需要 `--kind`、`--locator` 和 `--profile`；运行时先读取机型，在不匹配时拒绝执行所选操作。此机型检查不是身份认证，也不证明固件兼容。`--timeout` 默认 2 秒；串口 `--baudrate` 默认 115200。CLI 帮助及错误仍为英文。
+此机制在可用时提供用户态本机库，不安装操作系统 USB 设备驱动，也不修改驱动绑定或权限。后端发现端点后，只打开明确选中的定位符。列出端点不会打开服务会话。明确传入的后端会被保留；为测试注入 `usb_core` 的调用方不会触发自动本机后端发现。
+
+将下方 `COM3` 替换为发现结果中的准确定位符，并选择实际无人机配置。对于下方常规串口/LibUSB 命令，除 `devices` 外，每项操作都需要 `--kind`、`--locator` 和 `--profile`；运行时先读取机型，在不匹配时拒绝执行所选操作。此机型检查不是身份认证，也不证明固件兼容。`--timeout` 默认 2 秒；串口 `--baudrate` 默认 115200。CLI 帮助及错误仍为英文。
 
 ## 读取信息与保存本地备份
 
@@ -65,3 +67,5 @@ python -m drone_service service gimbal-center --confirm-motion --kind serial --l
 测试使用模拟连接和本地参考资产，检查解析、错误处理、写入前提/回读及回中状态转换，不操作无人机。这些服务不包含 GUI、EXE、工厂模式自动化或启动/分区写入流程。[架构](architecture.zh.md)、[连接](transport-and-modes.zh.md)、[测试](testing.zh.md)。
 
 实验性高级校准现使用从 Android 来源迁移的引擎及遥控器上已有的 `127.0.0.1:40007` relay。CLI 试用配置为 WM231、WM232、WM162、WA140，不代表实机支持声明。姿态提示通过事件传递。取消只停止监测，不确认设备停止；设备端 `cancel` 仍为计划状态。OSDSS 尚无机型/固件组合经过实机验证。[高级校准指南](advanced-gimbal.zh.md)。
+
+`transport` 可选依赖现在会在既有 PyUSB 系统后端之后尝试 `libusb-package`。另提供 Google Platform-Tools 33.0.3 Windows x86 fastboot 工具包，含配套 DLL 和原始声明。二者均不安装操作系统 USB 驱动或完成 10016 修复；未包含 `libusbex` 和 OSDSS fastboot 运行适配器。 [Fastboot 文件](../assets/tools/windows-x86/fastboot/README.zh.md).

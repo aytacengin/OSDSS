@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "assets": [
     {
       "model": "DJI Air 2",
@@ -82,6 +82,52 @@
       "sha256": "478ad835f3bfe11add9bcb744627e46db0e213f4c10b4cdb723d04ac4be00c99",
       "source_reference": "DJI Service Tool / gerekliler/cali/mini4p.cali",
       "unchanged_reference_bytes": true,
+      "device_write_supported": false,
+      "hardware_verified_in_osdss": false
+    }
+  ],
+  "release_assets": [
+    {
+      "model": "DJI Mini 3 Pro",
+      "model_code": "WM162",
+      "model_folder": "dji-mini-3-pro",
+      "filename": "wm162_0802_v10.01.39.28_20230414.pro.fw.sig",
+      "kind": "camera_service_firmware_container",
+      "storage": "github_release",
+      "bytes": 221913280,
+      "sha256": "f6b772bb7d3e673b4e70808f8f3e4d96c6c3c8355880571c611b5e2f50605381",
+      "release_tag": "camera-service-firmware-v1",
+      "release_url": "https://github.com/aytacengin/OSDSS/releases/tag/camera-service-firmware-v1",
+      "download_url": "https://github.com/aytacengin/OSDSS/releases/download/camera-service-firmware-v1/wm162_0802_v10.01.39.28_20230414.pro.fw.sig",
+      "source_exe": "Camera_lens_LOCAL_MINI3P_TAM_YEREL_v3_4.exe",
+      "source_exe_sha256": "ad65f863d5fde018c99f233a89d01f2f5df737a199beaa54943a61a4487c3f5f",
+      "source_archive_member": "fw/wm162_0802_v10.01.39.28_20230414.pro.fw.sig",
+      "source_reference": "DJI Service Tool / gerekliler/cali_fw/wm162_0802_v10.01.39.28_20230414.pro.fw.sig",
+      "unchanged_reference_bytes": true,
+      "source_executed_for_extraction": false,
+      "manufacturer_signature_verified": false,
+      "device_write_supported": false,
+      "hardware_verified_in_osdss": false
+    },
+    {
+      "model": "DJI Mini 4 Pro",
+      "model_code": "WA140",
+      "model_folder": "dji-mini-4-pro",
+      "filename": "wa140_0802_v10.08.04.08_20231220.pro.fw.sig",
+      "kind": "camera_service_firmware_container",
+      "storage": "github_release",
+      "bytes": 165668256,
+      "sha256": "9d11a28cb5ec1e5bfff7f21b5d3ef99ed6e633ed46fbc18079d4544bdcc42085",
+      "release_tag": "camera-service-firmware-v1",
+      "release_url": "https://github.com/aytacengin/OSDSS/releases/tag/camera-service-firmware-v1",
+      "download_url": "https://github.com/aytacengin/OSDSS/releases/download/camera-service-firmware-v1/wa140_0802_v10.08.04.08_20231220.pro.fw.sig",
+      "source_exe": "Camera_lens_LOCAL_MINI3P_TAM_YEREL_v3_4.exe",
+      "source_exe_sha256": "ad65f863d5fde018c99f233a89d01f2f5df737a199beaa54943a61a4487c3f5f",
+      "source_archive_member": "fw/wa140_0802_v10.08.04.08_20231220.pro.fw.sig",
+      "source_reference": "DJI Service Tool / gerekliler/cali_fw/wa140_0802_v10.08.04.08_20231220.pro.fw.sig",
+      "unchanged_reference_bytes": true,
+      "source_executed_for_extraction": false,
+      "manufacturer_signature_verified": false,
       "device_write_supported": false,
       "hardware_verified_in_osdss": false
     }

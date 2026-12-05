@@ -37,3 +37,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Yayımlanmış XZZ tanımı alan düzeni, metin kodlaması ve biçim uyumluluğu anahtarı için incelendi; BoardRipper kodu veya belge metni aktarılmadı. Ofsetler yerel dosyalarla da kontrol edildi. Bu bildirimler yazılım referansları içindir; özel PDF/PCB belgeleri için değildir. Üçüncü taraf çizim, FlexBV EXE veya APK dağıtılmaz.
+
+## İsteğe bağlı USB kütüphanesi bağımlılığı
+
+`libusb-package`, isteğe bağlı `transport` bağımlılığıdır. Python kodu Apache 2.0, yerel libusb kütüphanesi/kaynağı LGPLv2.1 lisanslıdır. [Kaynağın lisans bilgisine](https://github.com/pyocd/libusb-package/blob/main/README.md#license) bakın.
+
+## Google Android SDK Platform-Tools dosyaları
+
+Resmî 33.0.3 arşivinden seçilen Windows x86 dosyaları değiştirilmeden korunur. Kaynaktaki [NOTICE.txt](assets/tools/windows-x86/fastboot/NOTICE.txt) ve [source.properties](assets/tools/windows-x86/fastboot/source.properties) dosyaları da bulunur; [manifest.json](assets/tools/windows-x86/fastboot/manifest.json) kaynak arşivi ve dosya özetlerini kaydeder. Bunlar kaynak bildirimleri korunan ayrı üçüncü taraf dosyalarıdır.

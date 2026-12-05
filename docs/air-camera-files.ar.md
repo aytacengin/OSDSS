@@ -42,7 +42,7 @@
 
 ## قوالب معايرة Mini بصيغة JSON
 
-يحتوي `mini3p.cali` و`mini4p.cali` على جداول JSON ثابتة لمعايرة الكاميرا. فُحص ربط الطرازات مقابل ثوابت `MINI_CALI_PROFILES` / `cali_hazirlama` في المصدر المرجعي. إنهما قالبان لطرازين مختلفين، وليسا ملفات Air E1E أو صور إقلاع. لا تتضمن هذه الإضافة حزمة firmware من نوع `.sig`. نشر القوالب لا ينفذ الكتابة إلى الجهاز أو إصلاحاً تلقائياً ولا يثبت توافق العتاد لطراز/firmware. يُحفظ قالب Mini 3 Pro دون تعديل ويحتفظ قالب Mini 4 Pro بحقل `SERIAL_NUMBER` الأصلي؛ وليس أي منهما ملفاً عاماً جاهزاً للكتابة مباشرة إلى أي كاميرا.
+يحتوي `mini3p.cali` و`mini4p.cali` على جداول JSON ثابتة لمعايرة الكاميرا. فُحص ربط الطرازات مقابل ثوابت `MINI_CALI_PROFILES` / `cali_hazirlama` في المصدر المرجعي. إنهما قالبان لطرازين مختلفين، وليسا ملفات Air E1E أو صور إقلاع. ترد تنزيلات firmware المستقلة بصيغة `.sig` أدناه. نشر القوالب لا ينفذ الكتابة إلى الجهاز أو إصلاحاً تلقائياً ولا يثبت توافق العتاد لطراز/firmware. يُحفظ قالب Mini 3 Pro دون تعديل ويحتفظ قالب Mini 4 Pro بحقل `SERIAL_NUMBER` الأصلي؛ وليس أي منهما ملفاً عاماً جاهزاً للكتابة مباشرة إلى أي كاميرا.
 
 </div>
 <div dir="ltr">
@@ -59,6 +59,34 @@ SHA-256:
 
 - `mini3p.cali`: `9ffd22a92cf241965719c5efa3264983bda71f81eb7320a664d2135cf9c0d1ed`.
 - `mini4p.cali`: `478ad835f3bfe11add9bcb744627e46db0e213f4c10b4cdb723d04ac4be00c99`.
+
+## ملفات firmware مستقلة لطرازات Mini
+
+ملفات `.sig` التالية لم تتغير، وهي تنزيلات firmware مستقلة للطرازات المحددة. تختلف عن قوالب Mini JSON `.cali` وعن مرجع Air E1E. يوفر كل مجلد طراز بيانات وصفية وروابط، أما ملفات firmware الثنائية نفسها فتتوفر كمرفقات GitHub Release.
+
+</div>
+<div dir="ltr">
+
+| الملف | الطائرة / الرمز | البايتات | التنزيل |
+| --- | --- | --- | --- |
+| `wm162_0802_v10.01.39.28_20230414.pro.fw.sig` | DJI Mini 3 Pro / `WM162` | 221,913,280 | [تنزيل firmware](https://github.com/aytacengin/OSDSS/releases/download/camera-service-firmware-v1/wm162_0802_v10.01.39.28_20230414.pro.fw.sig) |
+| `wa140_0802_v10.08.04.08_20231220.pro.fw.sig` | DJI Mini 4 Pro / `WA140` | 165,668,256 | [تنزيل firmware](https://github.com/aytacengin/OSDSS/releases/download/camera-service-firmware-v1/wa140_0802_v10.08.04.08_20231220.pro.fw.sig) |
+
+</div>
+<div dir="rtl">
+
+يتجاوز كل ملف `.sig` حجم 100 MiB، لذلك يُقدّم كمرفق للإصدار `camera-service-firmware-v1` خارج نسخة Git. **لا يتضمنه `git clone` أو خيار GitHub “Code → Download ZIP”.** استخدم رابط تنزيل firmware أعلاه. يحتوي كل مجلد طراز على قالب `.cali` الخاص به والبيانات الوصفية وروابط التنزيل المباشرة.
+
+SHA-256:
+
+- `wm162_0802_v10.01.39.28_20230414.pro.fw.sig`: `f6b772bb7d3e673b4e70808f8f3e4d96c6c3c8355880571c611b5e2f50605381`.
+- `wa140_0802_v10.08.04.08_20231220.pro.fw.sig`: `9d11a28cb5ec1e5bfff7f21b5d3ef99ed6e633ed46fbc18079d4544bdcc42085`.
+
+استُخرج firmware دون تغيير من أعضاء `fw` في CArchive داخل EXE المرجعي v3_4، دون تشغيل EXE. وتطابق بايتاته أيضاً نسخة `cali_fw` المرجعية المقابلة. بصمة EXE المصدر SHA-256: `ad65f863d5fde018c99f233a89d01f2f5df737a199beaa54943a61a4487c3f5f`.
+
+تحدد هذه البصمات هوية الملفات المقدمة، ولا تثبت صحة توقيع الشركة المصنعة أو توافق العتاد/firmware. يقدم هذا النشر ملفات مستقلة، وليس مسار وصول تنفيذي أو إصلاح 10016 كاملاً.
+
+[DJI Mini 3 Pro (WM162)](../assets/camera-service/dji-mini-3-pro/README.ar.md) · [DJI Mini 4 Pro (WA140)](../assets/camera-service/dji-mini-4-pro/README.ar.md)
 
 ## المصدر المخصص للقراءة فقط
 

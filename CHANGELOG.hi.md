@@ -8,6 +8,14 @@
 
 ## अभी जारी नहीं
 
+`transport` extra अब मौजूदा PyUSB system backends के बाद `libusb-package` fallback देता है। अलग Google Platform-Tools 33.0.3 Windows x86 fastboot bundle companion DLL और मूल notices सहित उपलब्ध है। इनमें से कोई OS USB driver install या 10016 repair पूरा नहीं करता; `libusbex` और OSDSS fastboot runtime adapter शामिल नहीं हैं। [Fastboot फ़ाइलें](assets/tools/windows-x86/fastboot/README.hi.md) · [सामान्य सेवा गाइड](docs/normal-services.hi.md).
+
+Language checker अब `assets/` के Markdown documents में भी पाँच भाषाओं का registration माँगता है; unregistered asset README के लिए regression test जोड़ा गया।
+
+Mini 3 Pro (`WM162`) और Mini 4 Pro (`WA140`) की अलग, अपरिवर्तित `.sig` firmware files `camera-service-firmware-v1` release में भी उपलब्ध हैं। वे 100 MiB से बड़ी हैं और `git clone` या Download ZIP में नहीं आतीं। वे E1E images या पूर्ण 10016 repair नहीं हैं; file identity से manufacturer signature की प्रामाणिकता या hardware compatibility सिद्ध नहीं होती।
+
+[DJI Mini 3 Pro (WM162)](assets/camera-service/dji-mini-3-pro/README.hi.md) · [DJI Mini 4 Pro (WA140)](assets/camera-service/dji-mini-4-pro/README.hi.md)
+
 Camera-service downloads अब `assets/camera-service` के चार device folders में हैं: `dji-air-2/`, `dji-air-2s/`, `dji-mini-3-pro/` और `dji-mini-4-pro/`। Air folders में अपने अलग `factory.img` / `cali.img` archives और वही 163,840-byte `e1e-bootarea.img.pro.enc` boot/recovery संदर्भ है। Mini folders में model-specific `mini3p.cali` / `mini4p.cali` JSON templates हैं, E1E boot images नहीं। ये संदर्भ assets हैं; automatic 10016 repair या hardware compatibility स्थापित नहीं है। [फ़ाइल गाइड](docs/air-camera-files.hi.md).
 
 Experimental advanced calibration अब Android स्रोत से आए engine और controller पर मौजूद `127.0.0.1:40007` relay का उपयोग करता है। CLI trial profiles WM231, WM232, WM162 और WA140 हैं; यह hardware support का दावा नहीं। भौतिक स्थिति के निर्देश events से आते हैं। Cancel केवल निगरानी रोकता है, device stop की पुष्टि नहीं; device-side `cancel` planned है। OSDSS में किसी model/firmware combination का hardware verification नहीं हुआ। [उन्नत कैलिब्रेशन गाइड](docs/advanced-gimbal.hi.md)।

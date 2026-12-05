@@ -1067,6 +1067,27 @@
     },
     "mini_e1e_mapping": null,
     "device_write_workflow_included": false,
-    "hardware_verified_models": []
+    "hardware_verified_models": [],
+    "mini_firmware_release": {
+      "tag": "camera-service-firmware-v1",
+      "url": "https://github.com/aytacengin/OSDSS/releases/tag/camera-service-firmware-v1",
+      "assets": {
+        "WM162": {
+          "filename": "wm162_0802_v10.01.39.28_20230414.pro.fw.sig",
+          "bytes": 221913280,
+          "sha256": "f6b772bb7d3e673b4e70808f8f3e4d96c6c3c8355880571c611b5e2f50605381",
+          "download_url": "https://github.com/aytacengin/OSDSS/releases/download/camera-service-firmware-v1/wm162_0802_v10.01.39.28_20230414.pro.fw.sig"
+        },
+        "WA140": {
+          "filename": "wa140_0802_v10.08.04.08_20231220.pro.fw.sig",
+          "bytes": 165668256,
+          "sha256": "9d11a28cb5ec1e5bfff7f21b5d3ef99ed6e633ed46fbc18079d4544bdcc42085",
+          "download_url": "https://github.com/aytacengin/OSDSS/releases/download/camera-service-firmware-v1/wa140_0802_v10.08.04.08_20231220.pro.fw.sig"
+        }
+      },
+      "included_in_git_checkout": false,
+      "source_executed_for_extraction": false,
+      "manufacturer_signature_verified": false
+    }
   }
 }

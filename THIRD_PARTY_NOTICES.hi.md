@@ -37,3 +37,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Public XZZ specification से field layout, encoding और format interoperability key जाँचे गए; BoardRipper implementation या दस्तावेज़ पाठ शामिल नहीं। Offsets local files से भी जाँचे। ये notices software references के हैं, निजी PDF/PCB के नहीं। Third-party drawings, FlexBV EXE या APK वितरित नहीं होते।
+
+## वैकल्पिक USB library dependency
+
+`libusb-package` optional `transport` dependency है। उसका Python code Apache 2.0 और native libusb library/source LGPLv2.1 में है; [upstream license जानकारी](https://github.com/pyocd/libusb-package/blob/main/README.md#license) देखें।
+
+## Google Android SDK Platform-Tools फ़ाइलें
+
+आधिकारिक 33.0.3 archive की चुनी हुई Windows x86 files अपरिवर्तित रखी गई हैं। Upstream [NOTICE.txt](assets/tools/windows-x86/fastboot/NOTICE.txt) और [source.properties](assets/tools/windows-x86/fastboot/source.properties) साथ हैं; [manifest.json](assets/tools/windows-x86/fastboot/manifest.json) source archive और hashes दर्ज करता है। ये अलग third-party files हैं जिनके upstream notices सुरक्षित हैं।

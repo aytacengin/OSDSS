@@ -37,3 +37,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 公开 XZZ 规范用于核对字段布局、编码和格式互操作密钥；未包含 BoardRipper 实现或文档文本，偏移也与本地文件核对。这些说明针对软件参考，不涵盖用户 PDF/PCB。项目不分发第三方图纸、FlexBV EXE 或 APK。
+
+## 可选 USB 库依赖
+
+`libusb-package` 是可选 `transport` 依赖。其 Python 代码采用 Apache 2.0，原生 libusb 库/源码采用 LGPLv2.1，见[上游许可说明](https://github.com/pyocd/libusb-package/blob/main/README.md#license)。
+
+## Google Android SDK Platform-Tools 文件
+
+从官方 33.0.3 归档中选取的 Windows x86 文件保持不变，同时保留上游 [NOTICE.txt](assets/tools/windows-x86/fastboot/NOTICE.txt) 和 [source.properties](assets/tools/windows-x86/fastboot/source.properties)。[manifest.json](assets/tools/windows-x86/fastboot/manifest.json) 记录来源归档及文件散列。这些是独立第三方文件，保留其上游声明。

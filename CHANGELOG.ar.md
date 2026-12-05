@@ -10,6 +10,14 @@
 
 ## غير منشور
 
+تتضمن الإضافة `transport` الآن `libusb-package` كخيار بديل بعد واجهات PyUSB النظامية الموجودة. وتتوفر حزمة fastboot مستقلة من Google Platform-Tools 33.0.3 لويندوز x86 مع مكتبات DLL المرافقة والإشعارات الأصلية. لا يثبت أي منهما برامج تشغيل USB للنظام أو يكمل إصلاح 10016؛ ولا تتضمن الحزمة `libusbex` أو محول تشغيل fastboot في OSDSS. [ملفات Fastboot](assets/tools/windows-x86/fastboot/README.ar.md) · [دليل الخدمات العادية](docs/normal-services.ar.md).
+
+يشترط فاحص اللغات الآن تسجيل خمس لغات لوثائق Markdown تحت `assets/` أيضاً، مع اختبار انحدار لملفات asset README غير المسجلة.
+
+تتوفر أيضاً لطرازي Mini 3 Pro (`WM162`) وMini 4 Pro (`WA140`) تنزيلات firmware مستقلة وغير معدلة بصيغة `.sig` في الإصدار `camera-service-firmware-v1`. تتجاوز الملفات 100 MiB ولا يتضمنها `git clone` أو Download ZIP. ليست صور E1E أو إصلاح 10016 كاملاً؛ هوية الملف لا تثبت صحة توقيع الشركة المصنعة أو توافق العتاد.
+
+[DJI Mini 3 Pro (WM162)](assets/camera-service/dji-mini-3-pro/README.ar.md) · [DJI Mini 4 Pro (WA140)](assets/camera-service/dji-mini-4-pro/README.ar.md)
+
 أصبحت تنزيلات خدمة الكاميرا في أربعة مجلدات أجهزة تحت `assets/camera-service`: `dji-air-2/` و`dji-air-2s/` و`dji-mini-3-pro/` و`dji-mini-4-pro/`. تحتوي مجلدات Air على أرشيفي `factory.img` / `cali.img` المنفصلين ومرجع الإقلاع/الاستعادة نفسه `e1e-bootarea.img.pro.enc` بحجم 163,840 بايت. تحتوي مجلدات Mini على قالبي JSON الخاصين بالطراز `mini3p.cali` / `mini4p.cali`، وليس صور إقلاع E1E. هذه ملفات مرجعية؛ لا تثبت إصلاح 10016 تلقائياً أو توافق العتاد. [دليل الملفات](docs/air-camera-files.ar.md).
 
 تستخدم المعايرة المتقدمة التجريبية الآن المحرك المنقول من مصدر Android وخدمة relay الموجودة على وحدة التحكم عند `127.0.0.1:40007`. ملفات تجربة CLI هي WM231 وWM232 وWM162 وWA140، وليست ادعاء دعم مثبت للأجهزة. تصل تعليمات الوضعية كأحداث. الإلغاء يوقف المراقبة دون تأكيد توقف الجهاز؛ ويبقى `cancel` من جهة الجهاز مخططاً. لا يوجد في OSDSS طراز/firmware موثّق باختبار عتاد فعلي. [دليل المعايرة المتقدمة](docs/advanced-gimbal.ar.md).

@@ -34,7 +34,7 @@ Air 2 इमेज में कैमरा कैलिब्रेशन ड�
 
 ## Mini JSON कैलिब्रेशन टेम्पलेट
 
-`mini3p.cali` और `mini4p.cali` में स्थिर JSON camera calibration tables हैं। Model mapping स्रोत के `MINI_CALI_PROFILES` / `cali_hazirlama` constants से जाँची गई है। ये अलग models के templates हैं, Air E1E फ़ाइलें या boot images नहीं। इस बदलाव में `.sig` firmware package शामिल नहीं है। Templates प्रकाशित करने से device writing या automatic repair workflow लागू नहीं होता और model/firmware hardware compatibility सिद्ध नहीं होती। Mini 3 Pro template अपरिवर्तित है और Mini 4 Pro template का मूल `SERIAL_NUMBER` field सुरक्षित है; कोई भी हर कैमरे पर सीधे लिखने योग्य सार्वभौमिक फ़ाइल नहीं है।
+`mini3p.cali` और `mini4p.cali` में स्थिर JSON camera calibration tables हैं। Model mapping स्रोत के `MINI_CALI_PROFILES` / `cali_hazirlama` constants से जाँची गई है। ये अलग models के templates हैं, Air E1E फ़ाइलें या boot images नहीं। अलग `.sig` firmware downloads नीचे दिए गए हैं। Templates प्रकाशित करने से device writing या automatic repair workflow लागू नहीं होता और model/firmware hardware compatibility सिद्ध नहीं होती। Mini 3 Pro template अपरिवर्तित है और Mini 4 Pro template का मूल `SERIAL_NUMBER` field सुरक्षित है; कोई भी हर कैमरे पर सीधे लिखने योग्य सार्वभौमिक फ़ाइल नहीं है।
 
 | ड्रोन | कोड | फ़ाइल | बाइट | डाउनलोड |
 | --- | --- | --- | --- | --- |
@@ -45,6 +45,28 @@ SHA-256:
 
 - `mini3p.cali`: `9ffd22a92cf241965719c5efa3264983bda71f81eb7320a664d2135cf9c0d1ed`.
 - `mini4p.cali`: `478ad835f3bfe11add9bcb744627e46db0e213f4c10b4cdb723d04ac4be00c99`.
+
+## अलग Mini firmware फ़ाइलें
+
+नीचे दी गई अपरिवर्तित `.sig` files दिखाए गए सटीक models के अलग firmware downloads हैं। ये Mini JSON `.cali` templates और Air E1E reference से अलग हैं। हर model folder में metadata और links हैं; firmware binaries स्वयं GitHub Release assets हैं।
+
+| फ़ाइल | ड्रोन / कोड | बाइट | डाउनलोड |
+| --- | --- | --- | --- |
+| `wm162_0802_v10.01.39.28_20230414.pro.fw.sig` | DJI Mini 3 Pro / `WM162` | 221,913,280 | [Firmware डाउनलोड](https://github.com/aytacengin/OSDSS/releases/download/camera-service-firmware-v1/wm162_0802_v10.01.39.28_20230414.pro.fw.sig) |
+| `wa140_0802_v10.08.04.08_20231220.pro.fw.sig` | DJI Mini 4 Pro / `WA140` | 165,668,256 | [Firmware डाउनलोड](https://github.com/aytacengin/OSDSS/releases/download/camera-service-firmware-v1/wa140_0802_v10.08.04.08_20231220.pro.fw.sig) |
+
+हर `.sig` file 100 MiB से बड़ी है, इसलिए वह Git checkout के बाहर `camera-service-firmware-v1` release asset है। **`git clone` और GitHub “Code → Download ZIP” में यह फ़ाइल नहीं मिलती।** ऊपर का firmware download link उपयोग करें। हर model folder में उसका `.cali` template, metadata और सीधे download links हैं।
+
+SHA-256:
+
+- `wm162_0802_v10.01.39.28_20230414.pro.fw.sig`: `f6b772bb7d3e673b4e70808f8f3e4d96c6c3c8355880571c611b5e2f50605381`.
+- `wa140_0802_v10.08.04.08_20231220.pro.fw.sig`: `9d11a28cb5ec1e5bfff7f21b5d3ef99ed6e633ed46fbc18079d4544bdcc42085`.
+
+Firmware को reference v3_4 EXE के CArchive `fw` members से EXE चलाए बिना और bytes बदले बिना निकाला गया। इसके bytes संबंधित reference `cali_fw` copy से भी मिलते हैं। Source EXE SHA-256: `ad65f863d5fde018c99f233a89d01f2f5df737a199beaa54943a61a4487c3f5f`।
+
+ये hashes दी गई फ़ाइलों की पहचान बताते हैं; manufacturer signature की प्रामाणिकता या hardware/firmware compatibility सत्यापित नहीं करते। इस प्रकाशन में अलग फ़ाइलें हैं, executable access या पूर्ण 10016 repair workflow नहीं।
+
+[DJI Mini 3 Pro (WM162)](../assets/camera-service/dji-mini-3-pro/README.hi.md) · [DJI Mini 4 Pro (WA140)](../assets/camera-service/dji-mini-4-pro/README.hi.md)
 
 ## केवल पढ़ने वाला स्रोत कोड
 

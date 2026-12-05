@@ -53,6 +53,13 @@ class LanguageDocumentationTests(unittest.TestCase):
         self.save_manifest()
         self.assertTrue(any('missing documentation link' in e for e in checker.check(self.root)))
 
+    def test_new_asset_readme_requires_all_five_languages(self):
+        page = self.root/'assets/camera-service/new-model/README.md'
+        page.parent.mkdir(parents=True)
+        page.write_text('# New model\n', encoding='utf-8')
+        self.assertIn('assets/camera-service/new-model/README.md: document has no five-language manifest entry',
+                      checker.check(self.root))
+
     def test_unregistered_issue_form_is_not_skipped(self):
         (self.root/'.github/ISSUE_TEMPLATE/new.yml').write_text('name: New\n',encoding='utf-8')
         self.assertTrue(any('issue form has no five-language' in e for e in checker.check(self.root)))

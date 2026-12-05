@@ -34,7 +34,7 @@ Both copies have SHA-256 `96ff0da46fe56e7ebdafe349b00a09cb8373c042923a61e7f862c8
 
 ## Mini JSON calibration templates
 
-`mini3p.cali` and `mini4p.cali` contain static JSON camera calibration tables. Their model mapping was checked against the reference source's `MINI_CALI_PROFILES` / `cali_hazirlama` constants. They are different model templates, not Air E1E files or boot images. No `.sig` firmware package is included in this addition. Publishing the templates does not implement a device-writing or automatic repair workflow and does not establish model/firmware hardware compatibility. The Mini 3 Pro template is preserved unchanged and the Mini 4 Pro template retains its original `SERIAL_NUMBER` field; neither is a universal file ready to write directly to any camera.
+`mini3p.cali` and `mini4p.cali` contain static JSON camera calibration tables. Their model mapping was checked against the reference source's `MINI_CALI_PROFILES` / `cali_hazirlama` constants. They are different model templates, not Air E1E files or boot images. Separate `.sig` firmware downloads are described below. Publishing the templates does not implement a device-writing or automatic repair workflow and does not establish model/firmware hardware compatibility. The Mini 3 Pro template is preserved unchanged and the Mini 4 Pro template retains its original `SERIAL_NUMBER` field; neither is a universal file ready to write directly to any camera.
 
 | Aircraft | Code | File | Bytes | Download |
 | --- | --- | --- | --- | --- |
@@ -45,6 +45,28 @@ SHA-256:
 
 - `mini3p.cali`: `9ffd22a92cf241965719c5efa3264983bda71f81eb7320a664d2135cf9c0d1ed`.
 - `mini4p.cali`: `478ad835f3bfe11add9bcb744627e46db0e213f4c10b4cdb723d04ac4be00c99`.
+
+## Standalone Mini firmware files
+
+The following unchanged `.sig` files are separate firmware downloads for the exact models shown. They are distinct from the Mini JSON `.cali` templates and from the Air E1E reference. Each model folder provides metadata and links; the firmware binaries themselves are GitHub Release assets.
+
+| File | Aircraft / code | Bytes | Download |
+| --- | --- | --- | --- |
+| `wm162_0802_v10.01.39.28_20230414.pro.fw.sig` | DJI Mini 3 Pro / `WM162` | 221,913,280 | [Download firmware](https://github.com/aytacengin/OSDSS/releases/download/camera-service-firmware-v1/wm162_0802_v10.01.39.28_20230414.pro.fw.sig) |
+| `wa140_0802_v10.08.04.08_20231220.pro.fw.sig` | DJI Mini 4 Pro / `WA140` | 165,668,256 | [Download firmware](https://github.com/aytacengin/OSDSS/releases/download/camera-service-firmware-v1/wa140_0802_v10.08.04.08_20231220.pro.fw.sig) |
+
+Each `.sig` file is larger than 100 MiB, so it is a release asset under `camera-service-firmware-v1`, outside the Git checkout. **`git clone` and GitHub's “Code → Download ZIP” do not include it.** Use the firmware download link above. Each model folder contains its `.cali` template, metadata and direct download links.
+
+SHA-256:
+
+- `wm162_0802_v10.01.39.28_20230414.pro.fw.sig`: `f6b772bb7d3e673b4e70808f8f3e4d96c6c3c8355880571c611b5e2f50605381`.
+- `wa140_0802_v10.08.04.08_20231220.pro.fw.sig`: `9d11a28cb5ec1e5bfff7f21b5d3ef99ed6e633ed46fbc18079d4544bdcc42085`.
+
+The firmware was extracted unchanged from the reference v3_4 EXE's CArchive `fw` members without executing that EXE. Its bytes also match the corresponding reference `cali_fw` copy. Source EXE SHA-256: `ad65f863d5fde018c99f233a89d01f2f5df737a199beaa54943a61a4487c3f5f`.
+
+These hashes establish the identity of the supplied files; they do not authenticate a manufacturer signature or verify hardware/firmware compatibility. This publication provides standalone files, not an executable access or complete 10016 repair workflow.
+
+[DJI Mini 3 Pro (WM162)](../assets/camera-service/dji-mini-3-pro/README.md) · [DJI Mini 4 Pro (WA140)](../assets/camera-service/dji-mini-4-pro/README.md)
 
 ## Read-only source
 
