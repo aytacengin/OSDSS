@@ -30,6 +30,23 @@ class LanguageDocumentationTests(unittest.TestCase):
     def test_complete_reviewed_family_passes(self):
         self.assertEqual(checker.check(self.root),[])
 
+    def test_reviewed_screenshot_from_another_language_is_rejected(self):
+        page = self.root / self.paths['en']
+        page.write_text(page.read_text(encoding='utf-8') + '\n![Interface](preview-tr.png)\n', encoding='utf-8')
+        (self.root / 'preview-tr.png').write_bytes(b'test image placeholder')
+        self.save_manifest()
+        self.assertTrue(any('screenshot language must be en, found tr' in error for error in checker.check(self.root)))
+
+    def test_localized_screenshots_pass_and_missing_image_is_reported(self):
+        for language, relative in self.paths.items():
+            page = self.root / relative
+            page.write_text(page.read_text(encoding='utf-8') + f'\n![Interface](preview-{language}.png)\n', encoding='utf-8')
+            (self.root / f'preview-{language}.png').write_bytes(b'test image placeholder')
+        self.save_manifest()
+        self.assertEqual(checker.check(self.root), [])
+        (self.root / 'preview-ar.png').unlink()
+        self.assertTrue(any('missing screenshot preview-ar.png' in error for error in checker.check(self.root)))
+
     def test_missing_translation_is_reported(self):
         (self.root/self.paths['ar']).unlink()
         self.assertTrue(any('missing translation' in e for e in checker.check(self.root)))

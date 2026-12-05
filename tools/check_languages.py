@@ -50,6 +50,13 @@ def check(root):
                 errors.append(f'{path}: translation review is stale relative to English')
             if len(text.splitlines()) < 6:
                 errors.append(f'{path}: incomplete document')
+            for image in re.findall(r'!\[[^\]]*\]\(([^)]+)\)', text):
+                preview = re.search(r'(?:^|/)preview-([a-z_]+)\.png$', image)
+                if preview:
+                    if preview.group(1) != lang:
+                        errors.append(f'{path}: screenshot language must be {lang}, found {preview.group(1)}')
+                    if not re.match(r'[a-z]+:', image) and not (target.parent / image).is_file():
+                        errors.append(f'{path}: missing screenshot {image}')
             for link in re.findall(r'(?<!!)\[[^\]]*\]\(([^)]+)\)', text):
                 link = link.split('#')[0]
                 if link.startswith(URL):

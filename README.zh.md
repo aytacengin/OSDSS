@@ -51,7 +51,7 @@ WM231、WM232、WM162 和 WA140 可在运动确认后调用实验性经典 Joint
 
 内嵌 Firmware 面板按所选无人机和 ARB 级别列出包，并提供下载和刷写操作。常规传输引擎涵盖四个实验性试用配置（WM231/WM232/WM162/WA140），分别报告传输、安装和版本验证结果。离线测试不证明硬件兼容性。 运行引擎在传输前检查实际无人机型号；ARB 仍由用户声明，仅传输完成不等于安装成功。
 
-[![灰色与青绿色参考界面](examples/reference-ui/preview-tr.png)](examples/reference-ui/README.zh.md)
+[![灰色与青绿色参考界面](examples/reference-ui/preview-zh.png)](examples/reference-ui/README.zh.md)
 
 [界面指南](examples/reference-ui/README.zh.md). Windows x64 测试版本：[v0.1.0-alpha.1](https://github.com/aytacengin/OSDSS/releases/tag/v0.1.0-alpha.1)。此 alpha 包含已实现的服务；完整覆盖 11 个模块仍需补充服务引擎及集成。
 

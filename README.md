@@ -51,7 +51,7 @@ Experimental classic Joint/Linear calibration is callable for WM231, WM232, WM16
 
 The embedded Firmware panel lists packages for the selected aircraft and ARB level, with Download and Flash actions. The normal transfer engine supports four experimental trial profiles (WM231/WM232/WM162/WA140) and reports transfer, installation and version verification separately. Offline tests do not establish hardware compatibility. The runtime checks the actual aircraft model before transfer; ARB remains a user declaration, and transfer alone does not count as successful installation.
 
-[![Gray and turquoise reference interface](examples/reference-ui/preview-tr.png)](examples/reference-ui/README.md)
+[![Gray and turquoise reference interface](examples/reference-ui/preview-en.png)](examples/reference-ui/README.md)
 
 [Interface guide](examples/reference-ui/README.md). Windows x64 test build: [v0.1.0-alpha.1](https://github.com/aytacengin/OSDSS/releases/tag/v0.1.0-alpha.1). This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
 
