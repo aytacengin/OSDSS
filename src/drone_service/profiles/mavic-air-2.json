@@ -43,7 +43,7 @@
             "advanced-gimbal-apk",
             "advanced-gimbal-source"
           ],
-          "notes": "Primary registry excludes the advanced DevTool variant. The Android recognition table also names this model; recognition does not prove calibration compatibility."
+          "notes": "This reference.state describes the primary desktop route only: disabled for the desktop DevTool route. Android recognizes this code and uses a shared calibration workflow without a model-specific allowlist; successful model/firmware operation is unverified. See reference_catalog.advanced_calibration_review for method-specific evidence. OSDSS hardware execution remains unimplemented."
         }
       },
       "observe_progress": {

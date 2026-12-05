@@ -22,7 +22,7 @@
 
 | Aircraft code profiles | Independent modules | Catalog-label languages |
 | --- | --- | --- |
-| **59** reference records | **11** service domains | **12** languages |
+| **59** reference records | **11** service modules | **12** languages |
 
 [All model records](docs/model-matrix.md) · [Connection architecture](docs/architecture.md) · [Advanced gimbal reference](docs/advanced-gimbal.md) · [Board reader](docs/board-documents.md)
 
@@ -71,7 +71,7 @@ The catalog contains **59 aircraft code profiles** from the primary and Android 
 ```text
 src/drone_service/
 ├── profiles/           # One JSON file for each model
-├── modules/            # Independent service domains
+├── modules/            # Independent service modules
 ├── locales/            # Module/status labels in 12 languages
 ├── catalog.py          # Module registry
 ├── profiles.py         # Profile loading and validation

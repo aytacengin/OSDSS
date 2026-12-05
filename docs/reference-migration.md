@@ -10,7 +10,7 @@ This covers the central registry, selected current service components, Android g
 
 ## Advanced Android gimbal reference
 
-The source folder `android/digitech-gimbal` and supplied APK are tracked as separate versions. Only recognition metadata and procedure boundaries are used. See [artifact identity and unknowns](advanced-gimbal.md). No Android UI, APK or device-command implementation is imported.
+The source folder `android/digitech-gimbal` and supplied APK are tracked as separate versions. Recognition metadata, shared-workflow control flow and procedure boundaries were inspected. Desktop registry exclusions and source-reported device-test results are recorded separately; see [artifact identity and method-specific findings](advanced-gimbal.md). No Android UI, APK or device-command implementation is imported.
 
 ## Review one component at a time
 

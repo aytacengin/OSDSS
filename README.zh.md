@@ -22,7 +22,7 @@
 
 | 无人机代码配置 | 独立模块 | 目录标签语言 |
 | --- | --- | --- |
-| **59** 条参考记录 | **11** 个维修领域 | **12** 种语言 |
+| **59** 条参考记录 | **11** 个维修模块 | **12** 种语言 |
 
 [全部机型记录](docs/model-matrix.md) · [连接架构](docs/architecture.md) · [高级云台参考](docs/advanced-gimbal.md) · [电路板读取工具](docs/board-documents.md)
 

@@ -22,9 +22,9 @@
 
 | Drone kod profilleri | Bağımsız modüller | Katalog etiketi dilleri |
 | --- | --- | --- |
-| **59** referans kaydı | **11** servis alanı | **12** dil |
+| **59** referans kaydı | **11** servis modülü | **12** dil |
 
-[Tüm drone kayıtları](docs/model-matrix.md) · [Bağlantı ve fabrika modu](docs/transport-and-modes.tr.md) · [Gelişmiş gimbal](docs/advanced-gimbal.md) · [Şema okuyucusu](docs/board-documents.tr.md)
+[Tüm drone kayıtları](docs/model-matrix.tr.md) · [Bağlantı ve fabrika modu](docs/transport-and-modes.tr.md) · [Gelişmiş gimbal](docs/advanced-gimbal.md) · [Şema okuyucusu](docs/board-documents.tr.md)
 
 [Katkı rehberi](CONTRIBUTING.md) · [Yol haritası](ROADMAP.md) · [GitHub'ı öğren](docs/github-rehberi.tr.md)
 
@@ -66,7 +66,7 @@ NFZ/irtifa ve FCC çalışmaları desteklenen, yetkili arayüzler ve geçerli ku
 
 ## Cihazlar ayrı profillerde
 
-Katalogda ana kaynak ve Android referansından **59 drone kod profili** bulunur. Alternatif/eski kodlar da ayrı kayıttır; bu sayı doğrulanmış 59 ürün desteği anlamına gelmez. [Tüm kayıtlar ve çözülmemiş kod farkları](docs/model-matrix.md). Her profil ayrı JSON dosyasıdır.
+Katalogda ana kaynak ve Android referansından **59 drone kod profili** bulunur. Alternatif/eski kodlar da ayrı kayıttır; bu sayı doğrulanmış 59 ürün desteği anlamına gelmez. [Tüm kayıtlar ve çözülmemiş kod farkları](docs/model-matrix.tr.md). Her profil ayrı JSON dosyasıdır.
 
 Bir cihazın bir işlemi için dört durum kullanılabilir:
 

@@ -39,7 +39,7 @@
             "primary-registry",
             "gimbal-reference"
           ],
-          "notes": "Primary registry excludes the advanced DevTool variant."
+          "notes": "This reference.state describes the primary desktop route only: disabled for the desktop DevTool route. This exact code is absent from the 23-entry Android recognition table; absence does not establish incompatibility. See reference_catalog.advanced_calibration_review for method-specific evidence. OSDSS hardware execution remains unimplemented."
         }
       },
       "observe_progress": {

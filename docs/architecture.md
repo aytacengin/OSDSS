@@ -50,7 +50,7 @@ Future execution must check implementation availability, exact model/firmware su
 
 - Standard and advanced gimbal calibration are separate. Position changes are procedure stages, not additional verified capabilities.
 - Advanced progress observation and cancellation are proposed API boundaries; device-side abort is not established by a STOP button.
-- Gimbal errors, parameters, Vision/ToF, firmware, radio settings, board documents and battery diagnostics remain separate domains.
+- Gimbal errors, parameters, Vision/ToF, firmware, radio settings, board documents and battery diagnostics remain separate modules.
 - Batteries require battery/controller identity and boards require explicit board/revision matching. Aircraft identity alone is insufficient.
 
 See [profiles](device-profiles.md), [model inventory](model-matrix.md), [advanced gimbal reference](advanced-gimbal.md) and [Türkçe bağlantı rehberi](transport-and-modes.tr.md).

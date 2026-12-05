@@ -42,7 +42,7 @@
       "project": "DJI Service Tool",
       "path": "android/digitech-gimbal/src/smali/com/openfcc/advcali121v3/MainActivity.smali",
       "sha256": "9ce3b73d92efb9fd9912d900cde19ec5e8e9e865e838c2f1efbbd445a5e03bf4",
-      "scope": "23 model recognition entries; current source manifest version differs from supplied APK",
+      "scope": "23 model-recognition entries and shared calibration dispatch inspected; no model-specific allowlist; current source differs from supplied APK",
       "publication": "metadata only; reference source is not bundled"
     },
     "advanced-gimbal-apk": {
@@ -80,6 +80,27 @@
         "ProductVersion": "5.3162"
       },
       "scope": "Static metadata only; executable not run, copied or required by OSDSS."
+    },
+    "desktop-gimbal-dispatch": {
+      "project": "DJI Service Tool",
+      "path": "uygulama.py",
+      "sha256": "272623796ea81c5d61ecc673aadc44c1f0093d1e62b6996110e4dbecefcd4a20",
+      "scope": "Desktop advanced-calibration availability checks and method selection; static inspection only",
+      "publication": "metadata only; reference source is not bundled"
+    },
+    "advanced-gimbal-original-view": {
+      "project": "DJI Service Tool",
+      "path": "android/digitech-gimbal/inceleme/decoded/sources/com/openfcc/advcali121v3/MainActivity.java",
+      "sha256": "0d1f2d055ecbc187a6bfebdb79f93930fd6c435966e3becb088107ae65298c77",
+      "scope": "Saved original APK Java view: recognition and shared runWorker control flow; not a hardware test",
+      "publication": "metadata only; reference source is not bundled"
+    },
+    "android-model-guide": {
+      "project": "DJI Service Tool",
+      "path": "android/digitech-gimbal/models-guide.js",
+      "sha256": "68396d0bffde17e1e6ee19d60f8f27ed274a348e427bed4f576b8d35788b53b5",
+      "scope": "Calibration tab explicitly labels its entries as a model-recognition list",
+      "publication": "metadata only; reference source is not bundled"
     }
   },
   "primary_registry": {
@@ -684,8 +705,8 @@
       "model": "DJI Mini 3 Pro",
       "code": "WM162",
       "primary_registry": "advanced DevTool exclusion",
-      "apk_and_android_source": "present in recognition table",
-      "resolution": "distinct reference observations; no proof APK calibration supports this model"
+      "apk_and_android_source": "Recognized; common runWorker workflow does not reject the model",
+      "resolution": "Method-specific observations: desktop DevTool is disabled while Android has a shared route. Neither is an OSDSS hardware-verification result."
     },
     {
       "model": "DJI Lito 1",
@@ -771,5 +792,162 @@
       "scope": "Structural file decoding and PDF rendering; not hardware/board-revision verification",
       "source_files_bundled": false
     }
+  },
+  "advanced_calibration_review": {
+    "observed_on": "2026-12-05",
+    "scope": "Source behavior by method; not an OSDSS hardware support matrix",
+    "android": {
+      "source_ids": [
+        "advanced-gimbal-source",
+        "advanced-gimbal-original-view",
+        "android-model-guide"
+      ],
+      "recognized_model_codes": [
+        "WA020",
+        "WA140",
+        "WA141",
+        "WA150",
+        "WA151",
+        "WA152",
+        "WA233",
+        "WA234",
+        "WA341",
+        "WA521",
+        "WA530",
+        "WM160",
+        "WM1605",
+        "WM161",
+        "WM1615",
+        "WM1617",
+        "WM162",
+        "WM163",
+        "WM231",
+        "WM232",
+        "WM260",
+        "WM2605",
+        "WM261"
+      ],
+      "dispatch": "shared_workflow",
+      "model_specific_allowlist": false,
+      "unknown_model_behavior": "An aircraft response without a recognized model can reach the same workflow; absence from the recognition table is not an explicit incompatibility decision.",
+      "locators": [
+        "MainActivity.smali:2110 runWorker",
+        "MainActivity.smali:2158 model display branch",
+        "MainActivity.smali:2187 shared continuation",
+        "MainActivity.java:687 runWorker",
+        "MainActivity.java:700 model display branch",
+        "models-guide.js:14 recognition-list label"
+      ],
+      "hardware_validation": "No model/firmware success established by this static review"
+    },
+    "desktop": {
+      "source_ids": [
+        "primary-registry",
+        "desktop-gimbal-dispatch"
+      ],
+      "disabled_devtool_model_codes": [
+        "WM100",
+        "WM162",
+        "WM220",
+        "WM230",
+        "WM231",
+        "WM232",
+        "WM240",
+        "WM245",
+        "WM246",
+        "WM247"
+      ],
+      "enabled_devmode_model_codes": [
+        "MAT100",
+        "MAT200",
+        "MAT600",
+        "MG1",
+        "MG1S",
+        "P3C",
+        "P3S",
+        "P3X",
+        "WA020",
+        "WA140",
+        "WA141",
+        "WA150",
+        "WA151",
+        "WA1617",
+        "WA233",
+        "WA234",
+        "WA341",
+        "WA520",
+        "WA521",
+        "WA530",
+        "WM160",
+        "WM1605",
+        "WM161",
+        "WM1615",
+        "WM163",
+        "WM169",
+        "WM170",
+        "WM321",
+        "WM322",
+        "WM323",
+        "WM325",
+        "WM330",
+        "WM331",
+        "WM332",
+        "WM334",
+        "WM335",
+        "WM336",
+        "WM600",
+        "WM610",
+        "WM620",
+        "WM630"
+      ],
+      "enabled_joint_coarse_model_codes": [
+        "WM260",
+        "WM2605",
+        "WM261",
+        "WM265E",
+        "WM265M",
+        "WM265T"
+      ],
+      "locators": [
+        "cihaz_profilleri.py:675 _ADVANCED_DEVTOOL_UNSUPPORTED",
+        "cihaz_profilleri.py:691 MAVIC3_JOINT_COARSE_CODES",
+        "cihaz_profilleri.py:713 bulk feature assignment",
+        "uygulama.py:9975 _advanced_devtool_is_unsupported",
+        "uygulama.py:10490 _advanced_gimbal_calibration_start",
+        "uygulama.py:11234 _advanced_gimbal_calibration_execute"
+      ],
+      "scope": "Registry enable/disable rules and application checks; enabled does not establish a successful device test"
+    },
+    "source_reported_results": [
+      {
+        "model_code": "WM265E",
+        "method": "desktop_joint_coarse_full",
+        "outcome": "success_reported",
+        "reported_date": "2026-09-03",
+        "source_ids": [
+          "primary-registry"
+        ],
+        "locators": [
+          "cihaz_profilleri.py:685-695",
+          "cihaz_profilleri.py:720-721"
+        ],
+        "summary": "Source comment reports gimbal-error repair on a live Mavic 3 Enterprise; registry marks this model alone as advanced_gimbal_live_verified.",
+        "limitations": "Source-reported result only; firmware version and reviewed raw test log are not supplied here. OSDSS remains planned."
+      },
+      {
+        "model_code": "WA151",
+        "method": "desktop_devmode",
+        "outcome": "failure_reported",
+        "reported_date": "2026-09-04",
+        "source_ids": [
+          "primary-registry"
+        ],
+        "locators": [
+          "cihaz_profilleri.py:722-726"
+        ],
+        "summary": "Source comment reports that the gimbal stopped without yaw centering; the result is treated as calibration failure for this model.",
+        "limitations": "One source-reported failed attempt; not proof of incompatibility for every firmware or the Android workflow."
+      }
+    ]
   }
 }

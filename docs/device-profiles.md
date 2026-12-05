@@ -48,6 +48,8 @@ Board files are cataloged separately. A folder label such as Mini 3 does not est
 
 `reference.state` is `declared`, `excluded` or `unmapped`: what the inspected source declares, not what OSDSS can execute. Known `source_ids` link to the bundled reference catalog. Bulk flags, recognition tables and source comments must not become OSDSS hardware verification.
 
+For `advanced_gimbal_calibration.calibrate`, this state describes the **primary desktop route**, not a combined verdict on every reference method. Android recognition and shared dispatch are recorded separately in `reference_catalog.json` under `advanced_calibration_review`. The [English](model-matrix.md) and [Turkish](model-matrix.tr.md) tables show both methods side by side. A desktop exclusion does not exclude the Android route, and a shared Android route does not establish successful hardware support.
+
 `required_mode` is `unknown`, `normal`, `factory`, `bootloader` or `any`. Unknown does not authorize a default. `transport_hints` preserves explicit reference preferences; it is not proof that a driver or firmware combination works.
 
 Use `python -m drone_service matrix device_modes`, `python -m drone_service matrix advanced_gimbal_calibration` and `python -m drone_service references` to inspect both axes. Profiles contain no command packets or executable imports.

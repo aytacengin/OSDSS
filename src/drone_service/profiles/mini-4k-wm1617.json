@@ -40,7 +40,7 @@
             "advanced-gimbal-apk",
             "advanced-gimbal-source"
           ],
-          "notes": "Android recognition entry only; no exact model/firmware calibration support is established."
+          "notes": "No primary desktop registry entry for this exact code. Android recognizes this code and uses a shared calibration workflow without a model-specific allowlist; successful model/firmware operation is unverified. See reference_catalog.advanced_calibration_review for method-specific evidence. OSDSS hardware execution remains unimplemented."
         }
       },
       "observe_progress": {
