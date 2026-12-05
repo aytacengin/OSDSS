@@ -12,6 +12,8 @@ python -m pip install ".[board-ui]"
 
 This installs the XZZ decoder dependency and PySide6 Essentials. PDF tools are a separate optional extra; install `.[boards,board-ui]` for both. The basic catalog and `BoardModel` do not import Qt. The widget currently provides **English and Turkish** controls; the 12-language catalog does not imply 12-language widget coverage.
 
+On minimal Debian/Ubuntu systems, Qt also needs the system runtime libraries `libegl1` and `libopengl0`, including for offscreen tests. Install them using the distribution's package manager. A real desktop host additionally needs its normal display environment; setting `QT_QPA_PLATFORM=offscreen` is for headless tests, not interactive use.
+
 ## Embed in a host application
 
 ```python
