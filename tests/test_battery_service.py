@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from drone_service.battery_service import export_battery_csv, export_battery_report, read_battery
+from drone_service.battery_service import export_battery_csv, export_battery_report, read_battery, reset_battery_chip
 from drone_service.battery_transport import BatteryCancelled, BatteryTransportError, CP2112Adapter, SBSReadError
 
 
@@ -270,6 +270,108 @@ class BatteryServiceTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 export_battery_csv(result, path)
             self.assertEqual(path.read_bytes(), before)
+
+
+class FakeResetter(FakeReader):
+    def __init__(self):
+        super().__init__()
+        self.close_error = False
+        self.reset_result = {
+            "status": "unverified", "reason_code": "request_completed",
+            "request_sent": True, "transport_status": "completed", "reset_verified": False,
+            "identity": {"reported_family": "bq40z50-R2", "device_type": 0x4500,
+                         "identity_status": "matched_r2",
+                         "firmware_version": "0x0211", "source": "https://www.ti.com/lit/ug/sluubk0b/sluubk0b.pdf",
+                         "observed_at": "2026-12-06T00:00:00+00:00"},
+            "post_reset_observation": {"status": "responsive"}, "errors": [],
+            "cancelled": False, "observation_cancelled": False,
+        }
+
+    def reset_bq40z50_r2(self, **kwargs):
+        self.calls.append(kwargs)
+        return self.reset_result
+
+    def __exit__(self, *_):
+        self.closed = True
+        if self.close_error:
+            raise BatteryTransportError("Close failed")
+
+
+class BatteryResetServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.adapter = CP2112Adapter(b"private-selected-path", "local-adapter-label")
+        self.transport = FakeResetter()
+        self.patch = patch("drone_service.battery_service.open_adapter", return_value=self.transport)
+        self.open = self.patch.start()
+        self.addCleanup(self.patch.stop)
+
+    def test_profile_and_explicit_confirmation_gate_before_any_io(self):
+        for profile in ("sbs", "battery-killer-reference", "mini-3-pro"):
+            result = reset_battery_chip(self.adapter, gauge_profile=profile, confirmed=True)
+            self.assertEqual(result["reason_code"], "unsupported_profile")
+            self.assertEqual(result["status"], "blocked")
+        for confirmed in (False, 1, "yes", None):
+            result = reset_battery_chip(self.adapter, confirmed=confirmed)
+            self.assertEqual(result["reason_code"], "confirmation_required")
+        self.open.assert_not_called()
+
+    def test_cancel_before_open_is_definitely_unsent(self):
+        result = reset_battery_chip(self.adapter, confirmed=True, cancelled=lambda: True)
+        self.assertEqual(result["status"], "cancelled")
+        self.assertIs(result["request_sent"], False)
+        self.assertTrue(result["cancelled"])
+        self.open.assert_not_called()
+
+    def test_observed_firmware_context_and_single_dispatch_with_cleanup(self):
+        result = reset_battery_chip(self.adapter, confirmed=True, timeout=3.0)
+        self.open.assert_called_once_with(self.adapter, timeout=3.0, hid_module=None, cancelled=None)
+        self.assertEqual(self.transport.calls, [{"confirmed": True, "cancelled": None}])
+        self.assertEqual(result["operation"], "battery-reset")
+        self.assertEqual(result["status"], "unverified")
+        self.assertFalse(result["ok"])
+        self.assertFalse(result["reset_verified"])
+        self.assertEqual(result["device_context"]["model_code"], "0x4500")
+        self.assertEqual(result["device_context"]["firmware_version"], "0x0211")
+        self.assertEqual(result["device_context"]["firmware_observed_at"], self.transport.reset_result["identity"]["observed_at"])
+        self.assertIsNone(result["device_context"]["profile_id"])
+        context = json.dumps(result["device_context"])
+        self.assertNotIn("private-selected-path", context)
+        self.assertNotIn("local-adapter-label", context)
+        self.assertTrue(self.transport.closed)
+        json.dumps(result, allow_nan=False)
+
+    def test_ambiguous_native_submission_is_preserved_not_cancelled_or_retried(self):
+        self.transport.reset_result.update(status="unknown", reason_code="transport_error",
+                                           request_sent=None, transport_status="unknown")
+        result = reset_battery_chip(self.adapter, confirmed=True)
+        self.assertIsNone(result["request_sent"])
+        self.assertEqual(result["status"], "unknown")
+        self.assertFalse(result["cancelled"])
+        self.assertEqual(len(self.transport.calls), 1)
+
+    def test_unsupported_raw_identity_is_not_valid_firmware_telemetry(self):
+        self.transport.reset_result.update(status="blocked", reason_code="unsupported_firmware", request_sent=False)
+        self.transport.reset_result["identity"].update(identity_status="unsupported_firmware",
+                                                      reported_family=None, raw_firmware="45000106")
+        result = reset_battery_chip(self.adapter, confirmed=True)
+        self.assertEqual(result["device_context"], {"firmware_status": "unavailable"})
+        self.assertEqual(result["identity"]["raw_firmware"], "45000106")
+
+    def test_open_failure_has_no_invented_identity(self):
+        self.open.side_effect = BatteryTransportError("USB absent")
+        result = reset_battery_chip(self.adapter, confirmed=True)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["device_context"], {})
+        self.assertIs(result["request_sent"], False)
+        self.assertIn("USB absent", result["errors"][0]["error"])
+
+    def test_close_error_does_not_erase_request_or_observed_identity(self):
+        self.transport.close_error = True
+        result = reset_battery_chip(self.adapter, confirmed=True)
+        self.assertIs(result["request_sent"], True)
+        self.assertEqual(result["status"], "unverified")
+        self.assertEqual(result["device_context"]["firmware_status"], "read")
+        self.assertIn("Close failed", result["errors"][0]["error"])
 
 
 if __name__ == "__main__":

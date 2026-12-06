@@ -74,6 +74,9 @@ class BatteryPanelTests(unittest.TestCase):
                          CP2112Adapter(b"FAKE-HID-PATH-TWO", "Adapter two"))
         self.discover = Mock(return_value=self.adapters)
         self.reader = Mock(side_effect=lambda *args, **kwargs: snapshot())
+        self.resetter = Mock(return_value={"operation": "battery-reset", "status": "unverified",
+                                          "request_sent": True, "reset_verified": False,
+                                          "reason_code": "request_completed"})
         self.widgets = []
         self.release = threading.Event()
         self.real_discover = self.stack.enter_context(patch("drone_service.battery_transport.discover_adapters",
@@ -113,7 +116,8 @@ class BatteryPanelTests(unittest.TestCase):
         (self.root / "manifest.json").write_text(json.dumps({"schema_version": 1, "files": records}), encoding="utf-8")
 
     def make_panel(self, **kwargs):
-        widget = panel.BatteryPanel(kwargs.pop("words", {}), self.root, discover=self.discover, reader=self.reader, **kwargs)
+        widget = panel.BatteryPanel(kwargs.pop("words", {}), self.root, discover=self.discover, reader=self.reader,
+                                    resetter=kwargs.pop("resetter", self.resetter), **kwargs)
         self.widgets.append(widget)
         widget.resize(1000, 600)
         widget.show()
@@ -136,6 +140,153 @@ class BatteryPanelTests(unittest.TestCase):
         return {widget.table.item(row, 0).data(Qt.ItemDataRole.UserRole):
                 tuple(widget.table.item(row, column) for column in range(widget.table.columnCount()))
                 for row in range(widget.table.rowCount())}
+
+    def test_reset_needs_adapter_supported_profile_and_explicit_confirmation(self):
+        widget = self.make_panel()
+        self.assertTrue(widget.reset_button.isHidden())
+        widget._start("reset", confirmed=True)
+        self.select_adapter(widget)
+        widget._start("reset", confirmed=True)
+        self.resetter.assert_not_called()
+        widget.profile_picker.setCurrentIndex(widget.profile_picker.findData("bq40z50"))
+        self.assertTrue(widget.reset_button.isEnabled())
+        widget._start("reset")
+        self.resetter.assert_not_called()
+        self.read_once(widget)
+        previous = widget.result
+        with patch.object(panel.QMessageBox, "question", return_value=panel.QMessageBox.StandardButton.No) as question:
+            widget.reset_button.click()
+        self.assertEqual(question.call_args.args[-1], panel.QMessageBox.StandardButton.No)
+        self.resetter.assert_not_called()
+        self.assertIs(widget.result, previous)
+        self.assertFalse(widget.busy)
+
+    def test_reset_runs_in_worker_once_and_does_not_export_old_read_as_new_result(self):
+        widget = self.make_panel()
+        self.select_adapter(widget)
+        widget.profile_picker.setCurrentIndex(widget.profile_picker.findData("bq40z50"))
+        self.read_once(widget)
+        ui_thread = threading.get_ident()
+        called = []
+        receipt = copy.deepcopy(self.resetter.return_value)
+
+        def reset(adapter, **kwargs):
+            called.append((threading.get_ident(), adapter, kwargs))
+            self.release.wait(3)
+            return receipt
+
+        self.resetter.side_effect = reset
+        with patch.object(panel.QMessageBox, "question", return_value=panel.QMessageBox.StandardButton.Yes):
+            widget.reset_button.click()
+        self.wait_for(lambda: bool(called))
+        self.assertNotEqual(called[0][0], ui_thread)
+        self.assertEqual(called[0][1], self.adapters[0])
+        self.assertEqual(called[0][2]["gauge_profile"], "bq40z50")
+        self.assertIs(called[0][2]["confirmed"], True)
+        self.assertFalse(widget.read_button.isEnabled())
+        self.assertFalse(widget.reset_button.isEnabled())
+        self.assertFalse(widget.profile_picker.isEnabled())
+        self.assertFalse(widget.export_button.isEnabled())
+        self.assertFalse(widget.cancel_button.isEnabled())
+        widget._start("reset", confirmed=True)
+        self.release.set()
+        self.wait_idle(widget)
+        self.resetter.assert_called_once()
+        self.assertIsNone(widget.result)
+        self.assertEqual(widget.reset_result, receipt)
+        self.assertEqual(widget.status.text(), widget.words["battery_reset_sent"])
+        self.assertFalse(widget.export_button.isEnabled())
+        self.assertFalse(widget.csv_button.isEnabled())
+        self.assertEqual(len(widget.history), 1)
+
+    def test_reset_outcomes_do_not_claim_success_for_sealed_unknown_or_failed_device(self):
+        widget = self.make_panel()
+        self.select_adapter(widget)
+        widget.profile_picker.setCurrentIndex(widget.profile_picker.findData("bq40z50"))
+        cases = (("blocked", False, "sealed", "locked"),
+                 ("blocked", False, "access_unknown", "locked"),
+                 ("blocked", False, "unsupported_firmware", "unsupported"),
+                 ("failed", False, "transport_error", "failed"),
+                 ("cancelled", False, "cancelled_before_request", "cancelled"),
+                 ("unknown", None, "transport_error", "uncertain"),
+                 ("unknown", True, "transport_error", "uncertain"))
+        for status, sent, reason, text_key in cases:
+            with self.subTest(status=status, sent=sent, reason=reason):
+                self.resetter.return_value = {"operation": "battery-reset", "status": status,
+                                             "request_sent": sent, "reason_code": reason}
+                widget._start("reset", confirmed=True)
+                self.wait_idle(widget)
+                self.assertEqual(widget.status.text(), widget.words["battery_reset_" + text_key])
+                self.assertIsNone(widget.result)
+        self.assertEqual(self.resetter.call_count, len(cases))
+
+    def test_unexpected_reset_exception_is_unknown_and_never_retried(self):
+        widget = self.make_panel()
+        self.select_adapter(widget)
+        widget.profile_picker.setCurrentIndex(widget.profile_picker.findData("bq40z50"))
+        self.resetter.side_effect = RuntimeError("connection lost at unknown stage")
+        widget._start("reset", confirmed=True)
+        self.wait_idle(widget)
+        self.resetter.assert_called_once()
+        self.assertEqual(widget.status.text(), widget.words["battery_reset_uncertain"])
+        self.assertIsNone(widget.reset_result["request_sent"])
+        self.assertFalse(widget.export_button.isEnabled())
+
+    def test_reset_log_uses_observed_bms_firmware_and_unverified_outcome(self):
+        journal = Journal(self.directory / "reset-journal")
+        journal.context = {"profile_id": "air-2s", "firmware_version": "STALE_AIRCRAFT_FW"}
+        self.resetter.return_value = {**self.resetter.return_value,
+            "post_reset_observation": {"status": "unavailable", "error": "BMS post-read timed out"}, "device_context": {
+            "model_name": "TI bq40z50", "model_code": "4500", "profile_id": None,
+            "firmware_version": "observed-test-firmware", "firmware_status": "read",
+            "firmware_source": "fixture-identity", "firmware_observed_at": "2026-12-06T12:00:00+00:00"}}
+        widget = self.make_panel(journal=journal)
+        self.select_adapter(widget)
+        widget.profile_picker.setCurrentIndex(widget.profile_picker.findData("bq40z50"))
+        widget._start("reset", confirmed=True)
+        self.wait_idle(widget)
+        raw = journal.path.read_text(encoding="utf-8")
+        records = [json.loads(line) for line in raw.splitlines()]
+        resets = [entry for entry in records if entry.get("operation") == "battery-reset"]
+        self.assertEqual(len(resets), 2)
+        self.assertEqual(resets[-1]["status"], "unverified")
+        self.assertEqual(resets[-1]["firmware_version"], "observed-test-firmware")
+        self.assertEqual(resets[-1]["model_name"], "TI bq40z50")
+        self.assertIn("BMS post-read timed out", resets[-1]["error"]["message"])
+        self.assertNotIn("STALE_AIRCRAFT_FW", raw)
+        self.assertNotIn("FAKE-HID-PATH-ONE", raw)
+
+    def test_reset_receipt_survives_language_rebuild_without_repeating_operation(self):
+        widget = self.make_panel()
+        self.select_adapter(widget)
+        widget.profile_picker.setCurrentIndex(widget.profile_picker.findData("bq40z50"))
+        widget._start("reset", confirmed=True)
+        self.wait_idle(widget)
+        state = widget.session_state()
+        words = json.loads((EXAMPLE / "strings.json").read_text(encoding="utf-8"))["tr"]
+        restored = self.make_panel(words=words)
+        restored.restore_session(state)
+        self.assertEqual(restored.status.text(), words["battery_reset_sent"])
+        self.assertEqual(restored.reset_result, widget.reset_result)
+        self.resetter.assert_called_once()
+        self.assertFalse(restored.export_button.isEnabled())
+        restored.profile_picker.setCurrentIndex(restored.profile_picker.findData("sbs"))
+        self.assertIsNone(restored.reset_result)
+        self.assertTrue(restored.reset_button.isHidden())
+        self.assertEqual(restored.status.text(), words["battery_ready"])
+
+    def test_reset_status_does_not_follow_selection_to_a_different_adapter(self):
+        widget = self.make_panel()
+        self.select_adapter(widget)
+        widget.profile_picker.setCurrentIndex(widget.profile_picker.findData("bq40z50"))
+        widget._start("reset", confirmed=True)
+        self.wait_idle(widget)
+        self.assertEqual(widget.status.text(), widget.words["battery_reset_sent"])
+        widget.adapter_picker.setCurrentIndex(2)
+        self.assertIsNone(widget.reset_result)
+        self.assertEqual(widget.status.text(), widget.words["battery_ready"])
+        widget.adapter_picker.setCurrentIndex(0)
+        self.assertEqual(widget.status.text(), widget.words["battery_idle"])
 
     def test_opening_panel_is_offline_and_needs_explicit_adapter_selection(self):
         widget = self.make_panel()

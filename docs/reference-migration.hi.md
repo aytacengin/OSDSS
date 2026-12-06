@@ -23,3 +23,16 @@ Android folder और APK अलग versions हैं। Recognition, साझ
 दिए गए दोनों BatteryKiller EXE चलाए बिना स्थिर रूप से जाँचे गए। सामान्य CP2112/SBS रीडिंग अब स्वतंत्र Python कार्यान्वयन है। ReadInfo क्रम से चार सेल रजिस्टर मैपिंग मिले; अलग ReadFW और CellVoltage हैंडलर खाली थे। पाँच मूल managed-resource PNG अपरिवर्तित निकाले गए और दोनों संस्करणों में टैब/कंट्रोल संबंध समान हैं। संदर्भ EXE/DLL बैटरी रनटाइम के रूप में आयात नहीं किए जाते। [बैटरी मार्गदर्शिका](battery-service.hi.md). [dji-firmware-tools](https://github.com/o-gs/dji-firmware-tools) संबंधित open-source उदाहरण है, मुख्य codebase या dependency नहीं।
 
 Experimental advanced calibration अब Android स्रोत से आए engine और controller पर मौजूद `127.0.0.1:40007` relay का उपयोग करता है। CLI trial profiles WM231, WM232, WM162 और WA140 हैं; यह hardware support का दावा नहीं। भौतिक स्थिति के निर्देश events से आते हैं। Cancel केवल निगरानी रोकता है, device stop की पुष्टि नहीं; device-side `cancel` planned है। OSDSS में किसी model/firmware combination का hardware verification नहीं हुआ। [उन्नत कैलिब्रेशन गाइड](advanced-gimbal.hi.md)।
+
+## अतिरिक्त स्थिर ऑपरेशन जाँच
+
+Unseal / Unseal 2 / Clear PF / Clear PF 2 / Reset Chip के पाँचों हैंडलर गैर-खाली हैं और दिए गए दोनों संस्करणों में समान हैं। अलग Reset कंट्रोल, Reset Chip की जगह CP2112 ब्रिज रीसेट करके कनेक्शन बंद करता है। चुने बॉडी में मॉडल/चिप/फ़र्मवेयर या वोल्टेज/तापमान शर्त और अपेक्षित परिणाम का रीडबैक नहीं है; ट्रांसफ़र जाँच हार्डवेयर परिणाम सत्यापन नहीं है। [ऑपरेशन तुलना](battery-service.hi.md#battery-killer-service-review) देखें।
+
+Unseal और PF बदलाव लागू नहीं हैं। OSDSS अलग शर्तों वाला R2 BMS पुनरारंभ जोड़ता है: स्पष्ट अडैप्टर/प्रोफ़ाइल चयन और पुष्टि, ताज़ी व एकसमान चिप/फ़र्मवेयर पहचान तथा पहले से unsealed/full-access स्थिति आवश्यक हैं। मानक SBS रीडिंग केवल-पठन रहती है। पुनरारंभ अधिकतम एक अनुरोध भेजता है; स्वचालित पुनः प्रयास या सुरक्षा-स्थिति बदलाव नहीं होता और परिणाम को सत्यापित पुनरारंभ नहीं माना जाता। कस्टम फ़र्मवेयर वही पहचान दे सकता है; किसी बैटरी/मॉडल/फ़र्मवेयर संयोजन का हार्डवेयर पर सत्यापन नहीं हुआ है।
+
+| स्रोत वितरण लेबल | निष्पादन फ़ाइल | SHA-256 |
+| --- | --- | --- |
+| 2021-06-13 | `DJI_Battery_Killer.exe` | `07f790a3d91b17f9608aa2b397b4df68f123eec75941eae9e7334822f9d0edea` |
+| 2021-06-26 | `DJIBatteryKiller.exe` | `c407dd8f1fae270459d780214f3d676d589161a8f810f4066d99fda31f778c36` |
+
+तिथियाँ दिए गए वितरण पहचानती हैं, एम्बेड किया PE FileVersion नहीं। बाइनरी चलाए नहीं गए; इस जाँच में कमांड/कुंजी मान या डिवाइस प्रक्रिया प्रकाशित नहीं है।

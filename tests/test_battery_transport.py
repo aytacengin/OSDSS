@@ -104,6 +104,54 @@ class FakeHID:
         return self.handle
 
 
+class FakeTIHIDDevice(FakeHIDDevice):
+    """Document-shaped R2 identity; not a captured or hardware-verified pack."""
+
+    def __init__(self):
+        super().__init__()
+        self.device_type = b"\x00\x45"
+        self.firmware = bytes.fromhex("4500 0211 1234 00 0567 0000")
+        self.words[0] = 0x0200
+        self.mac_requests = []
+        self.reset_count = 0
+        self.bad_echo = False
+        self.reset_short = False
+        self.reset_no_status = False
+        self.reset_gate = None
+        self.reset_started = threading.Event()
+
+    def write(self, data):
+        if data[0] != 0x14:
+            return super().write(data)
+        self.writes.append(bytes(data))
+        self.assert_packet(data)
+        command = int.from_bytes(data[5:7], "little")
+        self.mac_requests.append(command)
+        self.pending = b""
+        if command == 0x0001:
+            echo = b"\xff\xff" if self.bad_echo else command.to_bytes(2, "little")
+            self.blocks[0x44] = echo + self.device_type
+        elif command == 0x0002:
+            self.blocks[0x44] = command.to_bytes(2, "little") + self.firmware
+        elif command == 0x0041:
+            self.reset_count += 1
+            self.reset_started.set()
+            if self.reset_gate is not None:
+                self.reset_gate.wait(2)
+            if self.reset_short:
+                return len(data) - 1
+            if self.reset_no_status:
+                self.no_status = True
+        else:
+            raise AssertionError("Unexpected state-changing MAC request")
+        return len(data)
+
+    @staticmethod
+    def assert_packet(data):
+        if len(data) != 64 or data[1:5] != b"\x16\x04\x44\x02" or any(data[7:]):
+            raise AssertionError("Unexpected CP2112/MAC framing")
+
+
 class BatteryTransportTests(unittest.TestCase):
     def setUp(self):
         self.hid = FakeHID()
@@ -323,6 +371,166 @@ class BatteryTransportTests(unittest.TestCase):
             with self.subTest(timeout=timeout), self.assertRaises(ValueError):
                 open_adapter(self.adapter, timeout=timeout, hid_module=self.hid)
         self.assertEqual(self.hid.opens, 0)
+
+
+class BatteryResetTransportTests(unittest.TestCase):
+    def setUp(self):
+        self.device = FakeTIHIDDevice()
+        self.hid = FakeHID(self.device)
+        self.adapter = CP2112Adapter(b"selected", "Test CP2112")
+
+    def test_identity_uses_r2_mixed_endian_layout_and_preserves_observation(self):
+        with open_adapter(self.adapter, hid_module=self.hid) as transport:
+            identity = transport.read_bq40z50_identity()
+        self.assertEqual(identity["device_type"], 0x4500)
+        self.assertEqual(identity["firmware_device_number"], 0x4500)
+        self.assertEqual(identity["firmware_version"], "0x0211")
+        self.assertEqual(identity["firmware_build"], 0x1234)
+        self.assertEqual(identity["impedance_track_version"], "0x0567")
+        self.assertEqual(identity["raw_firmware"], self.device.firmware.hex())
+        self.assertEqual(identity["reported_family"], "bq40z50-R2")
+        self.assertEqual(self.device.mac_requests, [1, 2])
+        self.assertFalse(identity["hardware_verified"])
+
+    def test_no_confirmation_or_early_cancel_sends_no_identity_selector(self):
+        with open_adapter(self.adapter, hid_module=self.hid) as transport:
+            for confirmation in (False, 1, "yes", None):
+                result = transport.reset_bq40z50_r2(confirmed=confirmation)
+                self.assertEqual(result["reason_code"], "confirmation_required")
+            result = transport.reset_bq40z50_r2(confirmed=True, cancelled=lambda: True)
+        self.assertEqual(result["status"], "cancelled")
+        self.assertIs(result["request_sent"], False)
+        self.assertEqual(self.device.writes, [])
+
+    def test_one_normal_reset_and_fresh_observation_never_claim_verified_reboot(self):
+        with open_adapter(self.adapter, hid_module=self.hid) as transport:
+            result = transport.reset_bq40z50_r2(confirmed=True)
+        self.assertEqual(self.device.mac_requests, [1, 2, 0x41])
+        self.assertEqual(self.device.reset_count, 1)
+        self.assertEqual(result["status"], "unverified")
+        self.assertEqual(result["transport_status"], "completed")
+        self.assertIs(result["request_sent"], True)
+        self.assertEqual(result["post_reset_observation"]["status"], "responsive")
+        self.assertFalse(result["reset_verified"])
+        self.assertEqual(self.device.closed, 1)
+        self.assertTrue(all(record[0] in (0x11, 0x12, 0x14, 0x15)
+                            for record in self.device.writes))
+        # Bridge policy is one attempt, not zero (which means unlimited).
+        self.assertEqual(self.device.config[-2:], b"\x00\x01")
+
+    def test_mismatched_device_or_firmware_number_and_wrong_major_block_reset(self):
+        for change, value, reason in (
+            ("device_type", b"\x55\x40", "unsupported_identity"),
+            ("firmware", bytes.fromhex("4600 0211 1234 00 0567 0000"), "unsupported_identity"),
+            ("firmware", bytes.fromhex("4500 0106 1234 00 0567 0000"), "unsupported_firmware"),
+            ("firmware", bytes.fromhex("4500 0505 1234 00 0567 0000"), "unsupported_firmware"),
+            ("firmware", bytes.fromhex("0045 1102 3412 00 6705 0000"), "unsupported_identity"),
+        ):
+            with self.subTest(change=change, value=value):
+                device = FakeTIHIDDevice()
+                setattr(device, change, value)
+                with open_adapter(self.adapter, hid_module=FakeHID(device)) as transport:
+                    result = transport.reset_bq40z50_r2(confirmed=True)
+                self.assertEqual(result["status"], "blocked")
+                self.assertEqual(result["reason_code"], reason)
+                self.assertIs(result["request_sent"], False)
+                self.assertEqual(device.reset_count, 0)
+                if change == "device_type":
+                    self.assertEqual(device.mac_requests, [1])
+                    self.assertIsNone(result["identity"]["raw_firmware"])
+                self.assertEqual(result["identity"]["firmware_status"], "unavailable")
+
+    def test_public_reset_service_runs_real_transport_with_fake_hid_and_closes(self):
+        from drone_service.battery_service import reset_battery_chip
+        result = reset_battery_chip(self.adapter, confirmed=True, hid_module=self.hid)
+        self.assertEqual(result["status"], "unverified")
+        self.assertEqual(result["device_context"]["firmware_version"], "0x0211")
+        self.assertEqual(result["device_context"]["model_name"], "bq40z50-R2")
+        self.assertEqual(self.hid.opens, 1)
+        self.assertEqual(self.device.closed, 1)
+        self.assertEqual(self.device.reset_count, 1)
+        self.assertFalse(result["ok"])
+
+    def test_wrong_echo_or_block_length_never_reaches_reset(self):
+        for fault in ("bad_echo", "firmware"):
+            device = FakeTIHIDDevice()
+            setattr(device, fault, True if fault == "bad_echo" else b"\x45\x00")
+            with open_adapter(self.adapter, hid_module=FakeHID(device)) as transport:
+                result = transport.reset_bq40z50_r2(confirmed=True)
+            self.assertEqual(result["reason_code"], "unsupported_identity")
+            self.assertEqual(device.reset_count, 0)
+            self.assertIsNone(result["identity"])
+
+    def test_sealed_and_reserved_access_do_not_reset_or_change_access(self):
+        for word, reason in ((0x0300, "sealed"), (0x0000, "access_unknown")):
+            device = FakeTIHIDDevice()
+            device.words[0] = word
+            with open_adapter(self.adapter, hid_module=FakeHID(device)) as transport:
+                result = transport.reset_bq40z50_r2(confirmed=True)
+            self.assertEqual(result["reason_code"], reason)
+            self.assertEqual(result["status"], "blocked")
+            self.assertEqual(device.mac_requests, [1, 2])
+
+    def test_full_access_is_observed_not_created(self):
+        self.device.words[0] = 0x0100
+        with open_adapter(self.adapter, hid_module=self.hid) as transport:
+            result = transport.reset_bq40z50_r2(confirmed=True)
+        self.assertEqual(result["identity"]["access_state"], "full_access")
+        self.assertEqual(self.device.mac_requests, [1, 2, 0x41])
+
+    def test_short_reset_hid_write_is_uncertain_and_is_not_retried(self):
+        self.device.reset_short = True
+        with open_adapter(self.adapter, hid_module=self.hid) as transport:
+            result = transport.reset_bq40z50_r2(confirmed=True)
+        self.assertEqual(result["status"], "unknown")
+        self.assertIsNone(result["request_sent"])
+        self.assertEqual(self.device.reset_count, 1)
+        self.assertFalse(result["reset_verified"])
+
+    def test_reset_status_timeout_keeps_submission_distinct_from_bus_ack(self):
+        self.device.reset_no_status = True
+        with open_adapter(self.adapter, timeout=0.03, hid_module=self.hid) as transport:
+            result = transport.reset_bq40z50_r2(confirmed=True)
+        self.assertIs(result["request_sent"], True)
+        self.assertEqual(result["transport_status"], "unknown")
+        self.assertEqual(result["status"], "unknown")
+        self.assertEqual(self.device.reset_count, 1)
+
+    def test_cancel_native_reset_wait_is_not_device_abort_or_unsent_claim(self):
+        gate = threading.Event()
+        self.device.reset_gate = gate
+        transport = open_adapter(self.adapter, timeout=1, hid_module=self.hid)
+        try:
+            result = transport.reset_bq40z50_r2(
+                confirmed=True, cancelled=self.device.reset_started.is_set)
+            transport.close()
+            self.assertEqual(result["status"], "unknown")
+            self.assertIsNone(result["request_sent"])
+            self.assertFalse(result["cancelled"])
+            self.assertTrue(result["observation_cancelled"])
+            self.assertTrue(transport.cleanup_pending)
+            self.assertEqual(self.device.reset_count, 1)
+        finally:
+            gate.set()
+            self.assertTrue(transport._worker._closed.wait(1))
+
+    def test_cancel_only_post_observation_keeps_ack_and_reset_uncertainty(self):
+        with open_adapter(self.adapter, hid_module=self.hid) as transport:
+            transaction = transport._transaction
+
+            def stop_observation(*args):
+                if self.device.reset_count:
+                    raise BatteryCancelled("Observation stopped")
+                return transaction(*args)
+
+            transport._transaction = stop_observation
+            result = transport.reset_bq40z50_r2(confirmed=True)
+        self.assertEqual(result["status"], "unverified")
+        self.assertEqual(result["transport_status"], "completed")
+        self.assertEqual(result["post_reset_observation"]["status"], "cancelled")
+        self.assertFalse(result["cancelled"])
+        self.assertTrue(result["observation_cancelled"])
+        self.assertEqual(self.device.reset_count, 1)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,10 @@
 
 ## Yayımlanmamış
 
+- Açıkça seçilen TI bq40z50 profili için deneysel normal BMS yeniden başlatma eklendi. Taze kimlik ve firmware gözlemleri R2 sözleşmesiyle eşleşmeli; servis erişimi zaten açık olmalıdır. Kilitli, bilinmeyen veya desteklenmeyen denetleyicilere reset gönderilmez. Arayüz onay ister; komutun iletilmesiyle doğrulanmış yeniden başlatmayı ayrı gösterir ve belirsiz isteği otomatik tekrarlamaz. Unseal ve PF temizleme uygulanmadı. Donanım uyumluluğu doğrulanmamıştır. [Batarya servisleri](docs/battery-service.tr.md).
+
+- Verilen 13/26 Haziran 2021 Battery Killer sürümlerinin servis işleyicileri incelendi. Unseal, Clear PF ve Reset Chip cihaz yazma kodu içerir; ayrı Reset işlemi CP2112 köprüsünü sıfırlar. İncelenen işleyicilerdeki çip/firmware eşleştirmesi ve cihaz durumu doğrulaması eksikleri belgelendi. Bunlar statik bulgulardır; OSDSS'ye yeni servis veya donanım desteği eklendiği anlamına gelmez. [Referans karşılaştırması](docs/battery-service.tr.md#battery-killer-service-review).
+
 - Batarya paneli, seçilen CP2112 adaptörü üzerinden 32 standart SBS alanını okur; dört hücre kaydı yalnız açıkça seçilen çip/referans profiliyle okunur. Gerçek değerler, okunamayan alanlar ve hatalar gösterilir; yerel JSON/CSV raporları ve beş özgün batarya pinout görseli vardır. Türetilmiş oranlar ve hücre farkları ölçümdür, sağlık kararı değildir; firmware kullanılamaz ve donanım uyumluluğu doğrulanmamıştır. [Batarya rehberi](docs/battery-service.tr.md).
 
 - PCB görünümü artık Bileşen yerleşimi moduyla açılır: kaynak bileşen gövdesi çizgi/yayları, kayıtlı boyut/dönüşüyle desteklenen yuvarlak/dikdörtgen pad’ler ve varsa kapalı 28. katman kart konturu çizilir. Yollar modu sayısal kaynak katman yollarını gösterir. Desteklenmeyen pad şekilleri küçük ekran işaretçisi olarak kalır. Özgün koordinatlar ve kesikli mantıksal net bağlantıları korunur; fotoğraf, parça değeri/BOM veya ön/arka yüz kimliği çıkarılmaz. Görüntüleyici kontrolleri İngilizce/Türkçe kalır.

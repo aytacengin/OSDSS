@@ -48,7 +48,11 @@ Run `python -m drone_service check-profiles` and the unit suite. Include the cha
 
 The current schema deliberately does not contain guessed USB endpoints or hardware commands. Future transport mappings must include mode, firmware, identity evidence and reconnect behavior.
 
-Board files are cataloged separately. A folder label such as Mini 3 does not establish a correct PCB revision. Battery support also requires a separate battery/controller profile before implementation.
+Board files are cataloged separately. A folder label such as Mini 3 does not establish a correct PCB revision.
+
+The implemented CP2112/SBS battery diagnostic backend is separate from aircraft profiles. Generic `sbs` read-only diagnostics do not require a verified DJI battery/controller profile. The explicit `bq40z50` and `battery-killer-reference` reading profiles add four cell-voltage reads; selecting one does not detect the BMS, battery model, firmware or wiring. Broader model-specific parameter writes require a separate exact battery/BMS/firmware mapping and hardware validation. Battery parameter writes, Unseal and PF clearing are not implemented. See [battery services](battery-service.md).
+
+The separate experimental restart checks fresh `DeviceType` and firmware device identity against `0x4500`, the TI bq40z50-R2 response format and firmware major version 2. It requires the selected `bq40z50` profile, explicit confirmation and existing UNSEALED/FULL ACCESS in `OperationStatus`; sealed, unknown or unsupported states send no request. It sends one request without automatic retries. Transport acknowledgment yields `unverified`, not a verified restart; an uncertain outcome is `unknown`. Actual firmware response data are recorded for this check, while generic SBS readings still report firmware as unavailable. No automatic Unseal, PF clearing or key transfer occurs. Simulated tests are not hardware validation; self-reported identity cannot distinguish custom firmware reporting the same identity or prove DJI battery compatibility.
 
 ## Reference declarations are a separate axis
 

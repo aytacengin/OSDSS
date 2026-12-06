@@ -1,4 +1,4 @@
-"""Standard SBS battery diagnostics. No battery modification operations.
+"""Standard SBS diagnostics and a separate restricted normal TI Device Reset.
 
 The default profile reads Smart Battery Data Specification 1.1 values. The
 explicit ``bq40z50`` gauge profile adds the four cell-voltage read registers
@@ -7,6 +7,8 @@ uses the same four register mappings observed in the supplied ReadInfo flow.
 No profile identifies a DJI aircraft/battery
 model, physical wiring or firmware compatibility. The firmware version is
 unknown because SBS 1.1 does not define a standard firmware-version field.
+The explicit reset service reads fresh TI bq40z50-R2 identity/access metadata;
+it neither opens service access nor modifies protections.
 """
 from __future__ import annotations
 
@@ -244,6 +246,71 @@ def read_battery(adapter, *, gauge_profile="sbs", timeout=2.0,
         result["status"] = "partial" if result["measurements"] else "failed"
     else:
         result.update(status="success", ok=True)
+    return result
+
+
+def reset_battery_chip(adapter, *, gauge_profile="bq40z50", confirmed=False,
+                       timeout=2.0, cancelled=None, hid_module=None):
+    """Request one documented reset of a reported bq40z50-R2, then close.
+
+    Confirmation and profile are checked before enumeration/open or any MAC
+    selector. On the same exclusive connection the backend checks DeviceType,
+    R2 FirmwareVersion and existing service access before one reset request.
+    Firmware minor/build are observations, not certified compatibility lists.
+    ``request_sent`` means the HID request was submitted (None is uncertain),
+    while ``transport_status`` separately describes the SMBus completion.
+    No returned USB/SMBus ACK or later response independently proves a reboot:
+    ``ok`` and ``reset_verified`` remain False. Cancellation after submission
+    stops observation only and never reports that the device reset was undone.
+    """
+    result = {
+        "schema_version": 1, "operation": "battery-reset", "status": "blocked",
+        "ok": False, "reason_code": "confirmation_required", "gauge_profile": gauge_profile,
+        "observed_at": datetime.now(timezone.utc).isoformat(),
+        "request_sent": False, "transport_status": "not_started", "reset_verified": False,
+        "identity": None, "post_reset_observation": {"status": "not_attempted"},
+        "cancelled": False, "observation_cancelled": False, "cleanup_pending": False,
+        "errors": [], "hardware_verified": False, "device_context": {},
+    }
+    if gauge_profile != "bq40z50":
+        result["reason_code"] = "unsupported_profile"
+        return result
+    if confirmed is not True:
+        return result
+    if cancelled and cancelled():
+        result.update(status="cancelled", reason_code="cancelled_before_request", cancelled=True)
+        return result
+    transport = None
+    try:
+        transport = open_adapter(adapter, timeout=timeout, hid_module=hid_module, cancelled=cancelled)
+        with transport:
+            result.update(transport.reset_bq40z50_r2(confirmed=True, cancelled=cancelled))
+    except BatteryCancelled as error:
+        result.update(status="cancelled" if result["request_sent"] is False else "unknown",
+                      reason_code="cancelled_before_request" if result["request_sent"] is False
+                      else "reset_observation_cancelled",
+                      cancelled=result["request_sent"] is False,
+                      observation_cancelled=result["request_sent"] is not False)
+        result["errors"].append({"type": type(error).__name__, "error": str(error)})
+    except BatteryTransportError as error:
+        if result["request_sent"] is False:
+            result.update(status="failed", reason_code="transport_error")
+        result["errors"].append({"type": type(error).__name__, "error": str(error)})
+    finally:
+        if transport is not None:
+            result["cleanup_pending"] = transport.cleanup_pending
+    identity = result["identity"]
+    if identity is not None and identity.get("identity_status") == "matched_r2":
+        result["device_context"] = {
+            "model_name": identity["reported_family"],
+            "model_code": f"0x{identity['device_type']:04x}", "profile_id": None,
+            "firmware_version": identity["firmware_version"], "firmware_status": "read",
+            "firmware_source": identity["source"], "firmware_observed_at": identity["observed_at"],
+        }
+    elif identity is not None:
+        # Unsupported raw observations stay in the explicit local result.
+        # Do not label an R0/R1/custom response parsed as R2 as a valid version.
+        result["device_context"] = {"firmware_status": "unavailable"}
     return result
 
 

@@ -43,7 +43,9 @@ This is a sequence of goals, not a delivery-date promise. Device support will gr
 - [ ] Firmware: version reporting before any original-package update workflow.
 - [ ] NFZ/altitude and FCC: document the supported settings and authorized configuration interfaces before deciding implementation scope.
 - [ ] Board documents: review model/board/revision mappings, document formats and distribution permissions.
-- [ ] Battery management: define battery/controller profiles and read-only diagnostic adapters.
+- [x] Battery diagnostics: CP2112/SBS read-only backend, three reading profiles (`sbs`, `bq40z50`, `battery-killer-reference`), cell-voltage reads in the latter two, status interpretation and local JSON/CSV reports. These profiles do not identify the battery/BMS model or firmware and do not establish hardware compatibility. See [battery services](docs/battery-service.md).
+- [x] Conditional BMS restart: only `bq40z50`, explicit confirmation, a fresh TI bq40z50-R2 identity/firmware match and existing UNSEALED/FULL ACCESS service access. Sealed/unknown/unsupported states send no request. One request, no automatic retries; transport acknowledgment remains `unverified`, uncertain results are `unknown`. Tests are simulated; no hardware or general DJI battery support is established, and self-reported identity cannot distinguish custom firmware.
+- [ ] Battery management: exact battery/BMS/firmware mappings and hardware validation for model-specific service operations. Battery parameter writes, Unseal and PF clearing remain unimplemented.
 - [ ] Language review and translation of additional messages/documentation.
 
 ## First library release

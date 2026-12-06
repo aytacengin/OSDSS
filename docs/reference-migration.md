@@ -54,3 +54,16 @@ The two supplied BatteryKiller executables were inspected statically without run
 [o-gs/dji-firmware-tools](https://github.com/o-gs/dji-firmware-tools) is a useful example of a source-based tool collection with both file-oriented and hardware-oriented tools. It is a related reference, not the primary codebase or a dependency of this foundation.
 
 Experimental advanced calibration now uses the Android-derived engine and the existing controller relay at `127.0.0.1:40007`. CLI trial profiles are WM231, WM232, WM162 and WA140; these are not hardware support claims. Physical-position prompts are delivered as events. Cancellation stops monitoring without confirming device stop; device-side `cancel` remains planned. No OSDSS model/firmware combination is hardware-verified. [Advanced calibration guide](advanced-gimbal.md).
+
+## Additional static operation review
+
+The five Unseal / Unseal 2 / Clear PF / Clear PF 2 / Reset Chip handlers are non-empty and match between the two supplied versions. The separate Reset control resets the CP2112 bridge and closes its connection, rather than performing Reset Chip. Selected handler bodies contain no model/chip/firmware or voltage/temperature gate and no expected-result readback; transfer checks are not hardware-result verification. See the [operation comparison](battery-service.md#battery-killer-service-review).
+
+Unseal and PF changes remain unimplemented. OSDSS separately adds a conditional R2 BMS restart: explicit adapter/profile/confirmation, fresh consistent chip and firmware identity, and an already unsealed/full-access state are required. Standard SBS reading stays read-only. The restart sends at most one request, with no automatic retry or security-state change; its result is never treated as a verified restart. Custom firmware may report the same identity, and no battery/model/firmware combination is hardware-verified.
+
+| Source distribution label | Executable | SHA-256 |
+| --- | --- | --- |
+| 2021-06-13 | `DJI_Battery_Killer.exe` | `07f790a3d91b17f9608aa2b397b4df68f123eec75941eae9e7334822f9d0edea` |
+| 2021-06-26 | `DJIBatteryKiller.exe` | `c407dd8f1fae270459d780214f3d676d589161a8f810f4066d99fda31f778c36` |
+
+These dates identify the supplied distributions, not an embedded PE FileVersion. The binaries were not run and no command/key values or device procedure are published in this review.

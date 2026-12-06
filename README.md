@@ -96,7 +96,7 @@ Implemented operations are marked `experimental` within their declared scope; ot
 | `vision_tof` | Vision calibration; ToF calibration | Definition only |
 | `firmware` | Read version; supported original firmware update workflows | Experimental transfer core and embedded firmware panel for four trial profiles; empty catalog and no hardware verification |
 | `board_schematics` | Find schematics, board images and PCB references by model/board revision | Local XZZ PCB reading, search, PDF text, PCB SVG and PDF PNG export; verified model mappings pending |
-| `battery` | Read-only CP2112/SBS measurements, explicit cell profiles, JSON/CSV reports and pinout gallery | Experimental implementation; firmware unavailable; no hardware compatibility claim |
+| `battery` | Read-only CP2112/SBS measurements, cell profiles, JSON/CSV reports, pinout gallery and conditional BMS restart | Experimental TI bq40z50-R2 restart; firmware unavailable in generic SBS readings; no hardware compatibility claim |
 
 Configuration work concerns supported, authorized interfaces and applicable operating limits. The current project contains no restriction-bypass, firmware-patching or arbitrary device-command implementation.
 
@@ -183,7 +183,9 @@ This is an independent community project and is not affiliated with or endorsed 
 
 [10016 camera-repair references by model](docs/error-10016.md).
 
-The Battery panel now reads a selected CP2112 adapter through standard SBS: 32 fields, with four cell-register reads only under an explicitly selected chip/reference profile. It reports actual values, unavailable fields and read errors, with local JSON/CSV exports and five original battery pinout images. Derived ratios and cell differences are measurements, not health verdicts; firmware remains unavailable and hardware compatibility is unverified. [Battery guide](docs/battery-service.md).
+The Battery panel now reads a selected CP2112 adapter through standard SBS: 32 fields, with four cell-register reads only under an explicitly selected chip/reference profile. It reports actual values, unavailable fields and read errors, with local JSON/CSV exports and five original battery pinout images. Derived ratios and cell differences are measurements, not health verdicts; firmware remains unavailable in generic SBS readings and hardware compatibility is unverified. [Battery guide](docs/battery-service.md).
+
+A separate experimental restart is available only with `bq40z50`, explicit confirmation, a fresh matching TI bq40z50-R2 identity/firmware check and existing UNSEALED/FULL ACCESS service access. Sealed, unknown or unsupported states receive no restart request. One request is sent without automatic retries; transport acknowledgment does not prove restart (`unverified` or `unknown`). There is no Unseal, PF clearing or key-transfer flow. Testing is simulated, not hardware validation or general DJI battery support; self-reported identity cannot distinguish custom firmware.
 
 The four-tab Battery panel includes status flags, derived measurements, JSON/CSV export, the last 200 manual readings in the current session, five model diagrams and the original CP2112 schematic. Changing adapter/profile clears the history.
 

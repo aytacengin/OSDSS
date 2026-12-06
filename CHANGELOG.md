@@ -8,6 +8,10 @@
 
 ## Unreleased
 
+- Added an experimental normal BMS restart for the explicitly selected TI bq40z50 profile. Fresh identity and firmware observations must match the R2 contract, and service access must already be available. Sealed, unknown or unsupported controllers are not reset. The interface requires confirmation and reports command transmission separately from a verified restart; uncertain requests are not retried automatically. Unseal and PF clearing remain unimplemented. Hardware compatibility is unverified. [Battery services](docs/battery-service.md).
+
+- Audited the supplied June 13/26, 2021 Battery Killer service handlers. Unseal, Clear PF and Reset Chip contain device-write logic; the separate Reset action resets the CP2112 bridge. Documented the missing chip/firmware matching and device-state verification in the inspected handlers. These are static findings, not newly implemented OSDSS services or hardware support. [Reference comparison](docs/battery-service.md#battery-killer-service-review).
+
 - The Battery panel now reads a selected CP2112 adapter through standard SBS: 32 fields, with four cell-register reads only under an explicitly selected chip/reference profile. It reports actual values, unavailable fields and read errors, with local JSON/CSV exports and five original battery pinout images. Derived ratios and cell differences are measurements, not health verdicts; firmware remains unavailable and hardware compatibility is unverified. [Battery guide](docs/battery-service.md).
 
 - PCB viewing now defaults to Assembly, drawing source component-body lines/arcs, supported round/rectangular pads with their recorded size/rotation, and a closed layer-28 board outline where present. Routing shows the numeric source-layer paths. Unsupported pad shapes retain a small screen marker. Original coordinates and dashed logical net links remain; photos, component values/BOM and front/back identities are not inferred. Viewer controls remain English/Turkish.

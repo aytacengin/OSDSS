@@ -1,4 +1,4 @@
-"""Explicit CP2112 battery reads and local reference connector drawings."""
+"""Explicit CP2112 reads, identity-gated restart and connector drawings."""
 from __future__ import annotations
 
 import copy
@@ -15,15 +15,15 @@ from PySide6.QtGui import QPixmap, QPainter
 from PySide6.QtSvgWidgets import QGraphicsSvgItem
 from PySide6.QtWidgets import (
     QAbstractItemView, QComboBox, QFileDialog, QGraphicsScene, QGraphicsView,
-    QGridLayout, QHBoxLayout, QHeaderView, QLabel, QPushButton, QScrollArea, QSizePolicy, QTableWidget,
+    QGridLayout, QHBoxLayout, QHeaderView, QLabel, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTableWidget,
     QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget,
 )
 
 DEFAULT_WORDS = {
     "battery_adapter": "CP2112 adapter", "battery_discover": "Find adapters",
-    "battery_select_adapter": "Select an adapter", "battery_profile": "Read profile",
+    "battery_select_adapter": "Select an adapter", "battery_profile": "Battery profile",
     "battery_profile_sbs": "Standard SBS",
-    "battery_profile_bq40z50": "TI bq40z50 (confirmed chip)",
+    "battery_profile_bq40z50": "TI bq40z50 (chip profile)",
     "battery_profile_reference": "Battery Killer reference (experimental)",
     "battery_read": "Read battery", "battery_cancel": "Cancel reading",
     "battery_export": "Save JSON report", "battery_measurements": "Measurements",
@@ -43,7 +43,18 @@ DEFAULT_WORDS = {
     "battery_saved": "Report saved: {path}",
     "battery_pinout_note": "Check the battery model and connector orientation before connecting it.",
     "battery_pinout_empty": "Select a model to view its reference connector drawing.",
-    "battery_scope": "Reads battery data through a CP2112 adapter. The reference profile adds experimental cell readings. Chip unlocking, protection changes and resets are not implemented.",
+    "battery_scope": "Reads battery data through CP2112. Experimental restart requires a matching TI bq40z50 identity and existing service access. Unseal and PF clearing are not implemented.",
+    "battery_reset_chip": "Restart BMS chip",
+    "battery_reset_title": "Restart battery controller?",
+    "battery_reset_confirm": "Disconnect the battery from the aircraft and charger. The selected TI bq40z50 profile must match the connected controller. The controller must already permit service access. This sends a restart request; it does not unseal the chip or clear PF. Continue?",
+    "battery_resetting": "Checking BMS identity and requesting restart…",
+    "battery_reset_sent": "Restart request sent. The controller restart has not been independently verified.",
+    "battery_reset_unsupported": "The connected BMS/firmware is not supported for this restart.",
+    "battery_reset_failed": "The restart request could not be completed.",
+    "battery_reset_cancelled": "Cancelled before sending the restart request.",
+    "battery_reset_uncertain": "The restart result is unknown. The request will not be repeated automatically.",
+    "battery_reset_hint": "Experimental restart for the supported TI bq40z50 identity only.",
+    "battery_reset_locked": "The controller is sealed or its access state is unknown. No restart request was sent.",
     "battery_firmware": "Firmware version",
     "battery_export_csv": "Save CSV report",
     "battery_history": "Reading history", "battery_clear_history": "Clear history",
@@ -170,23 +181,46 @@ class _BatteryWorker(QObject):
     progress = Signal(int, int, str)
     finished = Signal()
 
-    def __init__(self, action, adapter, profile, journal, cancel, discover, reader):
+    def __init__(self, action, adapter, profile, journal, cancel, discover, reader, resetter=None):
         super().__init__()
         self.action, self.adapter, self.profile = action, adapter, profile
         self.journal, self.cancel = journal, cancel
         self.discover, self.reader = discover, reader
+        self.resetter = resetter
 
     @Slot()
     def run(self):
         operation = None
         try:
             if self.journal is not None:
-                operation = self.journal.begin("battery-discover" if self.action == "discover" else "battery-read", context={})
+                operation = self.journal.begin({"discover": "battery-discover", "read": "battery-read", "reset": "battery-reset"}[self.action], context={})
             if self.action == "discover":
                 adapters = self.discover()
                 if operation is not None:
                     operation.finish({"status": "success", "reason": f"adapters_found: {len(adapters)}"}, status="success")
                 self.completed.emit(adapters)
+                return
+            if self.action == "reset":
+                if self.resetter is None:
+                    from drone_service.battery_service import reset_battery_chip
+                    resetter = reset_battery_chip
+                else:
+                    resetter = self.resetter
+                result = resetter(self.adapter, gauge_profile=self.profile, confirmed=True,
+                                  timeout=2.0, cancelled=self.cancel.is_set)
+                if operation is not None:
+                    operation.set_context(result.get("device_context") or {})
+                    state = result.get("status", "unknown")
+                    outcome = "cancelled" if state == "cancelled" else (
+                        "failed" if state in ("failed", "blocked") else "unverified")
+                    errors = [str(entry.get("error", "")) for entry in result.get("errors", [])[:4]]
+                    observation_error = result.get("post_reset_observation", {}).get("error")
+                    if observation_error:
+                        errors.append(str(observation_error))
+                    operation.finish({"status": state, "ok": False,
+                                      "reason": result.get("reason_code", "restart_not_verified")},
+                                     status=outcome, error="; ".join(errors) or None)
+                self.completed.emit(result)
                 return
             result = self.reader(self.adapter, gauge_profile=self.profile, timeout=2.0,
                                  cancelled=self.cancel.is_set, on_progress=self.progress.emit)
@@ -199,7 +233,7 @@ class _BatteryWorker(QObject):
             self.completed.emit(result)
         except Exception as error:
             if operation is not None:
-                operation.finish(error=error)
+                operation.finish(error=error, status="unverified" if self.action == "reset" else "failed")
             self.failed.emit(error)
         finally:
             self.finished.emit()
@@ -208,7 +242,7 @@ class _BatteryWorker(QObject):
 class BatteryPanel(QWidget):
     busy_changed = Signal(bool)
 
-    def __init__(self, words, pinout_root, parent=None, *, journal=None, discover=None, reader=None):
+    def __init__(self, words, pinout_root, parent=None, *, journal=None, discover=None, reader=None, resetter=None):
         super().__init__(parent)
         from drone_service.battery_transport import discover_adapters
         from drone_service.battery_service import read_battery
@@ -217,11 +251,13 @@ class BatteryPanel(QWidget):
         self.pinout_root = Path(pinout_root)
         self._discover = discover or discover_adapters
         self._reader = reader or read_battery
+        self._resetter = resetter
         self._thread = None
         self._worker = None
         self._cancel = threading.Event()
         self._action = None
         self.result = None
+        self.reset_result = None
         self.history = []
         self._history_records = []
         self._last_error = None
@@ -261,6 +297,9 @@ class BatteryPanel(QWidget):
         self.csv_button = QPushButton(self.words["battery_export_csv"])
         for index, widget in enumerate((self.read_button, self.cancel_button, self.export_button, self.csv_button)):
             actions.addWidget(widget, index // 2, index % 2)
+        self.reset_button = QPushButton(self.words["battery_reset_chip"])
+        self.reset_button.setToolTip(self.words["battery_reset_hint"])
+        actions.addWidget(self.reset_button, 2, 0, 1, 2)
         actions.setColumnStretch(0, 1)
         actions.setColumnStretch(1, 1)
         layout.addLayout(actions)
@@ -410,6 +449,7 @@ class BatteryPanel(QWidget):
         self.fit_button.clicked.connect(self.pinout_view.fit_image)
         self.discover_button.clicked.connect(lambda: self._start("discover"))
         self.read_button.clicked.connect(lambda: self._start("read"))
+        self.reset_button.clicked.connect(self._confirm_reset)
         self.cancel_button.clicked.connect(self._cancel.set)
         self.export_button.clicked.connect(self.save_report)
         self.csv_button.clicked.connect(lambda: self.save_report(csv=True))
@@ -418,9 +458,11 @@ class BatteryPanel(QWidget):
     def _invalidate_result(self):
         self.clear_history()
         self._clear_result()
+        self.status.setText(self.words["battery_ready" if self.adapter_picker.currentData() is not None else "battery_idle"])
 
     def _clear_result(self):
         self.result = None
+        self.reset_result = None
         self._last_error = None
         self.table.setRowCount(0)
         for label in self.metric_labels.values():
@@ -448,6 +490,7 @@ class BatteryPanel(QWidget):
             "adapters": tuple(self.adapter_picker.itemData(index) for index in range(1, self.adapter_picker.count())),
             "selected_adapter_path": selected.path if selected is not None else None,
             "profile": self.profile_picker.currentData(), "result": copy.deepcopy(self.result),
+            "reset_result": copy.deepcopy(self.reset_result),
             "history_records": copy.deepcopy(self._history_records[-200:]),
             "last_error": self._last_error, "last_action": self._action,
             "pinout_id": pinout["id"] if pinout else None,
@@ -491,11 +534,14 @@ class BatteryPanel(QWidget):
         self._history_records = copy.deepcopy(state.get("history_records", [])[-200:])
         self._render_history()
         self.result = copy.deepcopy(state.get("result"))
+        self.reset_result = copy.deepcopy(state.get("reset_result"))
         self._last_error = state.get("last_error")
         self._action = state.get("last_action")
         self._show_pinout()
         self._show_specs()
-        if self.result is not None:
+        if self.reset_result is not None:
+            self._render_reset_result()
+        elif self.result is not None:
             self._render_result()
             self.status.setText(self.words.get("battery_" + self.result.get("status", "failed"), self.words["battery_failed"]))
         elif self._last_error:
@@ -511,22 +557,39 @@ class BatteryPanel(QWidget):
         self.profile_picker.setEnabled(not self.busy)
         self.discover_button.setEnabled(not self.busy)
         self.read_button.setEnabled(not self.busy and self.adapter_picker.currentData() is not None)
+        reset_profile = self.profile_picker.currentData() == "bq40z50"
+        self.reset_button.setVisible(reset_profile)
+        self.reset_button.setEnabled(reset_profile and not self.busy and self.adapter_picker.currentData() is not None)
         self.cancel_button.setEnabled(self.busy and self._action == "read")
         self.export_button.setEnabled(not self.busy and self.result is not None)
         self.csv_button.setEnabled(not self.busy and self.result is not None)
 
-    def _start(self, action):
-        if self.busy or (action == "read" and self.adapter_picker.currentData() is None):
+    def _confirm_reset(self):
+        if not self.reset_button.isEnabled():
+            return
+        answer = QMessageBox.question(self, self.words["battery_reset_title"], self.words["battery_reset_confirm"],
+                                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                                      QMessageBox.StandardButton.No)
+        if answer == QMessageBox.StandardButton.Yes:
+            self._start("reset", confirmed=True)
+
+    def _start(self, action, *, confirmed=False):
+        if action not in ("discover", "read", "reset"):
+            raise ValueError("Unknown battery action")
+        if self.busy or (action != "discover" and self.adapter_picker.currentData() is None):
+            return
+        if action == "reset" and (confirmed is not True or self.profile_picker.currentData() != "bq40z50"):
             return
         self._clear_result()
         self._cancel.clear()
         self._action, self.busy = action, True
-        self.status.setText(self.words["battery_discovering"] if action == "discover" else self.words["battery_reading"].format(done=0, total="…"))
+        self.status.setText(self.words["battery_resetting"] if action == "reset" else (
+            self.words["battery_discovering"] if action == "discover" else self.words["battery_reading"].format(done=0, total="…")))
         self._refresh_controls()
         self.busy_changed.emit(True)
         self._thread = QThread(self)
         self._worker = _BatteryWorker(action, self.adapter_picker.currentData(), self.profile_picker.currentData(),
-                                      self.journal, self._cancel, self._discover, self._reader)
+                                      self.journal, self._cancel, self._discover, self._reader, self._resetter)
         self._worker.moveToThread(self._thread)
         self._thread.started.connect(self._worker.run)
         self._worker.completed.connect(self._completed)
@@ -550,6 +613,10 @@ class BatteryPanel(QWidget):
                 self.adapter_picker.addItem(adapter.label, adapter)
             self.status.setText(self.words["battery_ready" if result else "battery_no_adapters"])
             return
+        if self._action == "reset":
+            self.reset_result = copy.deepcopy(result)
+            self._render_reset_result()
+            return
         self.result = result
         self._render_result()
         self._append_history(result)
@@ -558,7 +625,26 @@ class BatteryPanel(QWidget):
     @Slot(object)
     def _failed(self, error):
         self._last_error = str(error)
-        self.status.setText(f"{self.words['battery_error']}: {error}")
+        if self._action == "reset":
+            self.reset_result = {"operation": "battery-reset", "status": "unknown", "request_sent": None}
+            self._render_reset_result()
+        else:
+            self.status.setText(f"{self.words['battery_error']}: {error}")
+
+    def _render_reset_result(self):
+        result = self.reset_result
+        state, sent = result.get("status", "unknown"), result.get("request_sent")
+        if state == "unknown" or sent is None:
+            key = "uncertain"
+        elif sent is True:
+            key = "sent"
+        elif state == "cancelled":
+            key = "cancelled"
+        elif state == "blocked":
+            key = "locked" if result.get("reason_code") in ("sealed", "access_unknown") else "unsupported"
+        else:
+            key = "failed"
+        self.status.setText(self.words["battery_reset_" + key])
 
     @Slot()
     def _finished(self):

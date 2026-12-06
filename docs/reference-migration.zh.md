@@ -23,3 +23,16 @@ Android 文件夹与 APK 是不同版本；已检查识别、共享控制流、�
 对所提供的两个 BatteryKiller EXE 进行了静态检查，未运行程序。正常 CP2112/SBS 读取现以独立 Python 实现提供。ReadInfo 流程提供了四个电芯寄存器映射；独立 ReadFW 与 CellVoltage 处理函数为空。五张原始托管资源 PNG 未经修改提取，两个版本的标签页/控件关联一致。参考 EXE/DLL 不作为电池运行引擎导入。 [电池指南](battery-service.zh.md). [dji-firmware-tools](https://github.com/o-gs/dji-firmware-tools) 是相关开放工具示例，不是主要来源或依赖。
 
 实验性高级校准现使用从 Android 来源迁移的引擎及遥控器上已有的 `127.0.0.1:40007` relay。CLI 试用配置为 WM231、WM232、WM162、WA140，不代表实机支持声明。姿态提示通过事件传递。取消只停止监测，不确认设备停止；设备端 `cancel` 仍为计划状态。OSDSS 尚无机型/固件组合经过实机验证。[高级校准指南](advanced-gimbal.zh.md)。
+
+## 补充静态操作检查
+
+Unseal / Unseal 2 / Clear PF / Clear PF 2 / Reset Chip 五个处理函数均非空，且两个提供版本中的函数体相同。独立 Reset 控件重置 CP2112 桥并关闭连接，而不是执行 Reset Chip。所选函数体没有机型/芯片/固件或电压/温度条件检查，也没有预期结果回读；传输检查不等于硬件结果验证。参见[操作比较](battery-service.zh.md#battery-killer-service-review)。
+
+Unseal 和 PF 更改仍未实现。OSDSS 另行加入有条件的 R2 BMS 重启：要求明确选择适配器/配置并确认、读取新的且一致的芯片/固件身份，并已处于 unsealed/full-access 状态。标准 SBS 读取保持只读。重启最多发送一次请求，不自动重试或改变安全状态，结果不视为已验证的重启。自定义固件可能报告相同身份，尚无电池/机型/固件组合通过实机验证。
+
+| 来源发行标签 | 可执行文件 | SHA-256 |
+| --- | --- | --- |
+| 2021-06-13 | `DJI_Battery_Killer.exe` | `07f790a3d91b17f9608aa2b397b4df68f123eec75941eae9e7334822f9d0edea` |
+| 2021-06-26 | `DJIBatteryKiller.exe` | `c407dd8f1fae270459d780214f3d676d589161a8f810f4066d99fda31f778c36` |
+
+日期用于标识所提供的发行包，并非嵌入的 PE FileVersion。未运行二进制文件；本次检查不发布命令/密钥值或设备操作步骤。

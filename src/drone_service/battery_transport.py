@@ -1,8 +1,10 @@
-"""Read-only SBS access through an explicitly selected Silicon Labs CP2112.
+"""SBS diagnostics and a narrowly gated TI reset through a selected CP2112.
 
 Reports follow Silicon Labs AN495 (rev. 0.3), sections 5.5/5.6 and 6.
-Only the register selector of a read transaction is transmitted to the battery.
-There is no battery write, ManufacturerAccess, GPIO or reset API. ``hidapi`` is
+Normal SBS reads transmit only a register selector. The separate bq40z50-R2
+reset method permits documented identity queries and one Device Reset after
+fresh identity/access checks; no general write, key, unseal, PF or GPIO API.
+``hidapi`` is
 optional and imported only by discovery/open. No vendor DLL is loaded here.
 
 HID reads and SMBus transactions have deadlines. Native hidapi feature/output
@@ -13,6 +15,7 @@ returns. A driver that never returns cannot be forcibly closed safely.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import importlib
 import math
 import queue
@@ -28,6 +31,13 @@ SBS_WORD_COMMANDS = frozenset(range(0x01, 0x1D))
 SBS_BLOCK_COMMANDS = frozenset((0x20, 0x21, 0x22, 0x23))
 # TI bq40z50 technical reference SLUUA43A: CellVoltage4 .. CellVoltage1.
 BQ40Z50_CELL_COMMANDS = frozenset(range(0x3C, 0x40))
+_TI_R2_REFERENCE = "https://www.ti.com/lit/ug/sluubk0b/sluubk0b.pdf"
+_TI_R2_RELEASE = "https://www.ti.com/lit/an/slua880a/slua880a.pdf"
+# TI SLUUBK0B sections 14.1.2/3/35; SLUA880A identifies 4500_2_11 as R2.
+# FirmwareVersion is BIG endian in this R2 document; DeviceType is LITTLE
+# endian. Earlier revisions have a different documented layout: no fallback.
+_TI_DEVICE_TYPE = 0x4500
+_TI_IDENTITY_QUERIES = frozenset((0x0001, 0x0002))
 _ACTIVE_PATHS = set()
 _PATH_LOCK = threading.Lock()
 
@@ -51,6 +61,10 @@ class SBSReadError(BatteryTransportError):
         super().__init__(message)
         self.status = status
         self.detail = detail
+
+
+class BatteryIdentityError(ValueError):
+    """An identity response does not match the restricted documented layout."""
 
 
 @dataclass(frozen=True)
@@ -150,7 +164,7 @@ class _HandleWorker:
             self._released()
             self._closed.set()
 
-    def call(self, method, args, deadline, cancelled):
+    def call(self, method, args, deadline, cancelled, on_submitted=None):
         if self._closing:
             raise BatteryTransportError("CP2112 handle is closed or retired")
         if time.monotonic() >= deadline:
@@ -161,6 +175,8 @@ class _HandleWorker:
             raise BatteryCancelled("Battery reading cancelled")
         done, result = threading.Event(), []
         self._jobs.put((method, args, done, result))
+        if on_submitted:
+            on_submitted()
         while not done.is_set():
             remaining = deadline - time.monotonic()
             if remaining <= 0:
@@ -187,7 +203,7 @@ class _HandleWorker:
 
 
 class CP2112BatteryTransport:
-    """One exclusively owned bridge; only allowlisted battery reads are public."""
+    """One bridge with allowlisted reads and a confirmed, identity-gated reset."""
 
     def __init__(self, adapter, worker, timeout, version):
         self.adapter = adapter
@@ -220,16 +236,16 @@ class CP2112BatteryTransport:
                 raise
             exc.add_note(str(close_error))
 
-    def _call(self, method, args, deadline, cancelled):
+    def _call(self, method, args, deadline, cancelled, on_submitted=None):
         if self._closed:
             raise BatteryTransportError("CP2112 handle is closed")
-        return self._worker.call(method, args, deadline, cancelled)
+        return self._worker.call(method, args, deadline, cancelled, on_submitted)
 
-    def _write(self, payload, deadline, cancelled):
+    def _write(self, payload, deadline, cancelled, on_submitted=None):
         # HIDAPI accepts the report ID as byte zero. CP2112 output reports
         # are 64 bytes; all unused bytes are zero, never arbitrary data.
         report = payload.ljust(64, b"\0")
-        count = self._call("write", (report,), deadline, cancelled)
+        count = self._call("write", (report,), deadline, cancelled, on_submitted)
         if count != len(report):
             self._worker.request_close()
             raise BatteryTransportError(f"CP2112 short HID write: {count}/{len(report)}")
@@ -328,6 +344,185 @@ class CP2112BatteryTransport:
         finally:
             self._lock.release()
 
+    def _finish_write(self, deadline, cancelled):
+        """Observe one already submitted transaction; never retransmit it."""
+        while True:
+            self._write(b"\x15\x01", deadline, cancelled)
+            report = self._read_report(deadline, cancelled)
+            if len(report) < 7 or report[0] != 0x16:
+                self._worker.request_close()
+                raise BatteryTransportError("Invalid CP2112 write status report")
+            state, detail = report[1:3]
+            if state == 2 and detail == 5:
+                return
+            if state == 3 or (state == 2 and detail != 5):
+                raise SBSReadError("SMBus write transaction did not complete",
+                                   status=state, detail=detail)
+            if state not in (0, 1):
+                self._worker.request_close()
+                raise BatteryTransportError("Unknown CP2112 write transfer state")
+            time.sleep(min(0.005, max(0, deadline - time.monotonic())))
+
+    def _select_identity_query(self, command, cancelled):
+        if command not in _TI_IDENTITY_QUERIES:
+            raise ValueError("Not an allowed TI identity query")
+        deadline = time.monotonic() + self.timeout
+        self._drain(deadline, cancelled)
+        # Only the two read-only MAC selectors; never arbitrary caller data.
+        data = b"\x44\x02" + command.to_bytes(2, "little")
+        self._write(bytes((0x14, SBS_ADDRESS << 1, len(data))) + data,
+                    deadline, cancelled)
+        self._finish_write(deadline, cancelled)
+
+    def _identity_query(self, command, expected_length, cancelled):
+        self._select_identity_query(command, cancelled)
+        count = self._transaction(0x44, 1, cancelled)[0]
+        # The block response includes the MAC echo followed by the payload.
+        if count != expected_length + 2:
+            raise BatteryIdentityError("TI identity block has an unexpected length")
+        block = self._transaction(0x44, count + 1, cancelled)
+        if block[0] != count or block[1:3] != command.to_bytes(2, "little"):
+            raise BatteryIdentityError("TI identity block count/command echo mismatch")
+        return block[3:]
+
+    def _read_r2_identity(self, cancelled):
+        device = self._identity_query(0x0001, 2, cancelled)
+        device_type = int.from_bytes(device, "little")
+        identity = {
+            "observed_at": datetime.now(timezone.utc).isoformat(),
+            "device_type": device_type, "firmware_device_number": None,
+            "firmware_version": None, "firmware_status": "unavailable",
+            "firmware_major": None, "firmware_minor_hex": None,
+            "firmware_build": None, "firmware_type": None,
+            "impedance_track_version": None, "reserved": None,
+            "raw_device_type": device.hex(), "raw_firmware": None,
+            "reported_family": None, "identity_status": "unsupported_device",
+            "source": _TI_R2_REFERENCE, "release_source": _TI_R2_RELEASE,
+            "layout": "TI SLUUBK0B R2; DeviceType LE; FirmwareVersion fields BE",
+            "compatibility_basis": "Reported R2 family identity; not firmware authentication or hardware validation",
+            "hardware_verified": False,
+        }
+        if device_type != _TI_DEVICE_TYPE:
+            # Do not send a second vendor query to an already unmatched chip.
+            return identity
+        firmware = self._identity_query(0x0002, 11, cancelled)
+        firmware_device = int.from_bytes(firmware[0:2], "big")
+        version = int.from_bytes(firmware[2:4], "big")
+        r2_reported = (device_type == firmware_device == _TI_DEVICE_TYPE
+                       and firmware[2] == 2)
+        identity.update({
+            "observed_at": datetime.now(timezone.utc).isoformat(),
+            "firmware_device_number": firmware_device,
+            "firmware_version": f"0x{version:04x}" if r2_reported else None,
+            "firmware_status": "read" if r2_reported else "unavailable",
+            "firmware_major": firmware[2], "firmware_minor_hex": f"0x{firmware[3]:02x}",
+            "firmware_build": int.from_bytes(firmware[4:6], "big"),
+            "firmware_type": firmware[6],
+            "impedance_track_version": f"0x{int.from_bytes(firmware[7:9], 'big'):04x}",
+            "reserved": firmware[9:11].hex(),
+            "raw_device_type": device.hex(), "raw_firmware": firmware.hex(),
+            "reported_family": "bq40z50-R2" if r2_reported else None,
+            "identity_status": "matched_r2" if r2_reported else "unsupported_firmware",
+            "interpretation": "R2 fields" if r2_reported else
+                "Raw response interpreted with the R2 layout only; unsupported identity, not a known firmware version",
+        })
+        return identity
+
+    def read_bq40z50_identity(self, *, cancelled=None):
+        """Read only documented DeviceType/FirmwareVersion using the R2 layout."""
+        if not self._lock.acquire(blocking=False):
+            raise BatteryTransportError("Concurrent battery transactions are not supported")
+        try:
+            return self._read_r2_identity(cancelled)
+        finally:
+            self._lock.release()
+
+    def reset_bq40z50_r2(self, *, confirmed=False, cancelled=None):
+        """One normal reset on freshly identified R2 in existing service access.
+
+        The R2 family/major gate is documented, not a per-minor compatibility
+        certification. Sealed/reserved access blocks the request; no access
+        transition or key handling exists. A responsive post-read is not proof
+        of reboot, so ``reset_verified`` remains false even after transfer ACK.
+        """
+        result = {"status": "blocked", "reason_code": "confirmation_required",
+                  "request_sent": False, "transport_status": "not_started",
+                  "reset_verified": False, "identity": None,
+                  "post_reset_observation": {"status": "not_attempted"},
+                  "cancelled": False, "observation_cancelled": False, "errors": []}
+        if confirmed is not True:
+            return result
+        if not self._lock.acquire(blocking=False):
+            raise BatteryTransportError("Concurrent battery transactions are not supported")
+        try:
+            if cancelled and cancelled():
+                result.update(status="cancelled", reason_code="cancelled_before_request", cancelled=True)
+                return result
+            identity = self._read_r2_identity(cancelled)
+            result["identity"] = identity
+            if not (identity["device_type"] == identity["firmware_device_number"] == _TI_DEVICE_TYPE):
+                result["reason_code"] = "unsupported_identity"
+                return result
+            if identity["firmware_major"] != 2:
+                result["reason_code"] = "unsupported_firmware"
+                return result
+            # SLUUBK0B 14.1.1: a read word of ManufacturerAccess returns the
+            # low OperationStatus bits. This is a read, not an access command.
+            access_word = int.from_bytes(self._transaction(0x00, 2, cancelled), "little")
+            access = (access_word >> 8) & 3
+            identity["operation_status_low"] = access_word
+            identity["access_state"] = {0: "unknown", 1: "full_access", 2: "unsealed", 3: "sealed"}[access]
+            if access in (0, 3):
+                result["reason_code"] = "sealed" if access == 3 else "access_unknown"
+                return result
+            deadline = time.monotonic() + self.timeout
+            self._drain(deadline, cancelled)
+
+            def submitted():
+                # A native call may time out after submission. Never turn
+                # that uncertainty into False or retry the reset.
+                result["request_sent"] = None
+                result["transport_status"] = "unknown"
+
+            # TI SLUUBK0B 14.1.35 Device Reset through ManufacturerBlockAccess.
+            # No general MAC write API and no other state-changing command.
+            self._write(b"\x14" + bytes((SBS_ADDRESS << 1, 4)) + b"\x44\x02\x41\x00",
+                        deadline, cancelled, submitted)
+            result["request_sent"] = True
+            self._finish_write(deadline, cancelled)
+            result.update(status="unverified", reason_code="request_completed", transport_status="completed")
+            try:
+                word = int.from_bytes(self._transaction(0x00, 2, cancelled), "little")
+                result["post_reset_observation"] = {
+                    "status": "responsive", "operation_status_low": word,
+                    "observed_at": datetime.now(timezone.utc).isoformat(),
+                    "note": "A fresh response does not independently prove a restart",
+                }
+            except BatteryCancelled:
+                result["observation_cancelled"] = True
+                result["reason_code"] = "reset_observation_cancelled"
+                result["post_reset_observation"] = {"status": "cancelled"}
+            except BatteryTransportError as error:
+                result["post_reset_observation"] = {"status": "unavailable", "error": str(error)}
+        except BatteryIdentityError as error:
+            result.update(status="blocked", reason_code="unsupported_identity")
+            result["errors"].append({"type": type(error).__name__, "error": str(error)})
+        except BatteryCancelled as error:
+            if result["request_sent"] is False:
+                result.update(status="cancelled", reason_code="cancelled_before_request", cancelled=True)
+            else:
+                result.update(status="unknown", reason_code="reset_observation_cancelled", observation_cancelled=True)
+            result["errors"].append({"type": type(error).__name__, "error": str(error)})
+        except BatteryTransportError as error:
+            result.update(status="failed" if result["request_sent"] is False else "unknown",
+                          reason_code="transport_error")
+            if isinstance(error, SBSReadError) and result["request_sent"] is True:
+                result["transport_status"] = "error"
+            result["errors"].append({"type": type(error).__name__, "error": str(error)})
+        finally:
+            self._lock.release()
+        return result
+
 
 def open_adapter(adapter, *, timeout=2.0, hid_module=None, cancelled=None):
     """Open exactly a currently enumerated bridge and verify its part number."""
@@ -361,7 +556,8 @@ def open_adapter(adapter, *, timeout=2.0, hid_module=None, cancelled=None):
         if len(version) < 3 or version[0] != 0x05 or version[1] != 0x0C:
             raise BatteryTransportError("Selected HID device is not a CP2112 (part 0x0C)")
         # 100 kHz, bridge own address 0x02, manual read delivery, finite bus
-        # timeouts, SCL-low timeout and one retry. These configure bridge RAM,
+        # timeouts, SCL-low timeout and one attempt (AN495 section 5.6).
+        # These configure bridge RAM,
         # not battery settings; no GPIO/USB identity/PROM is changed.
         bus_ms = max(1, min(1000, int(timeout * 250)))
         config = (b"\x06" + (100000).to_bytes(4, "big") + b"\x02\x00"
