@@ -12,3 +12,6 @@ assets/tools/windows-x86/air-camera-service/source.properties -text
 tools/build-licenses/**/*.txt -text -whitespace
 assets/board-library/**/*.pcb binary
 assets/board-library/**/*.pdf binary
+src/drone_service/location_data/cities/*.json.gz binary
+src/drone_service/location_data/*.txt -text -whitespace
+src/drone_service/location_data/*.json text eol=lf

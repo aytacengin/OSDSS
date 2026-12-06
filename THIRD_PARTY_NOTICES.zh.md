@@ -49,3 +49,7 @@ SOFTWARE.
 ## Air 参考辅助文件
 
 Air 辅助文件夹保留参考 `fastboot.exe` / `libusbex.exe`、旧版 `libusb0.dll` 和 Google 官方配套 DLL。原始声明与 libusb 许可文本保存在[文件夹](assets/tools/windows-x86/air-camera-service/README.zh.md)，[manifest.json](assets/tools/windows-x86/air-camera-service/manifest.json) 记录逐文件来源和验证范围。所提供 `libusbex.exe` 的独立来源/许可尚未确定，这些文件未按项目许可证重新许可。 保留的 `COPYING_LGPL.txt` 来自当前上游，内容为 LGPLv3，尚未证实与 1.2.6.0 发布声明匹配。
+
+## 离线国家和城市数据
+
+数据来自 [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database)，版本 v5.2.0-export.1。改编的国家/城市数据库仍采用 [ODbL 1.0](src/drone_service/location_data/LICENSE-ODbL-1.0.txt)。国家显示标签来自 [Unicode CLDR 48.0.0](https://github.com/unicode-org/cldr-json/tree/48.0.0)，Copyright © 2015-2024 Unicode, Inc.，采用 [Unicode License v3](src/drone_service/location_data/LICENSE-Unicode-3.0.txt)。原始来源声明及 README 保留在 [location_data](src/drone_service/location_data)；[provenance.json](src/drone_service/location_data/provenance.json) 记录来源、散列、改编及覆盖范围。快照由社区维护；城市和地区名称保留来源拼写，并未包含每个聚居地。

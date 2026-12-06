@@ -888,13 +888,23 @@ def main():
                     raise RuntimeError("Diagnostic packaging check failed")
                 checked_host = ReferenceWindow("tr", auto_detect=False, journal=checked_journal, registration=checked_registration)
                 for language in LANGUAGES:
+                    checked_location = RegistrationDialog(checked_registration, checked_journal, checked_host.uploader,
+                                                          STRINGS[language], language=language)
+                    if checked_location._location_error or checked_location.country.count() < 200:
+                        raise RuntimeError("Bundled country catalog is missing or incomplete")
+                    checked_country_count = checked_location.country.count()
+                    checked_location.country.setCurrentIndex(checked_location.country.findData("TR"))
+                    if checked_location._location_error or checked_location.city.count() == 0:
+                        raise RuntimeError("Bundled city catalog did not load")
                     for checked_dialog in (DiagnosticsDialog(checked_journal, checked_host.uploader, STRINGS[language]),
-                                           RegistrationDialog(checked_registration, checked_journal, checked_host.uploader, STRINGS[language])):
+                                           checked_location):
                         checked_dialog.deleteLater()
                 checked_host.close()
                 checked_host.deleteLater()
                 report["diagnostics"] = {"local_journal": True, "registration_default_off": True,
-                                          "dialog_languages": len(LANGUAGES), "network_used": False}
+                                          "dialog_languages": len(LANGUAGES), "network_used": False,
+                                          "offline_location_pickers": True,
+                                          "country_count": checked_country_count}
             report.update(ok=True, ui_languages=len(LANGUAGES), profiles=len(profiles), board_files=len(library["files"]),
                           catalog_records=len(records), native_dependencies_loaded=True)
         except Exception as error:

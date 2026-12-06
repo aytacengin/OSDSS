@@ -191,7 +191,7 @@
     "diagnostics_firmware_unknown": "Installed firmware could not be read",
     "diagnostics_busy": "Please wait for the current request",
     "registration_title": "Usage registration",
-    "registration_note": "Share this computer’s name, country and city to help us understand active use. Location is entered by you; no GPS or IP location is collected. You can change this choice later.",
+    "registration_note": "Share this computer’s name, country and city to help us understand active use. You select the location; no GPS or IP location is collected. You can change this choice later.",
     "registration_name": "Computer name",
     "registration_country": "Country",
     "registration_city": "City",
@@ -201,7 +201,14 @@
     "registration_manage": "Usage registration",
     "registration_pending": "Registration will be sent when the server connection is configured",
     "registration_done": "Registration preference saved",
-    "registration_error": "Registration could not be saved"
+    "registration_error": "Registration could not be saved",
+    "registration_country_placeholder": "Search or select a country",
+    "registration_city_placeholder": "Search or select a city",
+    "registration_choose_country_first": "Select a country first",
+    "registration_location_invalid": "Check your country and city selections.",
+    "registration_legacy_location": "Review your previous location and select from the lists.",
+    "registration_location_unavailable": "The offline location list is unavailable.",
+    "registration_no_cities": "No city entries for this country/territory."
   },
   "tr": {
     "workspace": "SERVİS ÇALIŞMA ALANI",
@@ -395,7 +402,7 @@
     "diagnostics_firmware_unknown": "Kurulu firmware okunamadı",
     "diagnostics_busy": "Lütfen mevcut isteğin bitmesini bekleyin",
     "registration_title": "Kullanım kaydı",
-    "registration_note": "Aktif kullanımı anlamamıza yardımcı olmak için bu bilgisayarın adını, ülkeyi ve şehri paylaşın. Konumu siz girersiniz; GPS veya IP konumu toplanmaz. Bu seçimi daha sonra değiştirebilirsiniz.",
+    "registration_note": "Aktif kullanımı anlamamıza yardımcı olmak için bu bilgisayarın adını, ülkeyi ve şehri paylaşın. Konumu siz seçersiniz; GPS veya IP konumu toplanmaz. Bu seçimi daha sonra değiştirebilirsiniz.",
     "registration_name": "Bilgisayar adı",
     "registration_country": "Ülke",
     "registration_city": "Şehir",
@@ -405,7 +412,14 @@
     "registration_manage": "Kullanım kaydı",
     "registration_pending": "Sunucu bağlantısı yapılandırıldığında kayıt gönderilecek",
     "registration_done": "Kayıt tercihi kaydedildi",
-    "registration_error": "Kayıt kaydedilemedi"
+    "registration_error": "Kayıt kaydedilemedi",
+    "registration_country_placeholder": "Ülke ara veya seç",
+    "registration_city_placeholder": "Şehir ara veya seç",
+    "registration_choose_country_first": "Önce ülke seçin",
+    "registration_location_invalid": "Ülke ve şehir seçimlerinizi kontrol edin.",
+    "registration_legacy_location": "Önceki konumunuzu gözden geçirip listelerden seçin.",
+    "registration_location_unavailable": "Çevrimdışı konum listesi kullanılamıyor.",
+    "registration_no_cities": "Bu ülke/bölge için şehir kaydı yok."
   },
   "zh": {
     "workspace": "维修工作区",
@@ -599,7 +613,7 @@
     "diagnostics_firmware_unknown": "无法读取已安装固件",
     "diagnostics_busy": "请等待当前请求完成",
     "registration_title": "使用登记",
-    "registration_note": "分享此计算机名称、国家和城市，帮助我们了解活跃使用情况。位置由您填写，不采集 GPS 或 IP 定位。以后可更改选择。",
+    "registration_note": "分享此计算机名称、国家和城市，帮助我们了解活跃使用情况。位置由您选择，不采集 GPS 或 IP 定位。以后可更改选择。",
     "registration_name": "计算机名称",
     "registration_country": "国家",
     "registration_city": "城市",
@@ -609,7 +623,14 @@
     "registration_manage": "使用登记",
     "registration_pending": "配置服务器连接后将发送登记信息",
     "registration_done": "登记偏好已保存",
-    "registration_error": "无法保存登记"
+    "registration_error": "无法保存登记",
+    "registration_country_placeholder": "搜索或选择国家",
+    "registration_city_placeholder": "搜索或选择城市",
+    "registration_choose_country_first": "请先选择国家",
+    "registration_location_invalid": "请检查国家和城市选择。",
+    "registration_legacy_location": "请核对以前的位置并从列表选择。",
+    "registration_location_unavailable": "离线位置列表不可用。",
+    "registration_no_cities": "此国家或地区没有城市记录。"
   },
   "hi": {
     "workspace": "सर्विस कार्यक्षेत्र",
@@ -803,7 +824,7 @@
     "diagnostics_firmware_unknown": "इंस्टॉल फ़र्मवेयर पढ़ा नहीं जा सका",
     "diagnostics_busy": "कृपया वर्तमान अनुरोध पूरा होने दें",
     "registration_title": "उपयोग पंजीकरण",
-    "registration_note": "सक्रिय उपयोग समझने में मदद के लिए इस कंप्यूटर का नाम, देश और शहर साझा करें। स्थान आप भरते हैं; GPS या IP स्थान एकत्र नहीं किया जाता। यह विकल्प बाद में बदल सकते हैं।",
+    "registration_note": "सक्रिय उपयोग समझने में मदद के लिए इस कंप्यूटर का नाम, देश और शहर साझा करें। स्थान आप चुनते हैं; GPS या IP स्थान एकत्र नहीं किया जाता। यह विकल्प बाद में बदल सकते हैं।",
     "registration_name": "कंप्यूटर का नाम",
     "registration_country": "देश",
     "registration_city": "शहर",
@@ -813,7 +834,14 @@
     "registration_manage": "उपयोग पंजीकरण",
     "registration_pending": "सर्वर कनेक्शन कॉन्फ़िगर होने पर पंजीकरण भेजा जाएगा",
     "registration_done": "पंजीकरण पसंद सहेजी गई",
-    "registration_error": "पंजीकरण सहेजा नहीं जा सका"
+    "registration_error": "पंजीकरण सहेजा नहीं जा सका",
+    "registration_country_placeholder": "देश खोजें या चुनें",
+    "registration_city_placeholder": "शहर खोजें या चुनें",
+    "registration_choose_country_first": "पहले देश चुनें",
+    "registration_location_invalid": "देश और शहर का चयन जाँचें।",
+    "registration_legacy_location": "पिछले स्थान की समीक्षा करके सूचियों से चुनें।",
+    "registration_location_unavailable": "ऑफ़लाइन स्थान सूची उपलब्ध नहीं है।",
+    "registration_no_cities": "इस देश/क्षेत्र के लिए शहरों के रिकॉर्ड नहीं हैं।"
   },
   "ar": {
     "workspace": "مساحة عمل الصيانة",
@@ -1007,7 +1035,7 @@
     "diagnostics_firmware_unknown": "تعذرت قراءة البرامج الثابتة المثبتة",
     "diagnostics_busy": "يرجى انتظار الطلب الحالي",
     "registration_title": "تسجيل الاستخدام",
-    "registration_note": "شارك اسم هذا الحاسوب والبلد والمدينة لمساعدتنا على فهم الاستخدام النشط. تُدخل الموقع بنفسك؛ لا يُجمع موقع GPS أو IP. يمكنك تغيير اختيارك لاحقاً.",
+    "registration_note": "شارك اسم هذا الحاسوب والبلد والمدينة لمساعدتنا على فهم الاستخدام النشط. تختار الموقع بنفسك؛ لا يُجمع موقع GPS أو IP. يمكنك تغيير اختيارك لاحقاً.",
     "registration_name": "اسم الحاسوب",
     "registration_country": "البلد",
     "registration_city": "المدينة",
@@ -1017,7 +1045,14 @@
     "registration_manage": "تسجيل الاستخدام",
     "registration_pending": "سيُرسل التسجيل عند ضبط اتصال الخادم",
     "registration_done": "تم حفظ تفضيل التسجيل",
-    "registration_error": "تعذر حفظ التسجيل"
+    "registration_error": "تعذر حفظ التسجيل",
+    "registration_country_placeholder": "ابحث عن بلد أو اختره",
+    "registration_city_placeholder": "ابحث عن مدينة أو اخترها",
+    "registration_choose_country_first": "اختر البلد أولاً",
+    "registration_location_invalid": "تحقق من اختيار البلد والمدينة.",
+    "registration_legacy_location": "راجع موقعك السابق واختر من القوائم.",
+    "registration_location_unavailable": "قائمة المواقع دون اتصال غير متاحة.",
+    "registration_no_cities": "لا توجد سجلات مدن لهذا البلد أو الإقليم."
   },
   "de": {
     "workspace": "SERVICE-ARBEITSBEREICH",
@@ -1211,7 +1246,7 @@
     "diagnostics_firmware_unknown": "Installierte Firmware konnte nicht gelesen werden",
     "diagnostics_busy": "Bitte auf die laufende Anfrage warten",
     "registration_title": "Nutzungsregistrierung",
-    "registration_note": "Teilen Sie den Computernamen, das Land und die Stadt, damit wir die aktive Nutzung verstehen. Den Ort geben Sie selbst ein; GPS- oder IP-Ortung wird nicht erfasst. Sie können diese Wahl später ändern.",
+    "registration_note": "Teilen Sie den Computernamen, das Land und die Stadt, damit wir die aktive Nutzung verstehen. Den Ort wählen Sie selbst; GPS- oder IP-Ortung wird nicht erfasst. Sie können diese Wahl später ändern.",
     "registration_name": "Computername",
     "registration_country": "Land",
     "registration_city": "Stadt",
@@ -1221,7 +1256,14 @@
     "registration_manage": "Nutzungsregistrierung",
     "registration_pending": "Die Registrierung wird gesendet, sobald die Serververbindung eingerichtet ist",
     "registration_done": "Registrierungseinstellung gespeichert",
-    "registration_error": "Registrierung konnte nicht gespeichert werden"
+    "registration_error": "Registrierung konnte nicht gespeichert werden",
+    "registration_country_placeholder": "Land suchen oder auswählen",
+    "registration_city_placeholder": "Stadt suchen oder auswählen",
+    "registration_choose_country_first": "Zuerst ein Land auswählen",
+    "registration_location_invalid": "Länder- und Stadtauswahl prüfen.",
+    "registration_legacy_location": "Bisherigen Ort prüfen und aus den Listen auswählen.",
+    "registration_location_unavailable": "Die Offline-Ortsliste ist nicht verfügbar.",
+    "registration_no_cities": "Für dieses Land/Gebiet gibt es keine Stadteinträge."
   },
   "fr": {
     "workspace": "ESPACE DE MAINTENANCE",
@@ -1415,7 +1457,7 @@
     "diagnostics_firmware_unknown": "Impossible de lire le micrologiciel installé",
     "diagnostics_busy": "Veuillez attendre la fin de la requête en cours",
     "registration_title": "Enregistrement de l’utilisation",
-    "registration_note": "Partagez le nom de cet ordinateur, le pays et la ville pour nous aider à comprendre l’utilisation active. Vous saisissez le lieu ; aucune localisation GPS ou IP n’est recueillie. Ce choix peut être modifié plus tard.",
+    "registration_note": "Partagez le nom de cet ordinateur, le pays et la ville pour nous aider à comprendre l’utilisation active. Vous choisissez le lieu ; aucune localisation GPS ou IP n’est recueillie. Ce choix peut être modifié plus tard.",
     "registration_name": "Nom de l’ordinateur",
     "registration_country": "Pays",
     "registration_city": "Ville",
@@ -1425,7 +1467,14 @@
     "registration_manage": "Enregistrement de l’utilisation",
     "registration_pending": "L’enregistrement sera envoyé une fois la connexion au serveur configurée",
     "registration_done": "Préférence d’enregistrement sauvegardée",
-    "registration_error": "Impossible d’enregistrer la préférence"
+    "registration_error": "Impossible d’enregistrer la préférence",
+    "registration_country_placeholder": "Rechercher ou choisir un pays",
+    "registration_city_placeholder": "Rechercher ou choisir une ville",
+    "registration_choose_country_first": "Choisissez d’abord un pays",
+    "registration_location_invalid": "Vérifiez le pays et la ville choisis.",
+    "registration_legacy_location": "Vérifiez votre ancien lieu et choisissez dans les listes.",
+    "registration_location_unavailable": "La liste hors ligne des lieux est indisponible.",
+    "registration_no_cities": "Aucune ville répertoriée pour ce pays ou territoire."
   },
   "it": {
     "workspace": "AREA DI ASSISTENZA",
@@ -1619,7 +1668,7 @@
     "diagnostics_firmware_unknown": "Impossibile leggere il firmware installato",
     "diagnostics_busy": "Attendi la richiesta in corso",
     "registration_title": "Registrazione dell’utilizzo",
-    "registration_note": "Condividi il nome del computer, il paese e la città per aiutarci a capire l’utilizzo attivo. La posizione viene inserita da te; non vengono raccolte posizioni GPS o IP. Puoi cambiare scelta in seguito.",
+    "registration_note": "Condividi il nome del computer, il paese e la città per aiutarci a capire l’utilizzo attivo. La posizione viene scelta da te; non vengono raccolte posizioni GPS o IP. Puoi cambiare scelta in seguito.",
     "registration_name": "Nome computer",
     "registration_country": "Paese",
     "registration_city": "Città",
@@ -1629,7 +1678,14 @@
     "registration_manage": "Registrazione dell’utilizzo",
     "registration_pending": "La registrazione verrà inviata quando la connessione al server sarà configurata",
     "registration_done": "Preferenza di registrazione salvata",
-    "registration_error": "Impossibile salvare la registrazione"
+    "registration_error": "Impossibile salvare la registrazione",
+    "registration_country_placeholder": "Cerca o seleziona un paese",
+    "registration_city_placeholder": "Cerca o seleziona una città",
+    "registration_choose_country_first": "Seleziona prima un paese",
+    "registration_location_invalid": "Controlla il paese e la città selezionati.",
+    "registration_legacy_location": "Verifica la posizione precedente e scegli dagli elenchi.",
+    "registration_location_unavailable": "L’elenco delle località offline non è disponibile.",
+    "registration_no_cities": "Nessuna città elencata per questo paese o territorio."
   },
   "ru": {
     "workspace": "РАБОЧАЯ ОБЛАСТЬ СЕРВИСА",
@@ -1823,7 +1879,7 @@
     "diagnostics_firmware_unknown": "Не удалось прочитать установленную прошивку",
     "diagnostics_busy": "Дождитесь завершения текущего запроса",
     "registration_title": "Регистрация использования",
-    "registration_note": "Поделитесь именем компьютера, страной и городом, чтобы помочь нам оценить активное использование. Местоположение вводите вы; GPS- и IP-геолокация не собирается. Выбор можно изменить позже.",
+    "registration_note": "Поделитесь именем компьютера, страной и городом, чтобы помочь нам оценить активное использование. Местоположение выбираете вы; GPS- и IP-геолокация не собирается. Выбор можно изменить позже.",
     "registration_name": "Имя компьютера",
     "registration_country": "Страна",
     "registration_city": "Город",
@@ -1833,7 +1889,14 @@
     "registration_manage": "Регистрация использования",
     "registration_pending": "Регистрация будет отправлена после настройки подключения к серверу",
     "registration_done": "Настройка регистрации сохранена",
-    "registration_error": "Не удалось сохранить регистрацию"
+    "registration_error": "Не удалось сохранить регистрацию",
+    "registration_country_placeholder": "Найти или выбрать страну",
+    "registration_city_placeholder": "Найти или выбрать город",
+    "registration_choose_country_first": "Сначала выберите страну",
+    "registration_location_invalid": "Проверьте выбранные страну и город.",
+    "registration_legacy_location": "Проверьте прежнее местоположение и выберите из списков.",
+    "registration_location_unavailable": "Офлайн-список мест недоступен.",
+    "registration_no_cities": "Для этой страны или территории нет записей о городах."
   },
   "sw": {
     "workspace": "ENEO LA HUDUMA",
@@ -2027,7 +2090,7 @@
     "diagnostics_firmware_unknown": "Programu dhibiti iliyosakinishwa haikuweza kusomwa",
     "diagnostics_busy": "Tafadhali subiri ombi la sasa",
     "registration_title": "Usajili wa matumizi",
-    "registration_note": "Shiriki jina la kompyuta hii, nchi na mji ili kutusaidia kuelewa matumizi hai. Unaingiza eneo mwenyewe; eneo la GPS au IP halikusanywi. Unaweza kubadili chaguo hili baadaye.",
+    "registration_note": "Shiriki jina la kompyuta hii, nchi na mji ili kutusaidia kuelewa matumizi hai. Unachagua eneo mwenyewe; eneo la GPS au IP halikusanywi. Unaweza kubadili chaguo hili baadaye.",
     "registration_name": "Jina la kompyuta",
     "registration_country": "Nchi",
     "registration_city": "Mji",
@@ -2037,7 +2100,14 @@
     "registration_manage": "Usajili wa matumizi",
     "registration_pending": "Usajili utatumwa muunganisho wa seva utakaposanidiwa",
     "registration_done": "Chaguo la usajili limehifadhiwa",
-    "registration_error": "Usajili haukuweza kuhifadhiwa"
+    "registration_error": "Usajili haukuweza kuhifadhiwa",
+    "registration_country_placeholder": "Tafuta au chagua nchi",
+    "registration_city_placeholder": "Tafuta au chagua mji",
+    "registration_choose_country_first": "Chagua nchi kwanza",
+    "registration_location_invalid": "Kagua nchi na mji uliochagua.",
+    "registration_legacy_location": "Kagua eneo la awali na uchague kutoka kwenye orodha.",
+    "registration_location_unavailable": "Orodha ya maeneo bila intaneti haipatikani.",
+    "registration_no_cities": "Hakuna miji iliyoorodheshwa kwa nchi au eneo hili."
   },
   "th": {
     "workspace": "พื้นที่งานซ่อมบำรุง",
@@ -2231,7 +2301,7 @@
     "diagnostics_firmware_unknown": "ไม่สามารถอ่านเฟิร์มแวร์ที่ติดตั้งได้",
     "diagnostics_busy": "โปรดรอคำขอปัจจุบัน",
     "registration_title": "ลงทะเบียนการใช้งาน",
-    "registration_note": "แชร์ชื่อคอมพิวเตอร์ ประเทศและเมืองเพื่อช่วยให้เราเข้าใจการใช้งานที่ยังดำเนินอยู่ คุณเป็นผู้กรอกตำแหน่งเอง ไม่มีการเก็บตำแหน่ง GPS หรือ IP และเปลี่ยนตัวเลือกภายหลังได้",
+    "registration_note": "แชร์ชื่อคอมพิวเตอร์ ประเทศและเมืองเพื่อช่วยให้เราเข้าใจการใช้งานที่ยังดำเนินอยู่ คุณเป็นผู้เลือกตำแหน่งเอง ไม่มีการเก็บตำแหน่ง GPS หรือ IP และเปลี่ยนตัวเลือกภายหลังได้",
     "registration_name": "ชื่อคอมพิวเตอร์",
     "registration_country": "ประเทศ",
     "registration_city": "เมือง",
@@ -2241,7 +2311,14 @@
     "registration_manage": "ลงทะเบียนการใช้งาน",
     "registration_pending": "จะส่งข้อมูลลงทะเบียนเมื่อกำหนดค่าการเชื่อมต่อเซิร์ฟเวอร์แล้ว",
     "registration_done": "บันทึกตัวเลือกการลงทะเบียนแล้ว",
-    "registration_error": "ไม่สามารถบันทึกการลงทะเบียนได้"
+    "registration_error": "ไม่สามารถบันทึกการลงทะเบียนได้",
+    "registration_country_placeholder": "ค้นหาหรือเลือกประเทศ",
+    "registration_city_placeholder": "ค้นหาหรือเลือกเมือง",
+    "registration_choose_country_first": "เลือกประเทศก่อน",
+    "registration_location_invalid": "ตรวจสอบประเทศและเมืองที่เลือก",
+    "registration_legacy_location": "ตรวจสอบตำแหน่งเดิมแล้วเลือกจากรายการ",
+    "registration_location_unavailable": "รายการตำแหน่งออฟไลน์ไม่พร้อมใช้งาน",
+    "registration_no_cities": "ไม่มีข้อมูลเมืองสำหรับประเทศหรือดินแดนนี้"
   },
   "zh_tw": {
     "workspace": "維修工作區",
@@ -2435,7 +2512,7 @@
     "diagnostics_firmware_unknown": "無法讀取已安裝韌體",
     "diagnostics_busy": "請等待目前請求完成",
     "registration_title": "使用登記",
-    "registration_note": "分享此電腦名稱、國家和城市，協助我們了解活躍使用情況。位置由您填寫，不蒐集 GPS 或 IP 定位。之後可變更選擇。",
+    "registration_note": "分享此電腦名稱、國家和城市，協助我們了解活躍使用情況。位置由您選擇，不蒐集 GPS 或 IP 定位。之後可變更選擇。",
     "registration_name": "電腦名稱",
     "registration_country": "國家",
     "registration_city": "城市",
@@ -2445,6 +2522,13 @@
     "registration_manage": "使用登記",
     "registration_pending": "設定伺服器連線後將傳送登記資訊",
     "registration_done": "登記偏好已儲存",
-    "registration_error": "無法儲存登記"
+    "registration_error": "無法儲存登記",
+    "registration_country_placeholder": "搜尋或選擇國家",
+    "registration_city_placeholder": "搜尋或選擇城市",
+    "registration_choose_country_first": "請先選擇國家",
+    "registration_location_invalid": "請檢查國家和城市選擇。",
+    "registration_legacy_location": "請核對先前的位置並從清單選擇。",
+    "registration_location_unavailable": "離線位置清單無法使用。",
+    "registration_no_cities": "此國家或地區沒有城市記錄。"
   }
 }

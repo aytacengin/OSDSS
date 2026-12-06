@@ -34,11 +34,21 @@ Sharing is optional and requires explicit consent and a configured HTTPS server.
 
 ## Optional usage registration
 
-The optional first-launch form prefills the computer name locally; you enter the country and city. It does not use GPS, IP geolocation or an external location provider. Continue without registration keeps all service tools available; no OSDSS account or login is required. You can change the preference later in Logs and updates.
+The optional first-launch form prefills the computer name locally. Search and select a country, then a city from its offline list. Country display names follow the 12 interface languages; city and region names retain the dataset’s spelling. No GPS, IP geolocation or external location request is used. Continue without registration keeps all service tools available; no OSDSS account or login is required. You can change the preference later in Logs and updates.
 
-Registration has its own consent, independent of diagnostic-log sharing. A random persistent installation UUID is used, not a hardware fingerprint. Only with registration consent are the computer name, entered country/city and usage activity sent; diagnostic reports can then be associated through installation_id. Without a configured HTTPS connection, registration remains pending. Consented activity sends a heartbeat every 15 minutes while the application is running; disabling consent stops future registration/activity delivery.
+The bundled snapshot contains 250 countries/territories and 156,169 city, town and district records; 26 countries/territories have no city records. It provides worldwide coverage, not every settlement. Location is optional: leave both fields blank, or select a country without a city. City labels include the region, with a source ID where names still overlap. Saved values use the canonical English country name and the city/region label, independently of the interface language.
 
-The receiver source includes an admin dashboard for computer names, entered country/city, first/last seen and activity within 24 hours, plus diagnostic filters for model, installed firmware and status. Server UTC determines first_seen/last_seen. Registration records default to 90 days of retention after the last heartbeat; diagnostic events retain their separate 30-day limit. The receiver and five-language admin dashboard were deployed on 2026-12-06.
+An unambiguous match restores an older saved country/city. Unrecognized or ambiguous text remains visible for review and must be replaced with a list selection, or cleared, before saving. Continue without registration preserves the previous saved location and disables consent. An empty city list is shown separately from a failed dataset load.
+
+Data by [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database), snapshot v5.2.0-export.1; country labels use Unicode CLDR 48.0.0. See [data attribution and licenses](../THIRD_PARTY_NOTICES.md).
+
+![Offline country and city selection](../examples/reference-ui/registration-en.png)
+
+The screenshot uses the fictional computer name “OSDSS Demo PC” and an example Türkiye/Istanbul selection; it is not a user-location record.
+
+Registration has its own consent, independent of diagnostic-log sharing. A random persistent installation UUID is used, not a hardware fingerprint. Only with registration consent are the computer name, selected country/city and usage activity sent; diagnostic reports can then be associated through installation_id. Without a configured HTTPS connection, registration remains pending. Consented activity sends a heartbeat every 15 minutes while the application is running; disabling consent stops future registration/activity delivery.
+
+The receiver source includes an admin dashboard for computer names, selected country/city, first/last seen and activity within 24 hours, plus diagnostic filters for model, installed firmware and status. Server UTC determines first_seen/last_seen. Registration records default to 90 days of retention after the last heartbeat; diagnostic events retain their separate 30-day limit. The receiver and five-language admin dashboard were deployed on 2026-12-06.
 
 Registration preferences and the random UUID are stored locally in `installation-registration.json` beside the log folder. Declining still records the choice; computer name/country/city are not copied into ordinary diagnostic logs. Revoking consent stops future sends but does not erase records already accepted by the server.
 

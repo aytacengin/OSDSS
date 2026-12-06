@@ -42,7 +42,7 @@ The project grows from the maintainer's existing **DJI Service Tool** work. That
 The PCB module now embeds the library and viewer directly: 48 supplied files (29 PCB, 19 PDF), collection/file selection, local-file opening and PDF paging. Original folder labels are collection hints; board-revision compatibility is not verified. [Library and files](assets/board-library/README.md).
 
 
-Persistent local operation logs, explicit diagnostic sharing and a GitHub source-revision check are available through Logs and updates. Installed firmware is recorded only when actually read; the central receiver was deployed on 2026-12-06. [Diagnostics and update checks](docs/diagnostics.md). Usage registration is optional and independent of log sharing; computer name and user-entered country/city are sent only with consent. No account is required and service tools remain available without registration.
+Persistent local operation logs, explicit diagnostic sharing and a GitHub source-revision check are available through Logs and updates. Installed firmware is recorded only when actually read; the central receiver was deployed on 2026-12-06. [Diagnostics and update checks](docs/diagnostics.md). Usage registration is optional and independent of log sharing; computer name and selected country/city are sent only with consent. No account is required and service tools remain available without registration. Country and city selection uses searchable offline lists; cities are filtered by country and distinguished by region.
 
 ## Reference interface
 

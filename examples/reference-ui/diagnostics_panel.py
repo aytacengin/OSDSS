@@ -3,13 +3,15 @@ from __future__ import annotations
 
 import time
 import platform
-from PySide6.QtCore import QThread, QTimer, QUrl, Signal, Qt
-from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QFormLayout, QHBoxLayout,
+from html import escape
+from PySide6.QtCore import QAbstractListModel, QModelIndex, QPointF, QSignalBlocker, QThread, QTimer, QUrl, Signal, Qt
+from PySide6.QtGui import QColor, QDesktopServices, QFontDatabase, QPainter, QPen
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QCompleter, QDialog, QFileDialog, QFormLayout, QHBoxLayout,
                               QLabel, QLineEdit, QPushButton, QVBoxLayout)
 
 from drone_service.application_updates import check_updates
 from drone_service.diagnostics import redact
+from drone_service.locations import LocationCatalog, normalize_search
 
 
 class DiagnosticTask(QThread):
@@ -229,8 +231,97 @@ class DiagnosticsDialog(QDialog):
             super().closeEvent(event)
 
 
+class LocationListModel(QAbstractListModel):
+    """Only the selected country's rows are held; no per-city Qt item objects."""
+    SearchRole = int(Qt.ItemDataRole.UserRole) + 1
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.entries = ()
+
+    def replace(self, entries):
+        self.beginResetModel()
+        self.entries = tuple((label, key, normalize_search(search)) for label, key, search in entries)
+        self.endResetModel()
+
+    def rowCount(self, parent=QModelIndex()):
+        return 0 if parent.isValid() else len(self.entries)
+
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):
+        if not index.isValid() or not 0 <= index.row() < len(self.entries):
+            return None
+        label, key, search = self.entries[index.row()]
+        if role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole):
+            return label
+        if role == Qt.ItemDataRole.UserRole:
+            return key
+        if role == self.SearchRole:
+            return search
+        return None
+
+
+class LocationCompleter(QCompleter):
+    def splitPath(self, path):
+        return [normalize_search(path)]
+
+    def pathFromIndex(self, index):
+        return index.data(Qt.ItemDataRole.DisplayRole) or ""
+
+
+class LocationPicker(QComboBox):
+    """Typing searches the catalog; only a selected catalog row can be saved."""
+    def __init__(self, placeholder, parent=None):
+        super().__init__(parent)
+        self.setEditable(True)
+        self.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+        self.setMaxVisibleItems(12)
+        self.setMinimumContentsLength(22)
+        self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.setStyleSheet("QComboBox::down-arrow { image: none; }")
+        self.lineEdit().setPlaceholderText(placeholder)
+        self.lineEdit().setClearButtonEnabled(True)
+        self.view().setUniformItemSizes(True)
+        self._entries_model = LocationListModel(self)
+        self.setModel(self._entries_model)
+        completer = LocationCompleter(self._entries_model, self)
+        completer.setCompletionRole(LocationListModel.SearchRole)
+        completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        completer.setFilterMode(Qt.MatchFlag.MatchContains)
+        completer.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
+        completer.setMaxVisibleItems(12)
+        completer.popup().setUniformItemSizes(True)
+        self.setCompleter(completer)
+        completer.activated[QModelIndex].connect(self._completed)
+
+    def _completed(self, index):
+        self.setCurrentIndex(self.findData(index.data(Qt.ItemDataRole.UserRole)))
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        # Keep the list affordance visible against the shared gray stylesheet.
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QPen(QColor("#e5e5e5" if self.isEnabled() else "#929292"), 1.6))
+        x = 14 if self.layoutDirection() == Qt.LayoutDirection.RightToLeft else self.width() - 14
+        y = self.height() / 2
+        painter.drawLine(QPointF(x - 4, y - 2), QPointF(x, y + 2))
+        painter.drawLine(QPointF(x, y + 2), QPointF(x + 4, y - 2))
+
+    def set_entries(self, entries):
+        with QSignalBlocker(self):
+            self._entries_model.replace(entries)
+            self.setCurrentIndex(-1)
+            self.clearEditText()
+
+    def selected_key(self):
+        index = self.currentIndex()
+        if index >= 0 and self.currentText() == self.itemText(index):
+            return self.itemData(index)
+        return None
+
+
 class RegistrationDialog(QDialog):
-    def __init__(self, registration, journal, uploader, words, parent=None):
+    def __init__(self, registration, journal, uploader, words, parent=None, *, language=None):
         super().__init__(parent)
         self.registration, self.journal, self.uploader, self.words = registration, journal, uploader, words
         self.setWindowTitle(words["registration_title"])
@@ -238,16 +329,30 @@ class RegistrationDialog(QDialog):
         if parent:
             self.setLayoutDirection(parent.layoutDirection())
         layout = QVBoxLayout(self)
-        note = QLabel(words["registration_note"])
+        note = QLabel("<p>" + escape(words["registration_note"]) + "</p>")
+        note.setTextFormat(Qt.TextFormat.RichText)
         note.setWordWrap(True)
         layout.addWidget(note)
         form = QFormLayout()
         self.name = QLineEdit(registration.computer_name or platform.node())
         self.name.setMaxLength(120)
-        self.country = QLineEdit(registration.country)
-        self.country.setMaxLength(80)
-        self.city = QLineEdit(registration.city)
-        self.city.setMaxLength(120)
+        self.country = LocationPicker(words["registration_country_placeholder"])
+        self.city = LocationPicker(words["registration_choose_country_first"])
+        self.country.setAccessibleName(words["registration_country"])
+        self.city.setAccessibleName(words["registration_city"])
+        self.city.setEnabled(False)
+        self._catalog = None
+        self._countries = {}
+        self._cities = {}
+        self._country_code = None
+        self._location_error = None
+        self._legacy = False
+        self.language = language or getattr(parent, "language", journal.language)
+        if self.language == "hi" and "Nirmala UI" in QFontDatabase.families():
+            self.setStyleSheet("QWidget { font-family: 'Nirmala UI'; }")
+        self.country.currentIndexChanged.connect(self._country_changed)
+        self.country.editTextChanged.connect(self._country_changed)
+        self._load_locations()
         form.addRow(words["registration_name"], self.name)
         form.addRow(words["registration_country"], self.country)
         form.addRow(words["registration_city"], self.city)
@@ -270,10 +375,91 @@ class RegistrationDialog(QDialog):
         author = QLabel('<a href="https://github.com/aytacengin/OSDSS">coder: aytacengin</a>')
         author.setOpenExternalLinks(True)
         layout.addWidget(author)
+        if self._location_error:
+            self.status.setText(words["registration_location_unavailable"])
+        elif self._legacy:
+            self.status.setText(words["registration_legacy_location"])
+
+    def _load_locations(self):
+        try:
+            self._catalog = LocationCatalog()
+            countries = self._catalog.countries(self.language)
+            self._countries = {country.code: country for country in countries}
+            self.country.set_entries(
+                (f"{country.display_name(self.language)} ({country.code})", country.code,
+                 " ".join((country.code, country.name, country.native, *country.translations.values(), *country.aliases)))
+                for country in countries)
+            saved = normalize_search(self.registration.country)
+            matches = [country for country in countries if saved and saved in {
+                normalize_search(value) for value in (country.code, country.name, country.native,
+                                                       *country.translations.values(), *country.aliases)}]
+            if len(matches) == 1:
+                self.country.setCurrentIndex(self.country.findData(matches[0].code))
+                city_text = normalize_search(self.registration.city)
+                matching = [city for city in self._cities.values() if city_text and city_text == normalize_search(city.label)]
+                if not matching:
+                    matching = [city for city in self._cities.values() if city_text and city_text == normalize_search(city.name)]
+                if len(matching) == 1:
+                    self.city.setCurrentIndex(self.city.findData(matching[0].id))
+                elif self.registration.city:
+                    self.city.setEditText(self.registration.city)
+                    self._legacy = True
+            elif self.registration.country or self.registration.city:
+                self.country.setEditText(self.registration.country)
+                self.city.setEditText(self.registration.city)
+                self._legacy = True
+        except (OSError, ValueError) as error:
+            self._location_error = error
+            self.country.setEnabled(False)
+            self.city.setEnabled(False)
+            self.country.setEditText(self.registration.country)
+            self.city.setEditText(self.registration.city)
+
+    def _country_changed(self, *_):
+        code = self.country.selected_key()
+        if code == self._country_code:
+            return
+        self._country_code = code
+        self._cities = {}
+        self.city.set_entries(())
+        self.city.setEnabled(False)
+        self.city.lineEdit().setPlaceholderText(self.words["registration_choose_country_first"])
+        if code is None:
+            return
+        try:
+            cities = self._catalog.cities(code)
+            self._cities = {city.id: city for city in cities}
+            self.city.set_entries((city.label, city.id, city.label) for city in cities)
+            self.city.setEnabled(bool(cities))
+            self.city.lineEdit().setPlaceholderText(self.words[
+                "registration_city_placeholder" if cities else "registration_no_cities"])
+            self._location_error = None
+        except (OSError, ValueError) as error:
+            self._location_error = error
+            self.city.lineEdit().setPlaceholderText(self.words["registration_location_unavailable"])
+
+    def _location_values(self):
+        if self._location_error:
+            raise ValueError(self.words["registration_location_unavailable"])
+        country = self._countries.get(self.country.selected_key())
+        city = self._cities.get(self.city.selected_key())
+        if ((self.country.currentText().strip() and country is None)
+                or (self.city.currentText().strip() and city is None)
+                or (city is not None and country is None)):
+            raise ValueError(self.words["registration_location_invalid"])
+        return country.name if country else "", city.label if city else ""
 
     def save(self):
         try:
-            self.registration.save(self.consent.isChecked(), self.name.text(), self.country.text(), self.city.text())
+            country, city = self._location_values()
+        except ValueError as error:
+            self.status.setText(str(error))
+            return False
+        return self._persist(country, city)
+
+    def _persist(self, country, city):
+        try:
+            self.registration.save(self.consent.isChecked(), self.name.text(), country, city)
             self.journal.installation_id = self.registration.installation_id if self.registration.consented else None
             self.uploader.registration_due = 0
             self.uploader.next_try = 0
@@ -287,7 +473,7 @@ class RegistrationDialog(QDialog):
 
     def skip(self):
         self.consent.setChecked(False)
-        if not self.save():
+        if not self._persist(self.registration.country, self.registration.city):
             # A broken settings disk must not lock the user in onboarding.
             self.registration.consented = False
             self.journal.installation_id = None

@@ -49,3 +49,7 @@ Public XZZ specification से field layout, encoding और format interoperab
 ## Air reference helper files
 
 Air helper folder में reference `fastboot.exe` / `libusbex.exe`, legacy `libusb0.dll` और आधिकारिक Google companion DLL हैं। मूल notices और libusb license text [folder](assets/tools/windows-x86/air-camera-service/README.hi.md) में सुरक्षित हैं; [manifest.json](assets/tools/windows-x86/air-camera-service/manifest.json) हर file का स्रोत और verification limits दर्ज करता है। दिए गए `libusbex.exe` का अलग origin/license स्थापित नहीं है; इन files को project license से दोबारा license नहीं किया गया। रखा गया `COPYING_LGPL.txt` वर्तमान upstream का LGPLv3 text है; 1.2.6.0 release notice से मिलान स्थापित नहीं है।
+
+## ऑफ़लाइन देश और शहर डेटा
+
+डेटा: [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database), रिलीज़ v5.2.0-export.1। अनुकूलित देश/शहर डेटाबेस [ODbL 1.0](src/drone_service/location_data/LICENSE-ODbL-1.0.txt) के अंतर्गत रहता है। देश के प्रदर्शन लेबल [Unicode CLDR 48.0.0](https://github.com/unicode-org/cldr-json/tree/48.0.0) से हैं, Copyright © 2015-2024 Unicode, Inc., और [Unicode License v3](src/drone_service/location_data/LICENSE-Unicode-3.0.txt) के अंतर्गत हैं। मूल स्रोत नोटिस और README [location_data](src/drone_service/location_data) में सुरक्षित हैं; [provenance.json](src/drone_service/location_data/provenance.json) स्रोत, हैश, अनुकूलन और कवरेज दर्ज करता है। स्नैपशॉट समुदाय द्वारा संभाला जाता है; शहर/क्षेत्र नाम स्रोत वर्तनी रखते हैं और हर बस्ती शामिल नहीं है।

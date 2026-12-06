@@ -8,6 +8,7 @@ import tempfile
 import threading
 import time
 import unittest
+import unicodedata
 from unittest.mock import Mock, patch
 
 from drone_service.diagnostics import Journal
@@ -18,8 +19,9 @@ HAS_QT = importlib.util.find_spec("PySide6") is not None
 UI = Path(__file__).resolve().parents[1] / "examples/reference-ui"
 if HAS_QT:
     sys.path.insert(0, str(UI))
-    from PySide6.QtWidgets import QApplication, QWidget
-    from PySide6.QtCore import QCoreApplication, QEvent
+    from PySide6.QtWidgets import QApplication, QWidget, QComboBox
+    from PySide6.QtCore import QCoreApplication, QEvent, Qt
+    from PySide6.QtTest import QTest
     from service_panel import ServiceDialog
     from diagnostics_panel import DiagnosticsDialog, RegistrationDialog, UploadController
 
@@ -33,6 +35,7 @@ class DiagnosticsPanelTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.journal = Journal(self.temp.name, source_commit="a" * 40)
+        self.journal.language = 'tr'
         self.parent = QWidget()
         self.parent.journal = self.journal
         self.dialogs = []
@@ -70,6 +73,33 @@ class DiagnosticsPanelTests(unittest.TestCase):
             dialog = RegistrationDialog(registration, self.journal, controller, self.words, self.parent)
         self.dialogs.append(dialog)
         return registration, controller, dialog
+
+    def select_country(self, dialog, code):
+        index = dialog.country.findData(code)
+        self.assertGreaterEqual(index, 0, f'Country {code} is missing')
+        dialog.country.setCurrentIndex(index)
+        self.assertEqual(dialog.country.selected_key(), code)
+
+    def select_city(self, dialog, name):
+        def normalized(value):
+            return ''.join(character for character in unicodedata.normalize('NFKD', value.casefold())
+                           if not unicodedata.combining(character))
+        candidates = [index for index in range(dialog.city.count())
+                      if normalized(dialog.city.itemText(index)).split(' — ', 1)[0] == normalized(name)]
+        self.assertEqual(len(candidates), 1, f'Expected an unambiguous city named {name}')
+        dialog.city.setCurrentIndex(candidates[0])
+        self.assertIsNotNone(dialog.city.selected_key())
+        return dialog.city.currentText()
+
+    def type_picker_text(self, picker, text):
+        self.assertTrue(picker.isEditable())
+        self.assertEqual(picker.insertPolicy(), QComboBox.InsertPolicy.NoInsert)
+        editor = picker.lineEdit()
+        editor.setFocus()
+        QTest.keyClick(editor, Qt.Key.Key_A, Qt.KeyboardModifier.ControlModifier)
+        QTest.keyClicks(editor, text)
+        self.app.processEvents()
+        self.assertEqual(editor.text(), text)
 
     def run_service(self, function):
         dialog = ServiceDialog("mini-3-pro", "info", {}, self.parent, dispatcher=function)
@@ -163,8 +193,9 @@ class DiagnosticsPanelTests(unittest.TestCase):
         registration, controller, dialog = self.registration_controls()
         self.assertFalse(dialog.consent.isChecked())
         self.assertEqual(dialog.name.text(), 'TEST-PC')
-        self.assertEqual(dialog.country.text(), '')
-        self.assertEqual(dialog.city.text(), '')
+        self.assertIsNone(dialog.country.selected_key())
+        self.assertIsNone(dialog.city.selected_key())
+        self.assertFalse(dialog.city.isEnabled())
         self.assertFalse(registration.prompted)
         with patch.object(registration, 'send') as send, patch.object(self.journal, 'send_pending') as pending:
             controller.send()
@@ -175,8 +206,8 @@ class DiagnosticsPanelTests(unittest.TestCase):
         registration, controller, dialog = self.registration_controls()
         dialog.consent.setChecked(True)
         dialog.name.setText('Service PC')
-        dialog.country.setText('Türkiye')
-        dialog.city.setText('İstanbul')
+        self.select_country(dialog, 'TR')
+        selected_city = self.select_city(dialog, 'Istanbul')
         with patch.object(registration, 'send') as send, patch.object(self.journal, 'send_pending') as pending:
             dialog.save()
             self.assertTrue(registration.consented)
@@ -186,7 +217,179 @@ class DiagnosticsPanelTests(unittest.TestCase):
             send.assert_not_called()
             pending.assert_not_called()
         reopened = Registration(self.temp.name)
-        self.assertEqual((reopened.computer_name, reopened.country, reopened.city), ('Service PC', 'Türkiye', 'İstanbul'))
+        from drone_service.locations import LocationCatalog
+        self.assertEqual((reopened.computer_name, reopened.country, reopened.city),
+                         ('Service PC', LocationCatalog().country('TR').name, selected_city))
+
+    def test_invalid_typed_country_cannot_reuse_stale_selected_country(self):
+        registration, controller, dialog = self.registration_controls()
+        self.select_country(dialog, 'TR')
+        self.select_city(dialog, 'Istanbul')
+        dialog.consent.setChecked(True)
+        before = registration.path.read_bytes()
+        self.type_picker_text(dialog.country, 'Not a real country')
+        self.assertIsNone(dialog.country.selected_key())
+        with patch.object(controller, 'send') as send:
+            self.assertFalse(dialog.save())
+            send.assert_not_called()
+        self.assertEqual(registration.path.read_bytes(), before)
+        self.assertFalse(registration.consented)
+        self.assertIsNone(self.journal.installation_id)
+
+    def test_invalid_typed_city_cannot_reuse_stale_selected_city(self):
+        registration, controller, dialog = self.registration_controls()
+        self.select_country(dialog, 'TR')
+        self.select_city(dialog, 'Istanbul')
+        dialog.consent.setChecked(True)
+        before = registration.path.read_bytes()
+        self.type_picker_text(dialog.city, 'Not a real city')
+        self.assertIsNone(dialog.city.selected_key())
+        with patch.object(controller, 'send') as send:
+            self.assertFalse(dialog.save())
+            send.assert_not_called()
+        self.assertEqual(registration.path.read_bytes(), before)
+
+    def test_country_change_discards_previous_city_and_limits_new_choices(self):
+        from drone_service.locations import LocationCatalog
+        _, _, dialog = self.registration_controls()
+        self.select_country(dialog, 'TR')
+        old_label = self.select_city(dialog, 'Istanbul')
+        old_id = dialog.city.selected_key()
+        self.select_country(dialog, 'DE')
+        self.assertIsNone(dialog.city.selected_key())
+        self.assertNotEqual(dialog.city.currentText(), old_label)
+        self.assertEqual(dialog.city.findData(old_id), -1)
+        allowed = {city.id for city in LocationCatalog().cities('DE')}
+        choices = {dialog.city.itemData(index) for index in range(dialog.city.count())} - {None}
+        self.assertTrue(choices)
+        self.assertLessEqual(choices, allowed)
+        self.select_city(dialog, 'Berlin')
+
+    def test_duplicate_city_names_are_distinct_and_saved_label_restores_exact_choice(self):
+        from drone_service.locations import LocationCatalog
+        registration, _, dialog = self.registration_controls()
+        self.select_country(dialog, 'US')
+        records = [city for city in LocationCatalog().cities('US') if city.name == 'Springfield']
+        first = next(city for city in records if city.region == 'Colorado')
+        chosen = next(city for city in records if city.region == 'Illinois')
+        self.assertNotEqual(first.label, chosen.label)
+        self.assertIn('Colorado', dialog.city.itemText(dialog.city.findData(first.id)))
+        selected_index = dialog.city.findData(chosen.id)
+        self.assertGreaterEqual(selected_index, 0)
+        self.assertIn('Illinois', dialog.city.itemText(selected_index))
+        dialog.city.setCurrentIndex(selected_index)
+        dialog.consent.setChecked(True)
+        self.assertTrue(dialog.save())
+        self.assertEqual(registration.city, chosen.label)
+        reopened, _, restored = self.registration_controls()
+        self.assertEqual(reopened.installation_id, registration.installation_id)
+        self.assertEqual(restored.country.selected_key(), 'US')
+        self.assertEqual(restored.city.selected_key(), chosen.id)
+
+    def test_legacy_native_country_and_unambiguous_city_restore_without_rewriting(self):
+        previous = Registration(self.temp.name)
+        previous.save(True, 'Service PC', 'Türkiye', 'İstanbul')
+        before = previous.path.read_bytes()
+        registration, _, dialog = self.registration_controls()
+        self.assertEqual(dialog.country.selected_key(), 'TR')
+        self.assertIsNotNone(dialog.city.selected_key())
+        self.assertTrue(dialog.consent.isChecked())
+        self.assertEqual(dialog.name.text(), 'Service PC')
+        self.assertEqual(registration.path.read_bytes(), before)
+
+    def test_ambiguous_legacy_city_requires_selection_instead_of_first_match(self):
+        previous = Registration(self.temp.name)
+        previous.save(True, 'Service PC', 'US', 'Springfield')
+        before = previous.path.read_bytes()
+        registration, controller, dialog = self.registration_controls()
+        self.assertEqual(dialog.country.selected_key(), 'US')
+        self.assertIsNone(dialog.city.selected_key())
+        self.assertEqual(dialog.city.currentText(), 'Springfield')
+        self.assertTrue(dialog.status.text())
+        with patch.object(controller, 'send') as send:
+            self.assertFalse(dialog.save())
+            send.assert_not_called()
+        self.assertEqual(registration.path.read_bytes(), before)
+
+    def test_unknown_legacy_location_is_visible_but_never_silently_reassigned(self):
+        previous = Registration(self.temp.name)
+        previous.save(True, 'Service PC', 'Legacy Country', 'Legacy City')
+        before = previous.path.read_bytes()
+        registration, _, dialog = self.registration_controls()
+        self.assertIsNone(dialog.country.selected_key())
+        self.assertEqual(dialog.country.currentText(), 'Legacy Country')
+        self.assertIsNone(dialog.city.selected_key())
+        self.assertTrue(dialog.status.text())
+        self.assertFalse(dialog.save())
+        self.assertEqual(registration.path.read_bytes(), before)
+        dialog.skip()
+        saved = Registration(self.temp.name)
+        self.assertFalse(saved.consented)
+        self.assertEqual((saved.country, saved.city), ('Legacy Country', 'Legacy City'))
+
+    def test_country_without_city_data_disables_city_and_saves_only_country(self):
+        from drone_service.locations import LocationCatalog
+        registration, _, dialog = self.registration_controls()
+        self.select_country(dialog, 'AQ')
+        self.assertEqual(LocationCatalog().cities('AQ'), ())
+        self.assertFalse(dialog.city.isEnabled())
+        self.assertIsNone(dialog.city.selected_key())
+        self.assertEqual(dialog.city.lineEdit().placeholderText(), self.words['registration_no_cities'])
+        dialog.consent.setChecked(True)
+        self.assertTrue(dialog.save())
+        self.assertEqual(registration.country, LocationCatalog().country('AQ').name)
+        self.assertEqual(registration.city, '')
+
+    def test_optional_blank_location_remains_blank_after_consent(self):
+        registration, _, dialog = self.registration_controls()
+        dialog.consent.setChecked(True)
+        self.assertTrue(dialog.save())
+        self.assertEqual((registration.country, registration.city), ('', ''))
+
+    def test_browsing_location_catalog_never_opens_network_or_geolocates(self):
+        with patch('socket.create_connection', side_effect=AssertionError('No location network lookup')) as connect, \
+             patch('urllib.request.urlopen', side_effect=AssertionError('No remote location service')) as urlopen, \
+             patch('drone_service.installation_registration.build_opener', side_effect=AssertionError('No registration request')) as register, \
+             patch('drone_service.diagnostics.build_opener', side_effect=AssertionError('No diagnostic request')) as diagnostic:
+            registration, controller, dialog = self.registration_controls()
+            self.select_country(dialog, 'TR')
+            self.select_city(dialog, 'Istanbul')
+            self.select_country(dialog, 'DE')
+            self.select_city(dialog, 'Berlin')
+            controller.timer.timeout.emit()
+            self.assertFalse(registration.consented)
+            self.assertIsNone(controller.worker)
+            for mock in (connect, urlopen, register, diagnostic):
+                mock.assert_not_called()
+
+    def test_missing_location_catalog_is_visible_and_skip_remains_available(self):
+        with patch('diagnostics_panel.LocationCatalog', side_effect=OSError('Offline location data unavailable')):
+            registration, _, dialog = self.registration_controls()
+        self.assertFalse(dialog.country.isEnabled())
+        self.assertFalse(dialog.city.isEnabled())
+        self.assertTrue(dialog.status.text())
+        dialog.skip()
+        self.assertTrue(registration.prompted)
+        self.assertFalse(registration.consented)
+
+    def test_keyboard_search_selects_canonical_country_and_city_without_free_text_save(self):
+        registration, _, dialog = self.registration_controls()
+        dialog.show()
+        self.app.processEvents()
+        self.type_picker_text(dialog.country, 'turkiye')
+        self.assertIsNone(dialog.country.selected_key())
+        self.wait_for(lambda: dialog.country.completer().popup().isVisible())
+        QTest.keyClick(dialog.country.completer().popup(), Qt.Key.Key_Down)
+        QTest.keyClick(dialog.country.completer().popup(), Qt.Key.Key_Return)
+        self.app.processEvents()
+        self.assertEqual(dialog.country.selected_key(), 'TR')
+        self.type_picker_text(dialog.city, 'istanbul')
+        self.wait_for(lambda: dialog.city.completer().popup().isVisible())
+        QTest.keyClick(dialog.city.completer().popup(), Qt.Key.Key_Down)
+        QTest.keyClick(dialog.city.completer().popup(), Qt.Key.Key_Return)
+        self.app.processEvents()
+        self.assertIsNotNone(dialog.city.selected_key())
+        self.assertFalse(registration.consented)
 
     def test_revoke_clears_installation_id_from_all_subsequent_events(self):
         registration, controller, dialog = self.registration_controls()

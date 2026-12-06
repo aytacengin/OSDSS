@@ -56,4 +56,8 @@ SOFTWARE.
 
 يحفظ مجلد Air المساعد `fastboot.exe` / `libusbex.exe` المرجعيين و`libusb0.dll` القديم ومكتبات Google الرسمية المرافقة. تُحفظ الإشعارات الأصلية ونص ترخيص libusb في [المجلد](assets/tools/windows-x86/air-camera-service/README.ar.md)، ويسجل [manifest.json](assets/tools/windows-x86/air-camera-service/manifest.json) المصدر وحدود التحقق لكل ملف. لم يُثبت مصدر/ترخيص `libusbex.exe` المقدم بصورة مستقلة، ولا يعاد ترخيص هذه الملفات برخصة المشروع. نص `COPYING_LGPL.txt` المحفوظ من المصدر الحالي هو LGPLv3، ولم يُثبت تطابقه مع إشعار الإصدار 1.2.6.0.
 
+## بيانات البلدان والمدن دون إنترنت
+
+البيانات من [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database)، الإصدار v5.2.0-export.1. تبقى قاعدة البلدان/المدن المعدلة تحت [ODbL 1.0](src/drone_service/location_data/LICENSE-ODbL-1.0.txt). تأتي أسماء البلدان المعروضة من [Unicode CLDR 48.0.0](https://github.com/unicode-org/cldr-json/tree/48.0.0)، Copyright © 2015-2024 Unicode, Inc.، تحت [Unicode License v3](src/drone_service/location_data/LICENSE-Unicode-3.0.txt). حُفظت إشعارات المصدر وREADME الأصليان في [location_data](src/drone_service/location_data)؛ ويسجل [provenance.json](src/drone_service/location_data/provenance.json) المصادر والبصمات والتعديلات والتغطية. يصون المجتمع هذه النسخة؛ وتحتفظ أسماء المدن والمناطق بتهجئة المصدر، ولا تشمل كل تجمع سكاني.
+
 </div>

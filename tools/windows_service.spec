@@ -17,7 +17,8 @@ hidden += collect_submodules("libusb_package")
 hidden += collect_submodules("pypdfium2")
 hidden += collect_submodules("pypdfium2_raw")
 
-datas = collect_data_files("drone_service", includes=["profiles/*.json", "locales/*.json", "reference_catalog.json"])
+datas = collect_data_files("drone_service", includes=["profiles/*.json", "locales/*.json", "reference_catalog.json",
+    "location_data/*.json", "location_data/*.txt", "location_data/cities/*.json.gz"])
 datas += collect_data_files("pypdfium2") + collect_data_files("pypdfium2_raw")
 datas += [
     (str(UI / "strings.json"), "reference-ui"),

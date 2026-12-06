@@ -34,11 +34,21 @@ Paylaşım isteğe bağlıdır; açık onay ve yapılandırılmış HTTPS sunucu
 
 ## İsteğe bağlı kullanım kaydı
 
-İlk açılıştaki isteğe bağlı form bilgisayar adını yalnız yerelde ön doldurur; ülke ve şehri siz girersiniz. GPS, IP konumu veya harici konum sağlayıcısı kullanılmaz. Kayıt olmadan devam et seçeneği tüm servis araçlarını açık tutar; OSDSS hesabı veya girişi gerekmez. Tercihi daha sonra Günlükler ve güncellemeler bölümünden değiştirebilirsiniz.
+İlk açılıştaki isteğe bağlı form bilgisayar adını yalnız yerelde ön doldurur. Ülkeyi arayıp seçin; ardından o ülkenin çevrimdışı listesinden şehir seçin. Ülke adları 12 arayüz diline göre gösterilir; şehir ve bölge adları veri kaynağındaki yazımı korur. GPS, IP konumu veya harici konum sorgusu kullanılmaz. Kayıt olmadan devam et seçeneği tüm servis araçlarını açık tutar; OSDSS hesabı veya girişi gerekmez. Tercihi daha sonra Günlükler ve güncellemeler bölümünden değiştirebilirsiniz.
 
-Kullanım kaydının onayı tanılama günlüğü paylaşımından ayrıdır. Donanım parmak izi yerine rastgele, kalıcı bir kurulum UUID’si kullanılır. Bilgisayar adı, girilen ülke/şehir ve kullanım etkinliği yalnız kayıt onayıyla gönderilir; tanılama raporları bu durumda installation_id üzerinden ilişkilendirilebilir. HTTPS bağlantısı yapılandırılmadıysa kayıt bekler. Onaylı etkinlik, uygulama açıkken 15 dakikada bir durum bildirimi gönderir; onayı kapatmak sonraki kayıt/etkinlik gönderimlerini durdurur.
+Paketlenen veri sürümünde 250 ülke/bölge ve 156.169 şehir, kasaba ve ilçe kaydı vardır; 26 ülke/bölgenin şehir kaydı yoktur. Dünya çapında kapsam sunar, her yerleşimi içermez. Konum isteğe bağlıdır: iki alanı da boş bırakabilir veya şehir seçmeden ülke seçebilirsiniz. Şehir etiketleri bölgeyi, adlar hâlâ çakışıyorsa kaynak kimliğini içerir. Kaydedilen değerler, arayüz dilinden bağımsız olarak standart İngilizce ülke adını ve şehir/bölge etiketini kullanır.
 
-Alıcı kaynak kodunda bilgisayar adı, girilen ülke/şehir, ilk/son görülme ve son 24 saatte etkinlik ile model, kurulu firmware ve durum günlük filtrelerini gösteren yönetim paneli vardır. first_seen/last_seen sunucu UTC zamanına göre belirlenir. Kayıt bilgileri son durum bildiriminden itibaren varsayılan 90 gün, tanılama olayları ayrı olarak 30 gün saklanır. Alıcı ve beş dilli yönetim paneli 2026-12-06 tarihinde yayına alındı.
+Önceki ülke/şehir kaydı tek bir eşleşme bulunursa geri seçilir. Tanınmayan veya belirsiz eski metin incelemek için görünür kalır; kaydetmeden önce listeden seçilmeli veya temizlenmelidir. Kayıt olmadan devam et, önceki kayıtlı konumu korur ve onayı kapatır. Şehir listesinin boş olması, veri yükleme hatasından ayrı gösterilir.
+
+Veri: [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database), v5.2.0-export.1; ülke etiketleri Unicode CLDR 48.0.0 kullanır. [Veri atıfları ve lisanslarına](../THIRD_PARTY_NOTICES.tr.md) bakın.
+
+![Çevrimdışı ülke ve şehir seçimi](../examples/reference-ui/registration-tr.png)
+
+Görüntüde “OSDSS Demo PC” adlı kurmaca bilgisayar ve örnek Türkiye/İstanbul seçimi kullanılır; bu bir kullanıcı konum kaydı değildir.
+
+Kullanım kaydının onayı tanılama günlüğü paylaşımından ayrıdır. Donanım parmak izi yerine rastgele, kalıcı bir kurulum UUID’si kullanılır. Bilgisayar adı, seçilen ülke/şehir ve kullanım etkinliği yalnız kayıt onayıyla gönderilir; tanılama raporları bu durumda installation_id üzerinden ilişkilendirilebilir. HTTPS bağlantısı yapılandırılmadıysa kayıt bekler. Onaylı etkinlik, uygulama açıkken 15 dakikada bir durum bildirimi gönderir; onayı kapatmak sonraki kayıt/etkinlik gönderimlerini durdurur.
+
+Alıcı kaynak kodunda bilgisayar adı, seçilen ülke/şehir, ilk/son görülme ve son 24 saatte etkinlik ile model, kurulu firmware ve durum günlük filtrelerini gösteren yönetim paneli vardır. first_seen/last_seen sunucu UTC zamanına göre belirlenir. Kayıt bilgileri son durum bildiriminden itibaren varsayılan 90 gün, tanılama olayları ayrı olarak 30 gün saklanır. Alıcı ve beş dilli yönetim paneli 2026-12-06 tarihinde yayına alındı.
 
 Kayıt tercihi ve rastgele UUID, günlük klasörünün yanında `installation-registration.json` dosyasında yerel tutulur. Reddetmek de tercihi kaydeder; bilgisayar adı/ülke/şehir normal tanılama günlüklerine kopyalanmaz. Onayı geri almak sonraki gönderimleri durdurur, sunucunun önceden kabul ettiği kayıtları silmez.
 

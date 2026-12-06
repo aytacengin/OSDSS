@@ -119,6 +119,11 @@ def collect_licenses(destination):
     shutil.copyfile(ROOT / "LICENSE", destination / "OSDSS-GPL-3.0.txt")
     for source in ROOT.glob("THIRD_PARTY_NOTICES*.md"):
         shutil.copyfile(source, destination / source.name)
+    location_notices = destination / "location-data"
+    location_notices.mkdir(exist_ok=True)
+    for source in (ROOT / "src/drone_service/location_data").glob("*.txt"):
+        shutil.copyfile(source, location_notices / source.name)
+    shutil.copyfile(ROOT / "src/drone_service/location_data/provenance.json", location_notices / "provenance.json")
     information = {
         "schema_version": 1,
         "scope": "Installed build-environment license metadata; listing includes build tools and does not assert every listed package is runtime code.",
@@ -160,6 +165,7 @@ def source_snapshot(path, epoch):
     for pattern in ("LICENSE", "pyproject.toml", "README*.md", "THIRD_PARTY_NOTICES*.md"):
         files.update(ROOT.glob(pattern))
     files.add(ROOT / "assets/gimbal-calibration-firmware/catalog.json")
+    files.update((ROOT / "src/drone_service/location_data/cities").glob("*.json.gz"))
     deterministic_zip(path, [(source, source.relative_to(ROOT).as_posix()) for source in files], epoch)
     return [{"path": source.relative_to(ROOT).as_posix(), "sha256": sha256(source)} for source in sorted(files)]
 
@@ -196,7 +202,8 @@ def verify_bundle(bundle):
         raise RuntimeError(f"Required bundled native files are missing: {missing}")
     resources = ["reference-ui/strings.json", "src/drone_service/profiles/mini-3-pro.json",
                  "drone_service/profiles/mini-3-pro.json", "src/drone_service/locales/ar.json",
-                 "assets/gimbal-calibration-firmware/catalog.json", "assets/board-library/manifest.json"]
+                 "assets/gimbal-calibration-firmware/catalog.json", "assets/board-library/manifest.json",
+                 "drone_service/location_data/countries.json", "drone_service/location_data/provenance.json"]
     for relative in resources:
         if not (bundle / "_internal" / relative).is_file():
             raise RuntimeError(f"Frozen application data is missing: {relative}")
@@ -213,6 +220,14 @@ def verify_bundle(bundle):
             raise RuntimeError(f"Bundled board document is missing: {relative}")
         if board_file.stat().st_size != record["size_bytes"] or sha256(board_file) != record["sha256"]:
             raise RuntimeError(f"Bundled board document does not match its manifest: {relative}")
+    locations = bundle / "_internal/drone_service/location_data"
+    location_manifest = json.loads((locations / "provenance.json").read_text(encoding="utf-8"))
+    for record in location_manifest["files"]:
+        source = locations / record["path"]
+        if not source.resolve().is_relative_to(locations.resolve()) or not source.is_file():
+            raise RuntimeError(f"Bundled location data is missing: {record['path']}")
+        if source.stat().st_size != record["size_bytes"] or sha256(source) != record["sha256"]:
+            raise RuntimeError(f"Bundled location data does not match its provenance: {record['path']}")
     system = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
     unresolved, native = [], []
     for path in files:

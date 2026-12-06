@@ -9,7 +9,7 @@ description = "Open-source toolkit focused on DJI drone diagnostics and servicin
 readme = "README.md"
 requires-python = ">=3.11"
 license = "GPL-3.0-only"
-license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "src/drone_service/location_data/*.txt"]
 authors = [{name = "OpenSource Drone Service Software contributors"}]
 dependencies = []
 classifiers = [
@@ -31,4 +31,4 @@ Issues = "https://github.com/aytacengin/OSDSS/issues"
 where = ["src"]
 
 [tool.setuptools.package-data]
-drone_service = ["profiles/*.json", "locales/*.json", "reference_catalog.json"]
+drone_service = ["profiles/*.json", "locales/*.json", "reference_catalog.json", "location_data/*.json", "location_data/*.txt", "location_data/cities/*.json.gz"]
