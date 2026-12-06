@@ -767,9 +767,17 @@
       "DJI Mini4 Pro/Mini4 Pro-SUB A PCB layer.pcb",
       "DJI Mini4 Pro/Mini4 Pro-SUB B PCB layer.pcb"
     ],
-    "mapping_status": "unverified filename and directory hints",
+    "mapping_status": "filename and directory hints with explicit maintainer identification; check board revision",
+    "identified_collections": [
+      {
+        "source_label": "DJI 4P IMU",
+        "model": "DJI Phantom 4 Pro",
+        "board_code": "P02073.05",
+        "profile_id": "phantom-4-professional",
+        "basis": "maintainer_identified"
+      }
+    ],
     "unresolved": [
-      "DJI 4P IMU folder does not uniquely identify a model/revision",
       "Mavic Pro P02422 and P024422 filenames disagree; no correction inferred"
     ],
     "reader_validation": {

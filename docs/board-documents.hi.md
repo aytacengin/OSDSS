@@ -8,6 +8,10 @@
 
 PCB मॉड्यूल में मॉडल चयन, अलग PCB/PDF टैब और दिए गए 48 फ़ाइलों (29 PCB, 19 PDF) के लिए एम्बेडेड व्यूअर है। मॉडल चयन केवल दस्तावेज़ छाँटता है; जुड़े ड्रोन का सर्विस प्रोफ़ाइल नहीं बदलता। स्थानीय फ़ाइल खोलना और PDF पेज बदलना उपलब्ध हैं। फ़ोल्डर नाम स्रोत संग्रह के संकेत हैं; बोर्ड रिविज़न की संगतता सत्यापित नहीं है। [लाइब्रेरी और फ़ाइलें](../assets/board-library/README.hi.md)
 
+ऐप के PCB मॉड्यूल में फ़ाइल सफलतापूर्वक खुलने पर दस्तावेज़ को अधिक जगह देने के लिए फ़ाइल सूची छिप जाती है। फ़ाइलें से सूची दिखाई या छिपाई जा सकती है; मॉडल या PCB/PDF टैब बदलने पर फिर दिखती है। व्यू बढ़ाएँ मुख्य शीर्ष पट्टी, सर्विस मेनू और सामान्य शीर्षक छिपाता है। बोर्ड मॉडल/प्रकार नियंत्रण, फ़ाइलें और सामान्य व्यू बटन तथा coder फ़ुटर दिखाई देते रहते हैं; सामान्य व्यू मूल लेआउट लौटाता है। PCB कैनवास में हल्का ग्रे बैकग्राउंड और स्पष्ट कंट्रास्ट वाले घटक, पिन तथा कनेक्शन हाइलाइट हैं।
+
+परियोजना अनुरक्षक ने मूल `DJI 4P IMU` PCB/PDF जोड़ी को **DJI Phantom 4 Pro — IMU (P02073.05)** के रूप में पहचाना। manifest में `source_model_label`, `model_basis: maintainer_identified`, `board_code: P02073.05` और दस्तावेज़ फ़िल्टर के लिए `phantom-4-professional` संबंध दर्ज है। मूल पथ, फ़ाइल नाम और SHA-256 मान नहीं बदले।
+
 स्थानीय XZZPCB V1.0 boardview और PDF पढ़े जाते हैं; FlexBV, Android, GUI या device connection जरूरी नहीं। नाम/मॉडल/revision संकेत और content decoding अलग हैं। `.[boards]` cipher, PDFium और PNG dependencies देता है; basic catalog निर्भरता-मुक्त है। [श्रेय](../THIRD_PARTY_NOTICES.hi.md)।
 
 `board-index` filenames खोजता है, executable छोड़ता है और relative paths देता है; upload, बदलाव या viewer launch नहीं करता। `board-read` JSON में components, pin names/coordinates, net IDs/names, test pads, SHA-256, counts, coverage और warnings हैं। `--geometry` supported lines/arcs देता है। Query matching और linked records चुनती है; counts/coverage मूल फ़ाइल के, `selection` filtered परिणाम का है।
@@ -20,7 +24,7 @@ PDF page 1 से शुरू; PNG overwrite नहीं। बड़ी page 
 
 2026-12-05 जाँच में 29 PCB से 51,204 component records, 170,779 pins और 28,137 nets decode हुए; nonzero pin-net IDs संबंधित file में मिले। Duplicate boards एक ही वास्तविक भाग दोहरा सकते हैं। सभी 19 single-page PDF पढ़ीं और PNG बनी; 18 में extractable text नहीं था। मूल फ़ाइलें अपरिवर्तित रहीं। यह उसी collection की parsing/rendering का प्रमाण है, सार्वभौमिक समर्थन या drawing correctness का नहीं। Public tests synthetic हैं।
 
-PDF फोटो, repair note या schematic हो सकती है; boardview अपने आप schematic नहीं। Model, board ID, hardware revision, document type, author/source, license और वितरण अनुमति अलग जाँचें। अनिश्चित revision की जगह समान model न चुनें। दिया गया संग्रह `assets/board-library` में अपरिवर्तित फ़ाइल हैश और मूल फ़ोल्डर लेबल के साथ है। बाहरी व्यूअर EXE शामिल नहीं है; उपयोगकर्ता अपना स्थानीय संग्रह भी पढ़ सकते हैं।
+दिया गया संग्रह अपरिवर्तित फ़ाइल हैश और मूल फ़ोल्डर पथों के साथ `assets/board-library` में है। लाइब्रेरी स्पष्ट ड्रोन मॉडल नाम दिखाती है, जिनमें अनुरक्षक द्वारा पहचाना Phantom 4 Pro IMU शामिल है। बाहरी व्यूअर EXE शामिल नहीं है। उपयोगकर्ता अपने स्थानीय संग्रह भी पढ़ सकते हैं।
 
 ## कमांड और API उदाहरण
 

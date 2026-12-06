@@ -317,6 +317,7 @@ class ReferenceWindow(QMainWindow):
         self.firmware_panel = None
         self.board_panel = None
         self._board_browsing_selection = None
+        self._board_expanded = False
         self.detected = None
         self.detection_status = "waiting"
         self._detection_thread = None
@@ -371,6 +372,7 @@ class ReferenceWindow(QMainWindow):
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
         top = QFrame()
+        self.brand_bar = top
         top.setObjectName("top")
         top.setFixedHeight(80)
         bar = QHBoxLayout(top)
@@ -404,6 +406,7 @@ class ReferenceWindow(QMainWindow):
         body = QHBoxLayout()
         body.setSpacing(0)
         sidebar = QFrame()
+        self.service_sidebar = sidebar
         sidebar.setObjectName("sidebar")
         sidebar.setFixedWidth(238)
         rail = QVBoxLayout(sidebar)
@@ -464,7 +467,9 @@ class ReferenceWindow(QMainWindow):
         content.setContentsMargins(20, 16, 20, 10)
         content.setSpacing(12)
         content.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
-        head = QHBoxLayout()
+        self.workspace_header = QWidget()
+        head = QHBoxLayout(self.workspace_header)
+        head.setContentsMargins(0, 0, 0, 0)
         titles = QVBoxLayout()
         titles.setSpacing(4)
         titles.addWidget(label(self.text("workspace"), "eyebrow"))
@@ -478,7 +483,7 @@ class ReferenceWindow(QMainWindow):
         demo_btn.clicked.connect(self.toggle_demo if self.demo_only else
                                  lambda: self.open_service("info") if self.detected else self.start_detection())
         head.addWidget(demo_btn, 0, Qt.AlignmentFlag.AlignVCenter)
-        content.addLayout(head)
+        content.addWidget(self.workspace_header)
         overview = QHBoxLayout()
         overview.setSpacing(12)
         hero, hero_box = box("hero", 16, 6)
@@ -618,6 +623,7 @@ class ReferenceWindow(QMainWindow):
                                              ROOT / "assets/board-library", firmware_card, language=self.language)
                 if self._board_browsing_selection is not None:
                     self.board_panel.restore_browsing_selection(self._board_browsing_selection)
+                self.board_panel.expanded_view_changed.connect(self.set_board_expanded)
                 firmware_box.addWidget(self.board_panel)
                 hero.hide()
                 connection.hide()
@@ -682,6 +688,15 @@ class ReferenceWindow(QMainWindow):
         if not self.demo_only:
             self._update_detection_controls()
         self.centralWidget().setEnabled(self.registration_ready)
+        self.set_board_expanded(self._board_expanded)
+
+    def set_board_expanded(self, expanded):
+        self._board_expanded = bool(expanded and self.board_panel is not None)
+        for widget in (self.brand_bar, self.service_sidebar, self.workspace_header):
+            widget.setVisible(not self._board_expanded)
+        if self.board_panel is not None:
+            self.board_panel.set_expanded_view(self._board_expanded)
+            self.board_panel.schedule_view_fit()
 
     def add_log(self, key, extra=""):
         self.events.append((datetime.now().strftime("%H:%M:%S"), key, extra))
@@ -971,7 +986,6 @@ class ReferenceWindow(QMainWindow):
             layout.addWidget(label(self.text("board_controls_note"), "muted", wrap=True))
             board = BoardWidget(dialog, language="tr" if self.language == "tr" else "en")
             board.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
-            board.view.setBackgroundBrush(QColor("#2b2b2b"))
             board.load_file(path)
             if operation is not None:
                 operation.finish()

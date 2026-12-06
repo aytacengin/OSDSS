@@ -8,6 +8,10 @@
 
 ## Yayımlanmamış
 
+- PCB görüntülemede açık gri tuval kullanılır. Dosya başarıyla açılınca dosya listesi gizlenir; Dosyalar düğmesi geri getirir, model/tür değişiminde liste yeniden görünür. Geniş görünüm genel gezinme alanlarını gizler; kart kontrolleri, Normal görünüm ve coder alt bağlantısı görünür kalır.
+
+- Özgün DJI 4P IMU PCB/PDF çifti, proje sahibinin doğrulamasıyla DJI Phantom 4 Pro — IMU (P02073.05) olarak tanımlandı. Okunabilir model adları standartlaştırıldı; kaynak yolları, dosya adları ve dosya özetleri değişmedi.
+
 Kart kütüphanesinde model seçimi yapılarak PCB/PDF dosyaları ayrı sekmelerde listelenir. Servis profili olmayanlar dahil manifestteki tüm koleksiyonlar seçilebilir. Seçim, bağlı cihazın servis profilinden bağımsız olarak belgeleri süzer; model/tür değişince eski belge temizlenir ve başka dosya otomatik açılmaz. Metinler ve aralıklar daha kompakt hale getirildi; küçük pencereler için PCB kontrolleri kaydırılabilir.
 
 

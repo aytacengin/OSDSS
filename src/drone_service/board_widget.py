@@ -19,6 +19,15 @@ except ImportError as error:
 
 from .board_model import BoardModel
 
+# Scene colors are independent of the host's widget palette. Each drawing role
+# stays legible on the light canvas, including selected pins and logical links.
+_CANVAS = "#edf2f4"
+_PIN = "#167280"
+_PIN_OUTLINE = "#17434e"
+_SELECTION = "#a33e12"
+_LABEL = "#243b46"
+_LABEL_BACKING = "#f8fafb"
+
 _WORDS = {
     "en": ["Search component or net", "Fit board", "Clear selection", "Layers", "All", "None",
            "Logical connection lines", "Component / pin", "Net", "Select a component or pin",
@@ -36,7 +45,7 @@ _WORDS = {
 class _ComponentLabel(QGraphicsSimpleTextItem):
     def paint(self, painter, option, widget=None):
         # A neutral backing keeps a selected name readable over highlighted pins.
-        painter.fillRect(self.boundingRect(), QColor("#252525"))
+        painter.fillRect(self.boundingRect(), QColor(_LABEL_BACKING))
         super().paint(painter, option, widget)
 
 
@@ -49,7 +58,7 @@ class _BoardView(QGraphicsView):
     def __init__(self, scene, parent=None):
         super().__init__(scene, parent)
         self.setRenderHint(QPainter.RenderHint.Antialiasing)
-        self.setBackgroundBrush(QColor("#2b2b2b"))
+        self.setBackgroundBrush(QColor(_CANVAS))
         self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
         self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
         self.setMouseTracking(True)
@@ -136,12 +145,15 @@ class BoardWidget(QWidget):
         splitter = QSplitter()
         panel = QWidget()
         sidebar = QVBoxLayout(panel)
+        sidebar.setContentsMargins(4, 4, 4, 4)
+        sidebar.setSpacing(5)
         # Preserve useful control sizes inside a scrolling column instead of
         # forcing the host window or the separate PCB viewport to grow taller.
         sidebar.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
         self.results = QListWidget()
         self.results.setMinimumHeight(72)
-        self.results.setMaximumHeight(160)
+        self.results.setMaximumHeight(120)
+        self.results.hide()
         sidebar.addWidget(self.results)
         layer_title = QLabel(self.words[3])
         layer_title.setToolTip(self.words[15])
@@ -161,12 +173,13 @@ class BoardWidget(QWidget):
         sidebar.addWidget(self.show_links)
         self.details = QTreeWidget()
         self.details.setHeaderLabels([self.words[7], self.words[8]])
-        self.details.setMinimumWidth(260)
+        self.details.setMinimumWidth(180)
         self.details.setMinimumHeight(128)
         sidebar.addWidget(self.details, 1)
         self.controls_scroll = QScrollArea()
         self.controls_scroll.setWidgetResizable(True)
         self.controls_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.controls_scroll.setMinimumWidth(190)
         self.controls_scroll.setWidget(panel)
         splitter.addWidget(self.controls_scroll)
         splitter.setChildrenCollapsible(False)
@@ -174,7 +187,7 @@ class BoardWidget(QWidget):
         self.view = _BoardView(self.scene)
         splitter.addWidget(self.view)
         splitter.setStretchFactor(1, 1)
-        splitter.setSizes([280, 900])
+        splitter.setSizes([210, 900])
         layout.addWidget(splitter, 1)
         self.status = QLabel(self.words[9])
         self.status.setTextFormat(Qt.TextFormat.PlainText)
@@ -229,8 +242,8 @@ class BoardWidget(QWidget):
             path.arcMoveTo(rect, -start)
             path.arcTo(rect, -start, start - end)
         for layer, path in paths.items():
-            color = QColor.fromHsv((layer * 47) % 360, 95, 155)
-            pen = QPen(color, 1)
+            color = QColor.fromHsv((layer * 47) % 360, 150, 120)
+            pen = QPen(color, 1.1)
             pen.setCosmetic(True)
             item = self.scene.addPath(path, pen)
             item.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
@@ -249,10 +262,10 @@ class BoardWidget(QWidget):
             bounds = bounds.united(QRectF(x, y, 0.01, 0.01))
         span = max(bounds.width(), bounds.height(), 1)
         unit = span / 800
-        pen = QPen(QColor("#101820"), 0.3)
+        pen = QPen(QColor(_PIN_OUTLINE), 0.6)
         pen.setCosmetic(True)
         for pin_id, pin in model.pins.items():
-            item = self.scene.addEllipse(-2 * unit, -2 * unit, 4 * unit, 4 * unit, pen, QBrush(QColor("#78bdc8")))
+            item = self.scene.addEllipse(-2 * unit, -2 * unit, 4 * unit, 4 * unit, pen, QBrush(QColor(_PIN)))
             item.setPos(pin["x_mil"], pin["y_mil"])
             item.setZValue(10)
             item.setData(0, "pin")
@@ -271,7 +284,7 @@ class BoardWidget(QWidget):
             item = _ComponentLabel(component["reference"])
             item.setFont(font)
             self.scene.addItem(item)
-            item.setBrush(QBrush(QColor("#d5e3eb")))
+            item.setBrush(QBrush(QColor(_LABEL)))
             self._component_anchors[component_id] = (x, y)
             self._component_spans[component_id] = max(
                 max(p["x_mil"] for p in pins) - min(p["x_mil"] for p in pins),
@@ -386,16 +399,16 @@ class BoardWidget(QWidget):
         self.selection = selection
         selected_pins, components = set(selection["pin_ids"]), set(selection["component_ids"])
         for pin_id, item in self._pin_items.items():
-            item.setBrush(QBrush(QColor("#ffd166" if pin_id in selected_pins else "#78bdc8")))
+            item.setBrush(QBrush(QColor(_SELECTION if pin_id in selected_pins else _PIN)))
         for identifier, item in self._component_items.items():
-            item.setBrush(QBrush(QColor("#ffd166" if identifier in components else "#d5e3eb")))
+            item.setBrush(QBrush(QColor(_SELECTION if identifier in components else _LABEL)))
         path = QPainterPath()
         for link in selection["links"]:
             a, b = self.model.pins[link["from_pin"]], self.model.pins[link["to_pin"]]
             path.moveTo(a["x_mil"], a["y_mil"])
             path.lineTo(b["x_mil"], b["y_mil"])
         self._links.setPath(path)
-        pen = QPen(QColor("#f2b84b"), 1.2, Qt.PenStyle.DashLine)
+        pen = QPen(QColor(_SELECTION), 1.6, Qt.PenStyle.DashLine)
         pen.setCosmetic(True)
         self._links.setPen(pen)
         self._links.setVisible(self.show_links.isChecked())
@@ -422,9 +435,9 @@ class BoardWidget(QWidget):
         self.selection = None
         self.details.clear()
         for item in self._pin_items.values():
-            item.setBrush(QBrush(QColor("#78bdc8")))
+            item.setBrush(QBrush(QColor(_PIN)))
         for item in self._component_items.values():
-            item.setBrush(QBrush(QColor("#d5e3eb")))
+            item.setBrush(QBrush(QColor(_LABEL)))
         if self._links:
             self._links.setPath(QPainterPath())
         self.status.setText(self.words[9])
@@ -453,6 +466,7 @@ class BoardWidget(QWidget):
 
     def _search(self, query):
         self.results.clear()
+        self.results.hide()
         if not self.model:
             return
         result = self.model.search(query)
@@ -460,8 +474,11 @@ class BoardWidget(QWidget):
             row = QListWidgetItem(f"{record['label']} [{record['kind']} #{record['id']}]")
             row.setData(Qt.ItemDataRole.UserRole, record)
             self.results.addItem(row)
+        self.results.setVisible(bool(result["items"]))
         if query.strip():
             self.status.setText(f"{self.words[13]}: {len(result['items'])}/{result['total']}" if result["total"] else self.words[12])
+        elif self.selection is None:
+            self.status.setText(self.words[9])
 
     def _result_pick(self, row):
         record = row.data(Qt.ItemDataRole.UserRole)

@@ -543,6 +543,28 @@ class ReferenceUIWidgetTests(unittest.TestCase):
             self.assertIs(panel.stack.currentWidget(), panel.board_widget)
             modal.assert_not_called()
         self.assertIsNone(self.window.workspace_scroll, "PCB widgets own their scrolling")
+        self.assertTrue(panel.file_list.isHidden())
+        old_size = panel.size()
+        profile_id = self.window.model_id
+        panel.expand_button.click()
+        self.flush_events()
+        self.assertTrue(self.window.brand_bar.isHidden())
+        self.assertTrue(self.window.service_sidebar.isHidden())
+        self.assertTrue(self.window.workspace_header.isHidden())
+        self.assertGreater(panel.width(), old_size.width())
+        self.assertGreater(panel.height(), old_size.height())
+        self.assertTrue(panel.expand_button.isVisible())
+        self.assertEqual(panel.expand_button.text(), self.window.words["board_restore_view"])
+        author = self.window.findChild(QLabel, "authorLink")
+        self.assertTrue(author.isVisible())
+        self.assertTrue(self.window.rect().contains(author.mapTo(self.window, author.rect().bottomRight())))
+        self.assertEqual(self.window.model_id, profile_id)
+        panel.expand_button.click()
+        self.flush_events()
+        self.assertFalse(self.window.service_sidebar.isHidden())
+        self.assertFalse(self.window.brand_bar.isHidden())
+        self.assertTrue(self.window.workspace_header.isVisible())
+        self.assertIs(self.window.board_panel, panel)
         self.assertTrue(self.window.rect().contains(panel.status.mapTo(
             self.window, panel.status.rect().bottomRight())))
         self.assert_author_link(self.window.centralWidget())
@@ -553,7 +575,7 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         panel = self.window.board_panel
         self.assertIsNone(panel.filter_picker.currentData())
         self.assertEqual(panel.file_list.count(), 0)
-        collection = "DJI 4P IMU"  # A manifest collection with no device-profile mapping.
+        collection = "DJI Phantom 4 Pro — IMU (P02073.05)"
         index = panel.filter_picker.findData(collection)
         self.assertGreater(index, 0)
         original_model = self.window.model_id

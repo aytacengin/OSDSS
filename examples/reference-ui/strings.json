@@ -153,7 +153,7 @@
     "board_page": "Page",
     "board_previous": "Previous",
     "board_next": "Next",
-    "board_library_scope": "Folder labels identify the collection; check the board revision.",
+    "board_library_scope": "Check the model and board revision.",
     "board_files": "Files",
     "auto_detecting": "Looking for a DJI aircraft…",
     "auto_waiting": "Connect your DJI aircraft by USB.",
@@ -219,7 +219,10 @@
     "board_tab_pcb": "PCB",
     "board_tab_pdf": "PDF",
     "board_no_kind_files": "No {kind} files in this model collection.",
-    "board_local_file": "Local file"
+    "board_local_file": "Local file",
+    "board_files_toggle": "Files",
+    "board_expand_view": "Expand view",
+    "board_restore_view": "Restore view"
   },
   "tr": {
     "workspace": "SERVİS ÇALIŞMA ALANI",
@@ -375,7 +378,7 @@
     "board_page": "Sayfa",
     "board_previous": "Önceki",
     "board_next": "Sonraki",
-    "board_library_scope": "Klasör etiketleri koleksiyonu belirtir; kart revizyonunu kontrol edin.",
+    "board_library_scope": "Model ve kart revizyonunu kontrol edin.",
     "board_files": "Dosyalar",
     "auto_detecting": "DJI drone aranıyor…",
     "auto_waiting": "DJI drone’unuzu USB ile bağlayın.",
@@ -441,7 +444,10 @@
     "board_tab_pcb": "PCB",
     "board_tab_pdf": "PDF",
     "board_no_kind_files": "Bu model koleksiyonunda {kind} dosyası yok.",
-    "board_local_file": "Yerel dosya"
+    "board_local_file": "Yerel dosya",
+    "board_files_toggle": "Dosyalar",
+    "board_expand_view": "Geniş görünüm",
+    "board_restore_view": "Normal görünüm"
   },
   "zh": {
     "workspace": "维修工作区",
@@ -597,7 +603,7 @@
     "board_page": "页",
     "board_previous": "上一页",
     "board_next": "下一页",
-    "board_library_scope": "文件夹标签表示所属集合；请核对电路板版本。",
+    "board_library_scope": "请核对机型和电路板版本。",
     "board_files": "文件",
     "auto_detecting": "正在查找 DJI 无人机…",
     "auto_waiting": "请通过 USB 连接 DJI 无人机。",
@@ -663,7 +669,10 @@
     "board_tab_pcb": "PCB",
     "board_tab_pdf": "PDF",
     "board_no_kind_files": "此机型集合中没有 {kind} 文件。",
-    "board_local_file": "本地文件"
+    "board_local_file": "本地文件",
+    "board_files_toggle": "文件",
+    "board_expand_view": "展开视图",
+    "board_restore_view": "恢复视图"
   },
   "hi": {
     "workspace": "सर्विस कार्यक्षेत्र",
@@ -819,7 +828,7 @@
     "board_page": "पृष्ठ",
     "board_previous": "पिछला",
     "board_next": "अगला",
-    "board_library_scope": "फ़ोल्डर लेबल संग्रह बताते हैं; बोर्ड का रिविज़न जाँचें।",
+    "board_library_scope": "मॉडल और बोर्ड रिविज़न जाँचें।",
     "board_files": "फ़ाइलें",
     "auto_detecting": "DJI ड्रोन खोजा जा रहा है…",
     "auto_waiting": "अपना DJI ड्रोन USB से जोड़ें।",
@@ -885,7 +894,10 @@
     "board_tab_pcb": "PCB",
     "board_tab_pdf": "PDF",
     "board_no_kind_files": "इस मॉडल संग्रह में {kind} फ़ाइलें नहीं हैं।",
-    "board_local_file": "स्थानीय फ़ाइल"
+    "board_local_file": "स्थानीय फ़ाइल",
+    "board_files_toggle": "फ़ाइलें",
+    "board_expand_view": "व्यू बढ़ाएँ",
+    "board_restore_view": "सामान्य व्यू"
   },
   "ar": {
     "workspace": "مساحة عمل الصيانة",
@@ -1041,7 +1053,7 @@
     "board_page": "الصفحة",
     "board_previous": "السابق",
     "board_next": "التالي",
-    "board_library_scope": "تحدد تسميات المجلدات المجموعة؛ تحقق من مراجعة اللوحة.",
+    "board_library_scope": "تحقّق من الطراز ومراجعة اللوحة.",
     "board_files": "الملفات",
     "auto_detecting": "جارٍ البحث عن طائرة DJI…",
     "auto_waiting": "صِل طائرة DJI عبر USB.",
@@ -1107,7 +1119,10 @@
     "board_tab_pcb": "PCB",
     "board_tab_pdf": "PDF",
     "board_no_kind_files": "لا توجد ملفات {kind} في مجموعة هذا الطراز.",
-    "board_local_file": "ملف محلي"
+    "board_local_file": "ملف محلي",
+    "board_files_toggle": "الملفات",
+    "board_expand_view": "توسيع العرض",
+    "board_restore_view": "العرض العادي"
   },
   "de": {
     "workspace": "SERVICE-ARBEITSBEREICH",
@@ -1263,7 +1278,7 @@
     "board_page": "Seite",
     "board_previous": "Zurück",
     "board_next": "Weiter",
-    "board_library_scope": "Ordnernamen bezeichnen die Sammlung; Platinenrevision prüfen.",
+    "board_library_scope": "Modell und Platinenrevision prüfen.",
     "board_files": "Dateien",
     "auto_detecting": "DJI-Drohne wird gesucht…",
     "auto_waiting": "DJI-Drohne per USB verbinden.",
@@ -1329,7 +1344,10 @@
     "board_tab_pcb": "PCB",
     "board_tab_pdf": "PDF",
     "board_no_kind_files": "Keine {kind}-Dateien in dieser Modellsammlung.",
-    "board_local_file": "Lokale Datei"
+    "board_local_file": "Lokale Datei",
+    "board_files_toggle": "Dateien",
+    "board_expand_view": "Ansicht erweitern",
+    "board_restore_view": "Normale Ansicht"
   },
   "fr": {
     "workspace": "ESPACE DE MAINTENANCE",
@@ -1485,7 +1503,7 @@
     "board_page": "Page",
     "board_previous": "Précédent",
     "board_next": "Suivant",
-    "board_library_scope": "Les noms de dossiers identifient la collection ; vérifiez la révision de la carte.",
+    "board_library_scope": "Vérifiez le modèle et la révision de la carte.",
     "board_files": "Fichiers",
     "auto_detecting": "Recherche d’un drone DJI…",
     "auto_waiting": "Connectez votre drone DJI par USB.",
@@ -1551,7 +1569,10 @@
     "board_tab_pcb": "PCB",
     "board_tab_pdf": "PDF",
     "board_no_kind_files": "Aucun fichier {kind} dans cette collection de modèle.",
-    "board_local_file": "Fichier local"
+    "board_local_file": "Fichier local",
+    "board_files_toggle": "Fichiers",
+    "board_expand_view": "Vue agrandie",
+    "board_restore_view": "Vue normale"
   },
   "it": {
     "workspace": "AREA DI ASSISTENZA",
@@ -1707,7 +1728,7 @@
     "board_page": "Pagina",
     "board_previous": "Precedente",
     "board_next": "Successiva",
-    "board_library_scope": "Le etichette delle cartelle identificano la raccolta; verifica la revisione della scheda.",
+    "board_library_scope": "Controlla il modello e la revisione della scheda.",
     "board_files": "File",
     "auto_detecting": "Ricerca di un drone DJI…",
     "auto_waiting": "Collega il drone DJI tramite USB.",
@@ -1773,7 +1794,10 @@
     "board_tab_pcb": "PCB",
     "board_tab_pdf": "PDF",
     "board_no_kind_files": "Nessun file {kind} nella raccolta di questo modello.",
-    "board_local_file": "File locale"
+    "board_local_file": "File locale",
+    "board_files_toggle": "File",
+    "board_expand_view": "Vista ampia",
+    "board_restore_view": "Vista normale"
   },
   "ru": {
     "workspace": "РАБОЧАЯ ОБЛАСТЬ СЕРВИСА",
@@ -1929,7 +1953,7 @@
     "board_page": "Страница",
     "board_previous": "Назад",
     "board_next": "Далее",
-    "board_library_scope": "Названия папок обозначают коллекцию; проверьте ревизию платы.",
+    "board_library_scope": "Проверьте модель и ревизию платы.",
     "board_files": "Файлы",
     "auto_detecting": "Поиск дрона DJI…",
     "auto_waiting": "Подключите дрон DJI через USB.",
@@ -1995,7 +2019,10 @@
     "board_tab_pcb": "PCB",
     "board_tab_pdf": "PDF",
     "board_no_kind_files": "В этой коллекции модели нет файлов {kind}.",
-    "board_local_file": "Локальный файл"
+    "board_local_file": "Локальный файл",
+    "board_files_toggle": "Файлы",
+    "board_expand_view": "Развернуть вид",
+    "board_restore_view": "Обычный вид"
   },
   "sw": {
     "workspace": "ENEO LA HUDUMA",
@@ -2151,7 +2178,7 @@
     "board_page": "Ukurasa",
     "board_previous": "Iliyotangulia",
     "board_next": "Inayofuata",
-    "board_library_scope": "Lebo za folda hutambulisha mkusanyiko; hakiki toleo la bodi.",
+    "board_library_scope": "Kagua modeli na toleo la ubao.",
     "board_files": "Faili",
     "auto_detecting": "Inatafuta droni ya DJI…",
     "auto_waiting": "Unganisha droni yako ya DJI kwa USB.",
@@ -2217,7 +2244,10 @@
     "board_tab_pcb": "PCB",
     "board_tab_pdf": "PDF",
     "board_no_kind_files": "Hakuna faili za {kind} katika mkusanyiko wa modeli hii.",
-    "board_local_file": "Faili ya kwenye kompyuta"
+    "board_local_file": "Faili ya kwenye kompyuta",
+    "board_files_toggle": "Faili",
+    "board_expand_view": "Panua mwonekano",
+    "board_restore_view": "Rejesha mwonekano"
   },
   "th": {
     "workspace": "พื้นที่งานซ่อมบำรุง",
@@ -2373,7 +2403,7 @@
     "board_page": "หน้า",
     "board_previous": "ก่อนหน้า",
     "board_next": "ถัดไป",
-    "board_library_scope": "ชื่อโฟลเดอร์ระบุคอลเลกชัน โปรดตรวจสอบรุ่นแก้ไขของแผงวงจร",
+    "board_library_scope": "ตรวจสอบรุ่นและรีวิชันของบอร์ด",
     "board_files": "ไฟล์",
     "auto_detecting": "กำลังค้นหาโดรน DJI…",
     "auto_waiting": "เชื่อมต่อโดรน DJI ผ่าน USB",
@@ -2439,7 +2469,10 @@
     "board_tab_pcb": "PCB",
     "board_tab_pdf": "PDF",
     "board_no_kind_files": "ไม่มีไฟล์ {kind} ในชุดข้อมูลของรุ่นนี้",
-    "board_local_file": "ไฟล์ในเครื่อง"
+    "board_local_file": "ไฟล์ในเครื่อง",
+    "board_files_toggle": "ไฟล์",
+    "board_expand_view": "ขยายมุมมอง",
+    "board_restore_view": "มุมมองปกติ"
   },
   "zh_tw": {
     "workspace": "維修工作區",
@@ -2595,7 +2628,7 @@
     "board_page": "頁",
     "board_previous": "上一頁",
     "board_next": "下一頁",
-    "board_library_scope": "資料夾標籤表示所屬集合；請核對電路板版本。",
+    "board_library_scope": "請核對機型和電路板版本。",
     "board_files": "檔案",
     "auto_detecting": "正在尋找 DJI 無人機…",
     "auto_waiting": "請透過 USB 連接 DJI 無人機。",
@@ -2661,6 +2694,9 @@
     "board_tab_pcb": "PCB",
     "board_tab_pdf": "PDF",
     "board_no_kind_files": "此機型集合中沒有 {kind} 檔案。",
-    "board_local_file": "本機檔案"
+    "board_local_file": "本機檔案",
+    "board_files_toggle": "檔案",
+    "board_expand_view": "展開檢視",
+    "board_restore_view": "恢復檢視"
   }
 }

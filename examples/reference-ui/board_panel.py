@@ -11,8 +11,8 @@ import math
 from pathlib import Path, PurePosixPath
 import re
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QImage, QPixmap
+from PySide6.QtCore import Qt, Signal, QTimer
+from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (QComboBox, QFileDialog, QHBoxLayout, QLabel,
     QListWidget, QListWidgetItem, QPushButton, QScrollArea, QSpinBox,
     QSplitter, QStackedWidget, QTabBar, QVBoxLayout, QWidget)
@@ -31,6 +31,8 @@ DEFAULT_WORDS = {
     "board_type": "Document type", "board_tab_pcb": "PCB", "board_tab_pdf": "PDF",
     "board_no_kind_files": "No {kind} files in this model collection.",
     "board_local_file": "Local file",
+    "board_files_toggle": "Files", "board_expand_view": "Expand view",
+    "board_restore_view": "Restore view",
 }
 
 
@@ -146,6 +148,8 @@ def render_pdf_page(path, page_index=0):
 
 
 class BoardPanel(QWidget):
+    expanded_view_changed = Signal(bool)
+
     def __init__(self, profile_id, words, library_root, parent=None, *, language=None):
         super().__init__(parent)
         self.profile_id = profile_id
@@ -158,6 +162,9 @@ class BoardPanel(QWidget):
         self._pdf_count = 0
         self._busy = False
         self._collection_chosen = False
+        self._fit_timer = QTimer(self)
+        self._fit_timer.setSingleShot(True)
+        self._fit_timer.timeout.connect(self._fit_visible_board)
         requested_language = language or getattr(parent, "language", None)
         self._language = "tr" if requested_language == "tr" or (requested_language is None and words.get("board_open") == "PCB/PDF dosyası aç") else "en"
         layout = QVBoxLayout(self)
@@ -186,7 +193,20 @@ class BoardPanel(QWidget):
             "border: 1px solid #dce3e7; border-bottom: 2px solid #dce3e7; }"
             "QTabBar::tab:selected { color: #0b625b; background: #e0f1ed; border-bottom: 2px solid #0f8074; }"
             "QTabBar::tab:hover { background: #edf5f4; }")
-        layout.addWidget(self.kind_tabs)
+        document_toolbar = QHBoxLayout()
+        document_toolbar.addWidget(self.kind_tabs)
+        document_toolbar.addStretch(1)
+        self.files_toggle = QPushButton(self.words["board_files_toggle"])
+        self.files_toggle.setCheckable(True)
+        self.files_toggle.setChecked(True)
+        self.files_toggle.toggled.connect(self._files_toggled)
+        self.files_toggle.setStyleSheet("QPushButton:checked { background: #e0f1ed; border-color: #8ab5ae; }")
+        document_toolbar.addWidget(self.files_toggle)
+        self.expand_button = QPushButton(self.words["board_expand_view"])
+        self.expand_button.setCheckable(True)
+        self.expand_button.toggled.connect(self._expanded_changed)
+        document_toolbar.addWidget(self.expand_button)
+        layout.addLayout(document_toolbar)
         scope = QLabel(self.words["board_library_scope"])
         scope.setWordWrap(True)
         layout.addWidget(scope)
@@ -297,6 +317,33 @@ class BoardPanel(QWidget):
         self._collection_chosen = True
         self._populate()
 
+    def set_files_visible(self, visible):
+        self.files_toggle.setChecked(bool(visible))
+        self.file_list.setVisible(bool(visible))
+
+    def _files_toggled(self, visible):
+        self.file_list.setVisible(visible)
+        self.schedule_view_fit()
+
+    def schedule_view_fit(self):
+        """Fit after deliberate workspace changes, never on unrelated resizing."""
+        self._fit_timer.start(0)
+
+    def _fit_visible_board(self):
+        if self.board_widget is not None and self.stack.currentWidget() is self.board_widget:
+            self.board_widget.fit_board()
+
+    def set_expanded_view(self, expanded):
+        self.expand_button.blockSignals(True)
+        self.expand_button.setChecked(bool(expanded))
+        self.expand_button.blockSignals(False)
+        self.expand_button.setText(self.words["board_restore_view" if expanded else "board_expand_view"])
+
+    def _expanded_changed(self, expanded):
+        self.set_expanded_view(expanded)
+        self.expanded_view_changed.emit(expanded)
+        self.schedule_view_fit()
+
     def _clear_document(self):
         self.current_path = None
         self._pdf_path = None
@@ -321,6 +368,7 @@ class BoardPanel(QWidget):
         kind = self.kind_tabs.tabData(self.kind_tabs.currentIndex())
         if clear:
             self._clear_document()
+            self.set_files_visible(True)
         self.file_list.clear()
         for record in self.records:
             if selected is None or record["model_label"] != selected or record["kind"] != kind:
@@ -344,7 +392,8 @@ class BoardPanel(QWidget):
 
     def _set_busy(self, busy):
         self._busy = busy
-        for control in (self.open_button, self.filter_picker, self.kind_tabs, self.file_list, self.page_picker):
+        for control in (self.open_button, self.filter_picker, self.kind_tabs, self.file_list,
+                        self.page_picker, self.files_toggle, self.expand_button):
             control.setEnabled(not busy)
         self.previous_button.setEnabled(not busy and self._pdf_page > 0)
         self.next_button.setEnabled(not busy and self._pdf_page + 1 < self._pdf_count)
@@ -383,7 +432,6 @@ class BoardPanel(QWidget):
             if path.suffix.lower() == ".pcb":
                 from drone_service.board_widget import BoardWidget
                 candidate = BoardWidget(language=self._language)
-                candidate.view.setBackgroundBrush(QColor("#2b2b2b"))
                 candidate.load_file(path)
                 self._select_document(record, "pcb")
                 self.stack.addWidget(candidate)
@@ -411,6 +459,7 @@ class BoardPanel(QWidget):
                     break
             attribution = self.words["board_local_file"] + " · " if record is None else ""
             self.status.setText(f"{attribution}{self.words['board_loaded']}: {path.name}")
+            self.set_files_visible(False)
             if operation is not None:
                 operation.finish()
             return True

@@ -1,31 +1,36 @@
 {
   "schema_version": 1,
-  "model_association": "source folder labels; check board revision",
+  "model_association": "source folder labels and maintainer identification; check board revision",
   "files": [
     {
       "path": "DJI 4P IMU/DJI 4P IMU-P02073.05 Mainbord image.pdf",
       "filename": "DJI 4P IMU-P02073.05 Mainbord image.pdf",
-      "model_label": "DJI 4P IMU",
-      "profile_ids": [],
+      "model_label": "DJI Phantom 4 Pro — IMU (P02073.05)",
+      "profile_ids": ["phantom-4-professional"],
       "kind": "pdf",
       "size_bytes": 487398,
       "sha256": "fe3aa1c30b22ac8dba83d37147dd4d0e323d44785427ea208b4850ea556fc886",
-      "model_basis": "source_folder_label"
+      "model_basis": "maintainer_identified",
+      "source_model_label": "DJI 4P IMU",
+      "board_code": "P02073.05"
     },
     {
       "path": "DJI 4P IMU/DJI 4P IMU-P02073.05 PCB layer.pcb",
       "filename": "DJI 4P IMU-P02073.05 PCB layer.pcb",
-      "model_label": "DJI 4P IMU",
-      "profile_ids": [],
+      "model_label": "DJI Phantom 4 Pro — IMU (P02073.05)",
+      "profile_ids": ["phantom-4-professional"],
       "kind": "pcb",
       "size_bytes": 228369,
       "sha256": "b8d477cd0dd6ed3fb8ed9d263540b8a420f12382de5f6fbfe97e9084bdc4cdd8",
-      "model_basis": "source_folder_label"
+      "model_basis": "maintainer_identified",
+      "source_model_label": "DJI 4P IMU",
+      "board_code": "P02073.05"
     },
     {
       "path": "DJI Mavic Air2/DJI Air2 Electrical regulation-PP001372.04 image.pdf",
       "filename": "DJI Air2 Electrical regulation-PP001372.04 image.pdf",
-      "model_label": "DJI Mavic Air2",
+      "model_label": "DJI Air 2",
+      "source_model_label": "DJI Mavic Air2",
       "profile_ids": [
         "mavic-air-2"
       ],
@@ -37,7 +42,8 @@
     {
       "path": "DJI Mavic Air2/DJI Air2 Electrical regulation-PP001372.04 PCB layer.pcb",
       "filename": "DJI Air2 Electrical regulation-PP001372.04 PCB layer.pcb",
-      "model_label": "DJI Mavic Air2",
+      "model_label": "DJI Air 2",
+      "source_model_label": "DJI Mavic Air2",
       "profile_ids": [
         "mavic-air-2"
       ],
@@ -49,7 +55,8 @@
     {
       "path": "DJI Mavic Air2/DJI Air2 PP002106.01 Mainbord image.pdf",
       "filename": "DJI Air2 PP002106.01 Mainbord image.pdf",
-      "model_label": "DJI Mavic Air2",
+      "model_label": "DJI Air 2",
+      "source_model_label": "DJI Mavic Air2",
       "profile_ids": [
         "mavic-air-2"
       ],
@@ -61,7 +68,8 @@
     {
       "path": "DJI Mavic Air2/DJI Air2 PP002106.01 PCB layer.pcb",
       "filename": "DJI Air2 PP002106.01 PCB layer.pcb",
-      "model_label": "DJI Mavic Air2",
+      "model_label": "DJI Air 2",
+      "source_model_label": "DJI Mavic Air2",
       "profile_ids": [
         "mavic-air-2"
       ],
@@ -73,7 +81,8 @@
     {
       "path": "DJI Mavic Air2/DJI Air2-CPU Memory gasket PCB layer.pcb",
       "filename": "DJI Air2-CPU Memory gasket PCB layer.pcb",
-      "model_label": "DJI Mavic Air2",
+      "model_label": "DJI Air 2",
+      "source_model_label": "DJI Mavic Air2",
       "profile_ids": [
         "mavic-air-2"
       ],
@@ -85,7 +94,8 @@
     {
       "path": "DJI Mavic Air2/DJI Air2-CPU Memory gasket YiDianTong.pcb",
       "filename": "DJI Air2-CPU Memory gasket YiDianTong.pcb",
-      "model_label": "DJI Mavic Air2",
+      "model_label": "DJI Air 2",
+      "source_model_label": "DJI Mavic Air2",
       "profile_ids": [
         "mavic-air-2"
       ],
@@ -97,7 +107,8 @@
     {
       "path": "DJI Mavic Air2/DJI Air2-CPU Memory short circuit PCB layer.pcb",
       "filename": "DJI Air2-CPU Memory short circuit PCB layer.pcb",
-      "model_label": "DJI Mavic Air2",
+      "model_label": "DJI Air 2",
+      "source_model_label": "DJI Mavic Air2",
       "profile_ids": [
         "mavic-air-2"
       ],
@@ -109,7 +120,8 @@
     {
       "path": "DJI Mavic Air2/DJI Air2-CPU Memory short circuit YiDianTong.pcb",
       "filename": "DJI Air2-CPU Memory short circuit YiDianTong.pcb",
-      "model_label": "DJI Mavic Air2",
+      "model_label": "DJI Air 2",
+      "source_model_label": "DJI Mavic Air2",
       "profile_ids": [
         "mavic-air-2"
       ],
@@ -121,7 +133,8 @@
     {
       "path": "DJI Mavic Air2/DJI Air2-PP001529 PCB layer.pcb",
       "filename": "DJI Air2-PP001529 PCB layer.pcb",
-      "model_label": "DJI Mavic Air2",
+      "model_label": "DJI Air 2",
+      "source_model_label": "DJI Mavic Air2",
       "profile_ids": [
         "mavic-air-2"
       ],
@@ -133,7 +146,8 @@
     {
       "path": "DJI Mavic Air2/DJI Air2-PP001529 YiDianTong.pcb",
       "filename": "DJI Air2-PP001529 YiDianTong.pcb",
-      "model_label": "DJI Mavic Air2",
+      "model_label": "DJI Air 2",
+      "source_model_label": "DJI Mavic Air2",
       "profile_ids": [
         "mavic-air-2"
       ],
@@ -145,7 +159,8 @@
     {
       "path": "DJI Mavic Air2S/Air 2S-PP002283 PCB Layer.pcb",
       "filename": "Air 2S-PP002283 PCB Layer.pcb",
-      "model_label": "DJI Mavic Air2S",
+      "model_label": "DJI Air 2S",
+      "source_model_label": "DJI Mavic Air2S",
       "profile_ids": [
         "air-2s"
       ],
@@ -157,7 +172,8 @@
     {
       "path": "DJI Mavic Air2S/Air 2S-PP002283 YiDianTong.pcb",
       "filename": "Air 2S-PP002283 YiDianTong.pcb",
-      "model_label": "DJI Mavic Air2S",
+      "model_label": "DJI Air 2S",
+      "source_model_label": "DJI Mavic Air2S",
       "profile_ids": [
         "air-2s"
       ],
@@ -169,7 +185,8 @@
     {
       "path": "DJI Mavic Air2S/Air 2S-PP002283-image.pdf",
       "filename": "Air 2S-PP002283-image.pdf",
-      "model_label": "DJI Mavic Air2S",
+      "model_label": "DJI Air 2S",
+      "source_model_label": "DJI Mavic Air2S",
       "profile_ids": [
         "air-2s"
       ],
@@ -181,7 +198,8 @@
     {
       "path": "DJI Mavic Air3/DJI Mavic Air3-PP003520.03 image.pdf",
       "filename": "DJI Mavic Air3-PP003520.03 image.pdf",
-      "model_label": "DJI Mavic Air3",
+      "model_label": "DJI Air 3",
+      "source_model_label": "DJI Mavic Air3",
       "profile_ids": [
         "air-3"
       ],
@@ -229,7 +247,8 @@
     {
       "path": "DJI Mavic2/Mavic2 image.pdf",
       "filename": "Mavic2 image.pdf",
-      "model_label": "DJI Mavic2",
+      "model_label": "DJI Mavic 2",
+      "source_model_label": "DJI Mavic2",
       "profile_ids": [
         "mavic-2"
       ],
@@ -241,7 +260,8 @@
     {
       "path": "DJI Mavic2/Mavic2 PCB layer.pcb",
       "filename": "Mavic2 PCB layer.pcb",
-      "model_label": "DJI Mavic2",
+      "model_label": "DJI Mavic 2",
+      "source_model_label": "DJI Mavic2",
       "profile_ids": [
         "mavic-2"
       ],
@@ -253,7 +273,8 @@
     {
       "path": "DJI Mavic2/Mavic2 YiDianTong.pcb",
       "filename": "Mavic2 YiDianTong.pcb",
-      "model_label": "DJI Mavic2",
+      "model_label": "DJI Mavic 2",
+      "source_model_label": "DJI Mavic2",
       "profile_ids": [
         "mavic-2"
       ],
@@ -265,7 +286,8 @@
     {
       "path": "DJI Mavic3/DJI Mavic3 Electrical regulation-PP002163.04 Mainbord image.pdf",
       "filename": "DJI Mavic3 Electrical regulation-PP002163.04 Mainbord image.pdf",
-      "model_label": "DJI Mavic3",
+      "model_label": "DJI Mavic 3",
+      "source_model_label": "DJI Mavic3",
       "profile_ids": [
         "mavic-3"
       ],
@@ -277,7 +299,8 @@
     {
       "path": "DJI Mavic3/DJI Mavic3 Electrical regulation-PP002163.04 PCB layer.pcb",
       "filename": "DJI Mavic3 Electrical regulation-PP002163.04 PCB layer.pcb",
-      "model_label": "DJI Mavic3",
+      "model_label": "DJI Mavic 3",
+      "source_model_label": "DJI Mavic3",
       "profile_ids": [
         "mavic-3"
       ],
@@ -289,7 +312,8 @@
     {
       "path": "DJI Mavic3/DJI Mavic3 PP002022.06 Mainbord image.pdf",
       "filename": "DJI Mavic3 PP002022.06 Mainbord image.pdf",
-      "model_label": "DJI Mavic3",
+      "model_label": "DJI Mavic 3",
+      "source_model_label": "DJI Mavic3",
       "profile_ids": [
         "mavic-3"
       ],
@@ -301,7 +325,8 @@
     {
       "path": "DJI Mavic3/DJI Mavic3 PP002022.10 Mainbord image.pdf",
       "filename": "DJI Mavic3 PP002022.10 Mainbord image.pdf",
-      "model_label": "DJI Mavic3",
+      "model_label": "DJI Mavic 3",
+      "source_model_label": "DJI Mavic3",
       "profile_ids": [
         "mavic-3"
       ],
@@ -313,7 +338,8 @@
     {
       "path": "DJI Mavic3/DJI Mavic3 PP002022.10 PCB layer.pcb",
       "filename": "DJI Mavic3 PP002022.10 PCB layer.pcb",
-      "model_label": "DJI Mavic3",
+      "model_label": "DJI Mavic 3",
+      "source_model_label": "DJI Mavic3",
       "profile_ids": [
         "mavic-3"
       ],
@@ -325,7 +351,8 @@
     {
       "path": "DJI Mavic3/DJI Mavic3-PP002022.06 PCB layer.pcb",
       "filename": "DJI Mavic3-PP002022.06 PCB layer.pcb",
-      "model_label": "DJI Mavic3",
+      "model_label": "DJI Mavic 3",
+      "source_model_label": "DJI Mavic3",
       "profile_ids": [
         "mavic-3"
       ],
@@ -337,7 +364,8 @@
     {
       "path": "DJI Mavic3/DJI Mavic3-PP002022.09 Mainbord image.pdf",
       "filename": "DJI Mavic3-PP002022.09 Mainbord image.pdf",
-      "model_label": "DJI Mavic3",
+      "model_label": "DJI Mavic 3",
+      "source_model_label": "DJI Mavic3",
       "profile_ids": [
         "mavic-3"
       ],
@@ -349,7 +377,8 @@
     {
       "path": "DJI Mavic3/DJI Mavic3-PP002022.09 PCB Layer.pcb",
       "filename": "DJI Mavic3-PP002022.09 PCB Layer.pcb",
-      "model_label": "DJI Mavic3",
+      "model_label": "DJI Mavic 3",
+      "source_model_label": "DJI Mavic3",
       "profile_ids": [
         "mavic-3"
       ],
@@ -361,7 +390,8 @@
     {
       "path": "DJI Mavic3/DJI Mavic3-PP002022.09 YiDianTong.pcb",
       "filename": "DJI Mavic3-PP002022.09 YiDianTong.pcb",
-      "model_label": "DJI Mavic3",
+      "model_label": "DJI Mavic 3",
+      "source_model_label": "DJI Mavic3",
       "profile_ids": [
         "mavic-3"
       ],
@@ -373,7 +403,8 @@
     {
       "path": "DJI Mavic3 Pro/DJI Mavic3 Pro-PP003253.03 image.pdf",
       "filename": "DJI Mavic3 Pro-PP003253.03 image.pdf",
-      "model_label": "DJI Mavic3 Pro",
+      "model_label": "DJI Mavic 3 Pro",
+      "source_model_label": "DJI Mavic3 Pro",
       "profile_ids": [
         "mavic-3-pro"
       ],
@@ -385,7 +416,8 @@
     {
       "path": "DJI Mavic3 Pro/DJI Mavic3 Pro-PP003253.03 PCB layer.pcb",
       "filename": "DJI Mavic3 Pro-PP003253.03 PCB layer.pcb",
-      "model_label": "DJI Mavic3 Pro",
+      "model_label": "DJI Mavic 3 Pro",
+      "source_model_label": "DJI Mavic3 Pro",
       "profile_ids": [
         "mavic-3-pro"
       ],
@@ -397,7 +429,8 @@
     {
       "path": "DJI Mini1/DJI Mini1 PP001324.05 Mainbord image.pdf",
       "filename": "DJI Mini1 PP001324.05 Mainbord image.pdf",
-      "model_label": "DJI Mini1",
+      "model_label": "DJI Mavic Mini",
+      "source_model_label": "DJI Mini1",
       "profile_ids": [
         "mavic-mini"
       ],
@@ -409,7 +442,8 @@
     {
       "path": "DJI Mini1/DJI Mini1 PP001324.05 PCB layer.pcb",
       "filename": "DJI Mini1 PP001324.05 PCB layer.pcb",
-      "model_label": "DJI Mini1",
+      "model_label": "DJI Mavic Mini",
+      "source_model_label": "DJI Mini1",
       "profile_ids": [
         "mavic-mini"
       ],
@@ -421,7 +455,8 @@
     {
       "path": "DJI Mini1/mavic_mini_esc_power_board/mavic_mini_esc_power_board_fix_diagnosis-2.pdf",
       "filename": "mavic_mini_esc_power_board_fix_diagnosis-2.pdf",
-      "model_label": "DJI Mini1",
+      "model_label": "DJI Mavic Mini",
+      "source_model_label": "DJI Mini1",
       "profile_ids": [
         "mavic-mini"
       ],
@@ -433,7 +468,8 @@
     {
       "path": "DJI Mini1/mavic_mini_esc_power_board/mavic_mini_esc_power_board_fix_diagnosis.pdf",
       "filename": "mavic_mini_esc_power_board_fix_diagnosis.pdf",
-      "model_label": "DJI Mini1",
+      "model_label": "DJI Mavic Mini",
+      "source_model_label": "DJI Mini1",
       "profile_ids": [
         "mavic-mini"
       ],
@@ -445,7 +481,8 @@
     {
       "path": "DJI Mini2/DJI Mini2-PP001950.03 PCB layer.pcb",
       "filename": "DJI Mini2-PP001950.03 PCB layer.pcb",
-      "model_label": "DJI Mini2",
+      "model_label": "DJI Mini 2",
+      "source_model_label": "DJI Mini2",
       "profile_ids": [
         "mini-2"
       ],
@@ -457,7 +494,8 @@
     {
       "path": "DJI Mini2/DJI Mini2-PP001950.03-image.pdf",
       "filename": "DJI Mini2-PP001950.03-image.pdf",
-      "model_label": "DJI Mini2",
+      "model_label": "DJI Mini 2",
+      "source_model_label": "DJI Mini2",
       "profile_ids": [
         "mini-2"
       ],
@@ -469,7 +507,8 @@
     {
       "path": "DJI Mini3/Mini3-PP003401.01 image.pdf",
       "filename": "Mini3-PP003401.01 image.pdf",
-      "model_label": "DJI Mini3",
+      "model_label": "DJI Mini 3",
+      "source_model_label": "DJI Mini3",
       "profile_ids": [
         "mini-3"
       ],
@@ -481,7 +520,8 @@
     {
       "path": "DJI Mini3/Mini3-PP003401.01 PCB layer.pcb",
       "filename": "Mini3-PP003401.01 PCB layer.pcb",
-      "model_label": "DJI Mini3",
+      "model_label": "DJI Mini 3",
+      "source_model_label": "DJI Mini3",
       "profile_ids": [
         "mini-3"
       ],
@@ -493,7 +533,8 @@
     {
       "path": "DJI Mini3 Pro/DJI mini3 Pro-PP002663 Mainbord image.pdf",
       "filename": "DJI mini3 Pro-PP002663 Mainbord image.pdf",
-      "model_label": "DJI Mini3 Pro",
+      "model_label": "DJI Mini 3 Pro",
+      "source_model_label": "DJI Mini3 Pro",
       "profile_ids": [
         "mini-3-pro"
       ],
@@ -505,7 +546,8 @@
     {
       "path": "DJI Mini3 Pro/DJI mini3 Pro-PP002663 PCB layer.pcb",
       "filename": "DJI mini3 Pro-PP002663 PCB layer.pcb",
-      "model_label": "DJI Mini3 Pro",
+      "model_label": "DJI Mini 3 Pro",
+      "source_model_label": "DJI Mini3 Pro",
       "profile_ids": [
         "mini-3-pro"
       ],
@@ -517,7 +559,8 @@
     {
       "path": "DJI Mini4 Pro/Mini4 Pro-PP003675.04 image.pdf",
       "filename": "Mini4 Pro-PP003675.04 image.pdf",
-      "model_label": "DJI Mini4 Pro",
+      "model_label": "DJI Mini 4 Pro",
+      "source_model_label": "DJI Mini4 Pro",
       "profile_ids": [
         "mini-4-pro"
       ],
@@ -529,7 +572,8 @@
     {
       "path": "DJI Mini4 Pro/Mini4 Pro-PP003675.04 MB PCB layer.pcb",
       "filename": "Mini4 Pro-PP003675.04 MB PCB layer.pcb",
-      "model_label": "DJI Mini4 Pro",
+      "model_label": "DJI Mini 4 Pro",
+      "source_model_label": "DJI Mini4 Pro",
       "profile_ids": [
         "mini-4-pro"
       ],
@@ -541,7 +585,8 @@
     {
       "path": "DJI Mini4 Pro/Mini4 Pro-PP003675.04 YiDianTong.pcb",
       "filename": "Mini4 Pro-PP003675.04 YiDianTong.pcb",
-      "model_label": "DJI Mini4 Pro",
+      "model_label": "DJI Mini 4 Pro",
+      "source_model_label": "DJI Mini4 Pro",
       "profile_ids": [
         "mini-4-pro"
       ],
@@ -553,7 +598,8 @@
     {
       "path": "DJI Mini4 Pro/Mini4 Pro-SUB A PCB layer.pcb",
       "filename": "Mini4 Pro-SUB A PCB layer.pcb",
-      "model_label": "DJI Mini4 Pro",
+      "model_label": "DJI Mini 4 Pro",
+      "source_model_label": "DJI Mini4 Pro",
       "profile_ids": [
         "mini-4-pro"
       ],
@@ -565,7 +611,8 @@
     {
       "path": "DJI Mini4 Pro/Mini4 Pro-SUB B PCB layer.pcb",
       "filename": "Mini4 Pro-SUB B PCB layer.pcb",
-      "model_label": "DJI Mini4 Pro",
+      "model_label": "DJI Mini 4 Pro",
+      "source_model_label": "DJI Mini4 Pro",
       "profile_ids": [
         "mini-4-pro"
       ],

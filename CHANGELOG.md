@@ -8,6 +8,10 @@
 
 ## Unreleased
 
+- PCB viewing now uses a light gray canvas. A successful file open hides the file list; Files restores it, and model/type changes show it again. Expand view hides general navigation while keeping board controls, Restore view and the coder footer visible.
+
+- Identified the original DJI 4P IMU PCB/PDF pair as DJI Phantom 4 Pro — IMU (P02073.05), based on the maintainer’s confirmation. Readable model names were standardized; source paths, filenames and file hashes remain unchanged.
+
 The board library now requires a model selection and separates PCB/PDF files into tabs. All manifest collections remain selectable, including those without a service profile. The selection filters documents independently of the connected aircraft’s service profile; changing model/type clears the old document without opening another automatically. Text and spacing are more compact, with scrollable PCB controls for smaller windows.
 
 

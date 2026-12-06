@@ -6,32 +6,36 @@
 
 </div>
 
-The supplied collection contains **48 unchanged files: 29 PCB and 19 PDF, totaling 82,277,594 bytes**. All 48 were read with the real parser. Original folder labels and per-file SHA-256 values are preserved in [manifest.json](manifest.json).
+The supplied collection contains **48 unchanged files: 29 PCB and 19 PDF, totaling 82,277,594 bytes**. All 48 were read with the real parser. Original folder paths and per-file SHA-256 values are preserved in [manifest.json](manifest.json).
 
 Open the PCB module, select a model, then choose a file from the PCB or PDF tab. Without a uniquely matched connected profile, the initial model selection is empty and the PCB tab shows no files. A connected profile associated with exactly one collection can preselect it. A later detection update does not override the user’s selection.
 
-The model list includes every manifest `model_label`, including collections with no assigned profile such as `DJI 4P IMU`. Model and document type jointly filter the list. A type with no files shows an empty-state message; changing the model or tab clears the previous document and does not open a file automatically.
+The model list uses readable aircraft names from every manifest `model_label`; original folder paths remain unchanged. Model and document type jointly filter the list. A type with no files shows an empty-state message; changing the model or tab clears the previous document and does not open a file automatically.
 
 Open a local PCB/PDF without a library selection if needed: the matching tab is selected and the source is marked Local file. PDF pages retain previous/next controls. Library controls have 12 languages; the underlying PCB widget controls remain English/Turkish.
 
-Model selection is only a document filter and does not change the physical service profile. Folder labels identify the source collection, not a verified aircraft model or board revision. Profile associations are explicit folder-label mappings; check the board revision before interpreting a drawing.
+In the application’s PCB module, successfully opening a file hides the file list to give the document more space. Files shows or hides the list; changing the model or PCB/PDF tab shows it again. Expand view hides the main top bar, service menu and general heading. The board model/type controls, Files and Restore view buttons, and coder footer remain visible; Restore view returns to the normal layout. The PCB canvas uses a light gray background with contrasting component, pin and connection highlights.
+
+Model selection is only a document filter and does not change the physical service profile. Display names use readable aircraft model names; source folder names and the basis for model identification remain in the manifest. Check the board revision before interpreting a drawing.
+
+The maintainer identified the original `DJI 4P IMU` PCB/PDF pair as **DJI Phantom 4 Pro — IMU (P02073.05)**. The manifest records `source_model_label`, `model_basis: maintainer_identified`, `board_code: P02073.05` and the `phantom-4-professional` association for document filtering. Original paths, filenames and SHA-256 values are unchanged.
 
 The PCB/PDF files are included in the repository and its source ZIP. Open a collection folder below to access individual files. No external viewer EXE is included; FlexBV is not required.
 
 | Collection | PCB | PDF |
 | --- | --- | --- |
-| [DJI 4P IMU](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%204P%20IMU) | 1 | 1 |
-| [DJI Mavic Air2](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mavic%20Air2) | 8 | 2 |
-| [DJI Mavic Air2S](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mavic%20Air2S) | 2 | 1 |
-| [DJI Mavic Air3](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mavic%20Air3) | 0 | 1 |
+| [DJI Phantom 4 Pro — IMU (P02073.05)](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%204P%20IMU) | 1 | 1 |
+| [DJI Air 2](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mavic%20Air2) | 8 | 2 |
+| [DJI Air 2S](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mavic%20Air2S) | 2 | 1 |
+| [DJI Air 3](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mavic%20Air3) | 0 | 1 |
 | [DJI Mavic Pro](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mavic%20Pro) | 2 | 1 |
-| [DJI Mavic2](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mavic2) | 2 | 1 |
-| [DJI Mavic3](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mavic3) | 5 | 4 |
-| [DJI Mavic3 Pro](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mavic3%20Pro) | 1 | 1 |
-| [DJI Mini1](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mini1) | 1 | 3 |
-| [DJI Mini2](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mini2) | 1 | 1 |
-| [DJI Mini3](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mini3) | 1 | 1 |
-| [DJI Mini3 Pro](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mini3%20Pro) | 1 | 1 |
-| [DJI Mini4 Pro](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mini4%20Pro) | 4 | 1 |
+| [DJI Mavic 2](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mavic2) | 2 | 1 |
+| [DJI Mavic 3](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mavic3) | 5 | 4 |
+| [DJI Mavic 3 Pro](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mavic3%20Pro) | 1 | 1 |
+| [DJI Mavic Mini](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mini1) | 1 | 3 |
+| [DJI Mini 2](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mini2) | 1 | 1 |
+| [DJI Mini 3](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mini3) | 1 | 1 |
+| [DJI Mini 3 Pro](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mini3%20Pro) | 1 | 1 |
+| [DJI Mini 4 Pro](https://github.com/aytacengin/OSDSS/tree/main/assets/board-library/DJI%20Mini4%20Pro) | 4 | 1 |
 
 [PCB/PDF](../../docs/board-documents.md) · [BoardWidget](../../docs/pcb-widget.md)

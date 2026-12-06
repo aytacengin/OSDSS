@@ -8,6 +8,10 @@
 
 The PCB module provides a model selector, separate PCB and PDF tabs, and an embedded viewer for 48 supplied files (29 PCB, 19 PDF). Model selection filters documents only; it does not change the connected aircraft’s service profile. Local-file opening and PDF paging remain available. Folder labels are source-collection hints; board-revision compatibility is not verified. [Library and files](../assets/board-library/README.md)
 
+In the application’s PCB module, successfully opening a file hides the file list to give the document more space. Files shows or hides the list; changing the model or PCB/PDF tab shows it again. Expand view hides the main top bar, service menu and general heading. The board model/type controls, Files and Restore view buttons, and coder footer remain visible; Restore view returns to the normal layout. The PCB canvas uses a light gray background with contrasting component, pin and connection highlights.
+
+The maintainer identified the original `DJI 4P IMU` PCB/PDF pair as **DJI Phantom 4 Pro — IMU (P02073.05)**. The manifest records `source_model_label`, `model_basis: maintainer_identified`, `board_code: P02073.05` and the `phantom-4-professional` association for document filtering. Original paths, filenames and SHA-256 values are unchanged.
+
 The library reads local **XZZPCB V1.0 boardviews and PDF pages**. It does not require FlexBV, an Android app, a GUI or a device connection. Filename/model/revision hints remain separate from document-content decoding.
 
 ## Install the reader
@@ -88,4 +92,4 @@ A PDF may be a board photo, a repair note or an electrical schematic. A PCB boar
 
 The next step is a reviewed document catalog recording aircraft model, board identifier, hardware revision, document type, author/source, license and permitted distribution. Incorrect board revision matches must remain unresolved rather than silently selecting a nearby match.
 
-The supplied collection is included in `assets/board-library`, with unchanged file hashes and original folder labels. No external viewer EXE is included. Users can also read their own local collections.
+The supplied collection is included in `assets/board-library`, with unchanged file hashes and original folder paths. The library displays readable aircraft model names, including the maintainer-identified Phantom 4 Pro IMU. No external viewer EXE is included. Users can also read their own local collections.

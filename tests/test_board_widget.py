@@ -6,6 +6,7 @@ import importlib.util
 
 if importlib.util.find_spec("PySide6") is not None:
     from PySide6.QtCore import Qt
+    from PySide6.QtGui import QColor
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication, QPushButton
     from drone_service.board_widget import BoardWidget
@@ -100,6 +101,7 @@ class BoardWidgetTests(unittest.TestCase):
         self.assertEqual(row.checkState(), Qt.CheckState.Checked)
 
     def test_short_viewport_keeps_controls_readable_and_reachable_without_growing_host(self):
+        self.widget.search.setText("R1")
         self.widget.resize(1100, 280)
         self.app.processEvents()
         self.app.processEvents()
@@ -129,6 +131,55 @@ class BoardWidgetTests(unittest.TestCase):
         projected = self.widget.view.mapFromScene(self.widget.scene.sceneRect()).boundingRect()
         self.assertLessEqual(projected.width(), viewport.width() + 2)
         self.assertLessEqual(projected.height(), viewport.height() + 2)
+
+    def test_empty_search_does_not_reserve_sidebar_space_and_matching_results_return(self):
+        self.assertFalse(self.widget.results.isVisible())
+        self.assertLessEqual(self.widget.controls_scroll.width(), 230)
+        self.assertGreater(self.widget.view.viewport().width(), self.widget.width() * .7)
+        self.widget.search.setText("R1")
+        self.app.processEvents()
+        self.assertTrue(self.widget.results.isVisible())
+        self.assertEqual(self.widget.results.count(), 2)
+        self.widget.search.setText("no-such-component")
+        self.app.processEvents()
+        self.assertFalse(self.widget.results.isVisible())
+        self.assertEqual(self.widget.status.text(), self.widget.words[12])
+        self.widget.search.clear()
+        self.assertFalse(self.widget.results.isVisible())
+        self.assertEqual(self.widget.status.text(), self.widget.words[9])
+
+    def test_light_canvas_drawing_and_selection_roles_keep_visible_contrast(self):
+        def luminance(color):
+            channels = [color.redF(), color.greenF(), color.blueF()]
+            linear = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in channels]
+            return sum(v * weight for v, weight in zip(linear, (.2126, .7152, .0722)))
+
+        background = self.widget.view.backgroundBrush().color()
+        self.assertGreater(luminance(background), .8)
+
+        def contrast(color, surface=background):
+            a, b = sorted((luminance(color), luminance(surface)))
+            return (b + .05) / (a + .05)
+
+        for item in self.widget._layer_items.values():
+            self.assertGreaterEqual(contrast(item.pen().color()), 3)
+        for index in range(self.widget.layer_list.count()):
+            self.assertGreaterEqual(contrast(self.widget.layer_list.item(index).foreground().color(), QColor("white")), 4.5)
+        pin = self.widget._pin_items["pin:0"]
+        normal_pin = pin.brush().color()
+        normal_label = self.widget._component_items[1].brush().color()
+        self.assertGreaterEqual(contrast(normal_pin), 3)
+        self.assertGreaterEqual(contrast(pin.pen().color()), 3)
+        self.assertGreaterEqual(contrast(normal_label), 4.5)
+        self.widget.select_pin("pin:0")
+        self.assertNotEqual(pin.brush().color(), normal_pin)
+        self.assertGreaterEqual(contrast(pin.brush().color()), 3)
+        self.assertGreaterEqual(contrast(self.widget._links.pen().color()), 3)
+        self.assertEqual(self.widget._links.pen().style(), Qt.PenStyle.DashLine)
+        self.assertGreaterEqual(contrast(self.widget._component_items[1].brush().color()), 4.5)
+        self.widget.clear_selection()
+        self.assertEqual(pin.brush().color(), normal_pin)
+        self.assertEqual(self.widget._component_items[1].brush().color(), normal_label)
 
     def test_search_and_pin_list_drive_selection(self):
         self.widget.search.setText("R1")
