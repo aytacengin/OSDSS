@@ -29,10 +29,34 @@ class DeviceDetectionTests(unittest.TestCase):
         self.usb.open.side_effect = lambda *args, **kwargs: Connection()
         self.ports = []
         self.query = Mock(return_value=AircraftIdentity('WA150', b'', b''))
+        self.firmware_query = Mock(return_value={
+            'firmware_version': '01.02.0300', 'firmware_status': 'read',
+            'firmware_source': 'duml:00/4f:firmware@formal',
+            'firmware_components': [], 'firmware_diagnostics': []})
 
     def run_detection(self):
         return detect_device(port_enumerator=lambda: self.ports, serial_backend=self.serial,
-                             usb_backend=self.usb, query=self.query)
+                             usb_backend=self.usb, query=self.query, firmware_query=self.firmware_query)
+
+    def test_firmware_is_read_on_same_connection_before_close(self):
+        connection = Connection()
+        self.usb.open.side_effect = None
+        self.usb.open.return_value = connection
+        self.usb.discover.return_value = (self.usb_endpoint(),)
+        result = self.run_detection()
+        self.assertEqual(result['firmware_version'], '01.02.0300')
+        self.assertIs(self.firmware_query.call_args.args[0].transport, connection)
+        self.assertEqual(self.firmware_query.call_args.kwargs['expected_model'], 'WA150')
+        self.assertEqual(self.firmware_query.call_args.kwargs['usb_pid'], 0x0020)
+        self.assertTrue(connection.closed)
+
+    def test_firmware_failure_does_not_discard_successful_model_detection(self):
+        self.usb.discover.return_value = (self.usb_endpoint(),)
+        self.firmware_query.side_effect = OSError('version unavailable')
+        result = self.run_detection()
+        self.assertEqual(result['status'], 'detected')
+        self.assertEqual(result['firmware_status'], 'error')
+        self.assertIsNone(result['firmware_version'])
 
     def usb_endpoint(self, pid='0020', location='usb-port:1:2'):
         return Endpoint('libusb', f'usb:2ca3:{pid}:1:2:1:0:01:81', location)

@@ -1,0 +1,152 @@
+"""Source-update comparison with fake HTTP only; no installer or real network."""
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+from drone_service.application_updates import API, REPOSITORY, build_identity, check_updates
+from drone_service.diagnostics import NoRedirect
+
+CURRENT = 'a' * 40
+LATEST = 'b' * 40
+
+
+class Response(io.BytesIO):
+    def __init__(self, body, *, etag='"v1"', status=200):
+        super().__init__(body if isinstance(body, bytes) else json.dumps(body).encode())
+        self.headers = {'ETag': etag}
+        self.status = status
+
+
+class Opener:
+    def __init__(self, *responses):
+        self.responses, self.requests = list(responses), []
+    def open(self, request, timeout):
+        self.requests.append((request, timeout))
+        if not self.responses:
+            raise AssertionError('Unexpected HTTP request')
+        result = self.responses.pop(0)
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+
+class ApplicationUpdateTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.cache = self.root / 'updates.json'
+
+    def seed(self, **values):
+        data = {'status': 'current', 'current_commit': CURRENT, 'latest_commit': CURRENT,
+                'checked_at': 1000, 'etag': '"old"', 'url': REPOSITORY + '/commits/main', **values}
+        self.cache.write_text(json.dumps(data))
+        return data
+
+    def test_missing_or_invalid_build_identity_does_not_start_network(self):
+        self.assertIsNone(build_identity(self.root))
+        for value in (None, '', 'not a SHA', 'A' * 40):
+            with self.subTest(value=value):
+                opener = Opener()
+                result = check_updates(value, self.cache, opener=opener)
+                self.assertEqual(result['status'], 'unknown')
+                self.assertFalse(opener.requests)
+        for manifest in ({}, {'source_commit': 'invalid'}, [], None):
+            with self.subTest(manifest=manifest):
+                (self.root / 'build-manifest.json').write_text(json.dumps(manifest))
+                self.assertIsNone(build_identity(self.root))
+        (self.root / 'build-manifest.json').write_text(json.dumps({'source_commit': CURRENT}))
+        self.assertEqual(build_identity(self.root), CURRENT)
+
+    def test_same_commit_is_current_and_cache_contains_real_checked_identity(self):
+        opener = Opener(Response({'object': {'sha': CURRENT}}))
+        result = check_updates(CURRENT, self.cache, opener=opener, now=1000)
+        self.assertEqual(result['status'], 'current')
+        self.assertEqual(result['latest_commit'], CURRENT)
+        self.assertEqual(json.loads(self.cache.read_text()), result)
+        self.assertEqual(opener.requests[0][0].full_url, API + '/git/ref/heads/main')
+        self.assertEqual(opener.requests[0][1], 8)
+
+    def test_ahead_source_is_available_only_after_compare_evidence(self):
+        opener = Opener(Response({'object': {'sha': LATEST}}), Response({'status': 'ahead'}))
+        result = check_updates(CURRENT, self.cache, opener=opener, now=1000)
+        self.assertEqual(result['status'], 'available')
+        self.assertEqual(result['url'], REPOSITORY + '/compare/' + CURRENT + '...' + LATEST)
+        self.assertEqual(opener.requests[1][0].full_url, API + '/compare/' + CURRENT + '...' + LATEST + '?per_page=1&page=2')
+        self.assertEqual(len(opener.requests), 2)
+
+    def test_behind_or_diverged_does_not_claim_a_new_update(self):
+        for relation, expected in (('behind', 'unknown'), ('diverged', 'unknown'), ('identical', 'current')):
+            with self.subTest(relation=relation):
+                if self.cache.exists():
+                    self.cache.unlink()
+                result = check_updates(CURRENT, self.cache,
+                    opener=Opener(Response({'object': {'sha': LATEST}}), Response({'status': relation})), now=1000)
+                self.assertEqual(result['status'], expected)
+
+    def test_fifteen_minute_cache_avoids_network(self):
+        cached = self.seed()
+        opener = Opener()
+        self.assertEqual(check_updates(CURRENT, self.cache, opener=opener, now=1899), cached)
+        self.assertFalse(opener.requests)
+
+    def test_expired_cache_uses_etag_and_304_refreshes_timestamp(self):
+        self.seed()
+        response = HTTPError(API + '/git/ref/heads/main', 304, 'Not Modified', {}, None)
+        opener = Opener(response)
+        result = check_updates(CURRENT, self.cache, opener=opener, now=1900)
+        self.assertEqual(result['status'], 'current')
+        self.assertEqual(result['checked_at'], 1900)
+        self.assertEqual(opener.requests[0][0].get_header('If-none-match'), '"old"')
+
+    def test_changed_local_identity_does_not_reuse_another_build_cache(self):
+        self.seed()
+        opener = Opener(Response({'object': {'sha': LATEST}}))
+        result = check_updates(LATEST, self.cache, opener=opener, now=1100)
+        self.assertEqual(result['status'], 'current')
+        self.assertEqual(result['current_commit'], LATEST)
+        self.assertIsNone(opener.requests[0][0].get_header('If-none-match'))
+
+    def test_bad_cache_json_shape_is_ignored_and_refetched(self):
+        for bad in ('not json', '[]', 'null', '42'):
+            with self.subTest(bad=bad):
+                self.cache.write_text(bad)
+                opener = Opener(Response({'object': {'sha': CURRENT}}))
+                self.assertEqual(check_updates(CURRENT, self.cache, opener=opener, now=1000)['status'], 'current')
+                self.assertEqual(len(opener.requests), 1)
+
+    def test_untrusted_cached_result_cannot_be_resurrected_by_304(self):
+        for invalid in ({'url': 'https://evil.example/update'}, {'status': 'pretend-success'}, {'latest_commit': 'not-a-sha'}):
+            with self.subTest(invalid=invalid):
+                self.seed(**invalid)
+                opener = Opener(HTTPError(API + '/git/ref/heads/main', 304, 'Not Modified', {}, None))
+                with self.assertRaises(Exception):
+                    check_updates(CURRENT, self.cache, opener=opener, now=2000)
+                self.assertIsNone(opener.requests[0][0].get_header('If-none-match'))
+
+    def test_bad_response_and_transient_failure_keep_previous_cache(self):
+        self.seed()
+        original = self.cache.read_bytes()
+        for response in (Response({'object': {'sha': 'invalid'}}), Response(b'not JSON'),
+                         Response(b'x' * (512 * 1024 + 1)),
+                         HTTPError(API, 403, 'Rate limited', {}, None), OSError('Offline')):
+            with self.subTest(response=response), self.assertRaises(Exception):
+                check_updates(CURRENT, self.cache, opener=Opener(response), now=2000)
+            self.assertEqual(self.cache.read_bytes(), original)
+
+    def test_default_transport_rejects_redirects_and_never_requests_an_installer(self):
+        opener = Opener(Response({'object': {'sha': CURRENT}}))
+        with patch('drone_service.application_updates.build_opener', return_value=opener) as build:
+            result = check_updates(CURRENT, self.cache, now=1000)
+        self.assertEqual(result['status'], 'current')
+        self.assertIsInstance(build.call_args.args[0], NoRedirect)
+        self.assertEqual([r.full_url for r, _ in opener.requests], [API + '/git/ref/heads/main'])
+        self.assertTrue(all(r.get_method() == 'GET' for r, _ in opener.requests))
+
+
+if __name__ == '__main__':
+    unittest.main()

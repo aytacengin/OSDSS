@@ -114,19 +114,33 @@ class _Worker(QObject):
     failed = Signal(str)
     finished = Signal()
 
-    def __init__(self, dispatcher, arguments):
+    def __init__(self, dispatcher, arguments, journal=None):
         super().__init__()
         self.dispatcher = dispatcher
         self.arguments = arguments
+        self.journal = journal
 
     @Slot()
     def run(self):
+        operation = None
         try:
-            result, exit_code = self.dispatcher(self.arguments)
+            if self.journal is not None:
+                # A manually selected endpoint may differ from auto-detection.
+                # Until this operation reads identity, its installed firmware is unknown.
+                operation = self.journal.begin(self.arguments.service_action,
+                                               context={"profile_id": getattr(self.arguments, "profile", None)})
+            if self.dispatcher is dispatch and operation is not None:
+                result, exit_code = self.dispatcher(self.arguments, context_callback=operation.set_context)
+            else:
+                result, exit_code = self.dispatcher(self.arguments)
             if type(exit_code) is not int:
                 raise TypeError("Service dispatcher returned an invalid exit status")
+            if operation is not None:
+                operation.finish(result, exit_code)
             self.completed.emit(result, exit_code)
         except Exception as error:
+            if operation is not None:
+                operation.finish(error=error)
             self.failed.emit(f"{type(error).__name__}: {error}")
         finally:
             self.finished.emit()
@@ -148,6 +162,7 @@ class ServiceDialog(QDialog):
         self.profile_id = profile_id
         self.words = {**DEFAULT_WORDS, **words}
         self._dispatcher = dispatch if dispatcher is None else dispatcher
+        self.journal = getattr(parent, "journal", None)
         self.busy = False
         self.last_result = None
         self.last_exit_code = None
@@ -392,7 +407,7 @@ class ServiceDialog(QDialog):
         self.status.setText(self.words["service_busy"])
         self.result_view.clear()
         thread = QThread(self)
-        worker = _Worker(self._dispatcher, arguments)
+        worker = _Worker(self._dispatcher, arguments, self.journal)
         self._thread, self._worker = thread, worker
         worker.moveToThread(thread)
         thread.started.connect(worker.run)

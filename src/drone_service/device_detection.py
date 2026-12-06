@@ -11,10 +11,11 @@ from .identity import detect_aircraft_identity
 from .camera_service.transport import validate_timeout
 from .live_transport import LegacyTransportAdapter, LibUSBBackend, SerialBackend
 from .profiles import list_profiles
+from .firmware_identity import read_firmware_identity, unavailable_firmware, endpoint_usb_pid
 
 
 def detect_device(*, port_enumerator=None, usb_backend=None, serial_backend=None,
-                  query=detect_aircraft_identity, timeout=1.2):
+                  query=detect_aircraft_identity, firmware_query=read_firmware_identity, timeout=1.2):
     timeout = validate_timeout(timeout)
     if port_enumerator is None:
         from serial.tools.list_ports import comports
@@ -60,10 +61,17 @@ def detect_device(*, port_enumerator=None, usb_backend=None, serial_backend=None
             with backend.open(endpoint, timeout=min(timeout, .5)) as connection:
                 transport = LegacyTransportAdapter(connection, timeout=min(timeout, .5))
                 identity = query(transport, timeout=timeout)
+                try:
+                    firmware = firmware_query(
+                        LegacyTransportAdapter(connection, timeout=min(timeout, .1)),
+                        expected_model=identity.model_code, usb_pid=endpoint_usb_pid(endpoint),
+                        timeout=min(timeout, 1.2))
+                except Exception as error:
+                    firmware = unavailable_firmware(error=error)
             profile = known.get(identity.model_code)
             return {'status': 'detected' if profile else 'unknown', 'model_code': identity.model_code,
                     'profile_id': profile.id if profile else None, 'endpoint': endpoint,
-                    'baudrate': getattr(backend, 'baudrate', 115200), 'errors': errors}
+                    'baudrate': getattr(backend, 'baudrate', 115200), 'errors': errors, **firmware}
         except Exception as error:
             errors.append(str(error))
     return {'status': 'waiting', 'errors': errors}

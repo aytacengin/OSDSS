@@ -268,6 +268,9 @@ class BoardPanel(QWidget):
 
     def _error(self, error):
         self.status.setText(f"{self.words['board_error']}: {error}")
+        journal = getattr(self.window(), "journal", None)
+        if journal is not None:
+            journal.record("board_reader_error", status="failed", error=error)
 
     def _load_item(self, item):
         self.load_file(self.library_root / item.data(Qt.ItemDataRole.UserRole)["path"],
@@ -286,6 +289,8 @@ class BoardPanel(QWidget):
         self._set_busy(True)
         self.status.setText(self.words["board_loading"])
         candidate = None
+        journal = getattr(self.window(), "journal", None)
+        operation = journal.begin("board-open") if journal is not None else None
         try:
             path = verify_library_file(self.library_root, record) if record is not None else Path(path).resolve()
             if path.suffix.lower() == ".pcb":
@@ -320,8 +325,12 @@ class BoardPanel(QWidget):
                     self.file_list.scrollToItem(item)
                     break
             self.status.setText(f"{self.words['board_loaded']}: {path.name}")
+            if operation is not None:
+                operation.finish()
             return True
         except Exception as error:
+            if operation is not None:
+                operation.finish(error=error)
             if candidate is not None:
                 candidate.deleteLater()
             self._error(error)

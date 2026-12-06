@@ -1,0 +1,69 @@
+# Diagnostics and source update checks
+
+<div dir="ltr">
+
+**English** · [Türkçe](https://github.com/aytacengin/OSDSS/blob/main/docs/diagnostics.tr.md) · [简体中文](https://github.com/aytacengin/OSDSS/blob/main/docs/diagnostics.zh.md) · [हिन्दी](https://github.com/aytacengin/OSDSS/blob/main/docs/diagnostics.hi.md) · [العربية](https://github.com/aytacengin/OSDSS/blob/main/docs/diagnostics.ar.md)
+
+</div>
+
+Operation diagnostics preserve a local history across application restarts. Local recording, optional sharing and GitHub source checks are separate actions.
+
+## Local records and retention
+
+On Windows, logs are stored in `%LOCALAPPDATA%/OSDSS/logs`; on Linux, in `$XDG_STATE_HOME/OSDSS/logs` (default `~/.local/state/OSDSS/logs`). Each application session has up to five 1 MiB JSONL files; the latest ten sessions are retained (up to 50 MiB of journal files). The pending queue is separate and bounded to 500 events / 8 MiB.
+
+`session_id` identifies the application session, `device_session_id` the observed connection, and `operation_id` a started operation. `timestamp` and `started_at` use ISO 8601 with the local time-zone offset; `duration_ms` measures elapsed time with a monotonic clock. Nonterminal events can also use `info` or `started`.
+
+## Device and operation evidence
+
+Records identify the connection session and operation, the detected model, timestamps with a time-zone offset, elapsed duration, outcome and relevant error details. Outcomes distinguish success, failed, unverified and cancelled; unverified is not success, and cancellation alone does not confirm that a device stopped.
+
+Installed firmware means a value actually read from the connected aircraft. A selected download/package version is not evidence of what is installed. If the read is unavailable or unsuccessful, the installed version remains unknown.
+
+The installed aggregate firmware version is read from the aircraft's formal firmware configuration during detection and before normal service operations. Read status/source/observation time are recorded separately; component versions and a flash target version are not substituted for it.
+
+## Export and optional sharing
+
+Open Logs and updates to open the log folder or export the current session. Export creates a ZIP containing that session's JSONL files and `report.json` metadata; it does not overwrite an existing export. Raw service packets, serial fields and parameter values are not recorded as result payloads.
+
+Diagnostic records minimize personal information. Serial numbers, user names, local paths and tokens are redacted according to the implemented field and pattern rules; review a report before sharing it.
+
+On first use, sharing is disabled and the endpoint is blank. After enabling sharing and saving a valid endpoint, new reduced events enter the queue; older local history is not automatically added. Manual Send pending logs is available. Enabled background delivery tries every 30 seconds and backs off for five minutes after an error. Only server-acknowledged event IDs leave the queue; disabling sharing stops sending.
+
+Sharing is optional and requires explicit consent and a configured HTTPS server. Only the reduced diagnostic report is sent. No central collection service has been deployed by this change; djiservicetool.com is a future destination, not a verified working endpoint.
+
+## Optional usage registration
+
+The optional first-launch form prefills the computer name locally; you enter the country and city. It does not use GPS, IP geolocation or an external location provider. Continue without registration keeps all service tools available; no OSDSS account or login is required. You can change the preference later in Logs and updates.
+
+Registration has its own consent, independent of diagnostic-log sharing. A random persistent installation UUID is used, not a hardware fingerprint. Only with registration consent are the computer name, entered country/city and usage activity sent; diagnostic reports can then be associated through installation_id. Without a configured HTTPS connection, registration remains pending. Consented activity sends a heartbeat every 15 minutes while the application is running; disabling consent stops future registration/activity delivery.
+
+The receiver source includes an admin dashboard for computer names, entered country/city, first/last seen and activity within 24 hours, plus diagnostic filters for model, installed firmware and status. Server UTC determines first_seen/last_seen. Registration records default to 90 days of retention after the last heartbeat; diagnostic events retain their separate 30-day limit. Neither the server nor this dashboard is deployed by this change.
+
+Registration preferences and the random UUID are stored locally in `installation-registration.json` beside the log folder. Declining still records the choice; computer name/country/city are not copied into ordinary diagnostic logs. Revoking consent stops future sends but does not erase records already accepted by the server.
+
+## Server status
+
+The PHP receiver source targets PHP 8.1+ with PDO/pdo_sqlite and HTTPS. Only the files intended for public access belong in the web root; receiver code, private configuration and SQLite storage stay outside it. The admin dashboard keeps its bearer token in memory, not in browser persistent storage. The admin bearer token and IP-hash secret belong in private configuration. Diagnostic-event retention defaults to 30 days, with request/event limits. The intended URL is `https://djiservicetool.com/api/osdss/diagnostics`; no deployment or working server connection is claimed.
+
+## cPanel receiver setup
+
+The receiver admin panel supports English, Turkish, Simplified Chinese, Hindi and Arabic; Turkish is the default. Its language selector is separate from the 12-language desktop interface.
+
+1. Keep the private package at `/home/ACCOUNT/osdss-diagnostics/`: `src/`, `bin/` and `config.php` copied from the example. Create the data directory with permissions `0700`; set separate random `admin_token` and `ip_hash_secret` values in private configuration.
+2. Place the public files `index.php`, `.htaccess`, `admin.html`, `admin.js` and `admin.css` directly in `public_html/api/osdss/`. Do not create a `diagnostics/` subfolder: the route is `/api/osdss/diagnostics`, and the client refuses redirects.
+3. Set `OSDSS_DIAGNOSTICS_CONFIG` or edit the public bootstrap’s configuration path to the private `config.php`. Configure a daily cleanup task with the command below, replacing `PHP_BINARY` and `ACCOUNT` with your hosting values.
+
+```text
+PHP_BINARY /home/ACCOUNT/osdss-diagnostics/bin/cleanup.php /home/ACCOUNT/osdss-diagnostics/config.php /home/ACCOUNT/public_html
+```
+
+The admin page is `/api/osdss/admin.html`; it requires the administrator bearer token to retrieve data. These are self-hosting instructions, not confirmation of a deployed service.
+
+[Receiver entry point and configuration example](../server/diagnostics/public/index.php) · [config.example.php](../server/diagnostics/config.example.php)
+
+## GitHub source check
+
+The GitHub check compares the available local source revision with the repository's current source revision and recent changes. It does not install an update, execute downloaded code or upload an application EXE. An unknown local revision must not be presented as current.
+
+The source check caches results for 15 minutes. View changes on GitHub opens the source comparison or commit history; API failures remain errors, and a missing build revision is shown as unknown rather than up to date.

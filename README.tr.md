@@ -39,7 +39,9 @@ Ana teknik referansımız daha önce geliştirdiğimiz **DJI Service Tool** proj
 
 PCB modülü artık kütüphane ve görüntüleyiciyi doğrudan içerir: sağlanan 48 dosya (29 PCB, 19 PDF), koleksiyon/dosya seçimi, yerel dosya açma ve PDF sayfalama. Özgün klasör etiketleri koleksiyon ipucudur; kart revizyonu uyumluluğu doğrulanmış değildir. [Kütüphane ve dosyalar](assets/board-library/README.tr.md).
 
-## Referans arayüz
+
+Kalıcı yerel işlem günlükleri, açık onaylı tanılama paylaşımı ve GitHub kaynak revizyon kontrolü Günlükler ve güncellemeler bölümündedir. Kurulu firmware yalnız gerçekten okunursa kaydedilir; merkezi alıcı henüz kurulmadı. [Tanılama ve güncelleme kontrolü](docs/diagnostics.tr.md).
+## Referans arayüz Kullanım kaydı isteğe bağlıdır ve günlük paylaşımından ayrıdır; bilgisayar adı ve kullanıcının girdiği ülke/şehir yalnız onayla gönderilir. Hesap gerekmez, servis araçları kayıt olmadan da kullanılabilir.
 
 Python/PySide6 arayüzünde **12 arayüz dili, tanıma için 59 drone kod profili ve 11 modül grubu** vardır. Yerel profil bilgilerini okur ve artık mevcut normal servis motorunu açar. Modüllerdeki bütün işlemler henüz uygulanmış değildir.
 

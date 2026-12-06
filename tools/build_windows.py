@@ -26,7 +26,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_NAME = "OSDSS-Service-Test"
-DEFAULT_VERSION = "0.1.0-alpha.1"
+DEFAULT_VERSION = "0.1.0-alpha.2"
 SOURCE_EPOCH = 315532800  # 1980-01-01; ZIP's minimum representable timestamp.
 
 

@@ -1,6 +1,7 @@
 """End-to-end CLI routing with explicit in-memory device substitutes."""
 
 import contextlib
+import argparse
 from dataclasses import dataclass
 import io
 import json
@@ -12,6 +13,7 @@ from unittest.mock import Mock, patch
 from drone_service.__main__ import main
 from drone_service.identity import AircraftIdentity, IdentityError
 from drone_service.transport import Endpoint
+from drone_service.service_cli import add_parser, dispatch
 
 
 @dataclass(frozen=True)
@@ -45,6 +47,11 @@ class ServiceCliTests(unittest.TestCase):
         self.identity = self.stack.enter_context(patch(
             "drone_service.identity.read_aircraft_identity",
             return_value=AircraftIdentity("WM231", b"synthetic", b"frame")))
+        self.firmware = self.stack.enter_context(patch(
+            "drone_service.firmware_identity.read_firmware_identity",
+            return_value={"firmware_version": "01.01.0610", "firmware_status": "read",
+                          "firmware_source": "duml:00/4f:firmware@formal",
+                          "firmware_components": [], "firmware_diagnostics": []}))
         self.client = Mock()
         self.client_factory = self.stack.enter_context(patch(
             "drone_service.parameter_service.ParameterClient", return_value=self.client))
@@ -86,11 +93,40 @@ class ServiceCliTests(unittest.TestCase):
         self.assertFalse(data["hardware_verified_in_osdss"])
         self.assertEqual(self.identity.call_args.kwargs["expected_model"], "WM231")
         self.assertTrue(self.connection.closed)
+        self.assertEqual(data['device_context']['firmware_version'], '01.01.0610')
+        self.assertIs(self.firmware.call_args.args[0].transport, self.connection)
+
+    def parsed(self, *arguments):
+        parser = argparse.ArgumentParser()
+        add_parser(parser.add_subparsers(dest='command', required=True))
+        return parser.parse_args(self.args(*arguments))
+
+    def test_failed_operation_carries_fresh_context_and_callback_precedes_action(self):
+        observed = []
+        def fail(index):
+            self.assertEqual(observed[0]['firmware_version'], '01.01.0610')
+            raise OSError('Disconnected after identity')
+        self.client.read.side_effect = fail
+        with self.assertRaises(OSError) as caught:
+            dispatch(self.parsed('parameters-read', '1'), context_callback=observed.append)
+        self.assertEqual(caught.exception.device_context, observed[0])
+        self.assertEqual(observed[0]['model_code'], 'WM231')
+        self.assertTrue(self.connection.closed)
+
+    def test_firmware_error_is_explicit_but_does_not_prevent_normal_read(self):
+        self.firmware.side_effect = OSError('No version response')
+        self.client.count.return_value = 10
+        status, data = self.invoke(self.args('parameters-count'))
+        self.assertEqual(status, 0)
+        self.assertEqual(data['device_context']['firmware_status'], 'error')
+        self.assertIsNone(data['device_context']['firmware_version'])
+        self.assertEqual(data['result']['parameter_count'], 10)
 
     def test_model_mismatch_prevents_parameter_operations(self):
         self.identity.side_effect = IdentityError("Wrong model")
         self.rejects(self.args("parameters-count"))
         self.client_factory.assert_not_called()
+        self.firmware.assert_not_called()
         self.assertTrue(self.connection.closed)
 
     def test_parameter_write_uses_the_checked_snapshot(self):

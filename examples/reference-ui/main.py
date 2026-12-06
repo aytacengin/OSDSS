@@ -250,11 +250,16 @@ class DetectionWorker(QThread):
 
 
 class ReferenceWindow(QMainWindow):
-    def __init__(self, language="tr", *, demo_only=False, auto_detect=True):
+    def __init__(self, language="tr", *, demo_only=False, auto_detect=True, journal=None, registration=None):
         super().__init__()
         if language not in LANGUAGES:
             raise ValueError(f"Unknown interface language: {language}")
         self.language = language
+        self.journal = journal
+        self.uploader = None
+        if journal is not None:
+            from diagnostics_panel import UploadController
+            self.uploader = UploadController(journal, self, registration)
         self.demo_only = bool(demo_only)
         self.firmware_busy = False
         self.firmware_panel = None
@@ -366,6 +371,10 @@ class ReferenceWindow(QMainWindow):
         rail.addSpacing(12)
         rail.addWidget(label("OSDSS / 0.1", "accent"))
         rail.addWidget(label(self.text("footer"), "muted", wrap=True))
+        self.diagnostics_button = QPushButton(self.text("diagnostics_title"))
+        self.diagnostics_button.clicked.connect(self.open_diagnostics)
+        self.diagnostics_button.setEnabled(self.journal is not None)
+        rail.addWidget(self.diagnostics_button)
         body.addWidget(sidebar)
         page = QWidget()
         content = QVBoxLayout(page)
@@ -574,6 +583,26 @@ class ReferenceWindow(QMainWindow):
         self.events.clear()
         self.render_log()
 
+    def open_diagnostics(self):
+        if self.journal is None or self.firmware_busy:
+            return
+        from diagnostics_panel import DiagnosticsDialog
+        dialog = DiagnosticsDialog(self.journal, self.uploader, self.words, self)
+        try:
+            dialog.exec()
+        finally:
+            dialog.deleteLater()
+
+    def first_registration(self):
+        if self.uploader is None or self.uploader.registration is None or self.uploader.registration.prompted:
+            return
+        from diagnostics_panel import RegistrationDialog
+        dialog = RegistrationDialog(self.uploader.registration, self.journal, self.uploader, self.words, self)
+        try:
+            dialog.exec()
+        finally:
+            dialog.deleteLater()
+
     def change_model(self, index):
         if not self.demo_only or index < 0 or self.firmware_busy:
             return
@@ -586,6 +615,8 @@ class ReferenceWindow(QMainWindow):
         if index < 0 or self.firmware_busy:
             return
         self.language = self.language_picker.itemData(index)
+        if self.journal is not None:
+            self.journal.language = self.language
         self.build()
 
     def select_module(self, module_id):
@@ -612,7 +643,15 @@ class ReferenceWindow(QMainWindow):
             self.detection_timer.stop()
             event.ignore()
             return
+        if self.uploader is not None and self.uploader.worker is not None:
+            self._closing = True
+            self.detection_timer.stop()
+            self.uploader.timer.stop()
+            event.ignore()
+            return
         self.detection_timer.stop()
+        if self.uploader is not None:
+            self.uploader.timer.stop()
         super().closeEvent(event)
 
     def _update_detection_controls(self):
@@ -642,6 +681,13 @@ class ReferenceWindow(QMainWindow):
         previous = (self.detection_status, (self.detected or {}).get("profile_id"), (self.detected or {}).get("endpoint"))
         self.detection_status = status
         self.detected = result if status == "detected" else None
+        if self.journal is not None:
+            self.journal.set_device(self.detected)
+            errors = result.get("errors") or []
+            error_key = repr(errors)
+            if errors and error_key != getattr(self, "_last_detection_error", None):
+                self.journal.record("device_detection_failed", status="failed", error="; ".join(map(str, errors)))
+            self._last_detection_error = error_key
         if self.detected:
             self.model_id = self.detected["profile_id"]
         current = (self.detection_status, (self.detected or {}).get("profile_id"), (self.detected or {}).get("endpoint"))
@@ -649,7 +695,8 @@ class ReferenceWindow(QMainWindow):
             self.build()
         self.connection_status.setText("●  " + self.text("auto_" + status))
         if self.detected:
-            self.connection_detail.setText(self.detected["endpoint"].locator)
+            version = self.detected.get("firmware_version") or self.text("diagnostics_firmware_unknown")
+            self.connection_detail.setText(self.detected["endpoint"].locator + " · " + version)
         elif result.get("model_code"):
             self.connection_detail.setText(result["model_code"])
 
@@ -827,6 +874,27 @@ def main():
                 checked.select_module("board_schematics")
                 checked.close()
                 checked.deleteLater()
+            import tempfile
+            from drone_service.diagnostics import Journal
+            from drone_service.installation_registration import Registration
+            from diagnostics_panel import DiagnosticsDialog, RegistrationDialog, UploadController
+            with tempfile.TemporaryDirectory(prefix="osdss-self-check-") as diagnostic_root:
+                checked_journal = Journal(diagnostic_root)
+                checked_registration = Registration(diagnostic_root)
+                checked_operation = checked_journal.begin("offline-packaging-check")
+                checked_operation.finish(status="unverified")
+                recorded = [json.loads(item) for item in checked_journal.path.read_text(encoding="utf-8").splitlines()]
+                if recorded[-1]["status"] != "unverified" or checked_registration.consented:
+                    raise RuntimeError("Diagnostic packaging check failed")
+                checked_host = ReferenceWindow("tr", auto_detect=False, journal=checked_journal, registration=checked_registration)
+                for language in LANGUAGES:
+                    for checked_dialog in (DiagnosticsDialog(checked_journal, checked_host.uploader, STRINGS[language]),
+                                           RegistrationDialog(checked_registration, checked_journal, checked_host.uploader, STRINGS[language])):
+                        checked_dialog.deleteLater()
+                checked_host.close()
+                checked_host.deleteLater()
+                report["diagnostics"] = {"local_journal": True, "registration_default_off": True,
+                                          "dialog_languages": len(LANGUAGES), "network_used": False}
             report.update(ok=True, ui_languages=len(LANGUAGES), profiles=len(profiles), board_files=len(library["files"]),
                           catalog_records=len(records), native_dependencies_loaded=True)
         except Exception as error:
@@ -834,11 +902,31 @@ def main():
         options.self_check.parent.mkdir(parents=True, exist_ok=True)
         options.self_check.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         return 0 if report["ok"] else 1
-    window = ReferenceWindow(options.language, demo_only=options.demo, auto_detect=not options.screenshot)
+    from drone_service.diagnostics import Journal
+    from drone_service.application_updates import build_identity
+    journal = None
+    registration = None
+    if not options.screenshot and not options.demo:
+        journal = Journal(source_commit=build_identity(Path(sys.executable).parent if getattr(sys, "frozen", False) else ROOT),
+                          language=options.language)
+        journal.install_exception_hooks()
+        try:
+            from drone_service.installation_registration import Registration
+            registration = Registration(journal.root)
+            journal.installation_id = registration.installation_id if registration.consented else None
+        except (OSError, ValueError) as error:
+            journal.record("registration_settings_error", status="failed", error=error)
+            journal.last_error = str(error)
+        journal.record("application_started")
+        app.aboutToQuit.connect(lambda: journal.record("application_stopped"))
+    window = ReferenceWindow(options.language, demo_only=options.demo, auto_detect=not options.screenshot, journal=journal,
+                             registration=registration)
     selected_module = "board_schematics" if options.board and not options.demo else options.module
     if selected_module != window.module_id:
         window.select_module(selected_module)
     window.show()
+    if registration is not None and not registration.prompted:
+        QTimer.singleShot(0, window.first_registration)
     if options.board and window.board_panel is not None:
         window.board_panel.load_file(options.board)
         if options.screenshot and window.board_panel.current_path is None:

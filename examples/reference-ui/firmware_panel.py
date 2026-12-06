@@ -242,12 +242,23 @@ class FlashDialog(QDialog):
         self.log_view.clear()
         self._operation = "flash"
         self.progress.setRange(0, 0)
+        journal = getattr(self.parent().window(), "journal", None) if self.parent() else None
         def execute(progress, log):
-            target = download_firmware(record, _cache_path(record))
-            log(self.words["fw_downloaded"] + ": " + str(target))
-            return flash_catalog_firmware(record, target, backend=backend, endpoint=endpoint,
-                                          confirm_model_arb=True, timeout=timeout,
-                                          progress=progress, log=log)
+            operation = journal.begin("firmware-flash", context={"profile_id": record.profile_id}) if journal else None
+            try:
+                target = download_firmware(record, _cache_path(record))
+                log(self.words["fw_downloaded"] + ": " + str(target))
+                kwargs = {"context_callback": operation.set_context} if operation else {}
+                result = flash_catalog_firmware(record, target, backend=backend, endpoint=endpoint,
+                                                confirm_model_arb=True, timeout=timeout,
+                                                progress=progress, log=log, **kwargs)
+                if operation:
+                    operation.finish(result)
+                return result
+            except Exception as error:
+                if operation:
+                    operation.finish(error=error)
+                raise
         self.runner.start(execute)
 
     @Slot(int, str)
@@ -399,7 +410,8 @@ class FirmwarePanel(QWidget):
         if self.is_busy:
             return
         self._operation = "refresh"
-        self.runner.start(lambda _progress, _log: fetch_catalog())
+        self.journal = getattr(self.window(), "journal", None)
+        self.runner.start(lambda _progress, _log: self._logged("firmware-catalog-refresh", fetch_catalog))
 
     def download(self, record):
         if self.is_busy or record.profile_id != self.profile_id:
@@ -408,7 +420,21 @@ class FirmwarePanel(QWidget):
         if not path:
             return
         self._operation = "download"
-        self.runner.start(lambda _progress, _log: download_firmware(record, path))
+        self.journal = getattr(self.window(), "journal", None)
+        self.runner.start(lambda _progress, _log: self._logged("firmware-download", lambda: download_firmware(record, path)))
+
+    def _logged(self, name, function):
+        journal = self.journal
+        operation = journal.begin(name, context={"profile_id": self.profile_id}) if journal else None
+        try:
+            result = function()
+            if operation:
+                operation.finish()
+            return result
+        except Exception as error:
+            if operation:
+                operation.finish(error=error)
+            raise
 
     def flash(self, record):
         if self.is_busy or record.profile_id != self.profile_id:

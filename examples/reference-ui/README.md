@@ -58,3 +58,6 @@ python tools/build_windows.py
 ```
 
 Output: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip`. `--prepare-only` prepares metadata/licenses; it does not produce an EXE.
+
+Persistent local operation logs, explicit diagnostic sharing and a GitHub source-revision check are available through Logs and updates. Installed firmware is recorded only when actually read; the central receiver has not been deployed. [Diagnostics and update checks](../../docs/diagnostics.md).
+ Usage registration is optional and independent of log sharing; computer name and user-entered country/city are sent only with consent. No account is required and service tools remain available without registration.

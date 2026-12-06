@@ -336,7 +336,8 @@ class ReferenceUIWidgetTests(unittest.TestCase):
             self.assertIsNotNone(panel.board_widget)
             self.assertEqual(panel.board_widget.words[0], "Search component or net")
             self.assertEqual(panel.controls_note.text(), self.window.words["board_controls_note"])
-            self.assertTrue(panel.controls_note.isVisible())
+            # Keep the working canvas free of the former instructional footer.
+            self.assertTrue(panel.controls_note.isHidden())
             self.assertEqual(load.call_args.args[0].name, "selected-board.pcb")
             self.assertIs(panel.stack.currentWidget(), panel.board_widget)
             modal.assert_not_called()

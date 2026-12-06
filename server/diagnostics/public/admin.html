@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>OSDSS · Diagnostics</title>
+<link rel="stylesheet" href="admin.css">
+<script src="admin.js" defer></script>
+</head>
+<body>
+<main>
+<header><div><h1>OSDSS <span data-word="title"></span></h1><p data-word="description"></p></div>
+<select id="language" aria-label="Language"><option value="tr">Türkçe</option><option value="en">English</option><option value="zh">简体中文</option><option value="hi">हिन्दी</option><option value="ar">العربية</option></select></header>
+<section class="card"><form id="access"><label><span data-word="token"></span><input id="token" type="password" autocomplete="off" spellcheck="false" maxlength="512"></label>
+<button type="submit" data-word="connect"></button><button id="disconnect" type="button" data-word="disconnect"></button></form><p class="muted" data-word="memory"></p></section>
+<section class="card"><form id="filters">
+<label><span data-word="model"></span><input name="model_code" maxlength="160" placeholder="WM162"></label>
+<label><span data-word="firmware"></span><input name="firmware_version" maxlength="160"></label>
+<label><span data-word="status"></span><select name="status"><option value="" data-word="all"></option><option value="failed" data-word="failed"></option><option value="unverified" data-word="unverified"></option><option value="success" data-word="success"></option><option value="cancelled" data-word="cancelled"></option></select></label>
+<label><span data-word="country"></span><input name="country" maxlength="80"></label>
+<label><span data-word="city"></span><input name="city" maxlength="120"></label>
+<label><span data-word="errorType"></span><input name="error_type" maxlength="160"></label>
+<button type="submit" data-word="refresh"></button></form></section>
+<p id="notice" role="status" aria-live="polite"></p>
+<section id="counts" class="counts"></section>
+<section class="card"><h2 data-word="events"></h2><div class="table-wrap"><table id="events"></table></div></section>
+<section class="card"><h2 data-word="installations"></h2><div class="table-wrap"><table id="installations"></table></div></section>
+<section class="card"><h2 data-word="groups"></h2><div class="table-wrap"><table id="groups"></table></div></section>
+<nav><button id="previous" type="button" data-word="previous"></button><span id="page"></span><button id="next" type="button" data-word="next"></button></nav>
+<footer><p data-word="evidence"></p><a href="https://github.com/aytacengin/OSDSS" target="_blank" rel="noopener noreferrer">coder: aytacengin</a></footer>
+</main>
+</body>
+</html>

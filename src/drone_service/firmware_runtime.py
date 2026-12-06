@@ -21,7 +21,8 @@ class FirmwareUpdateError(RuntimeError):
 
 
 def flash_catalog_firmware(record, path, *, backend, endpoint, confirm_model_arb,
-                           timeout=2.0, log=None, progress=None, flasher_factory=FirmwareFlasher):
+                           timeout=2.0, log=None, progress=None, flasher_factory=FirmwareFlasher,
+                           context_callback=None):
     """Flash one verified catalog file through a caller-selected endpoint.
 
     ARB is explicitly confirmed by the user, never measured or modified here.
@@ -64,6 +65,15 @@ def flash_catalog_firmware(record, path, *, backend, endpoint, confirm_model_arb
             return legacy
 
         transport = open_checked(selected)
+        if context_callback is not None:
+            from .firmware_identity import read_firmware_identity, unavailable_firmware, endpoint_usb_pid
+            try:
+                firmware = read_firmware_identity(
+                    LegacyTransportAdapter(active[0], timeout=min(timeout, .1)),
+                    expected_model=record.model_code, usb_pid=endpoint_usb_pid(selected), timeout=min(timeout, 1.2))
+            except Exception as error:
+                firmware = unavailable_firmware(error=error)
+            context_callback({"profile_id": record.profile_id, "model_code": record.model_code, **firmware})
 
         def reconnect(seconds):
             for connection in active:

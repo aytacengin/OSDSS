@@ -8,7 +8,7 @@ ROOT = Path(SPECPATH).parent
 UI = ROOT / "examples" / "reference-ui"
 sys.path[:0] = [str(ROOT / "src"), str(UI)]
 
-hidden = ["service_panel", "firmware_panel", "board_panel", "drone_service.firmware_runtime",
+hidden = ["service_panel", "firmware_panel", "board_panel", "diagnostics_panel", "drone_service.firmware_runtime",
           "serial.tools.list_ports_windows", "Crypto.Cipher.AES", "Crypto.Cipher.DES", "PIL.Image",
           "encodings.gb18030", "encodings.gbk", "_codecs_cn", "_multibytecodec"]
 hidden += collect_submodules("drone_service")

@@ -86,7 +86,29 @@ def _backend(args):
     return LibUSBBackend()
 
 
-def dispatch(args):
+def dispatch(args, *, context_callback=None):
+    """Run a service and expose freshly read identity before its operation.
+
+    context_callback(context) runs in the caller's worker thread. A callback
+    error aborts before the service action. Subsequent exceptions preserve their
+    type and carry device_context; callers can record it even on a failed action.
+    """
+    context = {}
+
+    def capture(value):
+        context.update(value)
+        if context_callback is not None:
+            context_callback(dict(context))
+
+    try:
+        return _dispatch(args, context_callback=capture)
+    except Exception as error:
+        if context:
+            error.device_context = dict(context)
+        raise
+
+
+def _dispatch(args, *, context_callback):
     if args.service_action == "devices":
         return {"endpoints": _backend(args).discover(), "device_opened": False}, 0
 
@@ -130,6 +152,7 @@ def dispatch(args):
 
     from .live_transport import LegacyTransportAdapter, select_endpoint
     from .identity import read_aircraft_identity
+    from .firmware_identity import read_firmware_identity, unavailable_firmware, endpoint_usb_pid
 
     backend = _backend(args)
     endpoint = select_endpoint(backend.discover(), args.locator)
@@ -137,6 +160,17 @@ def dispatch(args):
     with connection:
         legacy = LegacyTransportAdapter(connection, timeout=min(args.timeout, 0.5))
         identity = read_aircraft_identity(legacy, expected_model=profile.model_code, timeout=args.timeout)
+        try:
+            firmware = read_firmware_identity(
+                LegacyTransportAdapter(connection, timeout=min(args.timeout, .1)),
+                expected_model=identity.model_code, usb_pid=endpoint_usb_pid(endpoint),
+                timeout=min(args.timeout, 1.2))
+        except Exception as error:
+            firmware = unavailable_firmware(error=error)
+        device_context = {"profile_id": profile.id, "model_code": identity.model_code,
+                          "endpoint_kind": endpoint.kind, "endpoint_locator": endpoint.locator,
+                          **firmware}
+        context_callback(device_context)
         status = 0
         if args.service_action == "info":
             result = identity
@@ -177,7 +211,8 @@ def dispatch(args):
             else:
                 raise ValueError("Unknown service action")
         return {"profile": profile.id, "model_code": profile.model_code,
-                "hardware_verified_in_osdss": False, "result": result}, status
+                "hardware_verified_in_osdss": False, "device_context": device_context,
+                "result": result}, status
 
 
 def _advanced_dispatch(args, profile):

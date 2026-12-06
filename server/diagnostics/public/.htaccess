@@ -1,0 +1,4 @@
+RewriteEngine On
+# Place these public files in public_html/api/osdss/, not a diagnostics/ subfolder.
+# Internal routing avoids a directory-slash redirect, which the client rejects.
+RewriteRule ^diagnostics/?$ index.php [END]
