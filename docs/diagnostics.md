@@ -28,9 +28,9 @@ Open Logs and updates to open the log folder or export the current session. Expo
 
 Diagnostic records minimize personal information. Serial numbers, user names, local paths and tokens are redacted according to the implemented field and pattern rules; review a report before sharing it.
 
-On first use, sharing is disabled and the endpoint is blank. After enabling sharing and saving a valid endpoint, new reduced events enter the queue; older local history is not automatically added. Manual Send pending logs is available. Enabled background delivery tries every 30 seconds and backs off for five minutes after an error. Only server-acknowledged event IDs leave the queue; disabling sharing stops sending.
+On first use without saved settings, the desktop app prefills `https://djiservicetool.com/api/osdss/diagnostics`; diagnostic sharing and usage-registration consent remain off. Existing saved settings, including an explicitly blank endpoint, are preserved. The standalone `Journal()` library default remains an empty endpoint. After enabling sharing and saving a valid endpoint, new reduced events enter the queue; older local history is not automatically added. Manual Send pending logs is available. Enabled background delivery tries every 30 seconds and backs off for five minutes after an error. Only server-acknowledged event IDs leave the queue; disabling sharing stops sending.
 
-Sharing is optional and requires explicit consent and a configured HTTPS server. Only the reduced diagnostic report is sent. No central collection service has been deployed by this change; djiservicetool.com is a future destination, not a verified working endpoint.
+Sharing is optional and requires explicit consent and a configured HTTPS server. Only the reduced diagnostic report is sent. The receiver is deployed at the production endpoint below; delivery still requires the relevant explicit consent.
 
 ## Optional usage registration
 
@@ -38,13 +38,15 @@ The optional first-launch form prefills the computer name locally; you enter the
 
 Registration has its own consent, independent of diagnostic-log sharing. A random persistent installation UUID is used, not a hardware fingerprint. Only with registration consent are the computer name, entered country/city and usage activity sent; diagnostic reports can then be associated through installation_id. Without a configured HTTPS connection, registration remains pending. Consented activity sends a heartbeat every 15 minutes while the application is running; disabling consent stops future registration/activity delivery.
 
-The receiver source includes an admin dashboard for computer names, entered country/city, first/last seen and activity within 24 hours, plus diagnostic filters for model, installed firmware and status. Server UTC determines first_seen/last_seen. Registration records default to 90 days of retention after the last heartbeat; diagnostic events retain their separate 30-day limit. Neither the server nor this dashboard is deployed by this change.
+The receiver source includes an admin dashboard for computer names, entered country/city, first/last seen and activity within 24 hours, plus diagnostic filters for model, installed firmware and status. Server UTC determines first_seen/last_seen. Registration records default to 90 days of retention after the last heartbeat; diagnostic events retain their separate 30-day limit. The receiver and five-language admin dashboard were deployed on 2026-12-06.
 
 Registration preferences and the random UUID are stored locally in `installation-registration.json` beside the log folder. Declining still records the choice; computer name/country/city are not copied into ordinary diagnostic logs. Revoking consent stops future sends but does not erase records already accepted by the server.
 
 ## Server status
 
-The PHP receiver source targets PHP 8.1+ with PDO/pdo_sqlite and HTTPS. Only the files intended for public access belong in the web root; receiver code, private configuration and SQLite storage stay outside it. The admin dashboard keeps its bearer token in memory, not in browser persistent storage. The admin bearer token and IP-hash secret belong in private configuration. Diagnostic-event retention defaults to 30 days, with request/event limits. The intended URL is `https://djiservicetool.com/api/osdss/diagnostics`; no deployment or working server connection is claimed.
+The PHP receiver source targets PHP 8.1+ with PDO/pdo_sqlite and HTTPS. Self-hosted Apache installations also require mod_rewrite, .htaccess AllowOverride and forwarding of the Authorization header to PHP; verify the route and authenticated API after deployment. Only the files intended for public access belong in the web root; receiver code, private configuration and SQLite storage stay outside it. The admin dashboard keeps its bearer token in memory, not in browser persistent storage. The admin bearer token and IP-hash secret belong in private configuration. Diagnostic-event retention defaults to 30 days, with request/event limits. The production endpoint is `https://djiservicetool.com/api/osdss/diagnostics`.
+
+Live validation on 2026-12-06 confirmed delivery of one synthetic registration and one diagnostic event, queue acknowledgement/removal, and admin API readback. No real computer name/location or aircraft data was sent; this is a server-delivery test, not hardware verification.
 
 ## cPanel receiver setup
 
@@ -58,7 +60,7 @@ The receiver admin panel supports English, Turkish, Simplified Chinese, Hindi an
 PHP_BINARY /home/ACCOUNT/osdss-diagnostics/bin/cleanup.php /home/ACCOUNT/osdss-diagnostics/config.php /home/ACCOUNT/public_html
 ```
 
-The admin page is `/api/osdss/admin.html`; it requires the administrator bearer token to retrieve data. These are self-hosting instructions, not confirmation of a deployed service.
+The admin page is `/api/osdss/admin.html`; it requires the administrator bearer token to retrieve data. These instructions remain available for self-hosted installations.
 
 [Receiver entry point and configuration example](../server/diagnostics/public/index.php) · [config.example.php](../server/diagnostics/config.example.php)
 

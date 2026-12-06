@@ -28,9 +28,9 @@ Windows 日志位于 `%LOCALAPPDATA%/OSDSS/logs`；Linux 位于 `$XDG_STATE_HOME
 
 诊断记录尽量减少个人信息。序列号、用户名、本地路径和令牌按已实现的字段及模式规则脱敏；分享前请检查报告。
 
-首次使用时分享关闭，端点为空。启用分享并保存有效端点后，新的缩减事件进入队列，不自动添加旧本地历史。可手动发送待处理日志。启用后的后台发送每 30 秒尝试一次，错误后退避五分钟。仅删除服务器确认接收的事件 ID；关闭分享即停止发送。
+没有已保存设置的首次使用中，桌面应用预填 `https://djiservicetool.com/api/osdss/diagnostics`，诊断分享和使用登记同意仍关闭。保留已有设置，包括明确保存的空端点。独立 `Journal()` 库的默认端点仍为空。启用分享并保存有效端点后，新的缩减事件进入队列，不自动添加旧本地历史。可手动发送待处理日志。启用后的后台发送每 30 秒尝试一次，错误后退避五分钟。仅删除服务器确认接收的事件 ID；关闭分享即停止发送。
 
-分享为可选操作，需要明确同意及已配置的 HTTPS 服务器。只发送缩减后的诊断报告。此次变更未部署中央收集服务；djiservicetool.com 是未来目标，并非已验证可用的端点。
+分享为可选操作，需要明确同意及已配置的 HTTPS 服务器。只发送缩减后的诊断报告。接收器已部署在下述生产端点；发送仍需相应的明确同意。
 
 ## 可选使用登记
 
@@ -38,13 +38,15 @@ Windows 日志位于 `%LOCALAPPDATA%/OSDSS/logs`；Linux 位于 `$XDG_STATE_HOME
 
 使用登记同意与诊断日志分享独立。使用随机持久安装 UUID，不使用硬件指纹。仅登记同意后才发送计算机名称、填写的国家/城市及使用活动；此时诊断报告可通过 installation_id 关联。未配置 HTTPS 连接时登记保持待发送。应用运行时，已同意的活动每 15 分钟发送心跳；撤销同意即停止后续登记/活动发送。
 
-接收器源码包含管理面板，可查看计算机名称、填写的国家/城市、首次/最后出现时间及 24 小时内活动，并按机型、已安装固件和状态过滤诊断。first_seen/last_seen 使用服务器 UTC。登记记录默认从最后一次心跳起保留 90 天；诊断事件单独保留 30 天。此次变更未部署服务器或此面板。
+接收器源码包含管理面板，可查看计算机名称、填写的国家/城市、首次/最后出现时间及 24 小时内活动，并按机型、已安装固件和状态过滤诊断。first_seen/last_seen 使用服务器 UTC。登记记录默认从最后一次心跳起保留 90 天；诊断事件单独保留 30 天。接收器及五语言管理面板已于 2026-12-06 部署。
 
 登记偏好及随机 UUID 保存在日志文件夹旁的本地 `installation-registration.json`。拒绝也会保存选择；计算机名称/国家/城市不会复制到普通诊断日志。撤销同意会停止后续发送，但不会删除服务器此前已接受的记录。
 
 ## 服务器状态
 
-PHP 接收器源码要求 PHP 8.1+、PDO/pdo_sqlite 和 HTTPS。仅供公开访问的文件放在 Web 根目录；接收器代码、私有配置和 SQLite 数据放在目录外。管理面板仅在内存中保留 bearer 令牌，不写入浏览器持久存储。管理员 bearer 令牌和 IP 哈希密钥保存在私有配置中。诊断事件默认保留 30 天，并限制请求/事件量。计划地址为 `https://djiservicetool.com/api/osdss/diagnostics`；不宣称已部署或连接可用。
+PHP 接收器源码要求 PHP 8.1+、PDO/pdo_sqlite 和 HTTPS。自行托管的 Apache 还需 mod_rewrite、.htaccess AllowOverride 及向 PHP 转发 Authorization 请求头；部署后请验证路由和经过身份验证的 API。仅供公开访问的文件放在 Web 根目录；接收器代码、私有配置和 SQLite 数据放在目录外。管理面板仅在内存中保留 bearer 令牌，不写入浏览器持久存储。管理员 bearer 令牌和 IP 哈希密钥保存在私有配置中。诊断事件默认保留 30 天，并限制请求/事件量。生产端点为 `https://djiservicetool.com/api/osdss/diagnostics`。
+
+2026-12-06 的在线验证确认了一条合成登记和一个诊断事件的送达、队列确认/移除以及管理 API 回读。未发送真实计算机名称/位置或无人机数据；这是服务器投递测试，不是实机验证。
 
 ## cPanel 接收器设置
 
@@ -58,7 +60,7 @@ PHP 接收器源码要求 PHP 8.1+、PDO/pdo_sqlite 和 HTTPS。仅供公开访�
 PHP_BINARY /home/ACCOUNT/osdss-diagnostics/bin/cleanup.php /home/ACCOUNT/osdss-diagnostics/config.php /home/ACCOUNT/public_html
 ```
 
-管理页面为 `/api/osdss/admin.html`，获取数据需要管理员 bearer 令牌。这些是自托管说明，不代表服务已部署。
+管理页面为 `/api/osdss/admin.html`，获取数据需要管理员 bearer 令牌。这些说明仍可用于自行托管。
 
 [接收入口与配置示例](../server/diagnostics/public/index.php) · [config.example.php](../server/diagnostics/config.example.php)
 

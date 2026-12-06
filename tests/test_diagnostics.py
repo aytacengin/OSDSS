@@ -9,8 +9,10 @@ from unittest.mock import Mock, patch
 import zipfile
 
 from drone_service.diagnostics import Journal, NoRedirect, outcome, redact, validate_endpoint
+from drone_service.installation_registration import Registration
 
 ENDPOINT = 'https://djiservicetool.com/api/osdss-diagnostics.php'
+PRODUCTION_ENDPOINT = 'https://djiservicetool.com/api/osdss/diagnostics'
 CONTEXT = {'profile_id': 'mini-3-pro', 'model_code': 'WM162',
            'firmware_version': '01.00.0700', 'firmware_status': 'read',
            'firmware_source': 'duml:00/4f:firmware@formal',
@@ -47,6 +49,55 @@ class DiagnosticTests(unittest.TestCase):
     def queue(self, count=2):
         self.journal.configure_sharing(True, ENDPOINT)
         return [self.journal.record('test', context=CONTEXT) for _ in range(count)]
+
+    def test_default_endpoint_prefills_new_settings_without_enabling_either_consent(self):
+        with patch('drone_service.diagnostics.build_opener', side_effect=AssertionError('No network')), \
+             patch('drone_service.installation_registration.build_opener', side_effect=AssertionError('No network')):
+            journal = Journal(self.root, default_endpoint=PRODUCTION_ENDPOINT)
+            registration = Registration(self.root)
+            self.assertEqual(journal.endpoint, PRODUCTION_ENDPOINT)
+            self.assertFalse(journal.sharing)
+            self.assertFalse(registration.consented)
+            journal.record('new_installation')
+            self.assertEqual(journal.pending_count, 0)
+            self.assertEqual(journal.send_pending(), 0)
+            self.assertIsNone(registration.send(journal.endpoint))
+        self.assertFalse((self.root / 'diagnostics-settings.json').exists())
+        self.assertEqual(Journal(self.root).endpoint, '')
+
+    def test_default_does_not_replace_saved_custom_blank_or_enabled_preferences(self):
+        path = self.root / 'diagnostics-settings.json'
+        for sharing, endpoint in ((False, ENDPOINT), (False, ''), (True, ENDPOINT)):
+            with self.subTest(sharing=sharing, endpoint=endpoint):
+                original = json.dumps({'sharing': sharing, 'endpoint': endpoint}).encode()
+                path.write_bytes(original)
+                journal = Journal(self.root, default_endpoint=PRODUCTION_ENDPOINT)
+                self.assertEqual(journal.endpoint, endpoint)
+                self.assertEqual(journal.sharing, sharing)
+                self.assertEqual(path.read_bytes(), original)
+
+    def test_default_does_not_hide_invalid_or_unreadable_settings(self):
+        path = self.root / 'diagnostics-settings.json'
+        for content in ('not json', '[]', '{"sharing": "yes", "endpoint": ""}',
+                        '{"sharing": true, "endpoint": "https://evil.example/collect"}'):
+            with self.subTest(content=content):
+                path.write_text(content)
+                journal = Journal(self.root, default_endpoint=PRODUCTION_ENDPOINT)
+                self.assertEqual(journal.endpoint, '')
+                self.assertFalse(journal.sharing)
+                self.assertIsNotNone(journal.last_error)
+                self.assertEqual(path.read_text(), content)
+        with patch.object(Path, 'read_text', side_effect=PermissionError('Settings unavailable')):
+            journal = Journal(self.root, default_endpoint=PRODUCTION_ENDPOINT)
+        self.assertEqual(journal.endpoint, '')
+        self.assertFalse(journal.sharing)
+        self.assertIsNotNone(journal.last_error)
+
+    def test_invalid_default_address_is_rejected_without_enabling_sharing(self):
+        journal = Journal(self.root, default_endpoint='http://djiservicetool.com/api/osdss/diagnostics')
+        self.assertEqual(journal.endpoint, '')
+        self.assertFalse(journal.sharing)
+        self.assertIsNotNone(journal.last_error)
 
     def test_operation_start_and_finish_persist_correlated_identity_and_duration(self):
         with patch('drone_service.diagnostics.time.monotonic', side_effect=[10., 10.125]):

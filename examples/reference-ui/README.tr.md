@@ -59,5 +59,5 @@ python tools/build_windows.py
 
 Çıktı: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip`. `--prepare-only` yalnız metadata/lisans hazırlığı yapar; EXE üretmez.
 
-Kalıcı yerel işlem günlükleri, açık onaylı tanılama paylaşımı ve GitHub kaynak revizyon kontrolü Günlükler ve güncellemeler bölümündedir. Kurulu firmware yalnız gerçekten okunursa kaydedilir; merkezi alıcı henüz kurulmadı. [Tanılama ve güncelleme kontrolü](../../docs/diagnostics.tr.md).
- Kullanım kaydı isteğe bağlıdır ve günlük paylaşımından ayrıdır; bilgisayar adı ve kullanıcının girdiği ülke/şehir yalnız onayla gönderilir. Hesap gerekmez, servis araçları kayıt olmadan da kullanılabilir.
+Kalıcı yerel işlem günlükleri, açık onaylı tanılama paylaşımı ve GitHub kaynak revizyon kontrolü Günlükler ve güncellemeler bölümündedir. Kurulu firmware yalnız gerçekten okunursa kaydedilir; merkezi alıcı 2026-12-06 tarihinde kuruldu. [Tanılama ve güncelleme kontrolü](../../docs/diagnostics.tr.md).
+Kullanım kaydı isteğe bağlıdır ve günlük paylaşımından ayrıdır; bilgisayar adı ve kullanıcının girdiği ülke/şehir yalnız onayla gönderilir. Hesap gerekmez, servis araçları kayıt olmadan da kullanılabilir.

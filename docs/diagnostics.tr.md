@@ -28,9 +28,9 @@ Günlükler ve güncellemeler bölümünden günlük klasörünü açabilir veya
 
 Tanılama kayıtları kişisel bilgileri azaltır. Seri numaraları, kullanıcı adları, yerel yollar ve belirteçler uygulanan alan ve kalıp kurallarına göre maskelenir; raporu paylaşmadan önce gözden geçirin.
 
-İlk kullanımda paylaşım kapalı, sunucu adresi boştur. Paylaşım açılıp geçerli adres kaydedilince yeni azaltılmış olaylar kuyruğa girer; eski yerel geçmiş otomatik eklenmez. Bekleyen günlükleri gönder düğmesi elle gönderim sağlar. Etkin arka plan gönderimi 30 saniyede bir dener, hata sonrası beş dakika bekler. Yalnız sunucunun kabul ettiği olay kimlikleri kuyruktan çıkarılır; paylaşımı kapatmak gönderimi durdurur.
+Kayıtlı ayar olmayan ilk kullanımda masaüstü uygulaması `https://djiservicetool.com/api/osdss/diagnostics` adresini hazır getirir; tanılama paylaşımı ve kullanım kaydı onayı kapalı kalır. Açıkça boş bırakılmış adres dahil mevcut kayıtlı ayarlar korunur. Tek başına kullanılan `Journal()` kütüphanesinin adres varsayılanı hâlâ boştur. Paylaşım açılıp geçerli adres kaydedilince yeni azaltılmış olaylar kuyruğa girer; eski yerel geçmiş otomatik eklenmez. Bekleyen günlükleri gönder düğmesi elle gönderim sağlar. Etkin arka plan gönderimi 30 saniyede bir dener, hata sonrası beş dakika bekler. Yalnız sunucunun kabul ettiği olay kimlikleri kuyruktan çıkarılır; paylaşımı kapatmak gönderimi durdurur.
 
-Paylaşım isteğe bağlıdır; açık onay ve yapılandırılmış HTTPS sunucusu gerektirir. Yalnız azaltılmış tanılama raporu gönderilir. Bu değişiklikle merkezi toplama servisi kurulmadı; djiservicetool.com gelecekteki hedeftir, çalıştığı doğrulanmış bir uç nokta değildir.
+Paylaşım isteğe bağlıdır; açık onay ve yapılandırılmış HTTPS sunucusu gerektirir. Yalnız azaltılmış tanılama raporu gönderilir. Alıcı aşağıdaki üretim adresinde kuruludur; gönderim yine ilgili açık onayı gerektirir.
 
 ## İsteğe bağlı kullanım kaydı
 
@@ -38,13 +38,15 @@ Paylaşım isteğe bağlıdır; açık onay ve yapılandırılmış HTTPS sunucu
 
 Kullanım kaydının onayı tanılama günlüğü paylaşımından ayrıdır. Donanım parmak izi yerine rastgele, kalıcı bir kurulum UUID’si kullanılır. Bilgisayar adı, girilen ülke/şehir ve kullanım etkinliği yalnız kayıt onayıyla gönderilir; tanılama raporları bu durumda installation_id üzerinden ilişkilendirilebilir. HTTPS bağlantısı yapılandırılmadıysa kayıt bekler. Onaylı etkinlik, uygulama açıkken 15 dakikada bir durum bildirimi gönderir; onayı kapatmak sonraki kayıt/etkinlik gönderimlerini durdurur.
 
-Alıcı kaynak kodunda bilgisayar adı, girilen ülke/şehir, ilk/son görülme ve son 24 saatte etkinlik ile model, kurulu firmware ve durum günlük filtrelerini gösteren yönetim paneli vardır. first_seen/last_seen sunucu UTC zamanına göre belirlenir. Kayıt bilgileri son durum bildiriminden itibaren varsayılan 90 gün, tanılama olayları ayrı olarak 30 gün saklanır. Bu değişiklikle sunucu veya yönetim paneli yayına alınmadı.
+Alıcı kaynak kodunda bilgisayar adı, girilen ülke/şehir, ilk/son görülme ve son 24 saatte etkinlik ile model, kurulu firmware ve durum günlük filtrelerini gösteren yönetim paneli vardır. first_seen/last_seen sunucu UTC zamanına göre belirlenir. Kayıt bilgileri son durum bildiriminden itibaren varsayılan 90 gün, tanılama olayları ayrı olarak 30 gün saklanır. Alıcı ve beş dilli yönetim paneli 2026-12-06 tarihinde yayına alındı.
 
 Kayıt tercihi ve rastgele UUID, günlük klasörünün yanında `installation-registration.json` dosyasında yerel tutulur. Reddetmek de tercihi kaydeder; bilgisayar adı/ülke/şehir normal tanılama günlüklerine kopyalanmaz. Onayı geri almak sonraki gönderimleri durdurur, sunucunun önceden kabul ettiği kayıtları silmez.
 
 ## Sunucu durumu
 
-PHP alıcı kaynak kodu PHP 8.1+, PDO/pdo_sqlite ve HTTPS gerektirir. Web kökünde yalnız herkese açık olması amaçlanan dosyalar bulunur; alıcı kodu, özel ayarlar ve SQLite deposu dışarıda kalır. Yönetim paneli bearer belirtecini tarayıcının kalıcı deposunda değil, bellekte tutar. Yönetici bearer belirteci ve IP hash sırrı özel ayarlarda tutulur. Tanılama olaylarının varsayılan saklama süresi 30 gündür; istek/olay sınırları vardır. Planlanan adres `https://djiservicetool.com/api/osdss/diagnostics` olur; sunucunun kurulduğu veya bağlantının çalıştığı iddia edilmez.
+PHP alıcı kaynak kodu PHP 8.1+, PDO/pdo_sqlite ve HTTPS gerektirir. Kendi Apache kurulumunuzda mod_rewrite, .htaccess AllowOverride ve Authorization başlığının PHP’ye aktarılması da gerekir; kurulum sonrası rotayı ve kimlik doğrulamalı API’yi kontrol edin. Web kökünde yalnız herkese açık olması amaçlanan dosyalar bulunur; alıcı kodu, özel ayarlar ve SQLite deposu dışarıda kalır. Yönetim paneli bearer belirtecini tarayıcının kalıcı deposunda değil, bellekte tutar. Yönetici bearer belirteci ve IP hash sırrı özel ayarlarda tutulur. Tanılama olaylarının varsayılan saklama süresi 30 gündür; istek/olay sınırları vardır. Üretim adresi `https://djiservicetool.com/api/osdss/diagnostics` olur.
+
+2026-12-06 canlı kontrolünde bir sentetik kayıt ve bir tanılama olayının teslimi, kuyruk onayı/boşaltılması ve yönetim API’sinden geri okuma doğrulandı. Gerçek bilgisayar adı/konumu veya drone verisi gönderilmedi; bu cihaz doğrulaması değil, sunucu teslimat testidir.
 
 ## cPanel alıcı kurulumu
 
@@ -58,7 +60,7 @@ Alıcı yönetim paneli İngilizce, Türkçe, Basitleştirilmiş Çince, Hintçe
 PHP_BINARY /home/ACCOUNT/osdss-diagnostics/bin/cleanup.php /home/ACCOUNT/osdss-diagnostics/config.php /home/ACCOUNT/public_html
 ```
 
-Yönetim sayfası `/api/osdss/admin.html` adresindedir; veri almak için yönetici bearer belirteci gerekir. Bunlar kendi sunucunuza kurulum adımlarıdır, servisin canlıya alındığı anlamına gelmez.
+Yönetim sayfası `/api/osdss/admin.html` adresindedir; veri almak için yönetici bearer belirteci gerekir. Bu adımlar, kendi sunucusuna kurulum yapmak isteyenler için korunur.
 
 [Alıcı giriş dosyası ve yapılandırma örneği](../server/diagnostics/public/index.php) · [config.example.php](../server/diagnostics/config.example.php)
 

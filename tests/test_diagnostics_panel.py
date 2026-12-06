@@ -123,6 +123,23 @@ class DiagnosticsPanelTests(unittest.TestCase):
         finally:
             controller.timer.stop()
 
+    def test_prefilled_production_endpoint_does_not_start_either_upload_without_consent(self):
+        self.journal = Journal(self.temp.name, default_endpoint='https://djiservicetool.com/api/osdss/diagnostics')
+        self.parent.journal = self.journal
+        registration, controller, _ = self.registration_controls()
+        dialog = DiagnosticsDialog(self.journal, controller, self.words)
+        self.dialogs.append(dialog)
+        with patch.object(self.journal, 'send_pending') as logs, patch.object(registration, 'send') as register:
+            controller.send()
+            controller.timer.timeout.emit()
+            self.assertIsNone(controller.worker)
+            logs.assert_not_called()
+            register.assert_not_called()
+        self.assertEqual(dialog.endpoint.text(), 'https://djiservicetool.com/api/osdss/diagnostics')
+        self.assertFalse(dialog.sharing.isChecked())
+        self.assertFalse(registration.consented)
+        self.assertFalse(dialog.send_button.isEnabled())
+
     def test_background_request_failure_keeps_logs_and_backs_off(self):
         self.journal.configure_sharing(True, "https://djiservicetool.com/api/osdss/diagnostics")
         self.journal.record("test")

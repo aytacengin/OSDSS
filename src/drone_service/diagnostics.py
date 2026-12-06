@@ -119,7 +119,8 @@ def validate_endpoint(url):
 
 class Journal:
     """One application session. All writes are bounded and serialized per instance."""
-    def __init__(self, directory=None, *, source_commit=None, language="en", max_bytes=MAX_BYTES):
+    def __init__(self, directory=None, *, source_commit=None, language="en", max_bytes=MAX_BYTES,
+                 default_endpoint=None):
         self.root = Path(directory) if directory else state_directory()
         self.log_dir = self.root / "logs"
         self.session_id = str(uuid.uuid4())
@@ -139,13 +140,19 @@ class Journal:
         try:
             self.log_dir.mkdir(parents=True, exist_ok=True)
             self._prune()
-            settings = json.loads((self.root / "diagnostics-settings.json").read_text(encoding="utf-8"))
+            try:
+                saved = (self.root / "diagnostics-settings.json").read_text(encoding="utf-8")
+            except FileNotFoundError:
+                # Prefill only a new installation. A saved empty address or an
+                # invalid/unreadable preference must not be replaced silently.
+                if default_endpoint:
+                    self.endpoint = validate_endpoint(default_endpoint)
+                return
+            settings = json.loads(saved)
             if not isinstance(settings, dict) or type(settings.get("sharing")) is not bool:
                 raise ValueError("Invalid diagnostic sharing preference; sharing is disabled")
             self.endpoint = validate_endpoint(settings["endpoint"]) if settings.get("endpoint") else ""
             self.sharing = settings["sharing"] is True and bool(self.endpoint)
-        except FileNotFoundError:
-            pass
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
             self.last_error = redact(error)
 

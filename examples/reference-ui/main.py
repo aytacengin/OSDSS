@@ -908,7 +908,8 @@ def main():
     registration = None
     if not options.screenshot and not options.demo:
         journal = Journal(source_commit=build_identity(Path(sys.executable).parent if getattr(sys, "frozen", False) else ROOT),
-                          language=options.language)
+                          language=options.language,
+                          default_endpoint="https://djiservicetool.com/api/osdss/diagnostics")
         journal.install_exception_hooks()
         try:
             from drone_service.installation_registration import Registration
