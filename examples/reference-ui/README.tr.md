@@ -13,9 +13,9 @@ Varsayılan arayüz, bağlı DJI uç noktalarını salt okunur kimlik sorguları
 
 Yerel Windows x64 alpha test paketi mevcuttur. GitHub’da OSDSS uygulamasının EXE sürümü yayımlanmadı. Bu alpha uygulanmış servisleri içerir; 11 modülün tümünü kapsayan uygulama için ek motorlar ve entegrasyon gereklidir.
 
-Yerel derlenen `OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip` dosyasını kullanın: klasörün tamamını çıkarıp `OSDSS-Service-Test.exe` dosyasını açın. `_internal` ve yanındaki bütün dosyaları birlikte tutun. Paket DLL’leri, `LICENSES/`, `application-source.zip` ve `build-manifest.json` dosyalarını içerir; `SHA256SUMS.txt` yerel ZIP’in yanında oluşturulur. İşletim sistemi cihaz sürücüleri ayrıdır.
+Yerel derlenen `OSDSS-Service-Test-0.1.0-alpha.2-windows-x64.zip` dosyasını kullanın: klasörün tamamını çıkarıp `OSDSS-Service-Test.exe` dosyasını açın. `_internal` ve yanındaki bütün dosyaları birlikte tutun. Paket DLL’leri, `LICENSES/`, `application-source.zip` ve `build-manifest.json` dosyalarını içerir; `SHA256SUMS.txt` yerel ZIP’in yanında oluşturulur. İşletim sistemi cihaz sürücüleri ayrıdır.
 
-![Gri ve turkuaz referans arayüz](preview-tr.png)
+![Açık gri ve turkuaz referans arayüz](preview-tr.png)
 
 Kayıt kartındaki bilgisayar adı ve konum, kurmaca örnek verilerdir.
 
@@ -59,9 +59,9 @@ python -m pip install -r tools/windows-build-requirements.txt
 python tools/build_windows.py
 ```
 
-Çıktı: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip`. `--prepare-only` yalnız metadata/lisans hazırlığı yapar; EXE üretmez.
+Çıktı: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.2-windows-x64.zip`. `--prepare-only` yalnız metadata/lisans hazırlığı yapar; EXE üretmez.
 
-Kalıcı yerel işlem günlükleri, açık onaylı tanılama paylaşımı ve GitHub kaynak revizyon kontrolü Günlükler ve güncellemeler bölümündedir. Kurulu firmware yalnız gerçekten okunursa kaydedilir; merkezi alıcı 2026-12-06 tarihinde kuruldu. [Tanılama ve güncelleme kontrolü](../../docs/diagnostics.tr.md).
-Kullanım kaydı isteğe bağlıdır ve günlük paylaşımından ayrıdır; bilgisayar adı ve seçilen ülke/şehir yalnız onayla gönderilir. Hesap gerekmez, servis araçları kayıt olmadan da kullanılabilir. Ülke ve şehir, aranabilir çevrimdışı listelerden seçilir; konumlar ülkeye göre süzülür ve gerektiğinde bölge adlarıyla ayrılır. Türkiye’de şehir listesi yalnız 81 ilden oluşur; ilçe ve semtler gösterilmez. Diğer ülkelerin mevcut veri kapsamı korunur.
+Kalıcı yerel işlem günlükleri, otomatik tanılama raporları ve GitHub kaynak revizyon kontrolü Günlükler ve güncellemeler bölümündedir. Kurulu firmware yalnız gerçekten okunursa kaydedilir; merkezi alıcı 2026-12-06 tarihinde kuruldu. [Tanılama ve güncelleme kontrolü](../../docs/diagnostics.tr.md).
+Üretim masaüstü istemcisi, sistemi geliştirmek ve servis hatalarını araştırmak için kayıt ve otomatik raporlamayı zorunlu tutar. İlk ekran djiservicetool.com’a gönderilen bilgisayar/konum ve tanılama alanlarını açıklar; kaydı tamamlamak güncel bilgilendirmenin kabulüdür. Bunun yerine uygulamadan çıkabilirsiniz. Servis araçları yerel kabulden sonra açılır; çevrimdışı kullanımda raporlar bağlantıyı bekler. Ülke ve şehir listeleri çevrimdışı çalışır. Türkiye’de yalnız 81 il gösterilir; ilçe ve semtler listelenmez, diğer ülkelerin veri kapsamı korunur.
 
-Ana pencerenin kullanım kaydı kartı, kayıtlı bilgisayar adını, ülke/şehri ve kayıt paylaşımı tercihini gösterir. Düzenle düğmesi kayıt formunu yeniden açar; kaydedince kart güncellenir. Paylaşım göstergesi onayı belirtir, sunucu bağlantısını veya teslim onayını göstermez.
+Ana pencerenin kayıt kartı, kayıtlı bilgisayar adını, ülke/şehri ve yerel kayıt durumunu gösterir. Düzenle düğmesi formu açar; kaydedince kart güncellenir. Kayıt tamamlandı, güncel bilgilendirmenin yerelde kabul edildiği anlamına gelir; sunucuya teslim onayı değildir.

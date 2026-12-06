@@ -6,7 +6,7 @@
 
 </div>
 
-İşlem tanılama kayıtları, uygulama yeniden açıldığında da korunan yerel bir geçmiş sağlar. Yerel kayıt, isteğe bağlı paylaşım ve GitHub kaynak kontrolü ayrı işlemlerdir.
+İşlem tanılama kayıtları, yeniden açılışlarda korunan yerel geçmiş sağlar. Üretim masaüstü uygulaması, sistemi geliştirmek ve servis sorunlarını gidermek için kullanım kaydını ve otomatik tanılama raporlarını zorunlu tutar. GitHub kaynak kontrolü ayrı bir işlemdir.
 
 ## Yerel kayıtlar ve saklama
 
@@ -22,27 +22,31 @@ Kurulu firmware, bağlı drone’dan gerçekten okunan değerdir. Seçilen indir
 
 Kurulu genel firmware sürümü, algılama sırasında ve normal servis işlemlerinden önce drone’un formal firmware yapılandırmasından okunur. Okuma durumu/kaynağı/gözlem zamanı ayrı kaydedilir; bileşen sürümleri veya yükleme hedefi sürümü bunun yerine yazılmaz.
 
-## Dışa aktarma ve isteğe bağlı paylaşım
+## Dışa aktarma ve otomatik raporlama
 
 Günlükler ve güncellemeler bölümünden günlük klasörünü açabilir veya mevcut oturumu dışa aktarabilirsiniz. ZIP, o oturumun JSONL dosyalarını ve `report.json` bilgilerini içerir; mevcut dışa aktarma dosyasının üzerine yazılmaz. Ham servis paketleri, seri numarası alanları ve parametre değerleri sonuç yükü olarak kaydedilmez.
 
-Tanılama kayıtları kişisel bilgileri azaltır. Seri numaraları, kullanıcı adları, yerel yollar ve belirteçler uygulanan alan ve kalıp kurallarına göre maskelenir; raporu paylaşmadan önce gözden geçirin.
+Tanılama kayıtları kişisel bilgileri azaltır. Seri numaraları, kullanıcı adları, yerel yollar ve belirteçler uygulanan alan ve kalıp kurallarıyla maskelenir. Yerel dışa aktarma inceleme için kullanılabilir; kayıtlı bilgisayar adı ve seçilen konum ayrı kayıt alanlarıdır.
 
-Kayıtlı ayar olmayan ilk kullanımda masaüstü uygulaması `https://djiservicetool.com/api/osdss/diagnostics` adresini hazır getirir; tanılama paylaşımı ve kullanım kaydı onayı kapalı kalır. Açıkça boş bırakılmış adres dahil mevcut kayıtlı ayarlar korunur. Tek başına kullanılan `Journal()` kütüphanesinin adres varsayılanı hâlâ boştur. Paylaşım açılıp geçerli adres kaydedilince yeni azaltılmış olaylar kuyruğa girer; eski yerel geçmiş otomatik eklenmez. Bekleyen günlükleri gönder düğmesi elle gönderim sağlar. Etkin arka plan gönderimi 30 saniyede bir dener, hata sonrası beş dakika bekler. Yalnız sunucunun kabul ettiği olay kimlikleri kuyruktan çıkarılır; paylaşımı kapatmak gönderimi durdurur.
+Üretim uygulaması sabit `https://djiservicetool.com/api/osdss/diagnostics` HTTPS adresini kullanır. Güncel kayıt bilgilendirmesi yerelde kabul edilince raporlama otomatik olur ve bu istemcide kapatılamaz. Çevrimdışı raporlar sınırlı yerel kuyrukta bekler, bağlantı sağlanınca gönderilir. Bekleyen günlükleri gönder düğmesi elle gönderim sağlar; arka plan gönderimi 30 saniyede bir dener, hata sonrası beş dakika bekler. Yalnız sunucunun kabul ettiği olay kimlikleri kuyruktan çıkarılır.
 
-Paylaşım isteğe bağlıdır; açık onay ve yapılandırılmış HTTPS sunucusu gerektirir. Yalnız azaltılmış tanılama raporu gönderilir. Alıcı aşağıdaki üretim adresinde kuruludur; gönderim yine ilgili açık onayı gerektirir.
+Bu zorunluluk üretim masaüstü istemcisine aittir. Yeniden kullanılabilir `Journal()` kütüphanesinde adres varsayılanı boş, paylaşım kapalı kalır; mevcut kütüphane ayarları ve alıcı API sözleşmesi değişmez. Kendi sunucusunu kullanan entegrasyonlar kütüphaneyi ayrıca yapılandırır.
 
-## İsteğe bağlı kullanım kaydı
+## Zorunlu kullanım kaydı
 
-İlk açılıştaki isteğe bağlı form bilgisayar adını yalnız yerelde ön doldurur. Ülkeyi arayıp seçin; ardından o ülkenin çevrimdışı listesinden şehir seçin. Ülke adları 12 arayüz diline göre gösterilir; şehir ve bölge adları veri kaynağındaki yazımı korur. GPS, IP konumu veya harici konum sorgusu kullanılmaz. Kayıt olmadan devam et seçeneği tüm servis araçlarını açık tutar; OSDSS hesabı veya girişi gerekmez. Tercihi daha sonra Günlükler ve güncellemeler bölümünden değiştirebilirsiniz.
+Uygulamada gerçekleşen servis işlemlerini, sonuçlarını ve alınan hataları sistemi geliştirmek ve sorunları gidermek için kaydediyoruz. Bilgisayar adı, seçilen ülke/şehir, kurulum kimliği ve kullanım etkinliği, cihaz modeli, okunan firmware sürümü, işlem başlangıcı/sonucu, tarih/saat ve hata ayrıntıları djiservicetool.com’a gönderilir.
 
-Ana pencerenin kullanım kaydı kartı, kayıtlı bilgisayar adını, ülke/şehri ve kayıt paylaşımı tercihini gösterir. Düzenle düğmesi kayıt formunu yeniden açar; kaydedince kart güncellenir. Paylaşım göstergesi onayı belirtir, sunucu bağlantısını veya teslim onayını göstermez.
+Kayıt ve otomatik raporlama zorunludur. Kaydı tamamla ve devam et düğmesi bunları kabul eder; bunun yerine uygulamadan çıkabilirsiniz. Çevrimdışı raporlar bağlantı gelene kadar yerelde bekler. Parolalar, cihaz seri numaraları, ham paketler ve PCB dosyaları gönderilmez. GPS veya IP konumu kullanılmaz.
 
-Kayıt formunu X veya Escape ile kapatmak tercih kaydetmez; mevcut bilgileri veya onayı değiştirmez. Henüz karar kaydedilmediyse sonraki açılış yeniden sorar. Yalnız Tercihi kaydet veya Kayıt olmadan devam et kararı kaydeder; önceki açıkça atlama tercihi korunur. Mevcut tercihler sıfırlanmaz.
+Kayıt formu bilgisayar adını yalnız yerelde ön doldurur. Ülkeyi arayıp seçin; ardından o ülkenin çevrimdışı listesinden şehir seçin. Ülke adları 12 arayüz diline göre gösterilir; diğer konum adları veri kaynağındaki yazımı korur. Bilgileri daha sonra kayıt kartından veya Günlükler ve güncellemeler bölümünden düzenleyebilirsiniz.
 
-Paketlenen veri sürümünde 250 ülke/bölge ve 155.262 seçilebilir konum kaydı vardır. Türkiye’de şehir seçimi yalnız 81 ili içerir; ilçe ve semtler listelenmez, İstanbul gibi sade il adları gösterilir. Diğer ülkelerde topluluk verisinin şehir, kasaba ve ilçe kayıtları korunur; 26 ülke/bölgenin şehir kaydı yoktur. Kapsam dünya çapındadır, ancak her yerleşim dahil değildir. Konum isteğe bağlıdır: iki alanı da boş bırakabilir veya şehir seçmeden ülke seçebilirsiniz. Türkiye dışındaki şehir etiketleri bölgeyi, adlar hâlâ çakışıyorsa kaynak kimliğini içerir. Kaydedilen değerler, arayüz dilinden bağımsız olarak standart İngilizce ülke adını ve seçilen konum etiketini kullanır.
+Ana pencerenin kayıt kartı, kayıtlı bilgisayar adını, ülke/şehri ve yerel kayıt durumunu gösterir. Düzenle düğmesi formu açar; kaydedince kart güncellenir. Kayıt tamamlandı, güncel bilgilendirmenin yerelde kabul edildiği anlamına gelir; sunucuya teslim onayı değildir.
 
-Önceki ülke/şehir kaydı tek bir eşleşme bulunursa geri seçilir. Tanınmayan veya belirsiz eski metin incelemek için görünür kalır; kaydetmeden önce listeden seçilmeli veya temizlenmelidir. Kayıt olmadan devam et, önceki kayıtlı konumu korur ve onayı kapatır. Şehir listesinin boş olması, veri yükleme hatasından ayrı gösterilir.
+Önceki paylaşım onayı veya kaydı atlama, yeni bilgilendirmenin kabulü sayılmaz. Mevcut bilgiler korunur; servis araçları açılmadan güncel bilgilendirme bir kez kabul edilmelidir. İlk kayıtta Çıkış, X veya Escape uygulamayı kabul vermeden kapatır. Sonraki bir düzenlemeyi iptal etmek kayıtlı bilgileri korur.
+
+Paketlenen veri sürümünde 250 ülke/bölge ve 155.262 seçilebilir konum kaydı vardır. Türkiye’de şehir seçimi yalnız 81 ili içerir; ilçe ve semtler listelenmez, İstanbul gibi sade il adları gösterilir. Diğer ülkelerde topluluk verisinin şehir, kasaba ve ilçe kayıtları korunur; 26 ülke/bölgenin şehir kaydı yoktur. Kapsam dünya çapındadır, ancak her yerleşim dahil değildir. Bilgisayar adı ve ülke zorunludur; seçilen ülkenin şehir kaydı varsa şehir de seçilmelidir. Kaydı olmayan 26 bölge için konumda yalnız ülke yeterlidir. Türkiye dışındaki şehir etiketleri bölgeyi, adlar hâlâ çakışıyorsa kaynak kimliğini içerir. Kaydedilen değerler, arayüz dilinden bağımsız olarak standart İngilizce ülke adını ve seçilen konum etiketini kullanır.
+
+Önceki ülke/şehir kaydı tek bir eşleşme bulunursa geri seçilir. Tanınmayan veya belirsiz eski metin incelemek için görünür kalır; kaydı tamamlamadan önce listelerden geçerli seçimler yapılmalıdır. Şehir listesinin boş olması, veri yükleme hatasından ayrı gösterilir.
 
 Veri: [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database), v5.2.0-export.1; ülke etiketleri Unicode CLDR 48.0.0 kullanır. [Veri atıfları ve lisanslarına](../THIRD_PARTY_NOTICES.tr.md) bakın.
 
@@ -50,11 +54,11 @@ Veri: [Countries States Cities Database](https://github.com/dr5hn/countries-stat
 
 Görüntüde “OSDSS Demo PC” adlı kurmaca bilgisayar ve örnek Türkiye/İstanbul seçimi kullanılır; bu bir kullanıcı konum kaydı değildir.
 
-Kullanım kaydının onayı tanılama günlüğü paylaşımından ayrıdır. Donanım parmak izi yerine rastgele, kalıcı bir kurulum UUID’si kullanılır. Bilgisayar adı, seçilen ülke/şehir ve kullanım etkinliği yalnız kayıt onayıyla gönderilir; tanılama raporları bu durumda installation_id üzerinden ilişkilendirilebilir. HTTPS bağlantısı yapılandırılmadıysa kayıt bekler. Onaylı etkinlik, uygulama açıkken 15 dakikada bir durum bildirimi gönderir; onayı kapatmak sonraki kayıt/etkinlik gönderimlerini durdurur.
+Kayıt için donanım parmak izi yerine rastgele, kalıcı bir kurulum UUID’si kullanılır. Yerel kabulden sonra bilgisayar adı, seçilen ülke/şehir ve kullanım etkinliği gönderilir; tanılama raporları installation_id üzerinden ilişkilendirilebilir. Uygulama açıkken 15 dakikada bir etkinlik bildirimi gönderilir. Çevrimdışıyken yerel kabulden sonra servis araçları kullanılabilir, gönderim bağlantıyı bekler.
 
 Alıcı kaynak kodunda bilgisayar adı, seçilen ülke/şehir, ilk/son görülme ve son 24 saatte etkinlik ile model, kurulu firmware ve durum günlük filtrelerini gösteren yönetim paneli vardır. first_seen/last_seen sunucu UTC zamanına göre belirlenir. Kayıt bilgileri son durum bildiriminden itibaren varsayılan 90 gün, tanılama olayları ayrı olarak 30 gün saklanır. Alıcı ve beş dilli yönetim paneli 2026-12-06 tarihinde yayına alındı.
 
-Kayıt tercihi ve rastgele UUID, günlük klasörünün yanında `installation-registration.json` dosyasında yerel tutulur. Reddetmek de tercihi kaydeder; bilgisayar adı/ülke/şehir normal tanılama günlüklerine kopyalanmaz. Onayı geri almak sonraki gönderimleri durdurur, sunucunun önceden kabul ettiği kayıtları silmez.
+Kayıt bilgileri, rastgele UUID ve kabul edilen bilgilendirme sürümü günlük klasörünün yanındaki `installation-registration.json` dosyasında yerel saklanır. Masaüstü istemcisi bilgileri düzenlemeye izin verir; raporlamayı kapatma anahtarı yoktur. Bilgisayar adı/ülke/şehir normal tanılama olay alanlarına kopyalanmaz; sunucu görünümleri bunları installation_id üzerinden ilişkilendirebilir.
 
 ## Sunucu durumu
 

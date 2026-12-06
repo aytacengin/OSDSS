@@ -40,7 +40,7 @@ DEFAULT_WORDS = {
 
 
 def _footer(layout):
-    label = QLabel('<a href="https://github.com/aytacengin/OSDSS" style="color:#65dcc7;text-decoration:none;">coder: aytacengin</a>')
+    label = QLabel('<a href="https://github.com/aytacengin/OSDSS" style="color:#0f766e;text-decoration:none;">coder: aytacengin</a>')
     label.setObjectName("authorLink")
     label.setTextFormat(Qt.TextFormat.RichText)
     label.setOpenExternalLinks(True)
@@ -229,7 +229,24 @@ class FlashDialog(QDialog):
         self._clear_endpoints()
         backend = self._backend()
         self._operation = "discover"
-        self.runner.start(lambda _progress, _log: backend.discover())
+        journal = getattr(self.parent().window(), "journal", None) if self.parent() else None
+        profile_id = self.record.profile_id
+
+        def execute(_progress, _log):
+            # Enumeration has not identified an aircraft or read its firmware.
+            # Do not attach a previous connection's firmware to this operation.
+            operation = journal.begin("firmware-devices", context={"profile_id": profile_id}) if journal else None
+            try:
+                endpoints = backend.discover()
+                if operation:
+                    operation.finish()
+                return endpoints
+            except Exception as error:
+                if operation:
+                    operation.finish(error=error)
+                raise
+
+        self.runner.start(execute)
 
     def flash(self):
         if self.runner.busy or not self.confirm.isChecked():

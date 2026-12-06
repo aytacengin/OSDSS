@@ -44,6 +44,7 @@ class ReferenceUIDataTests(unittest.TestCase):
         self.assertEqual(len(languages), 12)
         self.assertEqual(set(strings), languages)
         required = {"boards_short", "preview_note", "preview_detail", "unavailable",
+                    "brand_full_name",
                     "registration_card_title", "registration_card_on", "registration_card_off",
                     "registration_card_unavailable", "registration_card_unnamed",
                     "registration_card_no_location", "registration_card_edit"}
@@ -56,6 +57,7 @@ class ReferenceUIDataTests(unittest.TestCase):
                 self.assertEqual(set(captions), set(strings["en"]))
                 self.assertTrue(required <= captions.keys(), sorted(required - captions.keys()))
                 self.assertTrue(all(isinstance(value, str) and value.strip() for value in captions.values()))
+                self.assertEqual(captions["brand_full_name"], "Open Source Drone Service Software")
 
 
 @unittest.skipUnless(HAS_QT, "Install the optional board-ui dependencies")
@@ -65,6 +67,10 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def setUp(self):
+        from drone_service.diagnostics import Journal
+        from drone_service.installation_registration import Registration
+        self.enterContext(patch.object(Registration, 'send', return_value={'accepted': True}))
+        self.enterContext(patch.object(Journal, 'send_pending', return_value=0))
         self.window = reference_ui.ReferenceWindow("en", demo_only=True)
         self.window.show()
         self.flush_events()
@@ -251,13 +257,14 @@ class ReferenceUIWidgetTests(unittest.TestCase):
     def use_registration_window(self, *, language='en', consented=True, computer_name='SERVICE-TEST-PC',
                                 country='TR', city='Istanbul', prompted=True):
         from drone_service.diagnostics import Journal
-        from drone_service.installation_registration import Registration
+        from drone_service.installation_registration import Registration, REQUIRED_NOTICE_VERSION
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         journal = Journal(folder.name, language=language)
         registration = Registration(folder.name)
         if prompted:
-            registration.save(consented, computer_name, country, city)
+            registration.save(consented, computer_name, country, city,
+                              notice_version=REQUIRED_NOTICE_VERSION if consented else 0)
         self.window.close()
         self.window.deleteLater()
         self.flush_events()
@@ -312,19 +319,17 @@ class ReferenceUIWidgetTests(unittest.TestCase):
             self.assertIsInstance(dialog, RegistrationDialog)
             opened.append(dialog)
             dialog.name.setText('UPDATED-TEST-PC')
-            dialog.consent.setChecked(False)
             self.assertTrue(dialog.save())
             return dialog.result()
         with patch.object(self.window, 'build', side_effect=AssertionError('Do not rebuild service workspace')), \
-             patch.object(QDialog, 'exec', edit), patch.object(registration, 'send') as send:
+             patch.object(QDialog, 'exec', edit), patch.object(self.window.uploader, 'send'):
             self.window.registration_edit.click()
             self.flush_events()
-            send.assert_not_called()
         self.assertEqual(len(opened), 1)
         self.assertIs(self.window.centralWidget(), root)
         self.assertEqual(self.window.registration_name.text(), 'UPDATED-TEST-PC')
-        self.assertEqual(self.window.registration_sharing.text(), self.window.words['registration_card_off'])
-        self.assertIsNone(journal.installation_id)
+        self.assertEqual(self.window.registration_sharing.text(), self.window.words['registration_card_on'])
+        self.assertEqual(journal.installation_id, registration.installation_id)
         with patch('diagnostics_panel.RegistrationDialog') as constructor:
             self.window.first_registration()
             constructor.assert_not_called()
@@ -343,7 +348,7 @@ class ReferenceUIWidgetTests(unittest.TestCase):
                 self.assertEqual(self.window.registration_name.text(), 'NESTED-EDIT-PC')
                 self.assertIs(self.window.centralWidget(), root)
             return QDialog.DialogCode.Accepted
-        with patch.object(QDialog, 'exec', edit), \
+        with patch.object(QDialog, 'exec', edit), patch.object(self.window.uploader, 'send'), \
              patch.object(self.window, 'build', side_effect=AssertionError('Do not rebuild service workspace')):
             self.window.open_diagnostics()
         self.assertEqual(self.window.registration_name.text(), 'NESTED-EDIT-PC')
@@ -355,17 +360,37 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         def edit(dialog):
             opened.append(dialog)
             dialog.name.setText('FIRST-CHOICE-PC')
-            dialog.consent.setChecked(True)
+            from drone_service.locations import LocationCatalog
+            dialog.country.setCurrentIndex(dialog.country.findData('TR'))
+            city = next(city for city in LocationCatalog().cities('TR') if city.name == 'İstanbul')
+            dialog.city.setCurrentIndex(dialog.city.findData(city.id))
             self.assertTrue(dialog.save())
             return dialog.result()
-        with patch.object(QDialog, 'exec', edit):
+        with patch.object(QDialog, 'exec', edit), patch.object(self.window.uploader, 'send'):
             self.window.first_registration()
             self.window.first_registration()
         self.assertEqual(len(opened), 1)
         self.assertTrue(registration.prompted)
         self.assertEqual(self.window.registration_name.text(), 'FIRST-CHOICE-PC')
         self.assertEqual(self.window.registration_sharing.text(), self.window.words['registration_card_on'])
-        self.assertEqual(self.window.registration_location.text(), self.window.words['registration_card_no_location'])
+        self.assertIn('İstanbul', self.window.registration_location.text())
+
+    def test_arabic_first_registration_inherits_rtl_without_preview_overrides(self):
+        from diagnostics_panel import RegistrationDialog
+        self.use_registration_window(language='ar', prompted=False)
+        opened = []
+        def dismiss(dialog):
+            self.assertIsInstance(dialog, RegistrationDialog)
+            opened.append(dialog)
+            self.assertEqual(self.window.layoutDirection(), Qt.LayoutDirection.RightToLeft)
+            self.assertEqual(dialog.layoutDirection(), Qt.LayoutDirection.RightToLeft)
+            self.assertEqual(dialog.country.layoutDirection(), Qt.LayoutDirection.RightToLeft)
+            dialog.reject()
+            return QDialog.DialogCode.Rejected
+        with patch.object(QDialog, 'exec', dismiss), patch.object(self.window.uploader, 'send') as send:
+            self.assertFalse(self.window.first_registration())
+        self.assertEqual(len(opened), 1)
+        send.assert_not_called()
 
     def test_long_legacy_registration_text_is_plain_elided_and_fits_minimum_window(self):
         name = '<b>' + 'LONG-NAME-' * 10 + '</b>'
@@ -405,6 +430,20 @@ class ReferenceUIWidgetTests(unittest.TestCase):
             self.assertIs(self.window.centralWidget(), root)
             send.assert_not_called()
             logs.assert_not_called()
+
+    def test_legacy_board_open_failure_records_error_and_operation_identity(self):
+        _, journal = self.use_registration_window()
+        with patch.object(reference_ui.QFileDialog, 'getOpenFileName', return_value=('synthetic.pcb', 'PCB')), \
+             patch('drone_service.board_widget.BoardWidget.load_file', side_effect=ValueError('Synthetic PCB read failure')), \
+             patch.object(reference_ui.QMessageBox, 'warning') as warning:
+            self.window.open_board()
+        warning.assert_called_once()
+        events = [json.loads(line) for line in journal.path.read_text(encoding='utf-8').splitlines()]
+        self.assertEqual([item['status'] for item in events], ['started', 'failed'])
+        self.assertTrue(all(item['operation'] == 'board-open' for item in events))
+        self.assertEqual(events[0]['operation_id'], events[1]['operation_id'])
+        self.assertEqual(events[1]['error']['type'], 'ValueError')
+        self.assertIn('Synthetic PCB read failure', events[1]['error']['message'])
 
     def test_waiting_for_detection_has_no_manual_aircraft_selector_or_service_action(self):
         from PySide6.QtWidgets import QComboBox
@@ -503,6 +542,9 @@ class ReferenceUIWidgetTests(unittest.TestCase):
             self.assertEqual(load.call_args.args[0].name, "selected-board.pcb")
             self.assertIs(panel.stack.currentWidget(), panel.board_widget)
             modal.assert_not_called()
+        self.assertIsNone(self.window.workspace_scroll, "PCB widgets own their scrolling")
+        self.assertTrue(self.window.rect().contains(panel.status.mapTo(
+            self.window, panel.status.rect().bottomRight())))
         self.assert_author_link(self.window.centralWidget())
 
     def test_pcb_cancel_and_load_failure_preserve_embedded_empty_state(self):

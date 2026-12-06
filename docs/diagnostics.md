@@ -6,7 +6,7 @@
 
 </div>
 
-Operation diagnostics preserve a local history across application restarts. Local recording, optional sharing and GitHub source checks are separate actions.
+Operation diagnostics preserve local history across restarts. The production desktop application requires installation registration and automatic diagnostic reporting to improve the system and troubleshoot service problems. GitHub source checks remain a separate action.
 
 ## Local records and retention
 
@@ -22,27 +22,31 @@ Installed firmware means a value actually read from the connected aircraft. A se
 
 The installed aggregate firmware version is read from the aircraft's formal firmware configuration during detection and before normal service operations. Read status/source/observation time are recorded separately; component versions and a flash target version are not substituted for it.
 
-## Export and optional sharing
+## Export and automatic reporting
 
 Open Logs and updates to open the log folder or export the current session. Export creates a ZIP containing that session's JSONL files and `report.json` metadata; it does not overwrite an existing export. Raw service packets, serial fields and parameter values are not recorded as result payloads.
 
-Diagnostic records minimize personal information. Serial numbers, user names, local paths and tokens are redacted according to the implemented field and pattern rules; review a report before sharing it.
+Diagnostic records minimize personal information. Serial numbers, user names, local paths and tokens are redacted according to the implemented field and pattern rules. Local exports remain available for inspection; the registered computer name and selected location are separate registration fields.
 
-On first use without saved settings, the desktop app prefills `https://djiservicetool.com/api/osdss/diagnostics`; diagnostic sharing and usage-registration consent remain off. Existing saved settings, including an explicitly blank endpoint, are preserved. The standalone `Journal()` library default remains an empty endpoint. After enabling sharing and saving a valid endpoint, new reduced events enter the queue; older local history is not automatically added. Manual Send pending logs is available. Enabled background delivery tries every 30 seconds and backs off for five minutes after an error. Only server-acknowledged event IDs leave the queue; disabling sharing stops sending.
+The production application uses the fixed HTTPS endpoint `https://djiservicetool.com/api/osdss/diagnostics`. After the current registration notice is accepted locally, reporting is automatic and cannot be switched off in this client. Offline reports remain in the bounded local queue and are sent when a connection is available. Manual Send pending logs is available; background delivery tries every 30 seconds and backs off for five minutes after an error. Only server-acknowledged event IDs leave the queue.
 
-Sharing is optional and requires explicit consent and a configured HTTPS server. Only the reduced diagnostic report is sent. The receiver is deployed at the production endpoint below; delivery still requires the relevant explicit consent.
+This requirement belongs to the production desktop client. The reusable `Journal()` library still defaults to an empty endpoint with sharing off; existing library settings and the receiver API contract are unchanged. Self-hosted integrations configure the library separately.
 
-## Optional usage registration
+## Required usage registration
 
-The optional first-launch form prefills the computer name locally. Search and select a country, then a city from its offline list. Country display names follow the 12 interface languages; city and region names retain the dataset’s spelling. No GPS, IP geolocation or external location request is used. Continue without registration keeps all service tools available; no OSDSS account or login is required. You can change the preference later in Logs and updates.
+We record service activity, results and errors to improve the system and fix problems. Reports sent to djiservicetool.com include this computer’s name, selected country/city, installation ID and activity, aircraft model, observed firmware, operation start/result, time and error details.
 
-The main window’s usage-registration card shows the saved computer name, country/city and registration-sharing preference. Edit reopens the registration form, and saving refreshes the card. Its sharing indicator reflects consent, not server connectivity or delivery confirmation.
+Registration and automatic reporting are required. Complete registration and continue accepts this; you may exit instead. Offline reports wait locally for a connection. No passwords, device serials, raw packets or PCB files are sent. No GPS or IP geolocation is used.
 
-Closing the registration form with X or Escape does not save a choice or change existing details or consent. If no decision has been saved, the next startup asks again. Only Save preference or Continue without registration records the decision; an explicit previous skip is respected. Existing preferences are not reset.
+The registration form prefills the computer name locally. Search and select a country, then a city from its offline list. Country display names follow the 12 interface languages; other location names retain the dataset’s spelling. Edit later through the registration card or Logs and updates.
 
-The bundled snapshot contains 250 countries/territories and 155,262 selectable location records. For Türkiye, the city selector contains only the 81 provinces, without districts or neighbourhoods; labels are plain province names such as İstanbul. Other countries retain the community dataset’s city, town and district records; 26 countries/territories have no city records. Coverage is worldwide, but not every settlement is included. Location is optional: leave both fields blank, or select a country without a city. Outside Türkiye, city labels include the region, with a source ID where names still overlap. Saved values use the canonical English country name and the selected location label, independently of the interface language.
+The main window’s registration card shows the saved computer name, country/city and local registration status. Edit reopens the form, and saving refreshes the card. Registration complete means the current notice has been accepted locally; it is not confirmation of server delivery.
 
-An unambiguous match restores an older saved country/city. Unrecognized or ambiguous text remains visible for review and must be replaced with a list selection, or cleared, before saving. Continue without registration preserves the previous saved location and disables consent. An empty city list is shown separately from a failed dataset load.
+Earlier consent or a skipped registration does not count as acceptance of the new notice. Existing details are retained, but the current notice must be accepted once before service tools are available. During initial registration, Exit, X or Escape closes the application without accepting. Cancelling a later edit preserves the saved details.
+
+The bundled snapshot contains 250 countries/territories and 155,262 selectable location records. For Türkiye, the city selector contains only the 81 provinces, without districts or neighbourhoods; labels are plain province names such as İstanbul. Other countries retain the community dataset’s city, town and district records; 26 countries/territories have no city records. Coverage is worldwide, but not every settlement is included. Computer name and country are required; a city is required when the selected country has city entries. For the 26 territories without entries, country alone is sufficient for location. Outside Türkiye, city labels include the region, with a source ID where names still overlap. Saved values use the canonical English country name and the selected location label, independently of the interface language.
+
+An unambiguous match restores an older saved country/city. Unrecognized or ambiguous text remains visible for review; valid list selections are required before completing registration. An empty city list is shown separately from a failed dataset load.
 
 Data by [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database), snapshot v5.2.0-export.1; country labels use Unicode CLDR 48.0.0. See [data attribution and licenses](../THIRD_PARTY_NOTICES.md).
 
@@ -50,11 +54,11 @@ Data by [Countries States Cities Database](https://github.com/dr5hn/countries-st
 
 The screenshot uses the fictional computer name “OSDSS Demo PC” and an example Türkiye/Istanbul selection; it is not a user-location record.
 
-Registration has its own consent, independent of diagnostic-log sharing. A random persistent installation UUID is used, not a hardware fingerprint. Only with registration consent are the computer name, selected country/city and usage activity sent; diagnostic reports can then be associated through installation_id. Without a configured HTTPS connection, registration remains pending. Consented activity sends a heartbeat every 15 minutes while the application is running; disabling consent stops future registration/activity delivery.
+Registration uses a random persistent installation UUID, not a hardware fingerprint. After local acceptance, computer name, selected country/city and usage activity are sent; diagnostic reports can be associated through installation_id. Activity sends a heartbeat every 15 minutes while the application is running. If offline, service tools can run after local acceptance and delivery waits for connectivity.
 
 The receiver source includes an admin dashboard for computer names, selected country/city, first/last seen and activity within 24 hours, plus diagnostic filters for model, installed firmware and status. Server UTC determines first_seen/last_seen. Registration records default to 90 days of retention after the last heartbeat; diagnostic events retain their separate 30-day limit. The receiver and five-language admin dashboard were deployed on 2026-12-06.
 
-Registration preferences and the random UUID are stored locally in `installation-registration.json` beside the log folder. Declining still records the choice; computer name/country/city are not copied into ordinary diagnostic logs. Revoking consent stops future sends but does not erase records already accepted by the server.
+Registration details, the random UUID and accepted notice version are stored locally in `installation-registration.json` beside the log folder. The desktop client allows editing the details but has no reporting opt-out toggle. Computer name/country/city are not copied into ordinary diagnostic event fields; server views can join them by installation_id.
 
 ## Server status
 

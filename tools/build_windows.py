@@ -307,7 +307,9 @@ def main(argv=None):
         "source_date_epoch": epoch, "native_dependency_audit": native_audit,
         "source_snapshot_files": sources, "files": records,
         "hardware_verified": False, "startup_device_operations": True,
-        "startup_device_writes": False, "startup_operation": "Read-only DJI aircraft model detection",
+        "startup_device_writes": False,
+        "startup_operation": "Read-only DJI aircraft model detection after required registration",
+        "required_registration": True,
         "reference_helper_executables_included": False,
         "source_snapshot_scope": "Application Python/UI/build sources and tests; the complete repository also contains documentation and separate reference assets.",
     }

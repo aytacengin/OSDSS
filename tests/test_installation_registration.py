@@ -8,7 +8,9 @@ from unittest.mock import patch
 import uuid
 
 from drone_service.diagnostics import NoRedirect
-from drone_service.installation_registration import Registration, HEARTBEAT_INTERVAL_SECONDS, MAX_ACK_BYTES
+from drone_service.installation_registration import (
+    Registration, HEARTBEAT_INTERVAL_SECONDS, MAX_ACK_BYTES, REQUIRED_NOTICE_VERSION,
+)
 
 ENDPOINT = 'https://djiservicetool.com/api/osdss-diagnostics.php'
 
@@ -50,9 +52,90 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(uuid.UUID(identifier).version, 4)
         self.assertFalse(self.registration.consented)
         self.assertFalse(self.registration.prompted)
+        self.assertEqual(self.registration.notice_version, 0)
+        self.assertFalse(self.registration.required_registration_complete)
         self.assertEqual(self.registration.computer_name, '')
         self.assertEqual(Registration(self.root).installation_id, identifier)
         self.assertEqual(HEARTBEAT_INTERVAL_SECONDS, 900)
+
+    def test_legacy_optional_consent_is_not_current_notice_acceptance_or_migrated(self):
+        self.accept()
+        legacy = json.loads(self.registration.path.read_text(encoding='utf-8'))
+        legacy.pop('notice_version')
+        self.registration.path.write_text(json.dumps(legacy), encoding='utf-8')
+        before = self.registration.path.read_bytes()
+        reopened = Registration(self.root)
+        self.assertTrue(reopened.consented)
+        self.assertTrue(reopened.prompted)
+        self.assertEqual(reopened.notice_version, 0)
+        self.assertFalse(reopened.required_registration_complete)
+        self.assertEqual(reopened.installation_id, self.registration.installation_id)
+        self.assertEqual(reopened.path.read_bytes(), before)
+
+    def test_explicit_notice_acceptance_roundtrips_without_network_or_identity_change(self):
+        identifier = self.registration.installation_id
+        with patch('drone_service.installation_registration.build_opener',
+                   side_effect=AssertionError('No network')):
+            self.registration.save(True, 'PC', 'Turkey', 'İstanbul',
+                                   notice_version=REQUIRED_NOTICE_VERSION)
+            reopened = Registration(self.root)
+        self.assertEqual(REQUIRED_NOTICE_VERSION, 1)
+        self.assertEqual(reopened.notice_version, REQUIRED_NOTICE_VERSION)
+        self.assertTrue(reopened.required_registration_complete)
+        self.assertTrue(reopened.prompted)
+        self.assertEqual(reopened.installation_id, identifier)
+
+    def test_required_notice_needs_consent_name_and_country_but_city_is_host_validated(self):
+        for consented, name, country, city, version, complete in (
+            (False, 'PC', 'Turkey', 'İstanbul', 1, False),
+            (True, ' ', 'Turkey', 'İstanbul', 1, False),
+            (True, 'PC', ' ', 'İstanbul', 1, False),
+            (True, 'PC', 'Turkey', 'İstanbul', 0, False),
+            (True, 'PC', 'Turkey', '', 1, True),
+            (True, 'PC', 'Turkey', 'İstanbul', 2, True),
+        ):
+            with self.subTest(consented=consented, name=name, country=country, version=version):
+                self.registration.save(consented, name, country, city, notice_version=version)
+                self.assertEqual(self.registration.required_registration_complete, complete)
+
+    def test_original_save_signature_does_not_implicitly_preserve_notice_acceptance(self):
+        self.registration.save(True, 'PC', 'Turkey', 'İstanbul', notice_version=1)
+        self.registration.save(True, 'PC', 'Turkey', 'İstanbul')
+        reopened = Registration(self.root)
+        self.assertTrue(reopened.consented)
+        self.assertEqual(reopened.notice_version, 0)
+        self.assertFalse(reopened.required_registration_complete)
+
+    def test_invalid_notice_version_never_replaces_state(self):
+        self.registration.save(True, 'PC', 'Turkey', 'İstanbul', notice_version=1)
+        before = self.registration.path.read_bytes()
+        for invalid in (-1, True, False, 1.0, '1', None, []):
+            with self.subTest(value=invalid), self.assertRaises(ValueError):
+                self.registration.save(True, 'PC', 'Turkey', 'İstanbul', notice_version=invalid)
+            self.assertEqual(self.registration.path.read_bytes(), before)
+            self.assertEqual(self.registration.notice_version, 1)
+
+    def test_invalid_persisted_notice_version_fails_without_rewriting_user_state(self):
+        original = json.loads(self.registration.path.read_text(encoding='utf-8'))
+        for invalid in (-1, True, 1.0, '1', None):
+            with self.subTest(value=invalid):
+                original['notice_version'] = invalid
+                self.registration.path.write_text(json.dumps(original), encoding='utf-8')
+                before = self.registration.path.read_bytes()
+                with self.assertRaises(ValueError):
+                    Registration(self.root)
+                self.assertEqual(self.registration.path.read_bytes(), before)
+
+    def test_notice_marker_is_local_and_does_not_change_generic_send_contract(self):
+        opener = Opener(self.valid_ack)
+        self.accept()  # Generic library send still accepts legacy optional consent.
+        self.registration.send(ENDPOINT, opener=opener)
+        self.registration.save(True, 'Teknik Servis', 'Türkiye', 'İstanbul', notice_version=1)
+        self.registration.send(ENDPOINT, opener=opener)
+        payloads = [json.loads(request.data) for request, _ in opener.requests]
+        self.assertEqual(payloads[0], payloads[1])
+        self.assertEqual(payloads[1]['schema_version'], 1)
+        self.assertNotIn('notice_version', payloads[1]['registration'])
 
     def test_construction_save_and_declined_send_never_open_network(self):
         with patch('drone_service.installation_registration.build_opener', side_effect=AssertionError('No network')):

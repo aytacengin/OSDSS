@@ -16,8 +16,9 @@ HAS_QT = importlib.util.find_spec("PySide6") is not None
 ROOT = Path(__file__).resolve().parents[1]
 if HAS_QT:
     from PySide6.QtCore import QCoreApplication, QEvent
-    from PySide6.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication, QWidget
     from drone_service.calibration_firmware import FirmwareRecord
+    from drone_service.diagnostics import Journal
     from drone_service.transport import Endpoint
     spec = importlib.util.spec_from_file_location("osdss_firmware_panel_test", ROOT / "examples/reference-ui/firmware_panel.py")
     panel = importlib.util.module_from_spec(spec)
@@ -72,12 +73,22 @@ class FirmwarePanelTests(unittest.TestCase):
         self.app.processEvents()
         return widget
 
-    def make_dialog(self):
-        dialog = panel.FlashDialog(self.record(), {})
+    def make_dialog(self, parent=None):
+        dialog = panel.FlashDialog(self.record(), {}, parent)
         self.widgets.append(dialog)
         dialog.show()
         self.app.processEvents()
         return dialog
+
+    def make_logged_dialog(self):
+        host = QWidget()
+        self.addCleanup(host.deleteLater)
+        host.journal = Journal(Path(self.temp) / "diagnostics")
+        return self.make_dialog(host), host.journal
+
+    @staticmethod
+    def events(journal):
+        return [json.loads(line) for line in journal.path.read_text(encoding="utf-8").splitlines()]
 
     def wait_idle(self, widget):
         deadline = time.monotonic() + 5
@@ -165,6 +176,73 @@ class FirmwarePanelTests(unittest.TestCase):
         self.assertIs(self.flash.call_args.kwargs["confirm_model_arb"], True)
         self.assertFalse(dialog.confirm.isChecked())
         self.assertTrue(dialog.last_result["result"]["ok"])
+
+    def test_discovery_records_correlated_start_and_success_without_stale_firmware(self):
+        dialog, journal = self.make_logged_dialog()
+        journal.context = {"profile_id": "air-2s", "firmware_status": "read",
+                           "firmware_version": "STALE-FIRMWARE"}
+        self.assertFalse(journal.path.exists())
+        endpoints = self.backend.discover.return_value
+        observed_at_discovery = []
+
+        def discover():
+            observed_at_discovery.extend(self.events(journal))
+            return endpoints
+
+        self.backend.discover.side_effect = discover
+        dialog.discover_button.click()
+        self.wait_idle(dialog)
+        start, finish = self.events(journal)
+        self.assertEqual([entry["event"] for entry in observed_at_discovery], ["operation_started"])
+        self.assertEqual([start["event"], finish["event"]], ["operation_started", "operation_finished"])
+        self.assertEqual(start["operation_id"], finish["operation_id"])
+        self.assertEqual(start["started_at"], finish["started_at"])
+        self.assertEqual(finish["operation"], "firmware-devices")
+        self.assertEqual(finish["status"], "success")
+        self.assertEqual(finish["model_code"], "WA140")
+        self.assertGreaterEqual(finish["duration_ms"], 0)
+        self.assertIsNone(finish["firmware_version"])
+        self.assertEqual(finish["firmware_status"], "unavailable")
+        self.assertNotIn("TEST-COM", journal.path.read_text())
+        self.assertNotIn("STALE-FIRMWARE", journal.path.read_text())
+        self.assertIsNone(dialog.endpoint_picker.currentData())
+        self.assertEqual(dialog.endpoint_picker.itemData(1), endpoints[0])
+        self.backend.open.assert_not_called()
+        self.download.assert_not_called()
+        self.flash.assert_not_called()
+
+    def test_discovery_failure_records_error_and_reaches_existing_error_display(self):
+        dialog, journal = self.make_logged_dialog()
+        self.backend.discover.side_effect = OSError("Enumeration failed; token=PRIVATE_TOKEN")
+        dialog.discover_button.click()
+        self.wait_idle(dialog)
+        start, finish = self.events(journal)
+        self.assertEqual(start["operation_id"], finish["operation_id"])
+        self.assertEqual(finish["status"], "failed")
+        self.assertEqual(finish["error"]["type"], "OSError")
+        self.assertIn("Enumeration failed", finish["error"]["message"])
+        self.assertNotIn("PRIVATE_TOKEN", journal.path.read_text())
+        self.assertIn("Enumeration failed", dialog.last_error)
+        self.assertEqual(dialog.endpoint_picker.count(), 1)
+        self.assertFalse(dialog.flash_button.isEnabled())
+        self.assertTrue(dialog.inputs.isEnabled())
+        self.backend.open.assert_not_called()
+        self.flash.assert_not_called()
+
+    def test_empty_discovery_is_completed_search_without_device_success_claim(self):
+        dialog, journal = self.make_logged_dialog()
+        self.backend.discover.return_value = ()
+        dialog.discover_button.click()
+        self.wait_idle(dialog)
+        finish = self.events(journal)[-1]
+        self.assertEqual(finish["event"], "operation_finished")
+        self.assertEqual(finish["operation"], "firmware-devices")
+        self.assertEqual(finish["status"], "success")
+        self.assertIsNone(finish["device_session_id"])
+        self.assertIsNone(finish["firmware_version"])
+        self.assertEqual(dialog.status.text(), panel.DEFAULT_WORDS["service_no_endpoints"])
+        self.assertIsNone(dialog.endpoint_picker.currentData())
+        self.backend.open.assert_not_called()
 
     def test_failed_download_never_invokes_flasher(self):
         dialog = self.make_dialog()

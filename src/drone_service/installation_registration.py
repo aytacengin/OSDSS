@@ -20,6 +20,7 @@ import uuid
 from .diagnostics import APP_VERSION, NoRedirect, validate_endpoint
 
 HEARTBEAT_INTERVAL_SECONDS = 15 * 60
+REQUIRED_NOTICE_VERSION = 1
 MAX_STATE_BYTES = 8 * 1024
 MAX_ACK_BYTES = 16 * 1024
 _LIMITS = {"computer_name": 120, "country": 80, "city": 120}
@@ -46,6 +47,12 @@ def _identifier(value):
     return value
 
 
+def _notice_version(value):
+    if type(value) is not int or value < 0:
+        raise ValueError("Notice version must be a nonnegative integer")
+    return value
+
+
 class Registration:
     """Persisted opt-in state. Construction/save never send a request.
 
@@ -60,7 +67,7 @@ class Registration:
         self.root.mkdir(parents=True, exist_ok=True)
         if not self.path.exists():
             initial = {"schema_version": 1, "installation_id": str(uuid.uuid4()),
-                       "consented": False, "prompted": False,
+                       "consented": False, "prompted": False, "notice_version": 0,
                        "computer_name": "", "country": "", "city": ""}
             try:
                 self._write(initial, exclusive=True)
@@ -97,21 +104,40 @@ class Registration:
         identifier = _identifier(value.get("installation_id"))
         if type(value.get("consented")) is not bool or type(value.get("prompted")) is not bool:
             raise ValueError("Installation consent must be an explicit boolean")
+        notice_version = _notice_version(value.get("notice_version", 0))
         fields = {field: _text(field, value.get(field)) for field in _LIMITS}
         self.installation_id = identifier
         self.consented, self.prompted = value["consented"], value["prompted"]
+        self.notice_version = notice_version
         self.computer_name, self.country, self.city = (fields[name] for name in _LIMITS)
 
-    def save(self, consented, computer_name, country, city):
-        """Record a user's decision atomically, including an explicit decline."""
+    @property
+    def required_registration_complete(self):
+        """Whether the loaded state records acceptance of the current notice.
+
+        Legacy consent alone is insufficient. The host separately validates its
+        city selection and controls whether service use requires registration.
+        This local marker is not part of the server registration payload.
+        """
+        return bool(self.consented and self.notice_version >= REQUIRED_NOTICE_VERSION
+                    and self.computer_name.strip() and self.country.strip())
+
+    def save(self, consented, computer_name, country, city, *, notice_version=0):
+        """Record a decision atomically, with the explicitly accepted notice.
+
+        Callers using the original four arguments retain generic consent without
+        implying that the application's current required notice was accepted.
+        """
         if type(consented) is not bool:
             raise ValueError("Installation consent must be an explicit boolean")
+        notice_version = _notice_version(notice_version)
         fields = {name: _text(name, value) for name, value in
                   (("computer_name", computer_name), ("country", country), ("city", city))}
         with self._lock:
             self._reload()
             record = {"schema_version": 1, "installation_id": self.installation_id,
-                      "consented": consented, "prompted": True, **fields}
+                      "consented": consented, "prompted": True,
+                      "notice_version": notice_version, **fields}
             self._write(record)
             self._reload()
 

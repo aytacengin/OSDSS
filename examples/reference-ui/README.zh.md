@@ -13,9 +13,9 @@ Python/PySide6 界面提供 **12 种界面语言、用于识别的 59 个无人�
 
 已有本地 Windows x64 alpha 测试包。GitHub 上未发布 OSDSS 应用 EXE 版本。此 alpha 包含已实现的服务；完整覆盖 11 个模块仍需补充服务引擎及集成。
 
-使用本地构建的 `OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip`：完整解压文件夹并打开 `OSDSS-Service-Test.exe`。保留 `_internal` 和所有配套文件在一起。包内包含 DLL、`LICENSES/`、`application-source.zip` 和 `build-manifest.json`；`SHA256SUMS.txt` 生成在本地 ZIP 旁。操作系统设备驱动程序需另行具备。
+使用本地构建的 `OSDSS-Service-Test-0.1.0-alpha.2-windows-x64.zip`：完整解压文件夹并打开 `OSDSS-Service-Test.exe`。保留 `_internal` 和所有配套文件在一起。包内包含 DLL、`LICENSES/`、`application-source.zip` 和 `build-manifest.json`；`SHA256SUMS.txt` 生成在本地 ZIP 旁。操作系统设备驱动程序需另行具备。
 
-![灰色与青绿色参考界面](preview-zh.png)
+![浅灰色与青绿色参考界面](preview-zh.png)
 
 登记卡片中的计算机名称和位置均为虚构示例数据。
 
@@ -59,9 +59,9 @@ python -m pip install -r tools/windows-build-requirements.txt
 python tools/build_windows.py
 ```
 
-输出：`.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip`。`--prepare-only` 仅准备元数据/许可证，不生成 EXE。
+输出：`.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.2-windows-x64.zip`。`--prepare-only` 仅准备元数据/许可证，不生成 EXE。
 
-“日志与更新”提供持久本地操作记录、明确同意后的诊断分享及 GitHub 源码修订检查。仅实际读取后才记录已安装固件；中央接收器已于 2026-12-06 部署。 [诊断与更新检查](../../docs/diagnostics.zh.md).
-使用登记为可选项，与日志分享独立；仅经同意才发送计算机名称及选定的国家/城市。无需账号，不登记也可使用服务工具。 国家和城市通过可搜索的离线列表选择；地点按国家筛选，适用时用地区名称区分。 土耳其的城市列表仅含 81 个省，不含区县或街区；其他国家保留原有数据范围。
+“日志与更新”提供持久本地操作记录、自动诊断报告及 GitHub 源码修订检查。仅实际读取后才记录已安装固件；中央接收器已于 2026-12-06 部署。 [诊断与更新检查](../../docs/diagnostics.zh.md).
+正式桌面客户端要求登记和自动报告，以改进系统并调查服务错误。首次屏幕说明发送至 djiservicetool.com 的计算机/位置及诊断字段；完成登记即接受当前说明。也可以选择退出。服务工具在本地接受后开放；离线使用时报告等待连接。 国家和城市列表可离线使用。土耳其仅列出 81 个省，不含区县或街区；其他国家保留原有数据范围。
 
-主窗口的使用登记卡片显示已保存的计算机名称、国家/城市及登记分享偏好。“编辑”重新打开登记表单，保存后卡片刷新。分享指示反映的是同意状态，不表示服务器连接或送达确认。
+主窗口的登记卡片显示已保存的计算机名称、国家/城市及本地登记状态。“编辑”打开表单，保存后卡片刷新。“登记已完成”表示已在本地接受当前说明，并不确认服务器已收到数据。

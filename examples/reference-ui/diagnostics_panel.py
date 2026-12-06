@@ -6,12 +6,15 @@ import platform
 from html import escape
 from PySide6.QtCore import QAbstractListModel, QModelIndex, QPointF, QSignalBlocker, QThread, QTimer, QUrl, Signal, Qt
 from PySide6.QtGui import QColor, QDesktopServices, QFontDatabase, QPainter, QPen
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QCompleter, QDialog, QFileDialog, QFormLayout, QHBoxLayout,
-                              QLabel, QLineEdit, QPushButton, QVBoxLayout)
+from PySide6.QtWidgets import (QComboBox, QCompleter, QDialog, QFileDialog, QFormLayout, QHBoxLayout,
+                              QLabel, QLineEdit, QPushButton, QScrollArea, QVBoxLayout)
 
 from drone_service.application_updates import check_updates
 from drone_service.diagnostics import redact
 from drone_service.locations import LocationCatalog, normalize_search
+from drone_service.installation_registration import REQUIRED_NOTICE_VERSION
+
+PRODUCTION_ENDPOINT = "https://djiservicetool.com/api/osdss/diagnostics"
 
 
 class DiagnosticTask(QThread):
@@ -30,7 +33,7 @@ class DiagnosticTask(QThread):
 
 
 class UploadController:
-    """GUI-owned lifecycle, opt-in upload, finite requests and a five-minute retry."""
+    """Accepted registration only, finite requests and a five-minute retry."""
     def __init__(self, journal, parent, registration=None):
         self.journal, self.parent = journal, parent
         self.worker = None
@@ -43,8 +46,13 @@ class UploadController:
         self.timer.timeout.connect(self.send)
         self.timer.start()
 
+    @property
+    def registration_ready(self):
+        return bool(self.registration is not None and self.registration.required_registration_complete
+                    and self.journal.sharing and self.journal.endpoint == PRODUCTION_ENDPOINT)
+
     def send(self):
-        if self.worker is not None or not self.journal.endpoint or time.monotonic() < self.next_try:
+        if not self.registration_ready or self.worker is not None or time.monotonic() < self.next_try:
             return
         register = bool(self.registration and self.registration.consented and time.monotonic() >= self.registration_due)
         if not register and (not self.journal.sharing or not self.journal.pending_count):
@@ -90,17 +98,14 @@ class DiagnosticsDialog(QDialog):
         explanation.setWordWrap(True)
         layout.addWidget(explanation)
         form = QFormLayout()
-        self.endpoint = QLineEdit(journal.endpoint)
-        self.endpoint.setPlaceholderText("https://djiservicetool.com/api/osdss/diagnostics")
+        self.endpoint = QLineEdit(PRODUCTION_ENDPOINT)
+        self.endpoint.setReadOnly(True)
         form.addRow(words["diagnostics_endpoint"], self.endpoint)
-        self.sharing = QCheckBox(words["diagnostics_share"])
-        self.sharing.setChecked(journal.sharing)
-        form.addRow(self.sharing)
+        required = QLabel(words["diagnostics_required_reporting"])
+        required.setWordWrap(True)
+        form.addRow(required)
         layout.addLayout(form)
         row = QHBoxLayout()
-        self.save_button = QPushButton(words["diagnostics_save"])
-        self.save_button.clicked.connect(self.save)
-        row.addWidget(self.save_button)
         self.send_button = QPushButton(words["diagnostics_send"])
         self.send_button.clicked.connect(uploader.send)
         row.addWidget(self.send_button)
@@ -141,7 +146,7 @@ class DiagnosticsDialog(QDialog):
         self.update_status.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.update_status)
         footer = QHBoxLayout()
-        author = QLabel('<a href="https://github.com/aytacengin/OSDSS">coder: aytacengin</a>')
+        author = QLabel('<a href="https://github.com/aytacengin/OSDSS" style="color:#0f766e;text-decoration:none;">coder: aytacengin</a>')
         author.setOpenExternalLinks(True)
         footer.addWidget(author)
         footer.addStretch()
@@ -160,9 +165,8 @@ class DiagnosticsDialog(QDialog):
         delivered = self.words["diagnostics_sent"] + f": {self.uploader.last_sent}" if self.uploader.last_sent else self.words["diagnostics_idle"]
         self.status.setText(self.words["diagnostics_error"] + ": " + message if message else delivered)
         self.pending.setText(f"{self.words['diagnostics_pending']}: {self.journal.pending_count}")
-        self.send_button.setEnabled(self.journal.sharing and bool(self.journal.endpoint) and self.uploader.worker is None
+        self.send_button.setEnabled(self.uploader.registration_ready and self.uploader.worker is None
                                     and time.monotonic() >= self.uploader.next_try and self.journal.pending_count > 0)
-        self.save_button.setEnabled(self.uploader.worker is None)
         if hasattr(self, "registration_button"):
             self.registration_button.setEnabled(self.uploader.worker is None)
 
@@ -175,15 +179,6 @@ class DiagnosticsDialog(QDialog):
             refresh = getattr(self.parent(), "refresh_registration_card", None)
             if callable(refresh):
                 refresh()
-
-    def save(self):
-        try:
-            self.journal.configure_sharing(self.sharing.isChecked(), self.endpoint.text())
-            self.journal.record("diagnostics_settings_changed")
-            self.uploader.next_try = 0
-            self.refresh()
-        except (ValueError, OSError) as error:
-            self.status.setText(self.words["diagnostics_error"] + ": " + redact(error))
 
     def export(self):
         path, _ = QFileDialog.getSaveFileName(self, self.words["diagnostics_export"], "OSDSS-diagnostics.zip", "ZIP (*.zip)")
@@ -293,6 +288,10 @@ class LocationPicker(QComboBox):
         completer.setCompletionMode(QCompleter.CompletionMode.PopupCompletion)
         completer.setMaxVisibleItems(12)
         completer.popup().setUniformItemSizes(True)
+        completer.popup().setStyleSheet(
+            "QAbstractItemView { background: #ffffff; color: #24343b; "
+            "selection-background-color: #dceee9; selection-color: #0c6058; "
+            "border: 1px solid #c8d5db; padding: 6px; }")
         self.setCompleter(completer)
         completer.activated[QModelIndex].connect(self._completed)
 
@@ -304,7 +303,7 @@ class LocationPicker(QComboBox):
         # Keep the list affordance visible against the shared gray stylesheet.
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(QPen(QColor("#e5e5e5" if self.isEnabled() else "#929292"), 1.6))
+        painter.setPen(QPen(QColor("#45616b" if self.isEnabled() else "#9aa9b0"), 1.6))
         x = 14 if self.layoutDirection() == Qt.LayoutDirection.RightToLeft else self.width() - 14
         y = self.height() / 2
         painter.drawLine(QPointF(x - 4, y - 2), QPointF(x, y + 2))
@@ -328,14 +327,22 @@ class RegistrationDialog(QDialog):
         super().__init__(parent)
         self.registration, self.journal, self.uploader, self.words = registration, journal, uploader, words
         self.setWindowTitle(words["registration_title"])
-        self.resize(650, 420)
-        if parent:
-            self.setLayoutDirection(parent.layoutDirection())
+        self.resize(760, 620)
+        self.language = language or getattr(parent, "language", journal.language)
+        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft if self.language == "ar"
+                                else Qt.LayoutDirection.LeftToRight)
         layout = QVBoxLayout(self)
-        note = QLabel("<p>" + escape(words["registration_note"]) + "</p>")
-        note.setTextFormat(Qt.TextFormat.RichText)
-        note.setWordWrap(True)
-        layout.addWidget(note)
+        self.notice = QLabel("".join("<p>" + escape(paragraph) + "</p>"
+                                    for paragraph in words["registration_required_notice"].split("\n\n")))
+        self.notice.setTextFormat(Qt.TextFormat.RichText)
+        self.notice.setWordWrap(True)
+        notice_scroll = QScrollArea()
+        notice_scroll.setWidgetResizable(True)
+        notice_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        notice_scroll.setMinimumHeight(150)
+        notice_scroll.setMaximumHeight(210)
+        notice_scroll.setWidget(self.notice)
+        layout.addWidget(notice_scroll)
         form = QFormLayout()
         self.name = QLineEdit(registration.computer_name or platform.node())
         self.name.setMaxLength(120)
@@ -350,7 +357,6 @@ class RegistrationDialog(QDialog):
         self._country_code = None
         self._location_error = None
         self._legacy = False
-        self.language = language or getattr(parent, "language", journal.language)
         if self.language == "hi" and "Nirmala UI" in QFontDatabase.families():
             self.setStyleSheet("QWidget { font-family: 'Nirmala UI'; }")
         self.country.currentIndexChanged.connect(self._country_changed)
@@ -360,22 +366,20 @@ class RegistrationDialog(QDialog):
         form.addRow(words["registration_country"], self.country)
         form.addRow(words["registration_city"], self.city)
         layout.addLayout(form)
-        self.consent = QCheckBox(words["registration_consent"])
-        self.consent.setChecked(registration.consented)
-        layout.addWidget(self.consent)
-        self.status = QLabel(words["registration_pending"] if not journal.endpoint else "")
+        self.status = QLabel(words["registration_required_fields"])
         self.status.setWordWrap(True)
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.status)
         buttons = QHBoxLayout()
-        skip = QPushButton(words["registration_skip"])
-        skip.clicked.connect(self.skip)
-        buttons.addWidget(skip)
-        save = QPushButton(words["registration_save"])
-        save.clicked.connect(self.save)
-        buttons.addWidget(save)
+        self.cancel_button = QPushButton(words["registration_cancel"] if registration.required_registration_complete else words["registration_exit"])
+        self.cancel_button.clicked.connect(self.reject)
+        buttons.addWidget(self.cancel_button)
+        self.accept_button = QPushButton(words["registration_accept"])
+        self.accept_button.setObjectName("primary")
+        self.accept_button.clicked.connect(self.save)
+        buttons.addWidget(self.accept_button)
         layout.addLayout(buttons)
-        author = QLabel('<a href="https://github.com/aytacengin/OSDSS">coder: aytacengin</a>')
+        author = QLabel('<a href="https://github.com/aytacengin/OSDSS" style="color:#0f766e;text-decoration:none;">coder: aytacengin</a>')
         author.setOpenExternalLinks(True)
         layout.addWidget(author)
         if self._location_error:
@@ -458,6 +462,8 @@ class RegistrationDialog(QDialog):
                 or (self.city.currentText().strip() and city is None)
                 or (city is not None and country is None)):
             raise ValueError(self.words["registration_location_invalid"])
+        if not self.name.text().strip() or country is None or (self._cities and city is None):
+            raise ValueError(self.words["registration_required_fields"])
         return country.name if country else "", city.label if city else ""
 
     def save(self):
@@ -470,8 +476,11 @@ class RegistrationDialog(QDialog):
 
     def _persist(self, country, city):
         try:
-            self.registration.save(self.consent.isChecked(), self.name.text(), country, city)
-            self.journal.installation_id = self.registration.installation_id if self.registration.consented else None
+            # Store the required upload configuration before the acceptance marker.
+            # If either write fails, an incomplete registration cannot send or unlock service.
+            self.journal.configure_sharing(True, PRODUCTION_ENDPOINT)
+            self.registration.save(True, self.name.text(), country, city, notice_version=REQUIRED_NOTICE_VERSION)
+            self.journal.installation_id = self.registration.installation_id
             self.uploader.registration_due = 0
             self.uploader.next_try = 0
             self.journal.record("registration_preference_changed")
@@ -482,17 +491,7 @@ class RegistrationDialog(QDialog):
             self.status.setText(self.words["registration_error"] + ": " + redact(error))
             return False
 
-    def skip(self):
-        self.consent.setChecked(False)
-        if not self._persist(self.registration.country, self.registration.city):
-            # A broken settings disk must not lock the user in onboarding.
-            self.registration.consented = False
-            self.journal.installation_id = None
-            self.uploader.registration = None
-            self.journal.last_error = self.words["registration_error"]
-            super().reject()
-
     def reject(self):
-        # X/Escape is dismissal, not a recorded answer. Only Save or Skip
-        # persists prompted=True; a first-time dismissal can be asked again.
+        # Dismissal never records acceptance. Startup closes the application;
+        # editing an accepted registration leaves the saved values unchanged.
         super().reject()

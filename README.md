@@ -42,9 +42,9 @@ The project grows from the maintainer's existing **DJI Service Tool** work. That
 The PCB module now embeds the library and viewer directly: 48 supplied files (29 PCB, 19 PDF), collection/file selection, local-file opening and PDF paging. Original folder labels are collection hints; board-revision compatibility is not verified. [Library and files](assets/board-library/README.md).
 
 
-Persistent local operation logs, explicit diagnostic sharing and a GitHub source-revision check are available through Logs and updates. Installed firmware is recorded only when actually read; the central receiver was deployed on 2026-12-06. [Diagnostics and update checks](docs/diagnostics.md). Usage registration is optional and independent of log sharing; computer name and selected country/city are sent only with consent. No account is required and service tools remain available without registration. Country and city selection uses searchable offline lists; locations are filtered by country, with region labels where applicable. For Türkiye, the city list contains only 81 provinces, without districts or neighbourhoods; other countries retain their existing dataset coverage.
+Persistent local operation logs, automatic diagnostic reporting and a GitHub source-revision check are available through Logs and updates. Installed firmware is recorded only when actually read; the central receiver was deployed on 2026-12-06. [Diagnostics and update checks](docs/diagnostics.md). The production desktop client requires registration and automatic reporting to improve the system and investigate service errors. The first screen explains the computer/location and diagnostic fields sent to djiservicetool.com; completing registration accepts the current notice. You can exit instead. Service tools become available after local acceptance, including offline use while reports wait for a connection. Country and city lists work offline. Türkiye lists only its 81 provinces, without districts or neighbourhoods; other countries retain their existing dataset coverage.
 
-The main window’s usage-registration card shows the saved computer name, country/city and registration-sharing preference. Edit reopens the registration form, and saving refreshes the card. Its sharing indicator reflects consent, not server connectivity or delivery confirmation.
+The main window’s registration card shows the saved computer name, country/city and local registration status. Edit reopens the form, and saving refreshes the card. Registration complete means the current notice has been accepted locally; it is not confirmation of server delivery.
 
 ## Reference interface
 
@@ -58,7 +58,7 @@ Experimental classic Joint/Linear calibration is callable for WM231, WM232, WM16
 
 The embedded Firmware panel lists packages for the selected aircraft and ARB level, with Download and Flash actions. The normal transfer engine supports four experimental trial profiles (WM231/WM232/WM162/WA140) and reports transfer, installation and version verification separately. Offline tests do not establish hardware compatibility. The runtime checks the actual aircraft model before transfer; ARB remains a user declaration, and transfer alone does not count as successful installation.
 
-[![Gray and turquoise reference interface](examples/reference-ui/preview-en.png)](examples/reference-ui/README.md)
+[![Light gray and turquoise reference interface](examples/reference-ui/preview-en.png)](examples/reference-ui/README.md)
 
 [Interface guide](examples/reference-ui/README.md). A local Windows x64 alpha test build is available. No OSDSS application EXE release has been published on GitHub. This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
 

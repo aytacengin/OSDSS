@@ -12,18 +12,18 @@ import unicodedata
 from unittest.mock import Mock, patch
 
 from drone_service.diagnostics import Journal
-from drone_service.installation_registration import Registration
+from drone_service.installation_registration import Registration, REQUIRED_NOTICE_VERSION
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 HAS_QT = importlib.util.find_spec("PySide6") is not None
 UI = Path(__file__).resolve().parents[1] / "examples/reference-ui"
 if HAS_QT:
     sys.path.insert(0, str(UI))
-    from PySide6.QtWidgets import QApplication, QWidget, QComboBox
+    from PySide6.QtWidgets import QApplication, QWidget, QComboBox, QCheckBox, QDialog
     from PySide6.QtCore import QCoreApplication, QEvent, Qt
     from PySide6.QtTest import QTest
     from service_panel import ServiceDialog
-    from diagnostics_panel import DiagnosticsDialog, RegistrationDialog, UploadController
+    from diagnostics_panel import DiagnosticsDialog, RegistrationDialog, UploadController, PRODUCTION_ENDPOINT
 
 
 @unittest.skipUnless(HAS_QT, "Optional Qt dependency")
@@ -41,6 +41,8 @@ class DiagnosticsPanelTests(unittest.TestCase):
         self.dialogs = []
         self.controllers = []
         self.words = json.loads((UI / 'strings.json').read_text(encoding='utf-8'))['tr']
+        self.fake_registration_send = self.enterContext(patch.object(Registration, 'send', return_value={'accepted': True}))
+        self.fake_diagnostics_send = self.enterContext(patch.object(Journal, 'send_pending', return_value=0))
 
     def tearDown(self):
         for controller in self.controllers:
@@ -73,6 +75,11 @@ class DiagnosticsPanelTests(unittest.TestCase):
             dialog = RegistrationDialog(registration, self.journal, controller, self.words, self.parent)
         self.dialogs.append(dialog)
         return registration, controller, dialog
+
+    def accept_fixture(self, registration, *, sharing=True):
+        registration.save(True, 'TEST-PC', 'Turkey', 'İstanbul', notice_version=REQUIRED_NOTICE_VERSION)
+        self.journal.configure_sharing(sharing, PRODUCTION_ENDPOINT)
+        self.journal.installation_id = registration.installation_id
 
     def select_country(self, dialog, code):
         index = dialog.country.findData(code)
@@ -148,7 +155,8 @@ class DiagnosticsPanelTests(unittest.TestCase):
                 self.dialogs.append(dialog)
                 controller.send()
                 self.assertFalse(dialog.send_button.isEnabled())
-                self.assertFalse(dialog.sharing.isChecked())
+                self.assertFalse(dialog.findChildren(QCheckBox))
+                self.assertTrue(dialog.endpoint.isReadOnly())
                 send.assert_not_called()
         finally:
             controller.timer.stop()
@@ -166,14 +174,16 @@ class DiagnosticsPanelTests(unittest.TestCase):
             logs.assert_not_called()
             register.assert_not_called()
         self.assertEqual(dialog.endpoint.text(), 'https://djiservicetool.com/api/osdss/diagnostics')
-        self.assertFalse(dialog.sharing.isChecked())
+        self.assertFalse(dialog.findChildren(QCheckBox))
         self.assertFalse(registration.consented)
         self.assertFalse(dialog.send_button.isEnabled())
 
     def test_background_request_failure_keeps_logs_and_backs_off(self):
         self.journal.configure_sharing(True, "https://djiservicetool.com/api/osdss/diagnostics")
         self.journal.record("test")
-        controller = UploadController(self.journal, self.parent)
+        registration = Registration(self.temp.name)
+        self.accept_fixture(registration)
+        controller = UploadController(self.journal, self.parent, registration)
         try:
             with patch.object(self.journal, "send_pending", side_effect=OSError("offline")) as send:
                 controller.send()
@@ -191,7 +201,8 @@ class DiagnosticsPanelTests(unittest.TestCase):
 
     def test_registration_starts_unchecked_and_no_location_is_inferred(self):
         registration, controller, dialog = self.registration_controls()
-        self.assertFalse(dialog.consent.isChecked())
+        self.assertFalse(dialog.findChildren(QCheckBox))
+        self.assertFalse(registration.required_registration_complete)
         self.assertEqual(dialog.name.text(), 'TEST-PC')
         self.assertIsNone(dialog.country.selected_key())
         self.assertIsNone(dialog.city.selected_key())
@@ -202,20 +213,22 @@ class DiagnosticsPanelTests(unittest.TestCase):
             send.assert_not_called()
             pending.assert_not_called()
 
-    def test_saving_consent_without_endpoint_persists_choice_but_never_sends(self):
+    def test_explicit_acceptance_persists_notice_and_reporting_before_first_send(self):
         registration, controller, dialog = self.registration_controls()
-        dialog.consent.setChecked(True)
         dialog.name.setText('Service PC')
         self.select_country(dialog, 'TR')
         selected_city = self.select_city(dialog, 'Istanbul')
         with patch.object(registration, 'send') as send, patch.object(self.journal, 'send_pending') as pending:
-            dialog.save()
+            self.assertTrue(dialog.save())
             self.assertTrue(registration.consented)
             self.assertTrue(registration.prompted)
             self.assertEqual(self.journal.installation_id, registration.installation_id)
-            self.assertIsNone(controller.worker)
-            send.assert_not_called()
-            pending.assert_not_called()
+            self.wait_for(lambda: controller.worker is None)
+            self.assertTrue(self.journal.sharing)
+            self.assertEqual(self.journal.endpoint, PRODUCTION_ENDPOINT)
+            self.assertTrue(registration.required_registration_complete)
+            send.assert_called_once()
+            pending.assert_called_once()
         reopened = Registration(self.temp.name)
         from drone_service.locations import LocationCatalog
         self.assertEqual((reopened.computer_name, reopened.country, reopened.city),
@@ -225,7 +238,6 @@ class DiagnosticsPanelTests(unittest.TestCase):
         registration, controller, dialog = self.registration_controls()
         self.select_country(dialog, 'TR')
         self.select_city(dialog, 'Istanbul')
-        dialog.consent.setChecked(True)
         before = registration.path.read_bytes()
         self.type_picker_text(dialog.country, 'Not a real country')
         self.assertIsNone(dialog.country.selected_key())
@@ -240,7 +252,6 @@ class DiagnosticsPanelTests(unittest.TestCase):
         registration, controller, dialog = self.registration_controls()
         self.select_country(dialog, 'TR')
         self.select_city(dialog, 'Istanbul')
-        dialog.consent.setChecked(True)
         before = registration.path.read_bytes()
         self.type_picker_text(dialog.city, 'Not a real city')
         self.assertIsNone(dialog.city.selected_key())
@@ -278,7 +289,6 @@ class DiagnosticsPanelTests(unittest.TestCase):
         self.assertGreaterEqual(selected_index, 0)
         self.assertIn('Illinois', dialog.city.itemText(selected_index))
         dialog.city.setCurrentIndex(selected_index)
-        dialog.consent.setChecked(True)
         self.assertTrue(dialog.save())
         self.assertEqual(registration.city, chosen.label)
         reopened, _, restored = self.registration_controls()
@@ -293,7 +303,7 @@ class DiagnosticsPanelTests(unittest.TestCase):
         registration, _, dialog = self.registration_controls()
         self.assertEqual(dialog.country.selected_key(), 'TR')
         self.assertIsNotNone(dialog.city.selected_key())
-        self.assertTrue(dialog.consent.isChecked())
+        self.assertFalse(registration.required_registration_complete, 'Legacy consent is not the new notice acceptance')
         self.assertEqual(dialog.name.text(), 'Service PC')
         self.assertEqual(registration.path.read_bytes(), before)
 
@@ -337,9 +347,9 @@ class DiagnosticsPanelTests(unittest.TestCase):
         self.assertTrue(dialog.status.text())
         self.assertFalse(dialog.save())
         self.assertEqual(registration.path.read_bytes(), before)
-        dialog.skip()
+        dialog.reject()
         saved = Registration(self.temp.name)
-        self.assertFalse(saved.consented)
+        self.assertTrue(saved.consented)
         self.assertEqual((saved.country, saved.city), ('Legacy Country', 'Legacy City'))
 
     def test_country_without_city_data_disables_city_and_saves_only_country(self):
@@ -350,15 +360,19 @@ class DiagnosticsPanelTests(unittest.TestCase):
         self.assertFalse(dialog.city.isEnabled())
         self.assertIsNone(dialog.city.selected_key())
         self.assertEqual(dialog.city.lineEdit().placeholderText(), self.words['registration_no_cities'])
-        dialog.consent.setChecked(True)
         self.assertTrue(dialog.save())
         self.assertEqual(registration.country, LocationCatalog().country('AQ').name)
         self.assertEqual(registration.city, '')
 
-    def test_optional_blank_location_remains_blank_after_consent(self):
+    def test_required_fields_block_empty_name_country_and_city(self):
         registration, _, dialog = self.registration_controls()
-        dialog.consent.setChecked(True)
-        self.assertTrue(dialog.save())
+        self.assertFalse(dialog.save())
+        self.select_country(dialog, 'TR')
+        self.assertFalse(dialog.save())
+        self.select_city(dialog, 'Istanbul')
+        dialog.name.setText('  ')
+        self.assertFalse(dialog.save())
+        self.assertFalse(registration.required_registration_complete)
         self.assertEqual((registration.country, registration.city), ('', ''))
 
     def test_browsing_location_catalog_never_opens_network_or_geolocates(self):
@@ -377,14 +391,14 @@ class DiagnosticsPanelTests(unittest.TestCase):
             for mock in (connect, urlopen, register, diagnostic):
                 mock.assert_not_called()
 
-    def test_missing_location_catalog_is_visible_and_skip_remains_available(self):
+    def test_missing_location_catalog_blocks_acceptance_but_exit_remains_available(self):
         with patch('diagnostics_panel.LocationCatalog', side_effect=OSError('Offline location data unavailable')):
             registration, _, dialog = self.registration_controls()
         self.assertFalse(dialog.country.isEnabled())
         self.assertFalse(dialog.city.isEnabled())
         self.assertTrue(dialog.status.text())
-        dialog.skip()
-        self.assertTrue(registration.prompted)
+        dialog.reject()
+        self.assertFalse(registration.prompted)
         self.assertFalse(registration.consented)
 
     def test_keyboard_search_selects_canonical_country_and_city_without_free_text_save(self):
@@ -406,21 +420,19 @@ class DiagnosticsPanelTests(unittest.TestCase):
         self.assertIsNotNone(dialog.city.selected_key())
         self.assertFalse(registration.consented)
 
-    def test_revoke_clears_installation_id_from_all_subsequent_events(self):
+    def test_legacy_consent_cannot_send_even_when_old_log_sharing_was_enabled(self):
         registration, controller, dialog = self.registration_controls()
         registration.save(True, 'PC', 'Country', 'City')
-        self.journal.installation_id = registration.installation_id
-        before = self.journal.record('before_revoke')
-        with patch.object(registration, 'send') as send:
-            dialog.skip()
+        self.journal.configure_sharing(True, PRODUCTION_ENDPOINT)
+        self.journal.record('queued_legacy')
+        with patch.object(registration, 'send') as send, patch.object(self.journal, 'send_pending') as pending:
             controller.send()
             send.assert_not_called()
-        after = self.journal.record('after_revoke')
-        self.assertEqual(before['installation_id'], registration.installation_id)
-        self.assertIsNone(after['installation_id'])
-        self.assertFalse(Registration(self.temp.name).consented)
-        lines = [json.loads(line) for line in self.journal.path.read_text(encoding='utf-8').splitlines()]
-        self.assertTrue(all(item['installation_id'] is None for item in lines[1:]))
+            pending.assert_not_called()
+        self.assertFalse(controller.registration_ready)
+        self.assertFalse(hasattr(dialog, 'skip'))
+        self.assertFalse(dialog.findChildren(QCheckBox))
+        self.assertIn('djiservicetool.com', dialog.notice.text())
 
     def test_registration_heartbeat_runs_every_900_seconds_only_after_consent(self):
         registration, controller, _ = self.registration_controls()
@@ -431,7 +443,7 @@ class DiagnosticsPanelTests(unittest.TestCase):
              patch.object(self.journal, 'send_pending', return_value=0) as pending:
             controller.send()
             send.assert_not_called()
-            registration.save(True, 'PC', '', '')
+            self.accept_fixture(registration)
             controller.send()
             self.wait_for(lambda: controller.worker is None)
             self.assertEqual(send.call_count, 1)
@@ -451,7 +463,7 @@ class DiagnosticsPanelTests(unittest.TestCase):
 
     def test_failed_registration_backs_off_without_sending_event_queue(self):
         registration, controller, _ = self.registration_controls()
-        registration.save(True, 'PC', '', '')
+        self.accept_fixture(registration)
         self.journal.configure_sharing(True, 'https://djiservicetool.com/api/osdss/diagnostics')
         self.journal.record('queued')
         clock = [1000.]
@@ -493,31 +505,47 @@ class DiagnosticsPanelTests(unittest.TestCase):
                 self.assertEqual(registration.path.read_bytes(), original)
                 self.assertIsNone(self.journal.installation_id)
 
-    def test_explicit_skip_records_decline_so_next_launch_does_not_repeat(self):
-        registration, _, dialog = self.registration_controls()
-        dialog.skip()
-        self.assertTrue(registration.prompted)
-        self.assertFalse(registration.consented)
-        self.assertTrue(Registration(self.temp.name).prompted)
+    def test_reporting_configuration_failure_never_records_notice_or_sends(self):
+        registration, controller, dialog = self.registration_controls()
+        self.select_country(dialog, 'TR')
+        self.select_city(dialog, 'Istanbul')
+        before = registration.path.read_bytes()
+        with patch.object(self.journal, 'configure_sharing', side_effect=OSError('Settings unavailable')), \
+             patch.object(registration, 'save') as save, patch.object(controller, 'send') as send:
+            self.assertFalse(dialog.save())
+            save.assert_not_called()
+            send.assert_not_called()
+        self.assertEqual(registration.path.read_bytes(), before)
+        self.assertFalse(controller.registration_ready)
         self.assertIsNone(self.journal.installation_id)
 
-    def test_explicit_skip_can_close_after_preference_file_failure(self):
-        registration, _, dialog = self.registration_controls()
+    def test_registration_write_failure_after_reporting_configuration_remains_blocked(self):
+        registration, controller, dialog = self.registration_controls()
+        self.select_country(dialog, 'TR')
+        self.select_city(dialog, 'Istanbul')
         dialog.show()
         self.app.processEvents()
         with patch.object(registration, 'save', side_effect=OSError('Preferences cannot be saved')) as save:
-            dialog.skip()
+            self.assertFalse(dialog.save())
             save.assert_called_once()
+            controller.send()
+        self.fake_registration_send.assert_not_called()
+        self.fake_diagnostics_send.assert_not_called()
+        self.assertTrue(self.journal.sharing)
+        self.assertFalse(controller.registration_ready)
+        self.assertFalse(registration.required_registration_complete)
+        self.assertTrue(dialog.isVisible())
+        dialog.reject()
         self.assertFalse(dialog.isVisible())
         self.assertFalse(registration.consented)
         self.assertIsNone(self.journal.installation_id)
 
     def test_dismissing_existing_registration_preserves_saved_consent_and_location(self):
         registration, _, dialog = self.registration_controls()
-        registration.save(True, 'Existing PC', 'Turkey', 'İstanbul — İstanbul')
+        registration.save(True, 'Existing PC', 'Turkey', 'İstanbul — İstanbul', notice_version=REQUIRED_NOTICE_VERSION)
         self.journal.installation_id = registration.installation_id
         original = registration.path.read_bytes()
-        dialog.consent.setChecked(False)  # An unsaved edit is not revocation.
+        dialog.name.setText('UNSAVED-EDIT')
         dialog.reject()
         self.assertEqual(registration.path.read_bytes(), original)
         self.assertTrue(registration.consented)
@@ -541,23 +569,59 @@ class DiagnosticsPanelTests(unittest.TestCase):
         from main import ReferenceWindow
         registration = Registration(self.temp.name)
         with patch('drone_service.device_detection.detect_device', side_effect=AssertionError('No hardware query')):
-            window = ReferenceWindow('tr', auto_detect=False, journal=self.journal, registration=registration)
+            window = ReferenceWindow('tr', auto_detect=False, journal=self.journal, registration=registration, require_registration=True)
             self.dialogs.append(window)
             self.controllers.append(window.uploader)
             fake = Mock()
-            fake.exec.side_effect = lambda: registration.save(False, '', '', '')
+            fake.exec.side_effect = lambda: self.accept_fixture(registration)
             with patch('diagnostics_panel.RegistrationDialog', return_value=fake) as constructor:
-                window.first_registration()
-                window.first_registration()
+                self.assertTrue(window.first_registration())
+                self.assertTrue(window.first_registration())
             self.assertEqual(constructor.call_count, 1)
             fake.deleteLater.assert_called_once()
             self.assertFalse(window.detection_timer.isActive())
 
+    def test_production_blocks_device_and_module_actions_then_exits_when_notice_is_dismissed(self):
+        from main import ReferenceWindow
+        registration = Registration(self.temp.name)
+        registration.save(False, 'OLD-PC', 'Turkey', 'İstanbul')  # Previously answered is not accepted now.
+        window = ReferenceWindow('tr', journal=self.journal, registration=registration, require_registration=True)
+        self.dialogs.append(window)
+        self.controllers.append(window.uploader)
+        window.show()
+        self.assertFalse(window.centralWidget().isEnabled())
+        self.assertFalse(window.detection_timer.isActive())
+        with patch('main.DetectionWorker') as detect, patch('service_panel.ServiceDialog') as service:
+            window.start_detection()
+            window.open_service()
+            window.activate_operation('center')
+            window.select_module('firmware')
+            detect.assert_not_called()
+            service.assert_not_called()
+            self.assertEqual(window.module_id, 'gimbal_calibration')
+        with patch.object(QDialog, 'exec', return_value=QDialog.DialogCode.Rejected):
+            self.assertFalse(window.first_registration())
+        self.assertFalse(window.isVisible())
+        self.assertFalse(registration.required_registration_complete)
+        self.fake_registration_send.assert_not_called()
+
+    def test_acceptance_notice_discloses_recipient_in_every_language_without_technical_fields(self):
+        strings = json.loads((UI / 'strings.json').read_text(encoding='utf-8'))
+        registration, controller, _ = self.registration_controls()
+        for language, words in strings.items():
+            with self.subTest(language=language):
+                dialog = RegistrationDialog(registration, self.journal, controller, words, self.parent, language=language)
+                self.dialogs.append(dialog)
+                self.assertIn('djiservicetool.com', dialog.notice.text())
+                self.assertFalse(hasattr(dialog, 'endpoint'))
+                self.assertFalse(dialog.findChildren(QCheckBox))
+                self.assertEqual(dialog.accept_button.text(), words['registration_accept'])
+                self.assertEqual(dialog.cancel_button.text(), words['registration_exit'])
+
     def test_main_close_waits_for_upload_worker_then_closes(self):
         from main import ReferenceWindow
         registration = Registration(self.temp.name)
-        registration.save(True, 'PC', '', '')
-        self.journal.configure_sharing(False, 'https://djiservicetool.com/api/osdss/diagnostics')
+        self.accept_fixture(registration)
         window = ReferenceWindow('tr', auto_detect=False, journal=self.journal, registration=registration)
         self.dialogs.append(window)
         self.controllers.append(window.uploader)
