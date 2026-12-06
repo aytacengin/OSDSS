@@ -6,7 +6,11 @@
 
 </div>
 
-可选原生 PySide6 `QWidget` 用于未来宿主界面，不是完整应用或 EXE；无需浏览器、HTML 服务器或 FlexBV。`.[board-ui]` 安装 XZZ 与 PySide6 Essentials，PDF 另用 `.[boards,board-ui]`。基本目录和 `BoardModel` 不导入 Qt。控件仅英语/土耳其语，不能等同于十二语言目录。
+PCB 模块现在直接内嵌资料库和查看器：48 个提供的文件（29 PCB、19 PDF）、集合/文件选择、本地文件打开和 PDF 翻页。原文件夹标签仅提示集合，未经电路板版本兼容性验证。 [资料库与文件](../assets/board-library/README.zh.md).
+
+元件标签默认采用 Auto：总览时隐藏，放大后显示不重叠的标签。Always/Off 可显示或隐藏所有标签；悬停或选中元件的名称仍可读。文字保持屏幕显示大小，不随缩放变大。打开电路板时自动适配可用区域；调整窗口大小会保留用户选择的缩放。
+
+可选原生 PySide6 `QWidget` 已直接嵌入参考界面的 PCB 模块，也可在其他 Python 宿主中复用；无需浏览器、HTML 服务器或 FlexBV。`.[board-ui]` 安装 XZZ 与 PySide6 Essentials，PDF 另用 `.[boards,board-ui]`。基本目录和 `BoardModel` 不导入 Qt。控件仅英语/土耳其语，不能等同于十二语言目录。
 
 精简 Debian/Ubuntu 需 `libegl1` 和 `libopengl0`。`QT_QPA_PLATFORM=offscreen` 仅用于无头测试，真实交互仍需显示环境。宿主持有 `QApplication`、窗口和布局；导入不启动窗口或事件循环。`load_file` 显式同步加载，大文件可暂时阻塞 GUI。先解析再替换，因此无效输入保留旧板。宿主处理错误，在布局有尺寸后调用 `fit_board()`；QWidget 操作属于 GUI 线程。EXE 打包未验证。
 

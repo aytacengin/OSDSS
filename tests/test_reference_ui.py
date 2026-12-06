@@ -224,14 +224,42 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         self.assertEqual((self.window.language, self.window.model_id, self.window.module_id), state)
         self.assertIs(self.window.centralWidget(), root)
 
-    def use_live_window(self, language="en"):
-        replacement = reference_ui.ReferenceWindow(language)
+    def use_live_window(self, language="en", *, detected=True):
+        replacement = reference_ui.ReferenceWindow(language, auto_detect=False)
         self.window.close()
         self.window.deleteLater()
         self.flush_events()
         self.window = replacement
+        if detected:
+            self.apply_detected_model("mini-3-pro")
         self.window.show()
         self.flush_events()
+
+    def apply_detected_model(self, model_id):
+        from drone_service.transport import Endpoint
+        profile = read_json(PROFILE_DIR / f"{model_id}.json")
+        self.window.apply_detection({"status": "detected", "profile_id": model_id,
+                                     "model_code": profile["model_code"],
+                                     "endpoint": Endpoint("serial", "TEST-COM", "serial-location:synthetic"),
+                                     "baudrate": 115200, "errors": []})
+        self.flush_events()
+
+    def test_waiting_for_detection_has_no_manual_aircraft_selector_or_service_action(self):
+        from PySide6.QtWidgets import QComboBox
+        self.use_live_window(detected=False)
+        self.assertIsNone(self.window.detected)
+        self.assertFalse(self.window.detection_timer.isActive())
+        self.assertNotIsInstance(self.window.model_picker, QComboBox)
+        self.assertTrue(all(not button.isEnabled() for button in self.window.operation_buttons))
+        self.assertEqual(self.window.service_button.text(), self.window.words["auto_retry"])
+        with patch.object(self.window, "start_detection") as detect:
+            self.window.service_button.click()
+        detect.assert_called_once_with()
+        self.apply_detected_model("mini-4-pro")
+        self.assertEqual(self.window.model_id, "mini-4-pro")
+        self.window.apply_detection({"status": "waiting", "errors": []})
+        self.assertIsNone(self.window.detected)
+        self.assertTrue(all(not button.isEnabled() for button in self.window.operation_buttons))
 
     def test_live_default_top_button_opens_explicit_service_controls(self):
         opened = []
@@ -242,7 +270,7 @@ class ReferenceUIWidgetTests(unittest.TestCase):
 
         with patch("service_panel.ServiceDialog", fake_dialog), patch.object(QDialog, "exec", lambda dialog: 0):
             self.use_live_window()
-            self.assertEqual(opened, [], "Starting the interface must not open device controls or query devices")
+            self.assertEqual(opened, [], "Injected detection must not open service controls")
             self.assertFalse(self.window.demo_only)
             self.assertFalse(self.window.demo)
             primary = self.window.centralWidget().findChild(QPushButton, "primary")
@@ -269,7 +297,7 @@ class ReferenceUIWidgetTests(unittest.TestCase):
             self.use_live_window()
             for model_id in MODEL_IDS:
                 with self.subTest(model_id=model_id):
-                    self.window.model_picker.setCurrentIndex(self.window.model_picker.findData(model_id))
+                    self.apply_detected_model(model_id)
                     self.window.select_module("parameters")
                     for operation_id in ("read", "write"):
                         index = list(self.window.profile_data["modules"]["parameters"]).index(operation_id)
@@ -289,45 +317,48 @@ class ReferenceUIWidgetTests(unittest.TestCase):
                         details.assert_called_once_with("center")
                         self.assertEqual(len(opened), before)
 
-    def test_live_pcb_actions_embed_native_widget_with_explicit_language_scope(self):
+    def test_live_pcb_module_embeds_library_without_requiring_a_drone(self):
         from drone_service.board_widget import BoardWidget
-        opened = []
-
-        def inspect_board_dialog(dialog):
-            widget = dialog.findChild(BoardWidget)
-            opened.append((dialog, widget))
-            return 0
-
-        self.use_live_window("fr")
+        self.use_live_window("fr", detected=False)
         self.window.select_module("board_schematics")
-        with patch.object(reference_ui.QFileDialog, "getOpenFileName", return_value=("selected-board.pcb", "PCB (*.pcb)")), \
+        self.flush_events()
+        panel = self.window.board_panel
+        self.assertIsNotNone(panel)
+        self.assertIsNone(panel.profile_id)
+        self.assertEqual(self.window.operation_buttons, [])
+        self.assertIsNone(panel.board_widget)
+        self.assertEqual(panel.open_button.text(), self.window.words["board_open"])
+        with patch("board_panel.QFileDialog.getOpenFileName", return_value=("selected-board.pcb", "")), \
                 patch.object(BoardWidget, "load_file") as load, \
-                patch.object(QDialog, "exec", inspect_board_dialog):
-            for operation in ("read_document", "search_components"):
-                index = list(self.window.profile_data["modules"]["board_schematics"]).index(operation)
-                self.window.operation_buttons[index].click()
-                dialog, widget = opened[-1]
-                self.assertIsNotNone(widget)
-                self.assertEqual(widget.words[0], "Search component or net")
-                self.assertIn(self.window.words["board_controls_note"], self.labels(dialog))
-                self.assert_author_link(dialog)
-                load.assert_called_with("selected-board.pcb")
-        self.assertEqual(len(opened), 2)
+                patch.object(QDialog, "exec") as modal:
+            panel.open_button.click()
+            self.flush_events()
+            self.assertIsNotNone(panel.board_widget)
+            self.assertEqual(panel.board_widget.words[0], "Search component or net")
+            self.assertEqual(panel.controls_note.text(), self.window.words["board_controls_note"])
+            self.assertTrue(panel.controls_note.isVisible())
+            self.assertEqual(load.call_args.args[0].name, "selected-board.pcb")
+            self.assertIs(panel.stack.currentWidget(), panel.board_widget)
+            modal.assert_not_called()
+        self.assert_author_link(self.window.centralWidget())
 
-    def test_pcb_cancel_and_load_failure_do_not_open_an_empty_view(self):
+    def test_pcb_cancel_and_load_failure_preserve_embedded_empty_state(self):
         from drone_service.board_widget import BoardWidget
-        self.use_live_window()
-        with patch.object(reference_ui.QFileDialog, "getOpenFileName", return_value=("", "")), \
+        self.use_live_window(detected=False)
+        self.window.select_module("board_schematics")
+        panel = self.window.board_panel
+        with patch("board_panel.QFileDialog.getOpenFileName", return_value=("", "")), \
                 patch.object(BoardWidget, "load_file") as load:
-            self.window.open_board()
+            panel.open_button.click()
             load.assert_not_called()
-        with patch.object(reference_ui.QFileDialog, "getOpenFileName", return_value=("bad.pcb", "PCB (*.pcb)")), \
+        with patch("board_panel.QFileDialog.getOpenFileName", return_value=("bad.pcb", "")), \
                 patch.object(BoardWidget, "load_file", side_effect=ValueError("Invalid board data")), \
-                patch.object(reference_ui.QMessageBox, "warning") as warning, \
-                patch.object(QDialog, "exec") as show:
-            self.window.open_board()
-            show.assert_not_called()
-            self.assertIn("Invalid board data", warning.call_args.args[2])
+                patch.object(QDialog, "exec") as modal:
+            panel.open_button.click()
+            modal.assert_not_called()
+            self.assertIsNone(panel.board_widget)
+            self.assertIs(panel.stack.currentWidget(), panel.empty_label)
+            self.assertIn("Invalid board data", panel.status.text())
 
     def test_ui_actions_work_in_a_fresh_process_with_transport_imports_blocked(self):
         script = textwrap.dedent("""

@@ -1,7 +1,7 @@
 """OSDSS interface with explicit normal-service and local PCB controls.
 
-No device is queried on startup. Open service controls, discover and select an
-endpoint, then explicitly run an operation. --demo keeps service actions offline.
+DJI endpoints are detected and their model queried automatically. Device-changing
+service operations still require explicit action. --demo remains offline.
 The window and screenshots use the same widgets. Install board-ui and transport
 optional dependencies when running from a checkout.
 """
@@ -36,7 +36,7 @@ MODULE_IDS = (
     "device_modes", "nfz_altitude", "fcc",
 )
 
-from PySide6.QtCore import QPointF, QRectF, QSize, Qt, QTimer
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt, QTimer, QThread, Signal
 from PySide6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout,
@@ -237,8 +237,20 @@ class AircraftDrawing(QWidget):
         p.end()
 
 
+class DetectionWorker(QThread):
+    result_ready = Signal(object)
+
+    def run(self):
+        try:
+            from drone_service.device_detection import detect_device
+            result = detect_device()
+        except Exception as error:
+            result = {"status": "waiting", "errors": [str(error)]}
+        self.result_ready.emit(result)
+
+
 class ReferenceWindow(QMainWindow):
-    def __init__(self, language="tr", *, demo_only=False):
+    def __init__(self, language="tr", *, demo_only=False, auto_detect=True):
         super().__init__()
         if language not in LANGUAGES:
             raise ValueError(f"Unknown interface language: {language}")
@@ -246,6 +258,12 @@ class ReferenceWindow(QMainWindow):
         self.demo_only = bool(demo_only)
         self.firmware_busy = False
         self.firmware_panel = None
+        self.board_panel = None
+        self.detected = None
+        self.detection_status = "waiting"
+        self._detection_thread = None
+        self._service_active = False
+        self._closing = False
         self.model_id = MODEL_IDS[0]
         self.module_id = MODULE_IDS[0]
         self.demo = False
@@ -256,6 +274,12 @@ class ReferenceWindow(QMainWindow):
         self.setStyleSheet(STYLE)
         self.build()
         self.add_log("ready")
+        self.detection_timer = QTimer(self)
+        self.detection_timer.setInterval(3000)
+        self.detection_timer.timeout.connect(self.start_detection)
+        if auto_detect and not self.demo_only:
+            self.detection_timer.start()
+            QTimer.singleShot(250, self.start_detection)
 
     def text(self, key):
         return self.words[key]
@@ -264,6 +288,7 @@ class ReferenceWindow(QMainWindow):
         return self.text("operation_inspect" if operation_id == "inspect" else operation_id)
 
     def build(self):
+        self.board_panel = None
         self.words = STRINGS[self.language]
         self.setWindowTitle("OSDSS · " + self.text("preview" if self.demo_only else "test_build"))
         self.catalog = json.loads((ROOT / "src/drone_service/locales" / f"{self.language}.json").read_text(encoding="utf-8"))
@@ -367,17 +392,23 @@ class ReferenceWindow(QMainWindow):
         hero_row = QHBoxLayout()
         aircraft = QVBoxLayout()
         aircraft.setSpacing(9)
-        aircraft.addWidget(label(self.text("selected_model"), "eyebrow"))
-        aircraft.addWidget(label(self.profile_data["name"], "model"))
-        aircraft.addWidget(label(f'{self.profile_data["model_code"]}   /   {self.text("aircraft_family")}', "accent"))
+        aircraft.addWidget(label(self.text("selected_model" if self.demo_only else "auto_device"), "eyebrow"))
+        has_profile = self.demo_only or self.detected is not None
+        aircraft.addWidget(label(self.profile_data["name"] if has_profile else self.text("auto_waiting"), "model", wrap=True))
+        aircraft.addWidget(label(f'{self.profile_data["model_code"] if has_profile else "—"}   /   {self.text("aircraft_family")}', "accent"))
         aircraft.addStretch()
-        self.model_picker = QComboBox()
-        self.model_picker.setAccessibleName(self.text("selected_model"))
-        for model_id in MODEL_IDS:
-            data = json.loads((ROOT / "src/drone_service/profiles" / f"{model_id}.json").read_text(encoding="utf-8"))
-            self.model_picker.addItem(data["name"], model_id)
-        self.model_picker.setCurrentIndex(MODEL_IDS.index(self.model_id))
-        self.model_picker.currentIndexChanged.connect(self.change_model)
+        if self.demo_only:
+            self.model_picker = QComboBox()
+            self.model_picker.setAccessibleName(self.text("selected_model"))
+            for model_id in MODEL_IDS:
+                data = json.loads((ROOT / "src/drone_service/profiles" / f"{model_id}.json").read_text(encoding="utf-8"))
+                self.model_picker.addItem(data["name"], model_id)
+            self.model_picker.setCurrentIndex(MODEL_IDS.index(self.model_id))
+            self.model_picker.currentIndexChanged.connect(self.change_model)
+        else:
+            self.model_picker = QPushButton(self.text("auto_retry"))
+            self.model_picker.setObjectName("detectDevice")
+            self.model_picker.clicked.connect(self.start_detection)
         aircraft.addWidget(self.model_picker)
         hero_row.addLayout(aircraft, 1)
         hero_row.addWidget(AircraftDrawing(), 1)
@@ -387,8 +418,11 @@ class ReferenceWindow(QMainWindow):
         connection.setMinimumWidth(280)
         connection.setFixedHeight(198)
         connection_box.addWidget(label(self.text("connection"), "eyebrow"))
-        connection_box.addWidget(label("●  " + self.text("demo_connected" if self.demo else "disconnected"), "accent" if self.demo else "heading"))
-        connection_box.addWidget(label(self.text("demo_hint" if self.demo else "connection_hint"), "muted", wrap=True))
+        state_key = ("demo_connected" if self.demo else "disconnected") if self.demo_only else "auto_" + self.detection_status
+        self.connection_status = label("●  " + self.text(state_key), "accent" if self.detected or self.demo else "heading", wrap=True)
+        connection_box.addWidget(self.connection_status)
+        self.connection_detail = label(self.text("demo_hint" if self.demo else "connection_hint") if self.demo_only else self.text("auto_device"), "muted", wrap=True)
+        connection_box.addWidget(self.connection_detail)
         connection_box.addWidget(line())
         for key in ("firmware", "serial"):
             row = QHBoxLayout()
@@ -433,11 +467,16 @@ class ReferenceWindow(QMainWindow):
             view = QPushButton(self.text("service_open" if live_action else "inspect"))
             view.clicked.connect(lambda checked=False, op=operation_id: self.activate_operation(op))
             self.operation_buttons.append(view)
+            if not self.demo_only and not self.detected:
+                view.setEnabled(False)
             row.addWidget(view)
             rows_box.addWidget(item)
         rows_box.addStretch()
         scroll.setWidget(rows)
         operations_box.addWidget(scroll, 1)
+        if not self.demo_only and not self.detected:
+            scroll.hide()
+            operations_box.addWidget(label(self.text("auto_waiting"), "heading", wrap=True))
         middle.addWidget(operations, 2)
         context, context_box = box(margins=21, spacing=13)
         context.setMinimumWidth(280)
@@ -462,19 +501,32 @@ class ReferenceWindow(QMainWindow):
         context_box.addLayout(axes)
         context_box.addWidget(label(self.text("angle_note"), "muted"))
         middle.addWidget(context, 1)
+        if not self.demo_only and not self.detected:
+            context.hide()
         self.firmware_panel = None
-        if self.module_id == "firmware" and not self.demo_only:
+        if self.module_id in {"firmware", "board_schematics"} and not self.demo_only:
+            self.operation_buttons = []
             while middle.count():
                 item = middle.takeAt(0)
                 if item.widget() is not None:
                     item.widget().deleteLater()
-            from firmware_panel import FirmwarePanel
             firmware_card, firmware_box = box(margins=21, spacing=12)
-            self.firmware_panel = FirmwarePanel(
-                self.model_id, self.words,
-                ROOT / "assets/gimbal-calibration-firmware/catalog.json", firmware_card)
-            self.firmware_panel.busy_changed.connect(self.set_firmware_busy)
-            firmware_box.addWidget(self.firmware_panel)
+            if self.module_id == "board_schematics":
+                from board_panel import BoardPanel
+                self.board_panel = BoardPanel(self.model_id if self.detected else None, self.words,
+                                             ROOT / "assets/board-library", firmware_card)
+                firmware_box.addWidget(self.board_panel)
+                hero.hide()
+                connection.hide()
+            elif self.detected:
+                from firmware_panel import FirmwarePanel
+                self.firmware_panel = FirmwarePanel(
+                    self.model_id, self.words,
+                    ROOT / "assets/gimbal-calibration-firmware/catalog.json", firmware_card)
+                self.firmware_panel.busy_changed.connect(self.set_firmware_busy)
+                firmware_box.addWidget(self.firmware_panel)
+            else:
+                firmware_box.addWidget(label(self.text("auto_waiting"), "heading", wrap=True))
             middle.addWidget(firmware_card)
         content.addLayout(middle, 1)
         log_frame, log_box = box(margins=16, spacing=8)
@@ -491,6 +543,8 @@ class ReferenceWindow(QMainWindow):
         self.log.setReadOnly(True)
         log_box.addWidget(self.log)
         content.addWidget(log_frame)
+        if self.module_id == "board_schematics" and not self.demo_only:
+            log_frame.hide()
         foot = QHBoxLayout()
         foot.addWidget(label("●  " + self.text("preview_note" if self.demo_only else "live_note"), "muted", wrap=True), 1)
         foot.addWidget(author_link())
@@ -504,6 +558,8 @@ class ReferenceWindow(QMainWindow):
         if old is not None:
             old.deleteLater()
         self.render_log()
+        if not self.demo_only:
+            self._update_detection_controls()
 
     def add_log(self, key, extra=""):
         self.events.append((datetime.now().strftime("%H:%M:%S"), key, extra))
@@ -519,7 +575,7 @@ class ReferenceWindow(QMainWindow):
         self.render_log()
 
     def change_model(self, index):
-        if index < 0 or self.firmware_busy:
+        if not self.demo_only or index < 0 or self.firmware_busy:
             return
         self.model_id = self.model_picker.itemData(index)
         self.demo = False
@@ -544,12 +600,64 @@ class ReferenceWindow(QMainWindow):
         for control in (self.model_picker, self.language_picker, self.service_button,
                         *self.nav_buttons.values()):
             control.setEnabled(not busy)
+        if not self.demo_only:
+            self._update_detection_controls()
 
     def closeEvent(self, event):
         if self.firmware_busy:
             event.ignore()
             return
+        if self._detection_thread is not None:
+            self._closing = True
+            self.detection_timer.stop()
+            event.ignore()
+            return
+        self.detection_timer.stop()
         super().closeEvent(event)
+
+    def _update_detection_controls(self):
+        probing = self._detection_thread is not None
+        self.model_picker.setEnabled(not probing and not self.firmware_busy)
+        self.service_button.setEnabled(not probing and not self.firmware_busy)
+        self.service_button.setText(self.text("service_title" if self.detected else "auto_retry"))
+        if self.firmware_panel is not None:
+            self.firmware_panel.setEnabled(not probing)
+        for button in self.operation_buttons:
+            button.setEnabled(bool(self.detected) and not probing and not self.firmware_busy)
+
+    def start_detection(self):
+        if self.demo_only or self._closing or self._detection_thread is not None or self._service_active or self.firmware_busy:
+            return
+        worker = DetectionWorker(self)
+        self._detection_thread = worker
+        worker.result_ready.connect(self.apply_detection)
+        worker.finished.connect(self._detection_finished)
+        worker.finished.connect(worker.deleteLater)
+        self.connection_status.setText(self.text("auto_detecting"))
+        self._update_detection_controls()
+        worker.start()
+
+    def apply_detection(self, result):
+        status = result.get("status", "waiting")
+        previous = (self.detection_status, (self.detected or {}).get("profile_id"), (self.detected or {}).get("endpoint"))
+        self.detection_status = status
+        self.detected = result if status == "detected" else None
+        if self.detected:
+            self.model_id = self.detected["profile_id"]
+        current = (self.detection_status, (self.detected or {}).get("profile_id"), (self.detected or {}).get("endpoint"))
+        if previous != current:
+            self.build()
+        self.connection_status.setText("●  " + self.text("auto_" + status))
+        if self.detected:
+            self.connection_detail.setText(self.detected["endpoint"].locator)
+        elif result.get("model_code"):
+            self.connection_detail.setText(result["model_code"])
+
+    def _detection_finished(self):
+        self._detection_thread = None
+        self._update_detection_controls()
+        if self._closing:
+            self.close()
 
     def toggle_demo(self):
         if not self.demo_only:
@@ -585,13 +693,22 @@ class ReferenceWindow(QMainWindow):
     def open_service(self, action="info"):
         if self.demo_only:
             return
+        if not self.detected:
+            self.start_detection()
+            return
+        if self._detection_thread is not None:
+            return
         # Loading controls is harmless; only their explicit buttons dispatch I/O.
         from service_panel import ServiceDialog
         dialog = ServiceDialog(self.model_id, action, self.words, self)
+        if callable(getattr(dialog, "use_detected_endpoint", None)):
+            dialog.use_detected_endpoint(self.detected["endpoint"], self.detected.get("baudrate", 115200))
         self.add_log("service_open", action)
+        self._service_active = True
         try:
             dialog.exec()
         finally:
+            self._service_active = False
             dialog.deleteLater()
 
     def open_board(self):
@@ -661,6 +778,8 @@ def main():
     parser.add_argument("--demo", action="store_true", help="Keep service actions offline and enable the demo session toggle")
     parser.add_argument("--module", choices=MODULE_IDS, default=MODULE_IDS[0])
     parser.add_argument("--self-check", type=Path, help="Write an offline packaging check report; never open a device")
+    parser.add_argument("--check-board", type=Path, help="Load a PCB during the offline packaging self-check")
+    parser.add_argument("--board", type=Path, help="Open a local PCB/PDF in the board workspace")
     options = parser.parse_args()
     if options.screenshot and sys.platform != "win32":
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -681,6 +800,7 @@ def main():
             from drone_service.calibration_firmware import load_catalog
             from service_panel import ServiceDialog
             from firmware_panel import FlashDialog
+            b'GND'.decode('gb18030')
             AES.new(bytes(16), AES.MODE_ECB).encrypt(bytes(16))
             pdf = pypdfium2.PdfDocument.new()
             pdf.close()
@@ -688,22 +808,41 @@ def main():
                 raise RuntimeError("Bundled USB backend could not load")
             profiles = [load_profile(path.stem) for path in (ROOT / "src/drone_service/profiles").glob("*.json")]
             records = load_catalog(ROOT / "assets/gimbal-calibration-firmware/catalog.json")
+            library = json.loads((ROOT / "assets/board-library/manifest.json").read_text(encoding="utf-8"))
+            board_path = options.check_board
+            if board_path is None:
+                first_board = next(item for item in library["files"] if item["kind"] == "pcb" and "mini-3-pro" in item["profile_ids"])
+                board_path = ROOT / "assets/board-library" / first_board["path"]
+            checked_board = BoardWidget(language="tr")
+            checked_board.load_file(board_path)
+            component = next(key for key, pins in checked_board.model.component_pins.items() if pins)
+            checked_board.select_component(component)
+            report["pcb"] = {"components": len(checked_board.model.components), "pins": len(checked_board.model.pins),
+                             "nets": len(checked_board.model.nets), "selection": checked_board.selection["kind"]}
+            checked_board.close()
+            checked_board.deleteLater()
             for language in LANGUAGES:
-                checked = ReferenceWindow(language)
+                checked = ReferenceWindow(language, auto_detect=False)
                 checked.select_module("firmware")
+                checked.select_module("board_schematics")
                 checked.close()
                 checked.deleteLater()
-            report.update(ok=True, ui_languages=len(LANGUAGES), profiles=len(profiles),
+            report.update(ok=True, ui_languages=len(LANGUAGES), profiles=len(profiles), board_files=len(library["files"]),
                           catalog_records=len(records), native_dependencies_loaded=True)
         except Exception as error:
             report["error"] = f"{type(error).__name__}: {error}"
         options.self_check.parent.mkdir(parents=True, exist_ok=True)
         options.self_check.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         return 0 if report["ok"] else 1
-    window = ReferenceWindow(options.language, demo_only=options.demo)
-    if options.module != window.module_id:
-        window.select_module(options.module)
+    window = ReferenceWindow(options.language, demo_only=options.demo, auto_detect=not options.screenshot)
+    selected_module = "board_schematics" if options.board and not options.demo else options.module
+    if selected_module != window.module_id:
+        window.select_module(selected_module)
     window.show()
+    if options.board and window.board_panel is not None:
+        window.board_panel.load_file(options.board)
+        if options.screenshot and window.board_panel.current_path is None:
+            return 1
     if options.screenshot:
         def capture():
             try:

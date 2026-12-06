@@ -39,11 +39,13 @@
 
 项目以维护者此前开发的 **DJI Service Tool** 为主要技术参考。我们正将其中可复用的知识整理为独立模块、明确的设备配置和可重复的测试。
 
-**原生 PCB 组件：**参考界面可为本地 PCB 文件打开 `BoardWidget`。支持点击元件/引脚、高亮共用网络、显示逻辑连接线及切换图层。安装 `.[board-ui]`。[集成指南](docs/pcb-widget.zh.md)。
+PCB 模块现在直接内嵌资料库和查看器：48 个提供的文件（29 PCB、19 PDF）、集合/文件选择、本地文件打开和 PDF 翻页。原文件夹标签仅提示集合，未经电路板版本兼容性验证。 [资料库与文件](assets/board-library/README.zh.md).
 
 ## 参考界面
 
-Python/PySide6 界面提供 **12 种界面语言、四个无人机配置和 11 个模块组**。它读取本地配置元数据，现在也可打开现有常规服务引擎。模块中的操作尚未全部实现。
+Python/PySide6 界面提供 **12 种界面语言、用于识别的 59 个无人机代码配置和 11 个模块组**。它读取本地配置元数据，现在也可打开现有常规服务引擎。模块中的操作尚未全部实现。
+
+默认界面使用只读身份查询自动探测已连接的 DJI 端点，并匹配 59 项配置目录。启动时不预设机型；多个或未知设备需要处理。识别出的端点预填到服务控件中，执行操作时暂停轮询。识别不授权写入，也不证明硬件兼容性。`--demo` 使用四个离线样例；截图/自检模式禁用硬件探测。
 
 服务面板可读取无人机型号和 Air 2/Air 2S 相机序列号；对 WM231/WM232/WM162/WA140 读取、计数、列出、备份参数及写入支持的数值参数；并对 WM162 执行云台回中。这些操作具有实验性质；OSDSS 尚无机型/固件组合经过实机验证。
 
@@ -53,7 +55,7 @@ WM231、WM232、WM162 和 WA140 可在运动确认后调用实验性经典 Joint
 
 [![灰色与青绿色参考界面](examples/reference-ui/preview-zh.png)](examples/reference-ui/README.zh.md)
 
-[界面指南](examples/reference-ui/README.zh.md). Windows x64 测试版本：[v0.1.0-alpha.1](https://github.com/aytacengin/OSDSS/releases/tag/v0.1.0-alpha.1)。此 alpha 包含已实现的服务；完整覆盖 11 个模块仍需补充服务引擎及集成。
+[界面指南](examples/reference-ui/README.zh.md). 已有本地 Windows x64 alpha 测试包。GitHub 上未发布 OSDSS 应用 EXE 版本。此 alpha 包含已实现的服务；完整覆盖 11 个模块仍需补充服务引擎及集成。
 
 ## 当前进展
 

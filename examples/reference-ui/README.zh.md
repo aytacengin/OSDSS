@@ -6,12 +6,14 @@
 
 </div>
 
-Python/PySide6 界面提供 **12 种界面语言、四个无人机配置和 11 个模块组**。它读取本地配置元数据，现在也可打开现有常规服务引擎。模块中的操作尚未全部实现。
+Python/PySide6 界面提供 **12 种界面语言、用于识别的 59 个无人机代码配置和 11 个模块组**。它读取本地配置元数据，现在也可打开现有常规服务引擎。模块中的操作尚未全部实现。
+
+默认界面使用只读身份查询自动探测已连接的 DJI 端点，并匹配 59 项配置目录。启动时不预设机型；多个或未知设备需要处理。识别出的端点预填到服务控件中，执行操作时暂停轮询。识别不授权写入，也不证明硬件兼容性。`--demo` 使用四个离线样例；截图/自检模式禁用硬件探测。
 
 
-Windows x64 测试版本：[v0.1.0-alpha.1](https://github.com/aytacengin/OSDSS/releases/tag/v0.1.0-alpha.1)。此 alpha 包含已实现的服务；完整覆盖 11 个模块仍需补充服务引擎及集成。
+已有本地 Windows x64 alpha 测试包。GitHub 上未发布 OSDSS 应用 EXE 版本。此 alpha 包含已实现的服务；完整覆盖 11 个模块仍需补充服务引擎及集成。
 
-下载 [Windows x64 ZIP](https://github.com/aytacengin/OSDSS/releases/download/v0.1.0-alpha.1/OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip)，完整解压文件夹并打开 `OSDSS-Service-Test.exe`。保留 `_internal` 和所有配套文件在一起。包内包含 DLL、`LICENSES/`、`application-source.zip` 和 `build-manifest.json`；发布 ZIP 旁提供 `SHA256SUMS.txt`。操作系统设备驱动程序需另行具备。
+使用本地构建的 `OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip`：完整解压文件夹并打开 `OSDSS-Service-Test.exe`。保留 `_internal` 和所有配套文件在一起。包内包含 DLL、`LICENSES/`、`application-source.zip` 和 `build-manifest.json`；`SHA256SUMS.txt` 生成在本地 ZIP 旁。操作系统设备驱动程序需另行具备。
 
 ![灰色与青绿色参考界面](preview-zh.png)
 
@@ -21,14 +23,14 @@ WM231、WM232、WM162 和 WA140 可在运动确认后调用实验性经典 Joint
 
 内嵌 Firmware 面板按所选无人机和 ARB 级别列出包，并提供下载和刷写操作。常规传输引擎涵盖四个实验性试用配置（WM231/WM232/WM162/WA140），分别报告传输、安装和版本验证结果。离线测试不证明硬件兼容性。
 
-启动时不连接硬件。打开服务控件，选择串口或 LibUSB，搜索设备并明确选择端点。写参数需要当前值及写入确认；云台回中需要运动确认。每次操作使用现有 CLI 调度器，并关闭连接。技术日志保留其源语言。
+为识别出的无人机打开服务控件，并明确启动所需操作。参数写入仍需当前值及写入确认；云台运动需要确认。服务引擎保持各自机型限制，并关闭操作连接。技术日志保留源语言。
 
-电路板模块可打开本地可点击 PCB 组件。控件支持英语/土耳其语；其他界面语言使用英语 PCB 控件。机型/语言/模块选择、详情查看及会话日志同样可用。
+PCB 模块现在直接内嵌资料库和查看器：48 个提供的文件（29 PCB、19 PDF）、集合/文件选择、本地文件打开和 PDF 翻页。原文件夹标签仅提示集合，未经电路板版本兼容性验证。 [资料库与文件](../../assets/board-library/README.zh.md).
 
 克隆或下载仓库，在根目录运行；Python wheel 包不包含此示例：
 
 ```bash
-python -m pip install ".[board-ui,transport]"
+python -m pip install ".[boards,board-ui,transport]"
 python examples/reference-ui/main.py --language zh
 ```
 

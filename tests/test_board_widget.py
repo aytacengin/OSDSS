@@ -48,11 +48,47 @@ class BoardWidgetTests(unittest.TestCase):
         self.assertFalse(self.widget._links.path().isEmpty())
 
     def test_component_label_click_keeps_net_groups_distinct(self):
+        self.widget.label_mode.setCurrentIndex(self.widget.label_mode.findData("always"))
         item = self.widget._component_items[1]
         point = self.widget.view.mapFromScene(item.mapToScene(item.boundingRect().center()))
         QTest.mouseClick(self.widget.view.viewport(), Qt.MouseButton.LeftButton, pos=point)
         self.assertEqual(self.widget.selection["kind"], "component")
         self.assertEqual({n["id"] for n in self.widget.selection["nets"]}, {7, 8})
+
+    def test_auto_labels_leave_overview_clear_and_selection_remains_identifiable(self):
+        self.assertEqual(self.widget.label_mode.currentData(), "auto")
+        self.assertTrue(all(not item.isVisible() for item in self.widget._component_items.values()))
+        self.widget.select_component(1)
+        self.assertTrue(self.widget._component_items[1].isVisible())
+        self.assertFalse(self.widget._component_items[2].isVisible())
+        self.widget.clear_selection()
+        self.assertFalse(self.widget._component_items[1].isVisible())
+
+    def test_hover_reveals_component_and_off_mode_overrides_it(self):
+        self.widget._hover("pin", "pin:0")
+        self.assertTrue(self.widget._component_items[1].isVisible())
+        self.widget.label_mode.setCurrentIndex(self.widget.label_mode.findData("off"))
+        self.assertFalse(self.widget._component_items[1].isVisible())
+
+    def test_label_screen_size_does_not_grow_with_zoom(self):
+        self.widget.label_mode.setCurrentIndex(self.widget.label_mode.findData("always"))
+        item = self.widget._component_items[1]
+        before = self.widget.view.viewportTransform().mapRect(item.sceneBoundingRect()).height()
+        self.widget.view.scale(8, 8)
+        self.widget._zoom_changed()
+        after = self.widget.view.viewportTransform().mapRect(item.sceneBoundingRect()).height()
+        self.assertAlmostEqual(before, after, places=5)
+        self.assertLess(after, 30)
+
+    def test_fit_after_layout_and_resize_uses_the_real_viewport(self):
+        self.widget.resize(1400, 950)
+        self.app.processEvents()
+        self.app.processEvents()
+        projected = self.widget.view.mapFromScene(self.widget.scene.sceneRect()).boundingRect()
+        viewport = self.widget.view.viewport().rect()
+        self.assertGreater(max(projected.width() / viewport.width(), projected.height() / viewport.height()), 0.95)
+        self.assertLessEqual(projected.width(), viewport.width() + 2)
+        self.assertLessEqual(projected.height(), viewport.height() + 2)
 
     def test_layer_checkbox_updates_scene_without_hiding_unknown_pins(self):
         row = self.widget.layer_list.item(0)

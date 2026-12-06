@@ -6,7 +6,11 @@
 
 </div>
 
-वैकल्पिक native PySide6 `QWidget` भविष्य के host interface का हिस्सा है, पूरा app या EXE नहीं। Browser, HTML server या FlexBV नहीं चाहिए। `.[board-ui]` XZZ और PySide6 Essentials देता है; PDF सहित `.[boards,board-ui]` लगाएँ। Basic catalog/`BoardModel` Qt import नहीं करते। Controls अंग्रेज़ी/तुर्की में हैं; 12 catalog languages अलग दायरा है।
+PCB मॉड्यूल में अब सीधे लाइब्रेरी और व्यूअर हैं: दिए गए 48 दस्तावेज़ (29 PCB, 19 PDF), संग्रह/फ़ाइल चयन, स्थानीय फ़ाइल खोलना और PDF पृष्ठ बदलना। मूल फ़ोल्डर लेबल संग्रह के संकेत हैं; बोर्ड रिविज़न संगतता सत्यापित नहीं है। [लाइब्रेरी और फ़ाइलें](../assets/board-library/README.hi.md).
+
+घटक लेबल डिफ़ॉल्ट Auto में समग्र दृश्य पर छिपते हैं; ज़ूम करने पर बिना ओवरलैप वाले लेबल दिखते हैं। Always/Off से सभी लेबल दिखा या छिपा सकते हैं; hovered या चुने घटक का नाम पढ़ने योग्य रहता है। ज़ूम के साथ बढ़ने के बजाय टेक्स्ट अपना स्क्रीन आकार रखता है। बोर्ड खुलने पर उपलब्ध जगह में फिट होता है; विंडो आकार बदलने पर उपयोगकर्ता का ज़ूम सुरक्षित रहता है।
+
+वैकल्पिक नेटिव PySide6 `QWidget` संदर्भ इंटरफ़ेस के PCB मॉड्यूल में सीधे जुड़ा है; अन्य Python ऐप में भी उपयोग हो सकता है। Browser, HTML server या FlexBV नहीं चाहिए। `.[board-ui]` XZZ और PySide6 Essentials देता है; PDF सहित `.[boards,board-ui]` लगाएँ। Basic catalog/`BoardModel` Qt import नहीं करते। Controls अंग्रेज़ी/तुर्की में हैं; 12 catalog languages अलग दायरा है।
 
 Minimal Debian/Ubuntu को `libegl1`, `libopengl0` चाहिए। `QT_QPA_PLATFORM=offscreen` headless tests के लिए है; interactive host को display चाहिए। Host `QApplication`, window और layout रखता है। Import window/event loop नहीं खोलता। `load_file` explicit और synchronous है; बड़ी file GUI रोक सकती है। पहले parse होने से invalid file पुराना board नहीं हटाती। Host errors संभाले और आकार मिलने पर `fit_board()` बुलाए। QWidget काम GUI thread पर करें; EXE packaging जाँची नहीं।
 

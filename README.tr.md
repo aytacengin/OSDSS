@@ -37,11 +37,13 @@ Drone bakım ve onarım bilgisini ortak bir yerde geliştirmek için kurulan aç
 
 Ana teknik referansımız daha önce geliştirdiğimiz **DJI Service Tool** projesidir. Oradaki birikimi cihaz profilleri, ayrı işlev modülleri ve tekrarlanabilir testlerle düzenliyoruz.
 
-**Yerel PCB bileşeni:** referans arayüz, yerel PCB dosyaları için `BoardWidget` bileşenini açar. Bileşen/pin seçimi, ortak hat vurgulama, mantıksal bağlantı çizgileri ve katman açma/kapatma içerir. Kurulum: `.[board-ui]`. [Entegrasyon rehberi](docs/pcb-widget.tr.md).
+PCB modülü artık kütüphane ve görüntüleyiciyi doğrudan içerir: sağlanan 48 dosya (29 PCB, 19 PDF), koleksiyon/dosya seçimi, yerel dosya açma ve PDF sayfalama. Özgün klasör etiketleri koleksiyon ipucudur; kart revizyonu uyumluluğu doğrulanmış değildir. [Kütüphane ve dosyalar](assets/board-library/README.tr.md).
 
 ## Referans arayüz
 
-Python/PySide6 arayüzünde **12 arayüz dili, dört drone profili ve 11 modül grubu** vardır. Yerel profil bilgilerini okur ve artık mevcut normal servis motorunu açar. Modüllerdeki bütün işlemler henüz uygulanmış değildir.
+Python/PySide6 arayüzünde **12 arayüz dili, tanıma için 59 drone kod profili ve 11 modül grubu** vardır. Yerel profil bilgilerini okur ve artık mevcut normal servis motorunu açar. Modüllerdeki bütün işlemler henüz uygulanmış değildir.
+
+Varsayılan arayüz, bağlı DJI uç noktalarını salt okunur kimlik sorgularıyla otomatik araştırıp 59 profillik katalogla eşleştirir. Varsayılan bir drone kabul etmez; birden fazla veya bilinmeyen cihaz varsa durumun çözülmesi gerekir. Algılanan bağlantı noktası servis kontrollerine aktarılır; işlem sırasında tarama duraklar. Algılama yazma izni veya cihaz uyumluluğu kanıtı değildir. `--demo` dört çevrimdışı örnek profil kullanır; görüntü/self-check kiplerinde donanım sorgusu kapalıdır.
 
 Servis paneli drone modelini, Air 2/Air 2S kamera seri numarasını okuyabilir; WM231/WM232/WM162/WA140 için parametre okuma/sayma/listeleme/yedekleme ve desteklenen sayısal parametre yazma işlemlerini, WM162 için gimbal merkezlemeyi çalıştırabilir. İşlemler deneyseldir; OSDSS içinde hiçbir model/firmware bileşimi cihaz üzerinde doğrulanmamıştır.
 
@@ -51,7 +53,7 @@ Gömülü Firmware paneli seçilen drone ve ARB seviyesine göre paketleri İndi
 
 [![Gri ve turkuaz referans arayüz](examples/reference-ui/preview-tr.png)](examples/reference-ui/README.tr.md)
 
-[Arayüz rehberi](examples/reference-ui/README.tr.md). Windows x64 test sürümü: [v0.1.0-alpha.1](https://github.com/aytacengin/OSDSS/releases/tag/v0.1.0-alpha.1). Bu alpha uygulanmış servisleri içerir; 11 modülün tümünü kapsayan uygulama için ek motorlar ve entegrasyon gereklidir.
+[Arayüz rehberi](examples/reference-ui/README.tr.md). Yerel Windows x64 alpha test paketi mevcuttur. GitHub’da OSDSS uygulamasının EXE sürümü yayımlanmadı. Bu alpha uygulanmış servisleri içerir; 11 modülün tümünü kapsayan uygulama için ek motorlar ve entegrasyon gereklidir.
 
 ## Bugün ne çalışıyor?
 

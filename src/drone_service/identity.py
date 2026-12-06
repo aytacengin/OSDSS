@@ -29,7 +29,7 @@ class AircraftIdentity:
                 "raw_frame_hex": self.raw_frame.hex()}
 
 
-_MODEL = re.compile(rb"(?<![A-Z0-9])W[AM][0-9]{3,4}[A-Z]?(?![A-Z0-9])", re.I)
+_MODEL = re.compile(rb"(?<![A-Z0-9])(?:W[AM][0-9]{3,4}[A-Z]?|MG1S?|MAT(?:100|200|600)|P3[SCX])(?![A-Z0-9])", re.I)
 
 
 def read_aircraft_identity(transport, *, expected_model: str, timeout: float = 3.0) -> AircraftIdentity:
@@ -48,7 +48,16 @@ def read_aircraft_identity(transport, *, expected_model: str, timeout: float = 3
     except UnicodeEncodeError as exc:
         raise ValueError("Expected aircraft model must be an ASCII model code") from exc
     if _MODEL.fullmatch(expected_bytes) is None:
-        raise ValueError("Expected aircraft model must be an exact WM/WA model code")
+        raise ValueError("Expected aircraft model must be an exact aircraft model code")
+    return _query_aircraft_identity(transport, expected_model=expected_model, timeout=timeout)
+
+
+def detect_aircraft_identity(transport, *, timeout=1.2):
+    """Read the model reported by a selected DJI endpoint, without choosing it."""
+    return _query_aircraft_identity(transport, expected_model=None, timeout=validate_timeout(timeout))
+
+
+def _query_aircraft_identity(transport, *, expected_model, timeout):
     sequence = 1
     packet = build_packet(sender=Dev.PC, sender_index=1, receiver=0,
                           cmd_set=0, cmd_id=1, payload=b"\x00", seq=sequence, flags=0x40)
@@ -76,7 +85,7 @@ def read_aircraft_identity(transport, *, expected_model: str, timeout: float = 3
         models = {match.group().decode("ascii").upper() for match in _MODEL.finditer(payload)}
         if not models:
             continue
-        if models != {expected_model}:
+        if len(models) != 1 or (expected_model is not None and models != {expected_model}):
             raise IdentityError("Aircraft model response differs from the expected model or is ambiguous")
-        return AircraftIdentity(expected_model, payload, bytes(raw))
+        return AircraftIdentity(next(iter(models)), payload, bytes(raw))
     raise IdentityError("No matching aircraft model response was received")

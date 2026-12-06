@@ -1,0 +1,578 @@
+{
+  "schema_version": 1,
+  "model_association": "source folder labels; check board revision",
+  "files": [
+    {
+      "path": "DJI 4P IMU/DJI 4P IMU-P02073.05 Mainbord image.pdf",
+      "filename": "DJI 4P IMU-P02073.05 Mainbord image.pdf",
+      "model_label": "DJI 4P IMU",
+      "profile_ids": [],
+      "kind": "pdf",
+      "size_bytes": 487398,
+      "sha256": "fe3aa1c30b22ac8dba83d37147dd4d0e323d44785427ea208b4850ea556fc886",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI 4P IMU/DJI 4P IMU-P02073.05 PCB layer.pcb",
+      "filename": "DJI 4P IMU-P02073.05 PCB layer.pcb",
+      "model_label": "DJI 4P IMU",
+      "profile_ids": [],
+      "kind": "pcb",
+      "size_bytes": 228369,
+      "sha256": "b8d477cd0dd6ed3fb8ed9d263540b8a420f12382de5f6fbfe97e9084bdc4cdd8",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Air2/DJI Air2 Electrical regulation-PP001372.04 image.pdf",
+      "filename": "DJI Air2 Electrical regulation-PP001372.04 image.pdf",
+      "model_label": "DJI Mavic Air2",
+      "profile_ids": [
+        "mavic-air-2"
+      ],
+      "kind": "pdf",
+      "size_bytes": 749721,
+      "sha256": "691bcc9541d9ce33f9e2683c349727fc299187699d914fc968914ad589bfa272",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Air2/DJI Air2 Electrical regulation-PP001372.04 PCB layer.pcb",
+      "filename": "DJI Air2 Electrical regulation-PP001372.04 PCB layer.pcb",
+      "model_label": "DJI Mavic Air2",
+      "profile_ids": [
+        "mavic-air-2"
+      ],
+      "kind": "pcb",
+      "size_bytes": 378483,
+      "sha256": "237ead79a1ae8339401850562342cde755a9ceaaf22f4e3f9dab796582a2983d",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Air2/DJI Air2 PP002106.01 Mainbord image.pdf",
+      "filename": "DJI Air2 PP002106.01 Mainbord image.pdf",
+      "model_label": "DJI Mavic Air2",
+      "profile_ids": [
+        "mavic-air-2"
+      ],
+      "kind": "pdf",
+      "size_bytes": 1536407,
+      "sha256": "fb0806aeebbc66e3c80db303b12828cfcb5a7c9551e9b4fa2c51281be26f862a",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Air2/DJI Air2 PP002106.01 PCB layer.pcb",
+      "filename": "DJI Air2 PP002106.01 PCB layer.pcb",
+      "model_label": "DJI Mavic Air2",
+      "profile_ids": [
+        "mavic-air-2"
+      ],
+      "kind": "pcb",
+      "size_bytes": 2569242,
+      "sha256": "ea91ddba9aa2428d53929ca19203509ee129d36936ce46570e1b0ed86828785f",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Air2/DJI Air2-CPU Memory gasket PCB layer.pcb",
+      "filename": "DJI Air2-CPU Memory gasket PCB layer.pcb",
+      "model_label": "DJI Mavic Air2",
+      "profile_ids": [
+        "mavic-air-2"
+      ],
+      "kind": "pcb",
+      "size_bytes": 576276,
+      "sha256": "fdc175761e10340aa362adaeb432fed44de0cf420cb268b1b4995c1eada6fa31",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Air2/DJI Air2-CPU Memory gasket YiDianTong.pcb",
+      "filename": "DJI Air2-CPU Memory gasket YiDianTong.pcb",
+      "model_label": "DJI Mavic Air2",
+      "profile_ids": [
+        "mavic-air-2"
+      ],
+      "kind": "pcb",
+      "size_bytes": 307439,
+      "sha256": "0c1e55b025ac91cd419917c39d93c95e4ad8996313573fdb51a97475a8b994e0",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Air2/DJI Air2-CPU Memory short circuit PCB layer.pcb",
+      "filename": "DJI Air2-CPU Memory short circuit PCB layer.pcb",
+      "model_label": "DJI Mavic Air2",
+      "profile_ids": [
+        "mavic-air-2"
+      ],
+      "kind": "pcb",
+      "size_bytes": 254243,
+      "sha256": "99b98b00765efe2bda798a90c46b3c858fad3de0c67d08ab5af9f1789cdae301",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Air2/DJI Air2-CPU Memory short circuit YiDianTong.pcb",
+      "filename": "DJI Air2-CPU Memory short circuit YiDianTong.pcb",
+      "model_label": "DJI Mavic Air2",
+      "profile_ids": [
+        "mavic-air-2"
+      ],
+      "kind": "pcb",
+      "size_bytes": 212450,
+      "sha256": "7eb8d9990c8491853ceda71c32277b886c37ad9e24b67aa3689890e0cfc93b83",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Air2/DJI Air2-PP001529 PCB layer.pcb",
+      "filename": "DJI Air2-PP001529 PCB layer.pcb",
+      "model_label": "DJI Mavic Air2",
+      "profile_ids": [
+        "mavic-air-2"
+      ],
+      "kind": "pcb",
+      "size_bytes": 1277991,
+      "sha256": "23d9dd9a26ad11701c3e24ee0161291059f026d374aa50246f24f40ddcfd25a2",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Air2/DJI Air2-PP001529 YiDianTong.pcb",
+      "filename": "DJI Air2-PP001529 YiDianTong.pcb",
+      "model_label": "DJI Mavic Air2",
+      "profile_ids": [
+        "mavic-air-2"
+      ],
+      "kind": "pcb",
+      "size_bytes": 723616,
+      "sha256": "af817b5206f51bb944ffecc585a830756268978704ad8a6c3e0ac96035d27851",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Air2S/Air 2S-PP002283 PCB Layer.pcb",
+      "filename": "Air 2S-PP002283 PCB Layer.pcb",
+      "model_label": "DJI Mavic Air2S",
+      "profile_ids": [
+        "air-2s"
+      ],
+      "kind": "pcb",
+      "size_bytes": 1983128,
+      "sha256": "65090f3a12962a7e1081e44aa856abff96e8948e748be07b5362b692184409b1",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Air2S/Air 2S-PP002283 YiDianTong.pcb",
+      "filename": "Air 2S-PP002283 YiDianTong.pcb",
+      "model_label": "DJI Mavic Air2S",
+      "profile_ids": [
+        "air-2s"
+      ],
+      "kind": "pcb",
+      "size_bytes": 1064468,
+      "sha256": "145171493233b1ec3693c616ffeae9f0a33cef3e8c0e0726cb2bcb4c21bd5c3e",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Air2S/Air 2S-PP002283-image.pdf",
+      "filename": "Air 2S-PP002283-image.pdf",
+      "model_label": "DJI Mavic Air2S",
+      "profile_ids": [
+        "air-2s"
+      ],
+      "kind": "pdf",
+      "size_bytes": 1645483,
+      "sha256": "eb0f7ed14dc164bbc93f6f5daf1d6e141438d3fb0b99f7544c906f53ccf26924",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Air3/DJI Mavic Air3-PP003520.03 image.pdf",
+      "filename": "DJI Mavic Air3-PP003520.03 image.pdf",
+      "model_label": "DJI Mavic Air3",
+      "profile_ids": [
+        "air-3"
+      ],
+      "kind": "pdf",
+      "size_bytes": 2035713,
+      "sha256": "09a3c2b9542f0b48e5b69f98cbc597fc0ccb5241e7e38cbd159f1cdef688d869",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Pro/Mavic Pro-P02422 image.pdf",
+      "filename": "Mavic Pro-P02422 image.pdf",
+      "model_label": "DJI Mavic Pro",
+      "profile_ids": [
+        "mavic-pro"
+      ],
+      "kind": "pdf",
+      "size_bytes": 2341829,
+      "sha256": "c1f57273b031aa198c67a4e2541691b8859f46a4df4f751c71dee1a42ecf0c5d",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Pro/Mavic PRO-P024422 PCB layer.pcb",
+      "filename": "Mavic PRO-P024422 PCB layer.pcb",
+      "model_label": "DJI Mavic Pro",
+      "profile_ids": [
+        "mavic-pro"
+      ],
+      "kind": "pcb",
+      "size_bytes": 1780651,
+      "sha256": "b9add3210899240cfd0a341161dd26124b4ed8630d54a8423d01573f2630a0cc",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic Pro/Mavic PRO-P024422 yidiantong.pcb",
+      "filename": "Mavic PRO-P024422 yidiantong.pcb",
+      "model_label": "DJI Mavic Pro",
+      "profile_ids": [
+        "mavic-pro"
+      ],
+      "kind": "pcb",
+      "size_bytes": 868885,
+      "sha256": "c78cdacf68cc2f9e6212039c133d0fd269e1c45430962eed68328b2d67e9fc69",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic2/Mavic2 image.pdf",
+      "filename": "Mavic2 image.pdf",
+      "model_label": "DJI Mavic2",
+      "profile_ids": [
+        "mavic-2"
+      ],
+      "kind": "pdf",
+      "size_bytes": 2448243,
+      "sha256": "09c8b69e811337446af0cdee8d2e7b3eab49515d6b8693b571f19601d65e022e",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic2/Mavic2 PCB layer.pcb",
+      "filename": "Mavic2 PCB layer.pcb",
+      "model_label": "DJI Mavic2",
+      "profile_ids": [
+        "mavic-2"
+      ],
+      "kind": "pcb",
+      "size_bytes": 2491730,
+      "sha256": "3e35e03334330739445d8bd480af3127ef45706f2cc0a8197eec237ea5fba446",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic2/Mavic2 YiDianTong.pcb",
+      "filename": "Mavic2 YiDianTong.pcb",
+      "model_label": "DJI Mavic2",
+      "profile_ids": [
+        "mavic-2"
+      ],
+      "kind": "pcb",
+      "size_bytes": 1112311,
+      "sha256": "2e83c40b2f2b7385774f4cced223df58936055a055d65bd3412288a17ed17ab4",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic3/DJI Mavic3 Electrical regulation-PP002163.04 Mainbord image.pdf",
+      "filename": "DJI Mavic3 Electrical regulation-PP002163.04 Mainbord image.pdf",
+      "model_label": "DJI Mavic3",
+      "profile_ids": [
+        "mavic-3"
+      ],
+      "kind": "pdf",
+      "size_bytes": 612375,
+      "sha256": "6992835f85997f693d975ad0a59426617537634d165e211065bc293bbe8fedba",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic3/DJI Mavic3 Electrical regulation-PP002163.04 PCB layer.pcb",
+      "filename": "DJI Mavic3 Electrical regulation-PP002163.04 PCB layer.pcb",
+      "model_label": "DJI Mavic3",
+      "profile_ids": [
+        "mavic-3"
+      ],
+      "kind": "pcb",
+      "size_bytes": 395602,
+      "sha256": "8de73e847edfff0853986266e5a44480e60b248615c6ea7a2f802e73380c4a4b",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic3/DJI Mavic3 PP002022.06 Mainbord image.pdf",
+      "filename": "DJI Mavic3 PP002022.06 Mainbord image.pdf",
+      "model_label": "DJI Mavic3",
+      "profile_ids": [
+        "mavic-3"
+      ],
+      "kind": "pdf",
+      "size_bytes": 2272921,
+      "sha256": "af35314e0c22a3034cbffcad7cbe44a185dc6868b2d7e876bdd2ea3996e402d9",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic3/DJI Mavic3 PP002022.10 Mainbord image.pdf",
+      "filename": "DJI Mavic3 PP002022.10 Mainbord image.pdf",
+      "model_label": "DJI Mavic3",
+      "profile_ids": [
+        "mavic-3"
+      ],
+      "kind": "pdf",
+      "size_bytes": 2241797,
+      "sha256": "3b102fb18e7bf87c604672927b52f14508334d684d71d78521a51ee92e6ef3f5",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic3/DJI Mavic3 PP002022.10 PCB layer.pcb",
+      "filename": "DJI Mavic3 PP002022.10 PCB layer.pcb",
+      "model_label": "DJI Mavic3",
+      "profile_ids": [
+        "mavic-3"
+      ],
+      "kind": "pcb",
+      "size_bytes": 4671051,
+      "sha256": "25302f6239b46b25e2433712b62525cbe00d92c52f1694294ae3fd6f44d3b4dd",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic3/DJI Mavic3-PP002022.06 PCB layer.pcb",
+      "filename": "DJI Mavic3-PP002022.06 PCB layer.pcb",
+      "model_label": "DJI Mavic3",
+      "profile_ids": [
+        "mavic-3"
+      ],
+      "kind": "pcb",
+      "size_bytes": 4751896,
+      "sha256": "06b0d1ecece10ece4bcc4d990449dbafe077c06c739b7e4ac8aae1cebe931241",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic3/DJI Mavic3-PP002022.09 Mainbord image.pdf",
+      "filename": "DJI Mavic3-PP002022.09 Mainbord image.pdf",
+      "model_label": "DJI Mavic3",
+      "profile_ids": [
+        "mavic-3"
+      ],
+      "kind": "pdf",
+      "size_bytes": 2598529,
+      "sha256": "13ef657744480efaf6c5bfd16f3e62ed3407ca42daa5dbb156300d54bd004a6e",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic3/DJI Mavic3-PP002022.09 PCB Layer.pcb",
+      "filename": "DJI Mavic3-PP002022.09 PCB Layer.pcb",
+      "model_label": "DJI Mavic3",
+      "profile_ids": [
+        "mavic-3"
+      ],
+      "kind": "pcb",
+      "size_bytes": 3258980,
+      "sha256": "bf1351133c52c15e1ce0cbfdbdd375c70d0319b2d6465404db8ad13630fb8fe0",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic3/DJI Mavic3-PP002022.09 YiDianTong.pcb",
+      "filename": "DJI Mavic3-PP002022.09 YiDianTong.pcb",
+      "model_label": "DJI Mavic3",
+      "profile_ids": [
+        "mavic-3"
+      ],
+      "kind": "pcb",
+      "size_bytes": 1702778,
+      "sha256": "36da0fecd041649874dec19ff386b769ad19f0471a76cc4bb1d2cc87be744511",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic3 Pro/DJI Mavic3 Pro-PP003253.03 image.pdf",
+      "filename": "DJI Mavic3 Pro-PP003253.03 image.pdf",
+      "model_label": "DJI Mavic3 Pro",
+      "profile_ids": [
+        "mavic-3-pro"
+      ],
+      "kind": "pdf",
+      "size_bytes": 2913819,
+      "sha256": "fca932660124bf635d0046f8afc5d9f841c2ed2c92fc86a8e826391f79f36c54",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mavic3 Pro/DJI Mavic3 Pro-PP003253.03 PCB layer.pcb",
+      "filename": "DJI Mavic3 Pro-PP003253.03 PCB layer.pcb",
+      "model_label": "DJI Mavic3 Pro",
+      "profile_ids": [
+        "mavic-3-pro"
+      ],
+      "kind": "pcb",
+      "size_bytes": 4462716,
+      "sha256": "bf260a7d878678ab9c31aaa1f07da8fb285cdeb10427a62372fb6de03520f5c9",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mini1/DJI Mini1 PP001324.05 Mainbord image.pdf",
+      "filename": "DJI Mini1 PP001324.05 Mainbord image.pdf",
+      "model_label": "DJI Mini1",
+      "profile_ids": [
+        "mavic-mini"
+      ],
+      "kind": "pdf",
+      "size_bytes": 959189,
+      "sha256": "eaefa6979144dee5f009973f2d1aa3695c719f9a5fbcdc0696484c1a82ad02b7",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mini1/DJI Mini1 PP001324.05 PCB layer.pcb",
+      "filename": "DJI Mini1 PP001324.05 PCB layer.pcb",
+      "model_label": "DJI Mini1",
+      "profile_ids": [
+        "mavic-mini"
+      ],
+      "kind": "pcb",
+      "size_bytes": 1132221,
+      "sha256": "af80fa45738dcc6372dccab13099c2292328af153c1956a7f376d2f520c29e71",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mini1/mavic_mini_esc_power_board/mavic_mini_esc_power_board_fix_diagnosis-2.pdf",
+      "filename": "mavic_mini_esc_power_board_fix_diagnosis-2.pdf",
+      "model_label": "DJI Mini1",
+      "profile_ids": [
+        "mavic-mini"
+      ],
+      "kind": "pdf",
+      "size_bytes": 1131717,
+      "sha256": "d7380c97c8a912e75233e2b1813f26a3033796fd473e19da384aa4da78d7f530",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mini1/mavic_mini_esc_power_board/mavic_mini_esc_power_board_fix_diagnosis.pdf",
+      "filename": "mavic_mini_esc_power_board_fix_diagnosis.pdf",
+      "model_label": "DJI Mini1",
+      "profile_ids": [
+        "mavic-mini"
+      ],
+      "kind": "pdf",
+      "size_bytes": 4922279,
+      "sha256": "cb3a1fd9997d5840eec84d370844952c0c3f6c72e3bd7bc51fbf6b308b9fc10a",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mini2/DJI Mini2-PP001950.03 PCB layer.pcb",
+      "filename": "DJI Mini2-PP001950.03 PCB layer.pcb",
+      "model_label": "DJI Mini2",
+      "profile_ids": [
+        "mini-2"
+      ],
+      "kind": "pcb",
+      "size_bytes": 1666012,
+      "sha256": "0217365dea1744bafc593c791d367d376dbf4e5dbff4caccb8da8ece682afe97",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mini2/DJI Mini2-PP001950.03-image.pdf",
+      "filename": "DJI Mini2-PP001950.03-image.pdf",
+      "model_label": "DJI Mini2",
+      "profile_ids": [
+        "mini-2"
+      ],
+      "kind": "pdf",
+      "size_bytes": 1113965,
+      "sha256": "b8aa824dc2699b12b8a917957eaf484c4abd9b041fd3410fb89e9f985b5b7186",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mini3/Mini3-PP003401.01 image.pdf",
+      "filename": "Mini3-PP003401.01 image.pdf",
+      "model_label": "DJI Mini3",
+      "profile_ids": [
+        "mini-3"
+      ],
+      "kind": "pdf",
+      "size_bytes": 1231373,
+      "sha256": "113b20b14828fdf7eae5d40fff082f686f4e479a7bda68f9bf791d80b9ef513c",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mini3/Mini3-PP003401.01 PCB layer.pcb",
+      "filename": "Mini3-PP003401.01 PCB layer.pcb",
+      "model_label": "DJI Mini3",
+      "profile_ids": [
+        "mini-3"
+      ],
+      "kind": "pcb",
+      "size_bytes": 1972360,
+      "sha256": "8e9ed03491c9a4a1233a9505c04deb054ba019f106571bfea18e2a030e252d89",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mini3 Pro/DJI mini3 Pro-PP002663 Mainbord image.pdf",
+      "filename": "DJI mini3 Pro-PP002663 Mainbord image.pdf",
+      "model_label": "DJI Mini3 Pro",
+      "profile_ids": [
+        "mini-3-pro"
+      ],
+      "kind": "pdf",
+      "size_bytes": 1299974,
+      "sha256": "4de04b24e2cce640660cf7723e3c23b3804d82bb41cdc9afeb8909147c57706d",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mini3 Pro/DJI mini3 Pro-PP002663 PCB layer.pcb",
+      "filename": "DJI mini3 Pro-PP002663 PCB layer.pcb",
+      "model_label": "DJI Mini3 Pro",
+      "profile_ids": [
+        "mini-3-pro"
+      ],
+      "kind": "pcb",
+      "size_bytes": 2182009,
+      "sha256": "4ca6138642d38439db5c211798ab49d7ce0baab92afc1a57e92b76d821871cf6",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mini4 Pro/Mini4 Pro-PP003675.04 image.pdf",
+      "filename": "Mini4 Pro-PP003675.04 image.pdf",
+      "model_label": "DJI Mini4 Pro",
+      "profile_ids": [
+        "mini-4-pro"
+      ],
+      "kind": "pdf",
+      "size_bytes": 1958806,
+      "sha256": "f6b52627ab1a84169c6445595f66ce72faa952c2259fae1f012c6c39ded4bc8c",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mini4 Pro/Mini4 Pro-PP003675.04 MB PCB layer.pcb",
+      "filename": "Mini4 Pro-PP003675.04 MB PCB layer.pcb",
+      "model_label": "DJI Mini4 Pro",
+      "profile_ids": [
+        "mini-4-pro"
+      ],
+      "kind": "pcb",
+      "size_bytes": 3848694,
+      "sha256": "e178570244543e4da2b7262533277bd4c7cc32f5b457e35b776527f9373119f2",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mini4 Pro/Mini4 Pro-PP003675.04 YiDianTong.pcb",
+      "filename": "Mini4 Pro-PP003675.04 YiDianTong.pcb",
+      "model_label": "DJI Mini4 Pro",
+      "profile_ids": [
+        "mini-4-pro"
+      ],
+      "kind": "pcb",
+      "size_bytes": 1605847,
+      "sha256": "3b7509e22cbfa934d3cf681243f2e0f01cfebbef894c18a82c83fdf2ad5b6423",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mini4 Pro/Mini4 Pro-SUB A PCB layer.pcb",
+      "filename": "Mini4 Pro-SUB A PCB layer.pcb",
+      "model_label": "DJI Mini4 Pro",
+      "profile_ids": [
+        "mini-4-pro"
+      ],
+      "kind": "pcb",
+      "size_bytes": 165242,
+      "sha256": "ead244753bde7b9bc4367d1e64a5b17c8d443ea0d1d6a419eff590776b2b4f8e",
+      "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Mini4 Pro/Mini4 Pro-SUB B PCB layer.pcb",
+      "filename": "Mini4 Pro-SUB B PCB layer.pcb",
+      "model_label": "DJI Mini4 Pro",
+      "profile_ids": [
+        "mini-4-pro"
+      ],
+      "kind": "pcb",
+      "size_bytes": 131366,
+      "sha256": "391e1c63c8b6b749d29614cf19e950267c22c8f4755b2b28d2eee86a8dfcca9f",
+      "model_basis": "source_folder_label"
+    }
+  ]
+}

@@ -343,6 +343,17 @@ class ServiceDialog(QDialog):
         arguments = ["service", "devices", "--kind", self.kind_picker.currentData(), "--baudrate", str(self.baudrate.value())]
         self._start(_parse(arguments))
 
+    def use_detected_endpoint(self, endpoint, baudrate=115200):
+        """Prefill the exact auto-detected transport; execution still rechecks it."""
+        if self.busy:
+            return
+        self.kind_picker.setCurrentIndex(self.kind_picker.findData(endpoint.kind))
+        self.baudrate.setValue(baudrate)
+        self._clear_endpoints()
+        self.endpoint_picker.addItem(endpoint.locator, endpoint.locator)
+        self.endpoint_picker.setCurrentIndex(1)
+        self.status.setText(endpoint.locator)
+
     def run_operation(self):
         if self.busy:
             return

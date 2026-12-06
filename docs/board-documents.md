@@ -6,6 +6,8 @@
 
 </div>
 
+The PCB module now embeds the library and viewer directly: 48 supplied files (29 PCB, 19 PDF), collection/file selection, local-file opening and PDF paging. Original folder labels are collection hints; board-revision compatibility is not verified. [Library and files](../assets/board-library/README.md).
+
 The library reads local **XZZPCB V1.0 boardviews and PDF pages**. It does not require FlexBV, an Android app, a GUI or a device connection. Filename/model/revision hints remain separate from document-content decoding.
 
 ## Install the reader
@@ -72,13 +74,13 @@ The implementation uses the documented [PDFium Python API](https://pypdfium2.rea
 
 ## Optional native interaction
 
-The optional [Python PCB widget](pcb-widget.md) adds clickable components/pins, shared-net links and source-layer switches. It embeds in a future desktop host; it is separate from the static SVG/PNG exports and does not launch a browser.
+The optional [Python PCB widget](pcb-widget.md) adds clickable components/pins, shared-net links and source-layer switches. It is embedded in the reference interface; it is separate from the static SVG/PNG exports and does not launch a browser.
 
 ## Verification and limits
 
 On 2026-12-05 the reader was checked against the maintainer's local collection: **29 XZZ PCB files** decoded, with **51,204 component records, 170,779 pins and 28,137 nets** across the files. Nonzero pin-net IDs resolved within each file. Duplicate/alternate board files can repeat the same physical parts; these are record counts, not counts of distinct real components. All **19 one-page PDFs** were read and rendered to PNG. Eighteen had no extractable text. Source files were unchanged.
 
-This establishes parsing/rendering for that collection, not universal PCB support or correctness of the original drawings. Public tests use synthetic files; the private documents are not test fixtures in GitHub.
+This establishes parsing/rendering for that collection, not universal PCB support or correctness of the original drawings. Initial reader tests use synthetic files; the supplied 48-file collection is now also included in the repository.
 
 ## Different kinds of evidence
 
@@ -86,4 +88,4 @@ A PDF may be a board photo, a repair note or an electrical schematic. A PCB boar
 
 The next step is a reviewed document catalog recording aircraft model, board identifier, hardware revision, document type, author/source, license and permitted distribution. Incorrect board revision matches must remain unresolved rather than silently selecting a nearby match.
 
-The repository includes no third-party board drawings or viewer executables. Public document contributions need a clear redistribution basis and attribution. Local users can read their own collections without publishing them.
+The supplied collection is included in `assets/board-library`, with unchanged file hashes and original folder labels. No external viewer EXE is included. Users can also read their own local collections.

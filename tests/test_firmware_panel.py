@@ -224,7 +224,10 @@ class FirmwarePanelTests(unittest.TestCase):
         main_spec = importlib.util.spec_from_file_location("firmware_main_integration", ROOT / "examples/reference-ui/main.py")
         main = importlib.util.module_from_spec(main_spec)
         main_spec.loader.exec_module(main)
-        window = main.ReferenceWindow("en")
+        window = main.ReferenceWindow("en", auto_detect=False)
+        window.apply_detection({"status": "detected", "profile_id": "mini-4-pro", "model_code": "WA140",
+                                "endpoint": Endpoint("serial", "TEST-COM", "serial-location:synthetic"),
+                                "baudrate": 115200, "errors": []})
         try:
             window.select_module("firmware")
             window.show()

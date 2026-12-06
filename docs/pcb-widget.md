@@ -6,9 +6,11 @@
 
 </div>
 
-OSDSS now includes an optional **native PySide6 QWidget** for PCB viewing. It is a library component for the future application's layout, not the complete application interface or an EXE release. There is no browser, HTML export, local web server or FlexBV dependency.
+The PCB module now embeds the library and viewer directly: 48 supplied files (29 PCB, 19 PDF), collection/file selection, local-file opening and PDF paging. Original folder labels are collection hints; board-revision compatibility is not verified. [Library and files](../assets/board-library/README.md).
 
-**Türkçe:** Genel uygulama arayüzü henüz tasarlanmadı. Bu modül, ileride o arayüzün içine yerleştirilecek tıklanabilir PCB bileşenidir. Bileşen veya pin seçme, aynı elektriksel hatta bağlı noktaları vurgulama, bağlantı çizgileri, katman seçimi, arama, yakınlaştırma ve kaydırma içerir.
+Component labels default to Auto: at overview scale they stay hidden, then non-overlapping labels appear as you zoom in. Always/Off can show or hide all labels; hovered or selected component names remain readable. Text keeps its display size instead of enlarging with zoom. The board fits the available area when opened; resizing preserves a user-selected zoom.
+
+OSDSS now includes an optional **native PySide6 QWidget** for PCB viewing. The reference interface embeds this library component directly in its PCB module; it remains reusable in other Python hosts. There is no browser, HTML export, local web server or FlexBV dependency.
 
 ## Install the optional component
 
@@ -34,7 +36,7 @@ viewer.selection_changed.connect(handle_board_selection)
 
 Importing the module does not launch a window or create an application/event loop. File loading is explicit and synchronous: a large file can briefly block the host's GUI thread. `load_file` parses before replacing the current board, so invalid input preserves the previous board. The host should handle errors and call `fit_board()` after its initial layout has a usable size. QWidget operations belong on the GUI thread.
 
-The implementation uses the documented Qt [QGraphicsView](https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/QGraphicsView.html) and [QGraphicsItem](https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/QGraphicsItem.html) APIs. EXE packaging and the complete application layout are future work; they have not been tested by this library change.
+The implementation uses the documented Qt [QGraphicsView](https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/QGraphicsView.html) and [QGraphicsItem](https://doc.qt.io/qtforpython-6/PySide6/QtWidgets/QGraphicsItem.html) APIs. The reference interface supplies the host layout; the component can also be embedded independently.
 
 ## Interaction contract
 
@@ -64,6 +66,6 @@ Each link contains source/target pin IDs and the exact net ID. It is an abstract
 
 ## Verification
 
-Synthetic tests cover actual offscreen Qt clicks on pin markers and component labels, layer controls, search/detail selection, reloading and invalid input. Relationship tests cover duplicate names, distinct net IDs, test pads and unassigned/unresolved pins. A maintainer-local IMU board with 805 pins/8 layer IDs and a Mavic 3 board with 11,898 pins/14 layer IDs were loaded into the widget. Source documents remain local and unchanged.
+Synthetic tests cover actual offscreen Qt clicks on pin markers and component labels, layer controls, search/detail selection, reloading and invalid input. Relationship tests cover duplicate names, distinct net IDs, test pads and unassigned/unresolved pins. A maintainer-local IMU board with 805 pins/8 layer IDs and a Mavic 3 board with 11,898 pins/14 layer IDs were loaded into the widget. Source documents are unchanged; the supplied collection is now included in the repository.
 
 These checks validate the component and data relationships; they do not establish electrical correctness, board revision compatibility, a completed application interface or a tested EXE distribution.

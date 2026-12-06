@@ -6,6 +6,8 @@
 
 </div>
 
+PCB modülü artık kütüphane ve görüntüleyiciyi doğrudan içerir: sağlanan 48 dosya (29 PCB, 19 PDF), koleksiyon/dosya seçimi, yerel dosya açma ve PDF sayfalama. Özgün klasör etiketleri koleksiyon ipucudur; kart revizyonu uyumluluğu doğrulanmış değildir. [Kütüphane ve dosyalar](../assets/board-library/README.tr.md).
+
 Yerel XZZPCB V1.0 boardview ve PDF sayfaları okunur; FlexBV, Android, arayüz veya cihaz bağlantısı gerekmez. Dosya adı/model/revizyon ipuçları içerik çözümünden ayrıdır. `.[boards]` şifre çözme, PDFium ve PNG bağımlılıklarını kurar; temel katalog bağımlılıksızdır. [Atıflar](../THIRD_PARTY_NOTICES.tr.md).
 
 `board-index` dosya adlarını arar, yürütülebilirleri dışlar ve göreli yollar verir. Belgeler yüklenmez, değiştirilmez veya görüntüleyicide açılmaz. `board-read` JSON çıktısı bileşenleri, pin adları/koordinatlarını, net kimlik/adlarını, test padlerini, SHA-256'yı, sayımları, kapsamı ve uyarıları verir; `--geometry` desteklenen çizgi/yayları ekler. Sorgu eşleşmeleri ve bağlı kayıtları seçer: sayım/kapsam asıl dosyaya, `selection` filtrelenmiş sonuca aittir.
@@ -18,7 +20,7 @@ PDF sayfaları 1'den başlar. PNG üzerine yazma reddedilir; büyük sayfalarda 
 
 05.12.2026 kontrolü: 29 PCB'de 51.204 bileşen kaydı, 170.779 pin, 28.137 net çözüldü; sıfır olmayan pin-net kimlikleri kendi dosyasında eşleşti. Tekrarlı kartlar aynı fiziksel parçaları sayabilir. 19 tek sayfalık PDF okundu ve PNG üretildi; 18'inde çıkarılabilir metin yoktu. Kaynak dosyalar değişmedi. Bu sonuç yalnız o arşivin ayrıştırma/görüntülemesidir; evrensel destek veya çizim doğruluğu kanıtı değildir. Açık testler sentetik dosyalardır.
 
-PDF fotoğraf, onarım notu veya şema olabilir; boardview otomatik elektrik şeması değildir. Model, kart kimliği/revizyonu, belge türü, yazar/kaynak, lisans ve dağıtım izni ayrı incelenmelidir. Yanlış revizyon yerine yakın bir model seçilmez. Özel çizimler ve görüntüleyici EXE'leri depoda yok; kullanıcı kendi yerel arşivini yayımlamadan okuyabilir.
+PDF fotoğraf, onarım notu veya şema olabilir; boardview otomatik elektrik şeması değildir. Model, kart kimliği/revizyonu, belge türü, yazar/kaynak, lisans ve dağıtım izni ayrı incelenmelidir. Yanlış revizyon yerine yakın bir model seçilmez. Sağlanan koleksiyon `assets/board-library` içinde, değişmeyen dosya hashleri ve özgün klasör etiketleriyle yer alır. Harici görüntüleyici EXE’si eklenmez; kullanıcı kendi yerel arşivini de okuyabilir.
 
 ## Komut ve API örnekleri
 

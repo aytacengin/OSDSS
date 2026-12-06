@@ -6,7 +6,11 @@
 
 </div>
 
-İsteğe bağlı yerel PySide6 `QWidget`, gelecekteki uygulamaya gömülür; genel uygulama veya EXE değildir. Tarayıcı, HTML sunucusu ve FlexBV kullanmaz. `.[board-ui]` XZZ ve PySide6 Essentials kurar; PDF için `.[boards,board-ui]`. Temel katalog ve `BoardModel` Qt ithal etmez. Kontroller İngilizce/Türkçedir; 12 katalog dili farklı kapsamdadır.
+PCB modülü artık kütüphane ve görüntüleyiciyi doğrudan içerir: sağlanan 48 dosya (29 PCB, 19 PDF), koleksiyon/dosya seçimi, yerel dosya açma ve PDF sayfalama. Özgün klasör etiketleri koleksiyon ipucudur; kart revizyonu uyumluluğu doğrulanmış değildir. [Kütüphane ve dosyalar](../assets/board-library/README.tr.md).
+
+Bileşen etiketleri varsayılan Otomatik kipinde genel görünümde gizlenir; yakınlaştırıldığında çakışmayan etiketler görünür. Her zaman/Kapalı ile tüm etiketler gösterilebilir veya gizlenebilir; üzerine gelinen veya seçilen bileşen adı okunabilir kalır. Metin, yakınlaştırmayla büyümek yerine ekran boyutunu korur. Kart açıldığında alana sığar; pencere boyutu değişince kullanıcının yakınlaştırması korunur.
+
+İsteğe bağlı yerel PySide6 `QWidget`, referans arayüzün PCB modülüne doğrudan gömülüdür; başka Python uygulamalarında da kullanılabilir. Tarayıcı, HTML sunucusu ve FlexBV kullanmaz. `.[board-ui]` XZZ ve PySide6 Essentials kurar; PDF için `.[boards,board-ui]`. Temel katalog ve `BoardModel` Qt ithal etmez. Kontroller İngilizce/Türkçedir; 12 katalog dili farklı kapsamdadır.
 
 Minimal Debian/Ubuntu'da `libegl1` ve `libopengl0` gerekir. `QT_QPA_PLATFORM=offscreen` başsız test içindir; gerçek etkileşimde normal ekran ortamı gerekir. Ana uygulama `QApplication`, pencere ve yerleşimi yönetir. İthal etme pencere veya olay döngüsü açmaz. `load_file` açık ve eşzamanlıdır; büyük dosya GUI'yi kısa süre durdurabilir. Önce ayrıştırdığı için yanlış dosya önceki kartı korur. Hataları ana uygulama ele almalı, boyut hazırken `fit_board()` çağırmalı; QWidget işlemleri GUI iş parçacığındadır. EXE paketlemesi sınanmadı.
 

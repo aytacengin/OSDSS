@@ -9,11 +9,11 @@ import html
 import math
 
 try:
-    from PySide6.QtCore import Qt, QRectF, Signal
+    from PySide6.QtCore import Qt, QRectF, Signal, QTimer
     from PySide6.QtGui import QColor, QBrush, QFont, QPainter, QPainterPath, QPen
-    from PySide6.QtWidgets import (QWidget, QGraphicsView, QGraphicsScene, QGraphicsItem,
+    from PySide6.QtWidgets import (QWidget, QGraphicsView, QGraphicsScene, QGraphicsItem, QGraphicsSimpleTextItem,
         QVBoxLayout, QHBoxLayout, QSplitter, QLineEdit, QPushButton, QLabel,
-        QListWidget, QListWidgetItem, QTreeWidget, QTreeWidgetItem, QCheckBox)
+        QListWidget, QListWidgetItem, QTreeWidget, QTreeWidgetItem, QCheckBox, QComboBox)
 except ImportError as error:
     raise ImportError('Native PCB viewing requires: python -m pip install ".[board-ui]"') from error
 
@@ -23,23 +23,37 @@ _WORDS = {
     "en": ["Search component or net", "Fit board", "Clear selection", "Layers", "All", "None",
            "Logical connection lines", "Component / pin", "Net", "Select a component or pin",
            "Layer", "Pins have unknown layers. Dashed links show logical net membership, not copper routing.",
-           "No matches", "Results", "Connected pins", "Source layers; front/back identities are unverified"],
+           "No matches", "Results", "Connected pins", "Source layers; front/back identities are unverified",
+           "Component labels", "Auto", "Always", "Off"],
     "tr": ["Bileşen veya hat ara", "Kartı sığdır", "Seçimi temizle", "Katmanlar", "Tümü", "Hiçbiri",
            "Mantıksal bağlantı çizgileri", "Bileşen / pin", "Hat", "Bileşen veya pin seç",
            "Katman", "Pinlerin katmanı bilinmiyor. Kesikli çizgiler aynı hattaki bağlantıları gösterir; bakır güzergâhı değildir.",
-           "Eşleşme yok", "Sonuç", "Bağlı pinler", "Dosyadaki katmanlar; ön/arka yüz kimliği doğrulanmadı"],
+           "Eşleşme yok", "Sonuç", "Bağlı pinler", "Dosyadaki katmanlar; ön/arka yüz kimliği doğrulanmadı",
+           "Bileşen adları", "Otomatik", "Her zaman", "Kapalı"],
 }
+
+
+class _ComponentLabel(QGraphicsSimpleTextItem):
+    def paint(self, painter, option, widget=None):
+        # A neutral backing keeps a selected name readable over highlighted pins.
+        painter.fillRect(self.boundingRect(), QColor("#252525"))
+        super().paint(painter, option, widget)
 
 
 class _BoardView(QGraphicsView):
     picked = Signal(str, object)
+    hovered = Signal(str, object)
+    zoomed = Signal()
+    viewport_resized = Signal()
 
     def __init__(self, scene, parent=None):
         super().__init__(scene, parent)
         self.setRenderHint(QPainter.RenderHint.Antialiasing)
-        self.setBackgroundBrush(QColor("#101820"))
+        self.setBackgroundBrush(QColor("#2b2b2b"))
         self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
         self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
+        self.setMouseTracking(True)
+        self.viewport().setMouseTracking(True)
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
@@ -55,7 +69,24 @@ class _BoardView(QGraphicsView):
         scale = self.transform().m11() * factor
         if 0.0001 <= scale <= 10000:
             self.scale(factor, factor)
+            self.zoomed.emit()
         event.accept()
+
+    def mouseMoveEvent(self, event):
+        item = self.itemAt(event.position().toPoint())
+        if item is not None and item.data(0) in {"pin", "component"}:
+            self.hovered.emit(item.data(0), item.data(1))
+        else:
+            self.hovered.emit("", None)
+        super().mouseMoveEvent(event)
+
+    def leaveEvent(self, event):
+        self.hovered.emit("", None)
+        super().leaveEvent(event)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.viewport_resized.emit()
 
 
 class BoardWidget(QWidget):
@@ -76,6 +107,10 @@ class BoardWidget(QWidget):
         self.selection = None
         self._layer_items, self._pin_items, self._component_items = {}, {}, {}
         self._links = None
+        self._component_anchors, self._component_spans = {}, {}
+        self._hovered_component = None
+        self._fit_scale = 1.0
+        self._keep_fit, self._fit_pending = True, False
         layout = QVBoxLayout(self)
         toolbar = QHBoxLayout()
         self.search = QLineEdit()
@@ -86,6 +121,11 @@ class BoardWidget(QWidget):
             button = QPushButton(caption)
             button.clicked.connect(callback)
             toolbar.addWidget(button)
+        toolbar.addWidget(QLabel(self.words[16]))
+        self.label_mode = QComboBox()
+        for caption, mode in zip(self.words[17:20], ("auto", "always", "off")):
+            self.label_mode.addItem(caption, mode)
+        toolbar.addWidget(self.label_mode)
         layout.addLayout(toolbar)
         splitter = QSplitter()
         panel = QWidget()
@@ -126,6 +166,12 @@ class BoardWidget(QWidget):
         legend.setWordWrap(True)
         layout.addWidget(legend)
         self.view.picked.connect(self._pick)
+        self.view.hovered.connect(self._hover)
+        self.view.zoomed.connect(self._zoom_changed)
+        self.view.viewport_resized.connect(self._viewport_resized)
+        self.view.horizontalScrollBar().valueChanged.connect(self._refresh_labels)
+        self.view.verticalScrollBar().valueChanged.connect(self._refresh_labels)
+        self.label_mode.currentIndexChanged.connect(self._refresh_labels)
         self.search.textChanged.connect(self._search)
         self.results.itemClicked.connect(self._result_pick)
         self.details.itemClicked.connect(self._detail_pick)
@@ -141,9 +187,12 @@ class BoardWidget(QWidget):
             raise TypeError("Expected a BoardModel")
         self.model = model
         self.selection = None
-        self.scene.clear()
         self._layer_items, self._pin_items, self._component_items = {}, {}, {}
+        self.scene.clear()
         self._links = None
+        self._component_anchors, self._component_spans = {}, {}
+        self._hovered_component = None
+        self._keep_fit = True
         self.layer_list.blockSignals(True)
         self.layer_list.clear()
         paths = {layer: QPainterPath() for layer in model.layers}
@@ -201,11 +250,15 @@ class BoardWidget(QWidget):
             x = math.fsum(p["x_mil"] for p in pins) / len(pins)
             y = math.fsum(p["y_mil"] for p in pins) / len(pins)
             font = QFont(self.font())
-            font.setPointSizeF(7)
-            item = self.scene.addSimpleText(component["reference"], font)
+            font.setPixelSize(12)
+            item = _ComponentLabel(component["reference"])
+            item.setFont(font)
+            self.scene.addItem(item)
             item.setBrush(QBrush(QColor("#d5e3eb")))
-            item.setScale(unit)
-            item.setPos(x - item.boundingRect().width() * unit / 2, y - 12 * unit)
+            self._component_anchors[component_id] = (x, y)
+            self._component_spans[component_id] = max(
+                max(p["x_mil"] for p in pins) - min(p["x_mil"] for p in pins),
+                max(p["y_mil"] for p in pins) - min(p["y_mil"] for p in pins))
             item.setZValue(20)
             item.setData(0, "component")
             item.setData(1, component_id)
@@ -217,10 +270,85 @@ class BoardWidget(QWidget):
         self.clear_selection()
         self._search(self.search.text())
         self.fit_board()
+        self._schedule_fit()
 
     def fit_board(self):
         if self.model is not None:
+            self._keep_fit = True
             self.view.fitInView(self.scene.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
+            self._fit_scale = self.view.transform().m11()
+            self._refresh_labels()
+
+    def _schedule_fit(self):
+        if self.model is not None and self._keep_fit and not self._fit_pending:
+            self._fit_pending = True
+            QTimer.singleShot(0, self._deferred_fit)
+
+    def _deferred_fit(self):
+        self._fit_pending = False
+        if self._keep_fit:
+            self.fit_board()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._schedule_fit()
+
+    def _viewport_resized(self):
+        self._schedule_fit()
+        self._refresh_labels()
+
+    def _zoom_changed(self):
+        self._keep_fit = False
+        self._refresh_labels()
+
+    def _hover(self, kind, identifier):
+        if self.model is None:
+            return
+        component = (identifier if kind == "component" else
+                     self.model.pins.get(identifier, {}).get("component_id") if kind == "pin" else None)
+        if component != self._hovered_component:
+            self._hovered_component = component
+            self._refresh_labels()
+
+    def _refresh_labels(self, *_):
+        """Keep text at 12 screen pixels; Auto avoids a full-board text cloud.
+
+        Automatic labels require zoom and enough projected component space.
+        Hovered/selected components remain identifiable even at overview scale.
+        Labels never join nets or change the board's physical layer geometry.
+        """
+        if self.model is None or not self._component_items:
+            return
+        scale = max(0.000001, self.view.transform().m11())
+        selected = None
+        if self.selection:
+            if self.selection["kind"] == "component":
+                selected = self.selection["component"]["id"]
+            elif self.selection["kind"] == "pin":
+                selected = self.selection["pin"].get("component_id")
+        priority = {identifier for identifier in (selected, self._hovered_component) if identifier is not None}
+        mode = self.label_mode.currentData()
+        viewport = QRectF(self.view.viewport().rect())
+        occupied = []
+        ordered = sorted(self._component_items, key=lambda identifier: identifier not in priority)
+        for identifier in ordered:
+            item = self._component_items[identifier]
+            x, y = self._component_anchors[identifier]
+            bounds = item.boundingRect()
+            item.setScale(1.0 / scale)
+            item.setPos(x - bounds.width() / (2 * scale), y - (bounds.height() + 3) / scale)
+            rect = self.view.viewportTransform().mapRect(item.sceneBoundingRect()).adjusted(-3, -2, 3, 2)
+            visible = mode == "always"
+            if mode == "auto":
+                visible = identifier in priority or (
+                    scale >= self._fit_scale * 2.5
+                    and self._component_spans[identifier] * scale >= max(36, bounds.width()))
+                visible = visible and viewport.intersects(rect)
+                if visible and identifier not in priority and any(rect.intersects(other) for other in occupied):
+                    visible = False
+            item.setVisible(visible)
+            if visible:
+                occupied.append(rect)
 
     def select_component(self, component_id):
         self._apply_selection(self.model.select_component(component_id))
@@ -259,6 +387,7 @@ class BoardWidget(QWidget):
             self._add_pin_group(selection["component"]["reference"], selection["own_pin_ids"])
         self._add_pin_group(self.words[14], selection["pin_ids"])
         self.status.setText(f"{len(components)} {self.words[7]} · {len(selected_pins)} pin · {len(selection['links'])} link")
+        self._refresh_labels()
         self.selection_changed.emit(selection)
 
     def _add_pin_group(self, label, pin_ids):
@@ -282,6 +411,7 @@ class BoardWidget(QWidget):
         if self._links:
             self._links.setPath(QPainterPath())
         self.status.setText(self.words[9])
+        self._refresh_labels()
         self.selection_changed.emit({})
 
     def set_layer_visible(self, layer, visible):

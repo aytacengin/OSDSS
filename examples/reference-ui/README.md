@@ -6,12 +6,14 @@
 
 </div>
 
-The Python/PySide6 interface has **12 UI languages, four aircraft profiles and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented.
+The Python/PySide6 interface has **12 UI languages, 59 aircraft-code profiles for identification and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented.
+
+The default interface automatically probes connected DJI endpoints with read-only identity queries and matches the 59-profile catalog. It starts without an assumed aircraft; multiple or unknown devices need resolution. The detected endpoint is preselected for service controls, and polling pauses during an operation. Detection does not authorize writes or establish hardware compatibility. `--demo` keeps four offline fixtures; screenshots/self-checks disable hardware probing.
 
 
-Windows x64 test build: [v0.1.0-alpha.1](https://github.com/aytacengin/OSDSS/releases/tag/v0.1.0-alpha.1). This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
+A local Windows x64 alpha test build is available. No OSDSS application EXE release has been published on GitHub. This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
 
-Download the [Windows x64 ZIP](https://github.com/aytacengin/OSDSS/releases/download/v0.1.0-alpha.1/OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip), extract the entire folder and open `OSDSS-Service-Test.exe`. Keep `_internal` and every accompanying file together. The package includes DLLs, `LICENSES/`, `application-source.zip` and `build-manifest.json`; `SHA256SUMS.txt` is available beside the release ZIP. OS device drivers remain separate.
+Use the locally built `OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip`: extract the entire folder and open `OSDSS-Service-Test.exe`. Keep `_internal` and every accompanying file together. The package includes DLLs, `LICENSES/`, `application-source.zip` and `build-manifest.json`; `SHA256SUMS.txt` is generated beside the local ZIP. OS device drivers remain separate.
 
 ![Gray and turquoise reference interface](preview-en.png)
 
@@ -21,14 +23,14 @@ Experimental classic Joint/Linear calibration is callable for WM231, WM232, WM16
 
 The embedded Firmware panel lists packages for the selected aircraft and ARB level, with Download and Flash actions. The normal transfer engine supports four experimental trial profiles (WM231/WM232/WM162/WA140) and reports transfer, installation and version verification separately. Offline tests do not establish hardware compatibility.
 
-Startup does not connect to hardware. Open the service controls, choose serial or LibUSB, discover devices and explicitly select an endpoint. Parameter writes require the current value and write confirmation; gimbal centering requires motion confirmation. Each operation uses the existing CLI dispatcher and closes its connection. Technical logs retain their source language.
+Open service controls for the detected aircraft and explicitly start the desired operation. Parameter writing still requires the current value and write confirmation; gimbal movement requires confirmation. Service engines retain their model-specific limits and close their operation connections. Technical logs retain their source language.
 
-The board module opens the local clickable PCB widget. Its controls support English/Turkish; other interface languages use English PCB controls. Model/language/module selection, inspection and the session log also work.
+The PCB module now embeds the library and viewer directly: 48 supplied files (29 PCB, 19 PDF), collection/file selection, local-file opening and PDF paging. Original folder labels are collection hints; board-revision compatibility is not verified. [Library and files](../../assets/board-library/README.md).
 
 Clone or download the repository and run from its root; the example is not included in the Python wheel:
 
 ```bash
-python -m pip install ".[board-ui,transport]"
+python -m pip install ".[boards,board-ui,transport]"
 python examples/reference-ui/main.py --language en
 ```
 

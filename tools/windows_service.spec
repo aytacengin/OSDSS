@@ -8,8 +8,9 @@ ROOT = Path(SPECPATH).parent
 UI = ROOT / "examples" / "reference-ui"
 sys.path[:0] = [str(ROOT / "src"), str(UI)]
 
-hidden = ["service_panel", "firmware_panel", "drone_service.firmware_runtime",
-          "serial.tools.list_ports_windows", "Crypto.Cipher.AES", "PIL.Image"]
+hidden = ["service_panel", "firmware_panel", "board_panel", "drone_service.firmware_runtime",
+          "serial.tools.list_ports_windows", "Crypto.Cipher.AES", "Crypto.Cipher.DES", "PIL.Image",
+          "encodings.gb18030", "encodings.gbk", "_codecs_cn", "_multibytecodec"]
 hidden += collect_submodules("drone_service")
 hidden += collect_submodules("usb")
 hidden += collect_submodules("libusb_package")
@@ -24,6 +25,7 @@ datas += [
     (str(ROOT / "src/drone_service/locales"), "src/drone_service/locales"),
     (str(ROOT / "src/drone_service/reference_catalog.json"), "src/drone_service"),
     (str(ROOT / "assets/gimbal-calibration-firmware/catalog.json"), "assets/gimbal-calibration-firmware"),
+    (str(ROOT / "assets/board-library"), "assets/board-library"),
 ]
 binaries = collect_dynamic_libs("libusb_package") + collect_dynamic_libs("pypdfium2_raw")
 binaries += collect_dynamic_libs("Crypto")

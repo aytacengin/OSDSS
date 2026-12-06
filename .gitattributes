@@ -10,3 +10,5 @@ assets/tools/windows-x86/air-camera-service/*.dll binary
 assets/tools/windows-x86/air-camera-service/*.txt -text -whitespace
 assets/tools/windows-x86/air-camera-service/source.properties -text
 tools/build-licenses/**/*.txt -text -whitespace
+assets/board-library/**/*.pcb binary
+assets/board-library/**/*.pdf binary

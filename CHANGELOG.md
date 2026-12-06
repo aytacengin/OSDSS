@@ -8,7 +8,9 @@
 
 ## Unreleased
 
-The Python/PySide6 interface has **12 UI languages, four aircraft profiles and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented. The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for WM231/WM232/WM162/WA140, and center the WM162 gimbal. These operations are experimental; no model/firmware combination is hardware-verified in OSDSS. The calibration-firmware catalog is initially empty, so there are no package rows to download or flash yet. Refreshing the catalog and downloading files are explicit actions. Downloads verify exact size and SHA-256; Flash also requires explicit device selection and confirmation that the model and ARB match. ARB is not read automatically. Windows x64 test build: [v0.1.0-alpha.1](https://github.com/aytacengin/OSDSS/releases/tag/v0.1.0-alpha.1). This alpha includes implemented services; the complete 11-module application still requires additional backends and integration. [Interface guide](examples/reference-ui/README.md).
+The Python/PySide6 interface has **12 UI languages, 59 aircraft-code profiles for identification and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented. The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for WM231/WM232/WM162/WA140, and center the WM162 gimbal. These operations are experimental; no model/firmware combination is hardware-verified in OSDSS. The calibration-firmware catalog is initially empty, so there are no package rows to download or flash yet. Refreshing the catalog and downloading files are explicit actions. Downloads verify exact size and SHA-256; Flash also requires explicit device selection and confirmation that the model and ARB match. ARB is not read automatically. A local Windows x64 alpha test build is available. No OSDSS application EXE release has been published on GitHub. This alpha includes implemented services; the complete 11-module application still requires additional backends and integration. [Interface guide](examples/reference-ui/README.md).
+
+The default interface automatically probes connected DJI endpoints with read-only identity queries and matches the 59-profile catalog. It starts without an assumed aircraft; multiple or unknown devices need resolution. The detected endpoint is preselected for service controls, and polling pauses during an operation. Detection does not authorize writes or establish hardware compatibility. `--demo` keeps four offline fixtures; screenshots/self-checks disable hardware probing.
 
 Experimental classic Joint/Linear calibration is callable for WM231, WM232, WM162 and WA140 with motion confirmation. Its final result reports completed observation, not verified calibration; no terminal calibration-success evidence is available.
 
@@ -59,8 +61,8 @@ Experimental advanced calibration now uses the Android-derived engine and the ex
 
 ### Limitations
 
-- Complete 10016 repair, device-side advanced-calibration abort, factory-mode automation and firmware-writing workflows remain unimplemented.
+- Complete 10016 repair, device-side advanced-calibration abort and factory-mode automation remain unimplemented; normal firmware operations are experimental.
 - No device/firmware combination is marked verified.
-- No stable release or distributable EXE has been published.
+- No stable release or OSDSS application EXE release has been published on GitHub; a local test package is available.
 
-- Optional native PySide6 PCB component with clickable pins/components, logical net links and source-layer switches; host application UI/EXE packaging remains future work.
+- The reference interface opens the native PySide6 PCB component with clickable pins/components, logical net links and source-layer switches; the test package is built locally.

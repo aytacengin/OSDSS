@@ -167,16 +167,29 @@ def verify_bundle(bundle):
     import pefile
     files = list(bundle.rglob("*"))
     names = {path.name.casefold() for path in files if path.is_file()}
-    required = {"osdss-service-test.exe", "python311.dll", "qt6core.dll", "qt6gui.dll", "qt6widgets.dll", "qwindows.dll", "shiboken6.abi3.dll", "libusb-1.0.dll", "pdfium.dll"}
+    required = {"osdss-service-test.exe", "python311.dll", "qt6core.dll", "qt6gui.dll", "qt6widgets.dll", "qwindows.dll", "shiboken6.abi3.dll", "libusb-1.0.dll", "pdfium.dll", "_codecs_cn.pyd", "_multibytecodec.pyd"}
     missing = sorted(required - names)
     if missing:
         raise RuntimeError(f"Required bundled native files are missing: {missing}")
     resources = ["reference-ui/strings.json", "src/drone_service/profiles/mini-3-pro.json",
                  "drone_service/profiles/mini-3-pro.json", "src/drone_service/locales/ar.json",
-                 "assets/gimbal-calibration-firmware/catalog.json"]
+                 "assets/gimbal-calibration-firmware/catalog.json", "assets/board-library/manifest.json"]
     for relative in resources:
         if not (bundle / "_internal" / relative).is_file():
             raise RuntimeError(f"Frozen application data is missing: {relative}")
+    library = bundle / "_internal/assets/board-library"
+    board_manifest = json.loads((library / "manifest.json").read_text(encoding="utf-8"))
+    if not board_manifest.get("files"):
+        raise RuntimeError("The bundled board library is empty")
+    for record in board_manifest["files"]:
+        relative = PurePosixPath(record["path"])
+        if relative.is_absolute() or ".." in relative.parts or "\\" in record["path"] or ":" in record["path"]:
+            raise RuntimeError("Invalid bundled board-library path")
+        board_file = library.joinpath(*relative.parts).resolve()
+        if not board_file.is_relative_to(library.resolve()) or not board_file.is_file():
+            raise RuntimeError(f"Bundled board document is missing: {relative}")
+        if board_file.stat().st_size != record["size_bytes"] or sha256(board_file) != record["sha256"]:
+            raise RuntimeError(f"Bundled board document does not match its manifest: {relative}")
     system = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
     unresolved, native = [], []
     for path in files:
@@ -229,7 +242,7 @@ def main(argv=None):
     if not source_commit or not re.fullmatch(r"[0-9a-fA-F]{40}", source_commit):
         parser.error("Build from a Git checkout or pass --source-commit with the exact published 40-character commit")
     source_commit = source_commit.lower()
-    required_sources = ["examples/reference-ui/main.py", "examples/reference-ui/service_panel.py", "examples/reference-ui/firmware_panel.py", "src/drone_service/firmware_runtime.py", "assets/gimbal-calibration-firmware/catalog.json"]
+    required_sources = ["examples/reference-ui/main.py", "examples/reference-ui/service_panel.py", "examples/reference-ui/firmware_panel.py", "examples/reference-ui/board_panel.py", "src/drone_service/firmware_runtime.py", "assets/gimbal-calibration-firmware/catalog.json", "assets/board-library/manifest.json"]
     for relative in required_sources:
         if not (ROOT / relative).is_file():
             raise RuntimeError(f"Required final application source is not ready: {relative}")
@@ -255,7 +268,8 @@ def main(argv=None):
         "dependencies": versions, "layout": "onedir", "entry_point": APP_NAME + ".exe",
         "source_date_epoch": epoch, "native_dependency_audit": native_audit,
         "source_snapshot_files": sources, "files": records,
-        "hardware_verified": False, "startup_device_operations": False,
+        "hardware_verified": False, "startup_device_operations": True,
+        "startup_device_writes": False, "startup_operation": "Read-only DJI aircraft model detection",
         "reference_helper_executables_included": False,
         "source_snapshot_scope": "Application Python/UI/build sources and tests; the complete repository also contains documentation and separate reference assets.",
     }

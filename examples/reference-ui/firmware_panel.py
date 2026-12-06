@@ -190,6 +190,14 @@ class FlashDialog(QDialog):
         self.flash_button.clicked.connect(self.flash)
         self.close_button.clicked.connect(self.reject)
         self._clear_endpoints()
+        detected = getattr(parent.window(), "detected", None) if parent is not None else None
+        if detected and detected.get("profile_id") == record.profile_id:
+            endpoint = detected["endpoint"]
+            self.kind_picker.setCurrentIndex(self.kind_picker.findData(endpoint.kind))
+            self.baudrate.setValue(detected.get("baudrate", 115200))
+            self._clear_endpoints()
+            self.endpoint_picker.addItem(endpoint.locator, endpoint)
+            self.endpoint_picker.setCurrentIndex(1)
 
     def _backend(self):
         return SerialBackend(baudrate=self.baudrate.value()) if self.kind_picker.currentData() == "serial" else LibUSBBackend()

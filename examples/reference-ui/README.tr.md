@@ -6,12 +6,14 @@
 
 </div>
 
-Python/PySide6 arayüzünde **12 arayüz dili, dört drone profili ve 11 modül grubu** vardır. Yerel profil bilgilerini okur ve artık mevcut normal servis motorunu açar. Modüllerdeki bütün işlemler henüz uygulanmış değildir.
+Python/PySide6 arayüzünde **12 arayüz dili, tanıma için 59 drone kod profili ve 11 modül grubu** vardır. Yerel profil bilgilerini okur ve artık mevcut normal servis motorunu açar. Modüllerdeki bütün işlemler henüz uygulanmış değildir.
+
+Varsayılan arayüz, bağlı DJI uç noktalarını salt okunur kimlik sorgularıyla otomatik araştırıp 59 profillik katalogla eşleştirir. Varsayılan bir drone kabul etmez; birden fazla veya bilinmeyen cihaz varsa durumun çözülmesi gerekir. Algılanan bağlantı noktası servis kontrollerine aktarılır; işlem sırasında tarama duraklar. Algılama yazma izni veya cihaz uyumluluğu kanıtı değildir. `--demo` dört çevrimdışı örnek profil kullanır; görüntü/self-check kiplerinde donanım sorgusu kapalıdır.
 
 
-Windows x64 test sürümü: [v0.1.0-alpha.1](https://github.com/aytacengin/OSDSS/releases/tag/v0.1.0-alpha.1). Bu alpha uygulanmış servisleri içerir; 11 modülün tümünü kapsayan uygulama için ek motorlar ve entegrasyon gereklidir.
+Yerel Windows x64 alpha test paketi mevcuttur. GitHub’da OSDSS uygulamasının EXE sürümü yayımlanmadı. Bu alpha uygulanmış servisleri içerir; 11 modülün tümünü kapsayan uygulama için ek motorlar ve entegrasyon gereklidir.
 
-[Windows x64 ZIP dosyasını](https://github.com/aytacengin/OSDSS/releases/download/v0.1.0-alpha.1/OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip) indirin, klasörün tamamını çıkarıp `OSDSS-Service-Test.exe` dosyasını açın. `_internal` ve yanındaki bütün dosyaları birlikte tutun. Paket DLL’leri, `LICENSES/`, `application-source.zip` ve `build-manifest.json` dosyalarını içerir; `SHA256SUMS.txt` sürüm ZIP’inin yanında sunulur. İşletim sistemi cihaz sürücüleri ayrıdır.
+Yerel derlenen `OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip` dosyasını kullanın: klasörün tamamını çıkarıp `OSDSS-Service-Test.exe` dosyasını açın. `_internal` ve yanındaki bütün dosyaları birlikte tutun. Paket DLL’leri, `LICENSES/`, `application-source.zip` ve `build-manifest.json` dosyalarını içerir; `SHA256SUMS.txt` yerel ZIP’in yanında oluşturulur. İşletim sistemi cihaz sürücüleri ayrıdır.
 
 ![Gri ve turkuaz referans arayüz](preview-tr.png)
 
@@ -21,14 +23,14 @@ Deneysel klasik Joint/Linear kalibrasyonu WM231, WM232, WM162 ve WA140 için har
 
 Gömülü Firmware paneli seçilen drone ve ARB seviyesine göre paketleri İndir ve Firmware yükle işlemleriyle listeler. Normal aktarım motoru dört deneysel deneme profilini (WM231/WM232/WM162/WA140) kapsar; aktarım, kurulum ve sürüm doğrulama sonuçlarını ayrı bildirir. Çevrimdışı testler cihaz uyumluluğunu doğrulamaz.
 
-Başlangıçta donanıma bağlanılmaz. Servis kontrollerini açıp seri veya LibUSB bağlantısını seçin, cihazları arayın ve bağlantı noktasını açıkça seçin. Parametre yazmak mevcut değer ve yazma onayı; gimbal merkezleme hareket onayı gerektirir. Her işlem mevcut CLI motorunu kullanır ve bağlantısını kapatır. Teknik günlükler kaynak dilini korur.
+Algılanan drone için servis kontrollerini açıp istediğiniz işlemi açıkça başlatın. Parametre yazmak mevcut değer ve yazma onayı; gimbal hareketi onay gerektirir. Servis motorları modele özgü sınırlarını korur ve işlem bağlantılarını kapatır. Teknik günlükler kaynak dilini korur.
 
-Şema modülü yerel, tıklanabilir PCB bileşenini açar. Kontroller İngilizce/Türkçedir; diğer arayüz dillerinde İngilizce PCB kontrolleri kullanılır. Model/dil/modül seçimi, inceleme ve oturum günlüğü de çalışır.
+PCB modülü artık kütüphane ve görüntüleyiciyi doğrudan içerir: sağlanan 48 dosya (29 PCB, 19 PDF), koleksiyon/dosya seçimi, yerel dosya açma ve PDF sayfalama. Özgün klasör etiketleri koleksiyon ipucudur; kart revizyonu uyumluluğu doğrulanmış değildir. [Kütüphane ve dosyalar](../../assets/board-library/README.tr.md).
 
 Depoyu klonlayın veya indirin ve kök klasöründe çalıştırın; örnek Python wheel paketine dahil değildir:
 
 ```bash
-python -m pip install ".[board-ui,transport]"
+python -m pip install ".[boards,board-ui,transport]"
 python examples/reference-ui/main.py --language tr
 ```
 

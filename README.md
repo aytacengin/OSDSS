@@ -39,11 +39,13 @@ An open, community-built **Python library and command-line toolkit** for drone d
 
 The project grows from the maintainer's existing **DJI Service Tool** work. That project is our primary technical reference. We are organizing the reusable knowledge into independent modules, explicit device profiles and reproducible tests.
 
-**Native PCB component:** the reference interface opens `BoardWidget` for local PCB files. Click components/pins, highlight shared nets, show logical connection lines and toggle source layers. Install `.[board-ui]`. [Integration guide](docs/pcb-widget.md).
+The PCB module now embeds the library and viewer directly: 48 supplied files (29 PCB, 19 PDF), collection/file selection, local-file opening and PDF paging. Original folder labels are collection hints; board-revision compatibility is not verified. [Library and files](assets/board-library/README.md).
 
 ## Reference interface
 
-The Python/PySide6 interface has **12 UI languages, four aircraft profiles and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented.
+The Python/PySide6 interface has **12 UI languages, 59 aircraft-code profiles for identification and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented.
+
+The default interface automatically probes connected DJI endpoints with read-only identity queries and matches the 59-profile catalog. It starts without an assumed aircraft; multiple or unknown devices need resolution. The detected endpoint is preselected for service controls, and polling pauses during an operation. Detection does not authorize writes or establish hardware compatibility. `--demo` keeps four offline fixtures; screenshots/self-checks disable hardware probing.
 
 The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for WM231/WM232/WM162/WA140, and center the WM162 gimbal. These operations are experimental; no model/firmware combination is hardware-verified in OSDSS.
 
@@ -53,7 +55,7 @@ The embedded Firmware panel lists packages for the selected aircraft and ARB lev
 
 [![Gray and turquoise reference interface](examples/reference-ui/preview-en.png)](examples/reference-ui/README.md)
 
-[Interface guide](examples/reference-ui/README.md). Windows x64 test build: [v0.1.0-alpha.1](https://github.com/aytacengin/OSDSS/releases/tag/v0.1.0-alpha.1). This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
+[Interface guide](examples/reference-ui/README.md). A local Windows x64 alpha test build is available. No OSDSS application EXE release has been published on GitHub. This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
 
 ## Where we are today
 
