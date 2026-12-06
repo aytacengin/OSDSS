@@ -36,6 +36,10 @@ Sharing is optional and requires explicit consent and a configured HTTPS server.
 
 The optional first-launch form prefills the computer name locally. Search and select a country, then a city from its offline list. Country display names follow the 12 interface languages; city and region names retain the dataset’s spelling. No GPS, IP geolocation or external location request is used. Continue without registration keeps all service tools available; no OSDSS account or login is required. You can change the preference later in Logs and updates.
 
+The main window’s usage-registration card shows the saved computer name, country/city and registration-sharing preference. Edit reopens the registration form, and saving refreshes the card. Its sharing indicator reflects consent, not server connectivity or delivery confirmation.
+
+Closing the registration form with X or Escape does not save a choice or change existing details or consent. If no decision has been saved, the next startup asks again. Only Save preference or Continue without registration records the decision; an explicit previous skip is respected. Existing preferences are not reset.
+
 The bundled snapshot contains 250 countries/territories and 156,169 city, town and district records; 26 countries/territories have no city records. It provides worldwide coverage, not every settlement. Location is optional: leave both fields blank, or select a country without a city. City labels include the region, with a source ID where names still overlap. Saved values use the canonical English country name and the city/region label, independently of the interface language.
 
 An unambiguous match restores an older saved country/city. Unrecognized or ambiguous text remains visible for review and must be replaced with a list selection, or cleared, before saving. Continue without registration preserves the previous saved location and disables consent. An empty city list is shown separately from a failed dataset load.

@@ -17,6 +17,8 @@ Use the locally built `OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip`: extrac
 
 ![Gray and turquoise reference interface](preview-en.png)
 
+The computer name and location in the registration card are fictional example data.
+
 The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for WM231/WM232/WM162/WA140, and center the WM162 gimbal. These operations are experimental; no model/firmware combination is hardware-verified in OSDSS.
 
 Experimental classic Joint/Linear calibration is callable for WM231, WM232, WM162 and WA140 with motion confirmation. Its final result reports completed observation, not verified calibration; no terminal calibration-success evidence is available.
@@ -61,3 +63,5 @@ Output: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.1-windows-x
 
 Persistent local operation logs, explicit diagnostic sharing and a GitHub source-revision check are available through Logs and updates. Installed firmware is recorded only when actually read; the central receiver was deployed on 2026-12-06. [Diagnostics and update checks](../../docs/diagnostics.md).
 Usage registration is optional and independent of log sharing; computer name and selected country/city are sent only with consent. No account is required and service tools remain available without registration. Country and city selection uses searchable offline lists; cities are filtered by country and distinguished by region.
+
+The main window’s usage-registration card shows the saved computer name, country/city and registration-sharing preference. Edit reopens the registration form, and saving refreshes the card. Its sharing indicator reflects consent, not server connectivity or delivery confirmation.

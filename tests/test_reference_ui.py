@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import textwrap
 import unittest
 from unittest.mock import patch
@@ -42,7 +43,10 @@ class ReferenceUIDataTests(unittest.TestCase):
         languages = {path.stem for path in LOCALE_DIR.glob("*.json")}
         self.assertEqual(len(languages), 12)
         self.assertEqual(set(strings), languages)
-        required = {"boards_short", "preview_note", "preview_detail", "unavailable"}
+        required = {"boards_short", "preview_note", "preview_detail", "unavailable",
+                    "registration_card_title", "registration_card_on", "registration_card_off",
+                    "registration_card_unavailable", "registration_card_unnamed",
+                    "registration_card_no_location", "registration_card_edit"}
         for model_id in MODEL_IDS:
             for operations in read_json(PROFILE_DIR / f"{model_id}.json")["modules"].values():
                 required.update("operation_inspect" if name == "inspect" else name for name in operations)
@@ -243,6 +247,164 @@ class ReferenceUIWidgetTests(unittest.TestCase):
                                      "endpoint": Endpoint("serial", "TEST-COM", "serial-location:synthetic"),
                                      "baudrate": 115200, "errors": []})
         self.flush_events()
+
+    def use_registration_window(self, *, language='en', consented=True, computer_name='SERVICE-TEST-PC',
+                                country='TR', city='Istanbul', prompted=True):
+        from drone_service.diagnostics import Journal
+        from drone_service.installation_registration import Registration
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        journal = Journal(folder.name, language=language)
+        registration = Registration(folder.name)
+        if prompted:
+            registration.save(consented, computer_name, country, city)
+        self.window.close()
+        self.window.deleteLater()
+        self.flush_events()
+        self.window = reference_ui.ReferenceWindow(language, auto_detect=False, journal=journal, registration=registration)
+        self.window.resize(1100, 700)
+        self.window.show()
+        self.flush_events()
+        return registration, journal
+
+    def test_demo_registration_card_has_no_invented_user_and_cannot_edit(self):
+        self.assertEqual(self.window.registration_name.text(), self.window.words['registration_card_unavailable'])
+        self.assertFalse(self.window.registration_edit.isEnabled())
+        self.assertTrue(self.window.registration_location.isHidden())
+        self.assertTrue(self.window.registration_sharing.isHidden())
+        with patch('diagnostics_panel.RegistrationDialog') as dialog:
+            self.window.edit_registration()
+            dialog.assert_not_called()
+        self.assert_author_link(self.window.centralWidget())
+
+    def test_registration_card_localizes_captions_and_country_in_all_twelve_languages(self):
+        from drone_service.locations import LocationCatalog
+        registration, journal = self.use_registration_window()
+        journal.last_share_error = 'Synthetic offline response'
+        before = registration.path.read_bytes()
+        country = LocationCatalog().country('TR')
+        with patch.object(registration, 'send') as send, patch.object(journal, 'send_pending') as logs:
+            for language in reference_ui.LANGUAGES:
+                with self.subTest(language=language):
+                    self.window.language_picker.setCurrentIndex(self.window.language_picker.findData(language))
+                    self.flush_events()
+                    self.window.refresh_registration_card()
+                    words = self.window.words
+                    self.assertEqual(self.window.registration_title.text(), words['registration_card_title'])
+                    self.assertEqual(self.window.registration_name.text(), 'SERVICE-TEST-PC')
+                    self.assertEqual(self.window.registration_location.text(), country.display_name(language) + ' · Istanbul')
+                    self.assertEqual(self.window.registration_sharing.text(), words['registration_card_on'])
+                    self.assertEqual(self.window.registration_edit.text(), words['registration_card_edit'])
+                    sidebar = self.window.registration_card.parentWidget()
+                    self.assertTrue(sidebar.rect().contains(self.window.registration_card.geometry()))
+                    self.assert_author_link(self.window.centralWidget())
+            send.assert_not_called()
+            logs.assert_not_called()
+        self.assertEqual(registration.path.read_bytes(), before)
+
+    def test_registration_edit_opens_after_prompted_and_refreshes_without_rebuilding_workspace(self):
+        registration, journal = self.use_registration_window()
+        self.assertTrue(registration.prompted)
+        root = self.window.centralWidget()
+        opened = []
+        def edit(dialog):
+            from diagnostics_panel import RegistrationDialog
+            self.assertIsInstance(dialog, RegistrationDialog)
+            opened.append(dialog)
+            dialog.name.setText('UPDATED-TEST-PC')
+            dialog.consent.setChecked(False)
+            self.assertTrue(dialog.save())
+            return dialog.result()
+        with patch.object(self.window, 'build', side_effect=AssertionError('Do not rebuild service workspace')), \
+             patch.object(QDialog, 'exec', edit), patch.object(registration, 'send') as send:
+            self.window.registration_edit.click()
+            self.flush_events()
+            send.assert_not_called()
+        self.assertEqual(len(opened), 1)
+        self.assertIs(self.window.centralWidget(), root)
+        self.assertEqual(self.window.registration_name.text(), 'UPDATED-TEST-PC')
+        self.assertEqual(self.window.registration_sharing.text(), self.window.words['registration_card_off'])
+        self.assertIsNone(journal.installation_id)
+        with patch('diagnostics_panel.RegistrationDialog') as constructor:
+            self.window.first_registration()
+            constructor.assert_not_called()
+
+    def test_nested_diagnostics_registration_edit_refreshes_card_before_diagnostics_closes(self):
+        from diagnostics_panel import DiagnosticsDialog, RegistrationDialog
+        self.use_registration_window()
+        root = self.window.centralWidget()
+        def edit(dialog):
+            if isinstance(dialog, RegistrationDialog):
+                dialog.name.setText('NESTED-EDIT-PC')
+                self.assertTrue(dialog.save())
+            else:
+                self.assertIsInstance(dialog, DiagnosticsDialog)
+                dialog.manage_registration()
+                self.assertEqual(self.window.registration_name.text(), 'NESTED-EDIT-PC')
+                self.assertIs(self.window.centralWidget(), root)
+            return QDialog.DialogCode.Accepted
+        with patch.object(QDialog, 'exec', edit), \
+             patch.object(self.window, 'build', side_effect=AssertionError('Do not rebuild service workspace')):
+            self.window.open_diagnostics()
+        self.assertEqual(self.window.registration_name.text(), 'NESTED-EDIT-PC')
+
+    def test_first_registration_refreshes_card_but_does_not_change_prompt_guard(self):
+        registration, _ = self.use_registration_window(prompted=False)
+        self.assertEqual(self.window.registration_name.text(), self.window.words['registration_card_unnamed'])
+        opened = []
+        def edit(dialog):
+            opened.append(dialog)
+            dialog.name.setText('FIRST-CHOICE-PC')
+            dialog.consent.setChecked(True)
+            self.assertTrue(dialog.save())
+            return dialog.result()
+        with patch.object(QDialog, 'exec', edit):
+            self.window.first_registration()
+            self.window.first_registration()
+        self.assertEqual(len(opened), 1)
+        self.assertTrue(registration.prompted)
+        self.assertEqual(self.window.registration_name.text(), 'FIRST-CHOICE-PC')
+        self.assertEqual(self.window.registration_sharing.text(), self.window.words['registration_card_on'])
+        self.assertEqual(self.window.registration_location.text(), self.window.words['registration_card_no_location'])
+
+    def test_long_legacy_registration_text_is_plain_elided_and_fits_minimum_window(self):
+        name = '<b>' + 'LONG-NAME-' * 10 + '</b>'
+        country, city = '<img src="unknown">', '<script>' + 'LONG-CITY-' * 8 + '</script>'
+        self.use_registration_window(consented=False, computer_name=name, country=country, city=city)
+        expected = ((self.window.registration_name, name),
+                    (self.window.registration_location, country + ' · ' + city))
+        for item, text in expected:
+            self.assertEqual(item.textFormat(), Qt.TextFormat.PlainText)
+            self.assertEqual(item.text(), text)
+            self.assertEqual(item.accessibleName(), text)
+            tooltip = QTextDocument()
+            tooltip.setHtml(item.toolTip())
+            self.assertEqual(tooltip.toPlainText(), text)
+            self.assertGreater(item.fontMetrics().horizontalAdvance(text), item.contentsRect().width())
+            self.assertLessEqual(item.width(), self.window.registration_card.width())
+        sidebar = self.window.registration_card.parentWidget()
+        self.assertTrue(sidebar.rect().contains(self.window.registration_card.geometry()))
+        self.assertEqual(self.window.size().width(), 1100)
+        self.assertEqual(self.window.size().height(), 700)
+
+    def test_registration_card_refresh_respects_busy_state_without_server_calls(self):
+        registration, journal = self.use_registration_window()
+        root = self.window.centralWidget()
+        with patch.object(registration, 'send') as send, patch.object(journal, 'send_pending') as logs, \
+             patch('diagnostics_panel.RegistrationDialog') as dialog:
+            self.window.set_firmware_busy(True)
+            self.assertFalse(self.window.registration_edit.isEnabled())
+            self.window.edit_registration()
+            dialog.assert_not_called()
+            self.window.set_firmware_busy(False)
+            self.assertTrue(self.window.registration_edit.isEnabled())
+            registration.save(False, 'CHANGED-LOCAL-PC', '', '')
+            self.window.registration_card_timer.timeout.emit()
+            self.assertEqual(self.window.registration_name.text(), 'CHANGED-LOCAL-PC')
+            self.assertEqual(self.window.registration_sharing.text(), self.window.words['registration_card_off'])
+            self.assertIs(self.window.centralWidget(), root)
+            send.assert_not_called()
+            logs.assert_not_called()
 
     def test_waiting_for_detection_has_no_manual_aircraft_selector_or_service_action(self):
         from PySide6.QtWidgets import QComboBox

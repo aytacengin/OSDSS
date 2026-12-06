@@ -8,6 +8,7 @@ optional dependencies when running from a checkout.
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
 from datetime import datetime
@@ -117,6 +118,39 @@ class NavigationButton(QPushButton):
         option.text = caption.replace("&", "&&")
         painter = QStylePainter(self)
         painter.drawControl(QStyle.ControlElement.CE_PushButton, option)
+
+
+class ElidedLabel(QLabel):
+    """Render one plain-text line; retain its full accessible value and tooltip."""
+    def __init__(self, text="", name=None):
+        super().__init__()
+        self.setTextFormat(Qt.TextFormat.PlainText)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self.setMinimumWidth(0)
+        if name:
+            self.setObjectName(name)
+        self.setText(text)
+
+    def setText(self, text):
+        if text == self.text():
+            return
+        super().setText(text)
+        self.setAccessibleName(text)
+        self.setToolTip("<qt>" + html.escape(text) + "</qt>")
+
+    def sizeHint(self):
+        return QSize(0, self.fontMetrics().height() + 3)
+
+    def minimumSizeHint(self):
+        return self.sizeHint()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setPen(self.palette().color(self.foregroundRole()))
+        text = self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight,
+                                            max(0, self.contentsRect().width()))
+        alignment = QStyle.visualAlignment(self.layoutDirection(), self.alignment() | Qt.AlignmentFlag.AlignVCenter)
+        painter.drawText(self.contentsRect(), alignment, text)
 
 
 def box(name="card", margins=20, spacing=12):
@@ -257,6 +291,7 @@ class ReferenceWindow(QMainWindow):
         self.language = language
         self.journal = journal
         self.uploader = None
+        self._registration_location_cache = {}
         if journal is not None:
             from diagnostics_panel import UploadController
             self.uploader = UploadController(journal, self, registration)
@@ -279,6 +314,10 @@ class ReferenceWindow(QMainWindow):
         self.setStyleSheet(STYLE)
         self.build()
         self.add_log("ready")
+        self.registration_card_timer = QTimer(self)
+        self.registration_card_timer.setInterval(1000)
+        self.registration_card_timer.timeout.connect(self.refresh_registration_card)
+        self.registration_card_timer.start()
         self.detection_timer = QTimer(self)
         self.detection_timer.setInterval(3000)
         self.detection_timer.timeout.connect(self.start_detection)
@@ -375,6 +414,20 @@ class ReferenceWindow(QMainWindow):
         self.diagnostics_button.clicked.connect(self.open_diagnostics)
         self.diagnostics_button.setEnabled(self.journal is not None)
         rail.addWidget(self.diagnostics_button)
+        self.registration_card, registration_box = box("card", 10, 4)
+        self.registration_card.setAccessibleName(self.text("registration_card_title"))
+        self.registration_title = ElidedLabel(self.text("registration_card_title"), "eyebrow")
+        self.registration_name = ElidedLabel()
+        self.registration_location = ElidedLabel(name="muted")
+        self.registration_sharing = ElidedLabel(name="muted")
+        self.registration_edit = QPushButton(self.text("registration_card_edit"))
+        self.registration_edit.setObjectName("plain")
+        self.registration_edit.clicked.connect(self.edit_registration)
+        for item in (self.registration_title, self.registration_name, self.registration_location,
+                     self.registration_sharing, self.registration_edit):
+            registration_box.addWidget(item)
+        rail.addWidget(self.registration_card)
+        self.refresh_registration_card()
         body.addWidget(sidebar)
         page = QWidget()
         content = QVBoxLayout(page)
@@ -592,6 +645,56 @@ class ReferenceWindow(QMainWindow):
             dialog.exec()
         finally:
             dialog.deleteLater()
+            self.refresh_registration_card()
+
+    def _registration_location(self, registration):
+        key = (registration.country, registration.city, self.language)
+        if key not in self._registration_location_cache:
+            country_name = registration.country
+            if country_name:
+                try:
+                    from drone_service.locations import LocationCatalog, normalize_search
+                    query = normalize_search(country_name)
+                    matches = [country for country in LocationCatalog().countries(self.language)
+                               if query in {normalize_search(name) for name in
+                                            (country.code, country.name, country.native, *country.aliases,
+                                             *country.translations.values())}]
+                    if len(matches) == 1:
+                        country_name = matches[0].display_name(self.language)
+                except (OSError, ValueError):
+                    pass  # Retain saved text when optional offline display data is unavailable.
+            self._registration_location_cache[key] = " · ".join(
+                part for part in (country_name, registration.city) if part)
+        return self._registration_location_cache[key]
+
+    def refresh_registration_card(self):
+        """Refresh saved local preferences only; do not probe or contact a server."""
+        registration = self.uploader.registration if self.uploader is not None else None
+        available = self.journal is not None and registration is not None
+        self.registration_location.setVisible(available)
+        self.registration_sharing.setVisible(available)
+        if available:
+            self.registration_name.setText(registration.computer_name or self.text("registration_card_unnamed"))
+            self.registration_location.setText(self._registration_location(registration)
+                                               or self.text("registration_card_no_location"))
+            self.registration_sharing.setText(self.text(
+                "registration_card_on" if registration.consented else "registration_card_off"))
+        else:
+            self.registration_name.setText(self.text("registration_card_unavailable"))
+        self.registration_edit.setEnabled(bool(available and not self.firmware_busy and not self._service_active
+                                               and self.uploader.worker is None))
+
+    def edit_registration(self):
+        if (self.journal is None or self.uploader is None or self.uploader.registration is None
+                or self.firmware_busy or self._service_active or self.uploader.worker is not None):
+            return
+        from diagnostics_panel import RegistrationDialog
+        dialog = RegistrationDialog(self.uploader.registration, self.journal, self.uploader, self.words, self)
+        try:
+            dialog.exec()
+        finally:
+            dialog.deleteLater()
+            self.refresh_registration_card()
 
     def first_registration(self):
         if self.uploader is None or self.uploader.registration is None or self.uploader.registration.prompted:
@@ -602,6 +705,7 @@ class ReferenceWindow(QMainWindow):
             dialog.exec()
         finally:
             dialog.deleteLater()
+            self.refresh_registration_card()
 
     def change_model(self, index):
         if not self.demo_only or index < 0 or self.firmware_busy:
@@ -633,6 +737,7 @@ class ReferenceWindow(QMainWindow):
             control.setEnabled(not busy)
         if not self.demo_only:
             self._update_detection_controls()
+        self.refresh_registration_card()
 
     def closeEvent(self, event):
         if self.firmware_busy:
@@ -650,6 +755,7 @@ class ReferenceWindow(QMainWindow):
             event.ignore()
             return
         self.detection_timer.stop()
+        self.registration_card_timer.stop()
         if self.uploader is not None:
             self.uploader.timer.stop()
         super().closeEvent(event)

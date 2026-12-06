@@ -457,22 +457,70 @@ class DiagnosticsPanelTests(unittest.TestCase):
             self.wait_for(lambda: controller.worker is None)
             self.assertEqual(send.call_count, 2)
 
-    def test_first_prompt_reject_declines_and_does_not_repeat(self):
+    def test_first_prompt_x_and_escape_are_no_answer_and_do_not_change_consent(self):
+        for action in ('close', 'escape'):
+            with self.subTest(action=action):
+                registration, _, dialog = self.registration_controls()
+                original = registration.path.read_bytes()
+                dialog.show()
+                self.app.processEvents()
+                with patch.object(registration, 'save') as save:
+                    if action == 'close':
+                        dialog.close()
+                    else:
+                        QTest.keyClick(dialog, Qt.Key.Key_Escape)
+                    self.app.processEvents()
+                    save.assert_not_called()
+                self.assertFalse(dialog.isVisible())
+                self.assertFalse(registration.prompted)
+                self.assertFalse(registration.consented)
+                self.assertFalse(Registration(self.temp.name).prompted)
+                self.assertEqual(registration.path.read_bytes(), original)
+                self.assertIsNone(self.journal.installation_id)
+
+    def test_explicit_skip_records_decline_so_next_launch_does_not_repeat(self):
         registration, _, dialog = self.registration_controls()
-        dialog.reject()
+        dialog.skip()
         self.assertTrue(registration.prompted)
         self.assertFalse(registration.consented)
+        self.assertTrue(Registration(self.temp.name).prompted)
         self.assertIsNone(self.journal.installation_id)
 
-    def test_first_prompt_can_close_after_preference_file_failure(self):
+    def test_explicit_skip_can_close_after_preference_file_failure(self):
         registration, _, dialog = self.registration_controls()
         dialog.show()
         self.app.processEvents()
-        with patch.object(registration, 'save', side_effect=OSError('Preferences cannot be saved')):
-            dialog.reject()
+        with patch.object(registration, 'save', side_effect=OSError('Preferences cannot be saved')) as save:
+            dialog.skip()
+            save.assert_called_once()
         self.assertFalse(dialog.isVisible())
         self.assertFalse(registration.consented)
         self.assertIsNone(self.journal.installation_id)
+
+    def test_dismissing_existing_registration_preserves_saved_consent_and_location(self):
+        registration, _, dialog = self.registration_controls()
+        registration.save(True, 'Existing PC', 'Turkey', 'İstanbul — İstanbul')
+        self.journal.installation_id = registration.installation_id
+        original = registration.path.read_bytes()
+        dialog.consent.setChecked(False)  # An unsaved edit is not revocation.
+        dialog.reject()
+        self.assertEqual(registration.path.read_bytes(), original)
+        self.assertTrue(registration.consented)
+        self.assertTrue(registration.prompted)
+        self.assertEqual(self.journal.installation_id, registration.installation_id)
+
+    def test_diagnostics_refreshes_parent_registration_card_after_management(self):
+        _, controller, _ = self.registration_controls()
+        self.parent.refresh_registration_card = Mock()
+        diagnostics = DiagnosticsDialog(self.journal, controller, self.words)
+        diagnostics.setParent(self.parent)
+        self.dialogs.append(diagnostics)
+        fake = Mock()
+        with patch('diagnostics_panel.RegistrationDialog', return_value=fake):
+            diagnostics.manage_registration()
+        fake.exec.assert_called_once()
+        fake.deleteLater.assert_called_once()
+        self.parent.refresh_registration_card.assert_called_once()
 
     def test_main_prompts_once_without_starting_detection(self):
         from main import ReferenceWindow

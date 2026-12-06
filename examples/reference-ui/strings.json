@@ -208,7 +208,14 @@
     "registration_location_invalid": "Check your country and city selections.",
     "registration_legacy_location": "Review your previous location and select from the lists.",
     "registration_location_unavailable": "The offline location list is unavailable.",
-    "registration_no_cities": "No city entries for this country/territory."
+    "registration_no_cities": "No city entries for this country/territory.",
+    "registration_card_title": "Installation",
+    "registration_card_on": "Sharing: on",
+    "registration_card_off": "Sharing: off",
+    "registration_card_unavailable": "No registration data",
+    "registration_card_unnamed": "Computer name not set",
+    "registration_card_no_location": "Location not set",
+    "registration_card_edit": "Edit"
   },
   "tr": {
     "workspace": "SERVİS ÇALIŞMA ALANI",
@@ -419,7 +426,14 @@
     "registration_location_invalid": "Ülke ve şehir seçimlerinizi kontrol edin.",
     "registration_legacy_location": "Önceki konumunuzu gözden geçirip listelerden seçin.",
     "registration_location_unavailable": "Çevrimdışı konum listesi kullanılamıyor.",
-    "registration_no_cities": "Bu ülke/bölge için şehir kaydı yok."
+    "registration_no_cities": "Bu ülke/bölge için şehir kaydı yok.",
+    "registration_card_title": "Kullanım kaydı",
+    "registration_card_on": "Paylaşım: açık",
+    "registration_card_off": "Paylaşım: kapalı",
+    "registration_card_unavailable": "Kayıt bilgisi yok",
+    "registration_card_unnamed": "Bilgisayar adı belirtilmedi",
+    "registration_card_no_location": "Konum belirtilmedi",
+    "registration_card_edit": "Düzenle"
   },
   "zh": {
     "workspace": "维修工作区",
@@ -630,7 +644,14 @@
     "registration_location_invalid": "请检查国家和城市选择。",
     "registration_legacy_location": "请核对以前的位置并从列表选择。",
     "registration_location_unavailable": "离线位置列表不可用。",
-    "registration_no_cities": "此国家或地区没有城市记录。"
+    "registration_no_cities": "此国家或地区没有城市记录。",
+    "registration_card_title": "安装信息",
+    "registration_card_on": "分享：开启",
+    "registration_card_off": "分享：关闭",
+    "registration_card_unavailable": "无登记信息",
+    "registration_card_unnamed": "未设置计算机名称",
+    "registration_card_no_location": "未设置位置",
+    "registration_card_edit": "编辑"
   },
   "hi": {
     "workspace": "सर्विस कार्यक्षेत्र",
@@ -841,7 +862,14 @@
     "registration_location_invalid": "देश और शहर का चयन जाँचें।",
     "registration_legacy_location": "पिछले स्थान की समीक्षा करके सूचियों से चुनें।",
     "registration_location_unavailable": "ऑफ़लाइन स्थान सूची उपलब्ध नहीं है।",
-    "registration_no_cities": "इस देश/क्षेत्र के लिए शहरों के रिकॉर्ड नहीं हैं।"
+    "registration_no_cities": "इस देश/क्षेत्र के लिए शहरों के रिकॉर्ड नहीं हैं।",
+    "registration_card_title": "इंस्टॉलेशन",
+    "registration_card_on": "साझाकरण: चालू",
+    "registration_card_off": "साझाकरण: बंद",
+    "registration_card_unavailable": "पंजीकरण जानकारी नहीं है",
+    "registration_card_unnamed": "कंप्यूटर नाम तय नहीं है",
+    "registration_card_no_location": "स्थान तय नहीं है",
+    "registration_card_edit": "संपादित करें"
   },
   "ar": {
     "workspace": "مساحة عمل الصيانة",
@@ -1052,7 +1080,14 @@
     "registration_location_invalid": "تحقق من اختيار البلد والمدينة.",
     "registration_legacy_location": "راجع موقعك السابق واختر من القوائم.",
     "registration_location_unavailable": "قائمة المواقع دون اتصال غير متاحة.",
-    "registration_no_cities": "لا توجد سجلات مدن لهذا البلد أو الإقليم."
+    "registration_no_cities": "لا توجد سجلات مدن لهذا البلد أو الإقليم.",
+    "registration_card_title": "التثبيت",
+    "registration_card_on": "المشاركة: مفعّلة",
+    "registration_card_off": "المشاركة: معطّلة",
+    "registration_card_unavailable": "لا توجد بيانات تسجيل",
+    "registration_card_unnamed": "لم يُحدّد اسم الحاسوب",
+    "registration_card_no_location": "لم يُحدّد الموقع",
+    "registration_card_edit": "تعديل"
   },
   "de": {
     "workspace": "SERVICE-ARBEITSBEREICH",
@@ -1263,7 +1298,14 @@
     "registration_location_invalid": "Länder- und Stadtauswahl prüfen.",
     "registration_legacy_location": "Bisherigen Ort prüfen und aus den Listen auswählen.",
     "registration_location_unavailable": "Die Offline-Ortsliste ist nicht verfügbar.",
-    "registration_no_cities": "Für dieses Land/Gebiet gibt es keine Stadteinträge."
+    "registration_no_cities": "Für dieses Land/Gebiet gibt es keine Stadteinträge.",
+    "registration_card_title": "Installation",
+    "registration_card_on": "Freigabe: an",
+    "registration_card_off": "Freigabe: aus",
+    "registration_card_unavailable": "Keine Registrierungsdaten",
+    "registration_card_unnamed": "Computername nicht festgelegt",
+    "registration_card_no_location": "Ort nicht festgelegt",
+    "registration_card_edit": "Bearbeiten"
   },
   "fr": {
     "workspace": "ESPACE DE MAINTENANCE",
@@ -1474,7 +1516,14 @@
     "registration_location_invalid": "Vérifiez le pays et la ville choisis.",
     "registration_legacy_location": "Vérifiez votre ancien lieu et choisissez dans les listes.",
     "registration_location_unavailable": "La liste hors ligne des lieux est indisponible.",
-    "registration_no_cities": "Aucune ville répertoriée pour ce pays ou territoire."
+    "registration_no_cities": "Aucune ville répertoriée pour ce pays ou territoire.",
+    "registration_card_title": "Installation",
+    "registration_card_on": "Partage : activé",
+    "registration_card_off": "Partage : désactivé",
+    "registration_card_unavailable": "Aucune donnée d’inscription",
+    "registration_card_unnamed": "Nom du PC non défini",
+    "registration_card_no_location": "Lieu non défini",
+    "registration_card_edit": "Modifier"
   },
   "it": {
     "workspace": "AREA DI ASSISTENZA",
@@ -1685,7 +1734,14 @@
     "registration_location_invalid": "Controlla il paese e la città selezionati.",
     "registration_legacy_location": "Verifica la posizione precedente e scegli dagli elenchi.",
     "registration_location_unavailable": "L’elenco delle località offline non è disponibile.",
-    "registration_no_cities": "Nessuna città elencata per questo paese o territorio."
+    "registration_no_cities": "Nessuna città elencata per questo paese o territorio.",
+    "registration_card_title": "Installazione",
+    "registration_card_on": "Condivisione: attiva",
+    "registration_card_off": "Condivisione: disattiva",
+    "registration_card_unavailable": "Nessun dato di registrazione",
+    "registration_card_unnamed": "Nome del computer non impostato",
+    "registration_card_no_location": "Posizione non impostata",
+    "registration_card_edit": "Modifica"
   },
   "ru": {
     "workspace": "РАБОЧАЯ ОБЛАСТЬ СЕРВИСА",
@@ -1896,7 +1952,14 @@
     "registration_location_invalid": "Проверьте выбранные страну и город.",
     "registration_legacy_location": "Проверьте прежнее местоположение и выберите из списков.",
     "registration_location_unavailable": "Офлайн-список мест недоступен.",
-    "registration_no_cities": "Для этой страны или территории нет записей о городах."
+    "registration_no_cities": "Для этой страны или территории нет записей о городах.",
+    "registration_card_title": "Установка",
+    "registration_card_on": "Отправка: включена",
+    "registration_card_off": "Отправка: отключена",
+    "registration_card_unavailable": "Нет данных регистрации",
+    "registration_card_unnamed": "Имя компьютера не задано",
+    "registration_card_no_location": "Местоположение не задано",
+    "registration_card_edit": "Изменить"
   },
   "sw": {
     "workspace": "ENEO LA HUDUMA",
@@ -2107,7 +2170,14 @@
     "registration_location_invalid": "Kagua nchi na mji uliochagua.",
     "registration_legacy_location": "Kagua eneo la awali na uchague kutoka kwenye orodha.",
     "registration_location_unavailable": "Orodha ya maeneo bila intaneti haipatikani.",
-    "registration_no_cities": "Hakuna miji iliyoorodheshwa kwa nchi au eneo hili."
+    "registration_no_cities": "Hakuna miji iliyoorodheshwa kwa nchi au eneo hili.",
+    "registration_card_title": "Usakinishaji",
+    "registration_card_on": "Kushiriki: kumewashwa",
+    "registration_card_off": "Kushiriki: kumezimwa",
+    "registration_card_unavailable": "Hakuna taarifa za usajili",
+    "registration_card_unnamed": "Jina la kompyuta halijawekwa",
+    "registration_card_no_location": "Eneo halijawekwa",
+    "registration_card_edit": "Hariri"
   },
   "th": {
     "workspace": "พื้นที่งานซ่อมบำรุง",
@@ -2318,7 +2388,14 @@
     "registration_location_invalid": "ตรวจสอบประเทศและเมืองที่เลือก",
     "registration_legacy_location": "ตรวจสอบตำแหน่งเดิมแล้วเลือกจากรายการ",
     "registration_location_unavailable": "รายการตำแหน่งออฟไลน์ไม่พร้อมใช้งาน",
-    "registration_no_cities": "ไม่มีข้อมูลเมืองสำหรับประเทศหรือดินแดนนี้"
+    "registration_no_cities": "ไม่มีข้อมูลเมืองสำหรับประเทศหรือดินแดนนี้",
+    "registration_card_title": "การติดตั้ง",
+    "registration_card_on": "การแชร์: เปิด",
+    "registration_card_off": "การแชร์: ปิด",
+    "registration_card_unavailable": "ไม่มีข้อมูลการลงทะเบียน",
+    "registration_card_unnamed": "ยังไม่ได้ตั้งชื่อคอมพิวเตอร์",
+    "registration_card_no_location": "ยังไม่ได้ระบุตำแหน่ง",
+    "registration_card_edit": "แก้ไข"
   },
   "zh_tw": {
     "workspace": "維修工作區",
@@ -2529,6 +2606,13 @@
     "registration_location_invalid": "請檢查國家和城市選擇。",
     "registration_legacy_location": "請核對先前的位置並從清單選擇。",
     "registration_location_unavailable": "離線位置清單無法使用。",
-    "registration_no_cities": "此國家或地區沒有城市記錄。"
+    "registration_no_cities": "此國家或地區沒有城市記錄。",
+    "registration_card_title": "安裝資訊",
+    "registration_card_on": "分享：開啟",
+    "registration_card_off": "分享：關閉",
+    "registration_card_unavailable": "無登記資訊",
+    "registration_card_unnamed": "未設定電腦名稱",
+    "registration_card_no_location": "未設定位置",
+    "registration_card_edit": "編輯"
   }
 }

@@ -172,6 +172,9 @@ class DiagnosticsDialog(QDialog):
             dialog.exec()
         finally:
             dialog.deleteLater()
+            refresh = getattr(self.parent(), "refresh_registration_card", None)
+            if callable(refresh):
+                refresh()
 
     def save(self):
         try:
@@ -482,7 +485,6 @@ class RegistrationDialog(QDialog):
             super().reject()
 
     def reject(self):
-        if not self.registration.prompted:
-            self.skip()
-        else:
-            super().reject()
+        # X/Escape is dismissal, not a recorded answer. Only Save or Skip
+        # persists prompted=True; a first-time dismissal can be asked again.
+        super().reject()

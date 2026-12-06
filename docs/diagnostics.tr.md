@@ -36,6 +36,10 @@ Paylaşım isteğe bağlıdır; açık onay ve yapılandırılmış HTTPS sunucu
 
 İlk açılıştaki isteğe bağlı form bilgisayar adını yalnız yerelde ön doldurur. Ülkeyi arayıp seçin; ardından o ülkenin çevrimdışı listesinden şehir seçin. Ülke adları 12 arayüz diline göre gösterilir; şehir ve bölge adları veri kaynağındaki yazımı korur. GPS, IP konumu veya harici konum sorgusu kullanılmaz. Kayıt olmadan devam et seçeneği tüm servis araçlarını açık tutar; OSDSS hesabı veya girişi gerekmez. Tercihi daha sonra Günlükler ve güncellemeler bölümünden değiştirebilirsiniz.
 
+Ana pencerenin kullanım kaydı kartı, kayıtlı bilgisayar adını, ülke/şehri ve kayıt paylaşımı tercihini gösterir. Düzenle düğmesi kayıt formunu yeniden açar; kaydedince kart güncellenir. Paylaşım göstergesi onayı belirtir, sunucu bağlantısını veya teslim onayını göstermez.
+
+Kayıt formunu X veya Escape ile kapatmak tercih kaydetmez; mevcut bilgileri veya onayı değiştirmez. Henüz karar kaydedilmediyse sonraki açılış yeniden sorar. Yalnız Tercihi kaydet veya Kayıt olmadan devam et kararı kaydeder; önceki açıkça atlama tercihi korunur. Mevcut tercihler sıfırlanmaz.
+
 Paketlenen veri sürümünde 250 ülke/bölge ve 156.169 şehir, kasaba ve ilçe kaydı vardır; 26 ülke/bölgenin şehir kaydı yoktur. Dünya çapında kapsam sunar, her yerleşimi içermez. Konum isteğe bağlıdır: iki alanı da boş bırakabilir veya şehir seçmeden ülke seçebilirsiniz. Şehir etiketleri bölgeyi, adlar hâlâ çakışıyorsa kaynak kimliğini içerir. Kaydedilen değerler, arayüz dilinden bağımsız olarak standart İngilizce ülke adını ve şehir/bölge etiketini kullanır.
 
 Önceki ülke/şehir kaydı tek bir eşleşme bulunursa geri seçilir. Tanınmayan veya belirsiz eski metin incelemek için görünür kalır; kaydetmeden önce listeden seçilmeli veya temizlenmelidir. Kayıt olmadan devam et, önceki kayıtlı konumu korur ve onayı kapatır. Şehir listesinin boş olması, veri yükleme hatasından ayrı gösterilir.

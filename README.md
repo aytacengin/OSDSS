@@ -44,6 +44,8 @@ The PCB module now embeds the library and viewer directly: 48 supplied files (29
 
 Persistent local operation logs, explicit diagnostic sharing and a GitHub source-revision check are available through Logs and updates. Installed firmware is recorded only when actually read; the central receiver was deployed on 2026-12-06. [Diagnostics and update checks](docs/diagnostics.md). Usage registration is optional and independent of log sharing; computer name and selected country/city are sent only with consent. No account is required and service tools remain available without registration. Country and city selection uses searchable offline lists; cities are filtered by country and distinguished by region.
 
+The main window’s usage-registration card shows the saved computer name, country/city and registration-sharing preference. Edit reopens the registration form, and saving refreshes the card. Its sharing indicator reflects consent, not server connectivity or delivery confirmation.
+
 ## Reference interface
 
 The Python/PySide6 interface has **12 UI languages, 59 aircraft-code profiles for identification and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented.
