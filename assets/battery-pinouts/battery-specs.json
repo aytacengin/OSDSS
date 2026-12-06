@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-06",
+  "scope": "Manufacturer battery specifications, not bench power supply settings or CP2112 compatibility claims. Match the battery variant and label. All external supply setpoints remain unverified.",
+  "batteries": [
+    {"id": "mavic-2-3850", "label": "DJI Mavic 2 Pro / Zoom — 3850 mAh", "nominal_v": 15.4, "max_charge_v": 17.6, "external_supply_v": null, "source_url": "https://www.dji.com/mavic-2/info"},
+    {"id": "mavic-air-2375", "label": "DJI Mavic Air — 2375 mAh", "nominal_v": 11.55, "max_charge_v": 13.2, "external_supply_v": null, "source_url": "https://www.dji.com/mavic-air/info"},
+    {"id": "mavic-air-2-3500", "label": "DJI Mavic Air 2 — 3500 mAh", "nominal_v": 11.55, "max_charge_v": 13.2, "external_supply_v": null, "source_url": "https://www.dji.com/mavic-air-2/specs"},
+    {"id": "mavic-mini-2400", "label": "DJI Mavic Mini — 2400 mAh", "nominal_v": 7.2, "max_charge_v": 8.4, "external_supply_v": null, "source_url": "https://www.dji.com/mavic-mini/specs"},
+    {"id": "mavic-mini-1100", "label": "DJI Mavic Mini — 1100 mAh", "nominal_v": 7.6, "max_charge_v": 8.7, "external_supply_v": null, "source_url": "https://www.dji.com/mavic-mini/specs"},
+    {"id": "mini-2-bwx161", "label": "DJI Mini 2 — BWX161-2250-7.7", "nominal_v": 7.7, "max_charge_v": 8.8, "external_supply_v": null, "source_url": "https://store.dji.com/uk/product/mini-2-intelligent-flight-battery?set_region=GB", "source_note": "The named DJI Store product page lists 8.8 V. Some DJI Mini 2 manual editions list 8.7 V; do not transfer this specification to another battery revision or treat it as a supply setpoint."},
+    {"id": "mavic-3-5000", "label": "DJI Mavic 3 — 5000 mAh", "nominal_v": 15.4, "max_charge_v": 17.6, "external_supply_v": null, "source_url": "https://www.dji.com/mavic-3/specs"},
+    {"id": "mavic-4-pro-6654", "label": "DJI Mavic 4 Pro — 6654 mAh", "nominal_v": 14.32, "max_charge_v": 17.2, "external_supply_v": null, "source_url": "https://www.dji.com/uk/mavic-4-pro/specs?set_region=GB"}
+  ]
+}

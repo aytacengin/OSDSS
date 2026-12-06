@@ -36,7 +36,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Public XZZ specification से field layout, encoding और format interoperability key जाँचे गए; BoardRipper implementation या दस्तावेज़ पाठ शामिल नहीं। Offsets local files से भी जाँचे। ये notices software references के हैं, निजी PDF/PCB के नहीं। Third-party drawings, FlexBV EXE या APK वितरित नहीं होते।
+Public XZZ specification से field layout, encoding और format interoperability key जाँचे गए; BoardRipper implementation या दस्तावेज़ पाठ शामिल नहीं। Offsets local files से भी जाँचे। ये notices software references के हैं, निजी PDF/PCB के नहीं। दिया गया बोर्ड संग्रह और उसका मेटाडेटा [बोर्ड लाइब्रेरी](assets/board-library/README.hi.md) में वर्णित हैं। FlexBV EXE या APK वितरित नहीं होते।
 
 ## वैकल्पिक USB library dependency
 
@@ -53,3 +53,7 @@ Air helper folder में reference `fastboot.exe` / `libusbex.exe`, legacy `l
 ## ऑफ़लाइन देश और शहर डेटा
 
 डेटा: [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database), रिलीज़ v5.2.0-export.1। अनुकूलित देश/शहर डेटाबेस [ODbL 1.0](src/drone_service/location_data/LICENSE-ODbL-1.0.txt) के अंतर्गत रहता है। देश के प्रदर्शन लेबल [Unicode CLDR 48.0.0](https://github.com/unicode-org/cldr-json/tree/48.0.0) से हैं, Copyright © 2015-2024 Unicode, Inc., और [Unicode License v3](src/drone_service/location_data/LICENSE-Unicode-3.0.txt) के अंतर्गत हैं। मूल स्रोत नोटिस और README [location_data](src/drone_service/location_data) में सुरक्षित हैं; [provenance.json](src/drone_service/location_data/provenance.json) स्रोत, हैश, अनुकूलन और कवरेज दर्ज करता है। स्नैपशॉट समुदाय द्वारा संभाला जाता है; शहर/क्षेत्र नाम स्रोत वर्तनी रखते हैं और हर बस्ती शामिल नहीं है।
+
+## वैकल्पिक बैटरी HID निर्भरता
+
+वैकल्पिक `battery` extra [hidapi 0.15.0 / cython-hidapi](https://pypi.org/project/hidapi/0.15.0/) उपयोग करता है। स्थापित `LICENSE.txt` में GPLv3, BSD-शैली या मूल cython-hidapi लाइसेंस के विकल्प हैं। स्थानीय Windows बिल्ड स्थापित वितरण से `LICENSE.txt`, `LICENSE-gpl3.txt`, `LICENSE-bsd.txt` और `LICENSE-orig.txt` रखता है; मूल नोटिस सुरक्षित रहते हैं। BatteryKiller EXE और संदर्भ Silicon Labs DLL, OSDSS बैटरी रनटाइम नहीं हैं।

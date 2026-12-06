@@ -50,6 +50,12 @@ class BoardModel:
         return {kind: [deepcopy(g) for g in self.board["geometry"][kind] if g["layer"] in self.visible_layers]
                 for kind in ("lines", "arcs")}
 
+    def component_geometry(self, component_id):
+        """Return only the component's source strokes; never a pin-derived box."""
+        if component_id not in self.components:
+            raise ValueError(f"Unknown component ID: {component_id}")
+        return deepcopy(self.components[component_id].get("body_geometry", {"lines": [], "arcs": []}))
+
     def select_net(self, net_id, *, anchor_pin=None):
         if net_id not in self.nets:
             raise ValueError(f"Unknown net: {net_id}")

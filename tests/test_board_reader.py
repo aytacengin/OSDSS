@@ -28,10 +28,10 @@ def label(value, encoding="gb18030"):
     return bytes(26) + u32(len(text)) + text
 
 
-def pin(name, x, y, net_id, suffix=b""):
+def pin(name, x, y, net_id, suffix=b"", *, width=120000, height=120000, shape=1, angle=0):
     text = name.encode("ascii")
-    geometry = (struct.pack("<IIB", 120000, 120000, 1) * 3) + bytes(5)
-    return struct.pack("<IiiIII", 1, x, y, 0, 0, len(text)) + text + geometry + u32(net_id) + suffix
+    geometry = (struct.pack("<IIB", width, height, shape) * 3) + bytes(5)
+    return struct.pack("<IiiIII", 1, x, y, 0, angle, len(text)) + text + geometry + u32(net_id) + suffix
 
 
 def part(reference="C1", extra=b"", *, key="dcfc12ac00000000"):
@@ -45,11 +45,11 @@ def part(reference="C1", extra=b"", *, key="dcfc12ac00000000"):
     return DES.new(bytes.fromhex(key), DES.MODE_ECB).encrypt(body)
 
 
-def board_fixture(*, include_part=True, xor_key=0, tail=b"", extra=b"", duplicate_net=False, key="dcfc12ac00000000"):
+def board_fixture(*, include_part=True, xor_key=0, tail=b"", extra=b"", part_extra=b"", duplicate_net=False, key="dcfc12ac00000000"):
     main = block(5, struct.pack("<IiiiiII", 28, -10000, 0, 10000, 0, 10000, 0))
     main += block(1, struct.pack("<IiiIIII", 28, 0, 0, 10000, 0, 900000, 10000))
     if include_part:
-        main += block(7, part(key=key))
+        main += block(7, part(extra=part_extra, key=key))
     # A trailing annotation follows the true net id: the last u32 is NOT the net.
     main += block(9, pin("TP1", 0, 50000, 7, u32(2) + b"OL" + bytes(4))) + extra
     net_records = b""
@@ -126,6 +126,36 @@ class BoardEnvelopeTests(unittest.TestCase):
 
 @unittest.skipIf(DES is None, "Install the optional boards dependencies")
 class BoardComponentTests(unittest.TestCase):
+    def test_component_geometry_is_source_strokes_not_a_box_inferred_from_pins(self):
+        source_lines = [(-40000, -30000, 50000, -30000), (50000, -30000, 50000, 60000),
+                        (50000, 60000, -40000, 60000), (-40000, 60000, -40000, -30000)]
+        extra = b"".join(block(5, struct.pack("<IiiiiII", 17, *line, 10000, 0)) for line in source_lines)
+        result = parse_board(board_fixture(part_extra=extra), include_geometry=True)
+        component = result["components"][0]
+        lines = component["body_geometry"]["lines"]
+        self.assertEqual(component["body_record_count"], 4)
+        self.assertEqual([(line["x1_mil"], line["y1_mil"], line["x2_mil"], line["y2_mil"]) for line in lines],
+                         [tuple(value / 10000 for value in line) for line in source_lines])
+        self.assertTrue(all(line["layer"] == 17 for line in lines))
+        self.assertEqual(component["side"], "unknown")
+        without_geometry = parse_board(board_fixture(part_extra=extra))["components"][0]
+        self.assertEqual(without_geometry["body_record_count"], 4)
+        self.assertEqual(without_geometry["body_geometry"]["lines"], [])
+
+    def test_pad_dimensions_rotation_and_unknown_shape_are_kept_separate(self):
+        extra = block(9, pin("RECT", 30000, 40000, 7, width=50000, height=110000, shape=2, angle=900000))
+        extra += block(9, pin("UNKNOWN", 30000, 50000, 7, shape=3))
+        pads = parse_board(board_fixture(extra=extra))["test_pads"]
+        rectangle = next(pad for pad in pads if pad["name"] == "RECT")
+        self.assertEqual(rectangle["pad_geometry"]["width_mil"], 5)
+        self.assertEqual(rectangle["pad_geometry"]["height_mil"], 11)
+        self.assertEqual(rectangle["pad_geometry"]["rotation_degrees"], 90)
+        self.assertEqual(rectangle["pad_geometry"]["shape"], "rectangle")
+        self.assertEqual(rectangle["side"], "unknown")
+        unknown = next(pad for pad in pads if pad["name"] == "UNKNOWN")
+        self.assertIsNone(unknown["pad_geometry"])
+        self.assertEqual(unknown["pad_geometry_records"][0]["shape_code"], 3)
+
     def test_decodes_components_and_links_pins_to_named_nets(self):
         result = parse_board(board_fixture())
         component = result["components"][0]
@@ -137,6 +167,16 @@ class BoardComponentTests(unittest.TestCase):
         self.assertTrue(all(p["component_id"] == component["id"] for p in result["pins"]))
         self.assertEqual(result["pins"][0]["x_mil"], -1)
         self.assertEqual(result["coverage"]["unresolved_net_ids"], {})
+
+    def test_disagreeing_pad_records_do_not_select_a_shape_or_guess_a_face(self):
+        source = bytearray(pin("DIFF", 30000, 40000, 7))
+        struct.pack_into("<I", source, 24 + len("DIFF") + 9, 90000)
+        result = parse_board(board_fixture(extra=block(9, bytes(source))))
+        pad = next(p for p in result["test_pads"] if p["name"] == "DIFF")
+        self.assertIsNone(pad["pad_geometry"])
+        self.assertEqual(pad["side"], "unknown")
+        self.assertEqual(pad["pad_geometry_records"][1]["width_mil"], 9)
+        self.assertTrue(any("symbolic pin markers" in message for message in result["warnings"]))
 
     def test_xor_prefix_and_untouched_annotation_tail(self):
         result = parse_board(board_fixture(xor_key=0x38, tail=b"synthetic annotation"))

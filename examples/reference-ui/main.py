@@ -86,7 +86,13 @@ QLineEdit, QSpinBox, QDoubleSpinBox { background: #ffffff; color: #24343b; place
 QLineEdit:disabled { placeholder-text-color: #60727b; }
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus { border: 1px solid #0f8c7e; }
 QPlainTextEdit { background: #f7f9fa; color: #344b54; border: 1px solid #d7e1e5; border-radius: 7px; padding: 8px; font-family: 'Consolas'; }
-QListWidget, QTreeWidget { background: #ffffff; color: #31474f; border: 1px solid #d7e1e5; border-radius: 6px; selection-background-color: #dceee9; selection-color: #0c6058; }
+QListWidget, QTreeWidget, QTableWidget { background: #ffffff; alternate-background-color: #f6f9fa; color: #31474f; border: 1px solid #d7e1e5; border-radius: 6px; selection-background-color: #dceee9; selection-color: #0c6058; }
+QGraphicsView { background: #f3f6f7; border: 1px solid #d7e1e5; }
+QTabWidget::pane { background: #ffffff; border: 1px solid #d7e1e5; border-radius: 6px; }
+QTabBar::tab { background: #edf2f4; color: #425b65; border: 1px solid #d7e1e5; padding: 6px 10px; }
+QTabBar::tab:selected { background: #e0f1ed; color: #0b625b; border-bottom: 2px solid #0f8074; }
+QTabBar::tab:hover { background: #e7efed; }
+QLabel#batteryMetric { color: #0b625b; font-size: 14px; font-weight: 600; }
 QHeaderView::section { background: #edf2f4; color: #425b65; border: none; border-bottom: 1px solid #d7e1e5; padding: 7px; font-weight: 600; }
 QTextEdit { background: transparent; color: #536b76; border: none; font-family: 'Consolas'; font-size: 12px; }
 QScrollArea { background: transparent; border: none; }
@@ -316,6 +322,8 @@ class ReferenceWindow(QMainWindow):
         self.firmware_busy = False
         self.firmware_panel = None
         self.board_panel = None
+        self.battery_panel = None
+        self._battery_session = None
         self._board_browsing_selection = None
         self._board_expanded = False
         self.detected = None
@@ -357,7 +365,10 @@ class ReferenceWindow(QMainWindow):
     def build(self):
         if self.board_panel is not None:
             self._board_browsing_selection = self.board_panel.browsing_selection()
+        if self.battery_panel is not None:
+            self._battery_session = self.battery_panel.session_state()
         self.board_panel = None
+        self.battery_panel = None
         self.words = STRINGS[self.language]
         self.setWindowTitle("OSDSS · " + self.text("preview" if self.demo_only else "test_build"))
         self.catalog = json.loads((ROOT / "src/drone_service/locales" / f"{self.language}.json").read_text(encoding="utf-8"))
@@ -474,7 +485,7 @@ class ReferenceWindow(QMainWindow):
         titles.setSpacing(4)
         titles.addWidget(label(self.text("workspace"), "eyebrow"))
         titles.addWidget(label(self.catalog["modules"][self.module_id], "title", wrap=True))
-        titles.addWidget(label(self.text("subtitle"), "muted"))
+        titles.addWidget(label("CP2112 / SMBus" if self.module_id == "battery" and not self.demo_only else self.text("subtitle"), "muted"))
         head.addLayout(titles, 1)
         action_caption = ("close_demo" if self.demo else "open_demo") if self.demo_only else "service_title"
         demo_btn = QPushButton(self.text(action_caption))
@@ -610,7 +621,7 @@ class ReferenceWindow(QMainWindow):
         if not self.demo_only and not self.detected:
             context.hide()
         self.firmware_panel = None
-        if self.module_id in {"firmware", "board_schematics"} and not self.demo_only:
+        if self.module_id in {"firmware", "board_schematics", "battery"} and not self.demo_only:
             self.operation_buttons = []
             while middle.count():
                 item = middle.takeAt(0)
@@ -627,6 +638,17 @@ class ReferenceWindow(QMainWindow):
                 firmware_box.addWidget(self.board_panel)
                 hero.hide()
                 connection.hide()
+            elif self.module_id == "battery":
+                from battery_panel import BatteryPanel
+                self.battery_panel = BatteryPanel(self.words, ROOT / "assets/battery-pinouts",
+                                                  firmware_card, journal=self.journal)
+                self.battery_panel.busy_changed.connect(self.set_firmware_busy)
+                if self._battery_session is not None:
+                    self.battery_panel.restore_session(self._battery_session)
+                firmware_box.addWidget(self.battery_panel)
+                hero.hide()
+                connection.hide()
+                self.service_button.hide()
             elif self.detected:
                 from firmware_panel import FirmwarePanel
                 self.firmware_panel = FirmwarePanel(
@@ -652,10 +674,11 @@ class ReferenceWindow(QMainWindow):
         self.log.setReadOnly(True)
         log_box.addWidget(self.log)
         content.addWidget(log_frame)
-        if self.module_id == "board_schematics" and not self.demo_only:
+        if self.module_id in {"board_schematics", "battery"} and not self.demo_only:
             log_frame.hide()
         foot = QHBoxLayout()
-        foot.addWidget(label("●  " + self.text("preview_note" if self.demo_only else "live_note"), "muted", wrap=True), 1)
+        foot.addWidget(label("CP2112 / SMBus" if self.module_id == "battery" and not self.demo_only else
+                             "●  " + self.text("preview_note" if self.demo_only else "live_note"), "muted", wrap=True), 1)
         foot.addWidget(author_link())
         foot.addSpacing(16)
         foot.addWidget(label("PYTHON / Qt", "eyebrow"))
@@ -664,7 +687,7 @@ class ReferenceWindow(QMainWindow):
         page_shell_box.setContentsMargins(0, 0, 0, 0)
         page_shell_box.setSpacing(0)
         self.workspace_scroll = None
-        if self.module_id == "board_schematics" and not self.demo_only:
+        if self.module_id in {"board_schematics", "battery"} and not self.demo_only:
             # The embedded viewer owns its scrolling and must fit the available
             # canvas instead of propagating table size hints to an outer scroll.
             content.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
@@ -889,11 +912,12 @@ class ReferenceWindow(QMainWindow):
             self.model_id = self.detected["profile_id"]
         current = (self.detection_status, (self.detected or {}).get("profile_id"), (self.detected or {}).get("endpoint"))
         if previous != current:
-            if self.board_panel is not None:
+            if self.board_panel is not None or self.battery_panel is not None:
                 # Library browsing is independent of the connected aircraft.
                 # Keep the current document and the user's collection selection.
                 self.profile_data = json.loads((ROOT / "src/drone_service/profiles" / f"{self.model_id}.json").read_text(encoding="utf-8"))
-                self.board_panel.set_profile(self.model_id if self.detected else None)
+                if self.board_panel is not None:
+                    self.board_panel.set_profile(self.model_id if self.detected else None)
                 self._update_detection_controls()
             else:
                 self.build()
@@ -1053,12 +1077,15 @@ def main():
             from Crypto.Cipher import AES
             import pypdfium2
             import serial
+            import hid
+            import hashlib
             from drone_service.transport_backends import get_usb_backend
             from drone_service.profiles import load_profile
             from drone_service.board_widget import BoardWidget
             from drone_service.calibration_firmware import load_catalog
             from service_panel import ServiceDialog
             from firmware_panel import FlashDialog
+            from battery_panel import read_pinout_catalog
             b'GND'.decode('gb18030')
             AES.new(bytes(16), AES.MODE_ECB).encrypt(bytes(16))
             pdf = pypdfium2.PdfDocument.new()
@@ -1084,8 +1111,22 @@ def main():
                 checked = ReferenceWindow(language, auto_detect=False)
                 checked.select_module("firmware")
                 checked.select_module("board_schematics")
+                checked.select_module("battery")
+                if checked.battery_panel.busy or checked.battery_panel.adapter_picker.count() != 1:
+                    raise RuntimeError("Battery panel must not probe hardware during packaging checks")
+                checked.battery_panel.tabs.setCurrentIndex(3)
+                if not checked.battery_panel.connection_view.scene().items():
+                    raise RuntimeError("Bundled CP2112 diagram is missing")
                 checked.close()
                 checked.deleteLater()
+            pinout_root = ROOT / "assets/battery-pinouts"
+            pinouts = read_pinout_catalog(pinout_root)
+            for pinout in pinouts:
+                data = (pinout_root / pinout["path"]).read_bytes()
+                if len(data) != pinout["size_bytes"] or hashlib.sha256(data).hexdigest() != pinout["sha256"]:
+                    raise RuntimeError("Bundled battery pinout integrity check failed")
+            report["battery"] = {"hid_loaded": True, "pinout_images": len(pinouts),
+                                 "connection_diagram": True, "adapter_enumerated": False, "device_opened": False}
             import tempfile
             from drone_service.diagnostics import Journal
             from drone_service.installation_registration import Registration

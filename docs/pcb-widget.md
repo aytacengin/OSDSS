@@ -71,3 +71,7 @@ Each link contains source/target pin IDs and the exact net ID. It is an abstract
 Synthetic tests cover actual offscreen Qt clicks on pin markers and component labels, layer controls, search/detail selection, reloading and invalid input. Relationship tests cover duplicate names, distinct net IDs, test pads and unassigned/unresolved pins. A maintainer-local IMU board with 805 pins/8 layer IDs and a Mavic 3 board with 11,898 pins/14 layer IDs were loaded into the widget. Source documents are unchanged; the supplied collection is now included in the repository.
 
 These checks validate the component and data relationships; they do not establish electrical correctness, board revision compatibility, a completed application interface or a tested EXE distribution.
+
+PCB viewing now defaults to Assembly, drawing source component-body lines/arcs, supported round/rectangular pads with their recorded size/rotation, and a closed layer-28 board outline where present. Routing shows the numeric source-layer paths. Unsupported pad shapes retain a small screen marker. Original coordinates and dashed logical net links remain; photos, component values/BOM and front/back identities are not inferred. Viewer controls remain English/Turkish.
+
+Rotate left/right turns the PCB view by 90° and fits it; Fit preserves the chosen angle. Source coordinates and net relationships do not change. Assembly/Routing switches preserve rotation; successfully opening a new PCB resets it to 0°.

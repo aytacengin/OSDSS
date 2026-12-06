@@ -165,6 +165,7 @@ def source_snapshot(path, epoch):
     for pattern in ("LICENSE", "pyproject.toml", "README*.md", "THIRD_PARTY_NOTICES*.md"):
         files.update(ROOT.glob(pattern))
     files.add(ROOT / "assets/gimbal-calibration-firmware/catalog.json")
+    files.update(path for path in (ROOT / "assets/battery-pinouts").rglob("*") if path.is_file())
     files.update((ROOT / "src/drone_service/location_data/cities").glob("*.json.gz"))
     deterministic_zip(path, [(source, source.relative_to(ROOT).as_posix()) for source in files], epoch)
     return [{"path": source.relative_to(ROOT).as_posix(), "sha256": sha256(source)} for source in sorted(files)]
@@ -197,12 +198,18 @@ def verify_bundle(bundle):
     names = {path.name.casefold() for path in files if path.is_file()}
     required = {"osdss-service-test.exe", "python311.dll", "qt6core.dll", "qt6gui.dll", "qt6widgets.dll", "qwindows.dll", "shiboken6.abi3.dll", "libusb-1.0.dll", "pdfium.dll"}
     required.update(required_codec_files())
+    hid_origin = find_spec("hid")
+    if hid_origin is None or not hid_origin.origin:
+        raise RuntimeError("The CP2112 HID backend is missing from the build environment")
+    required.add(Path(hid_origin.origin).name.casefold())
     missing = sorted(required - names)
     if missing:
         raise RuntimeError(f"Required bundled native files are missing: {missing}")
     resources = ["reference-ui/strings.json", "src/drone_service/profiles/mini-3-pro.json",
                  "drone_service/profiles/mini-3-pro.json", "src/drone_service/locales/ar.json",
                  "assets/gimbal-calibration-firmware/catalog.json", "assets/board-library/manifest.json",
+                 "assets/battery-pinouts/manifest.json", "assets/battery-pinouts/battery-specs.json",
+                 "assets/battery-pinouts/cp2112-connection.svg",
                  "drone_service/location_data/countries.json", "drone_service/location_data/provenance.json"]
     for relative in resources:
         if not (bundle / "_internal" / relative).is_file():
@@ -221,6 +228,14 @@ def verify_bundle(bundle):
         if board_file.stat().st_size != record["size_bytes"] or sha256(board_file) != record["sha256"]:
             raise RuntimeError(f"Bundled board document does not match its manifest: {relative}")
     locations = bundle / "_internal/drone_service/location_data"
+    battery_library = bundle / "_internal/assets/battery-pinouts"
+    battery_manifest = json.loads((battery_library / "manifest.json").read_text(encoding="utf-8"))
+    for record in battery_manifest["files"]:
+        source = (battery_library / record["path"]).resolve()
+        if not source.is_relative_to(battery_library.resolve()) or not source.is_file():
+            raise RuntimeError("Bundled battery pinout is missing or has an invalid path")
+        if source.stat().st_size != record["size_bytes"] or sha256(source) != record["sha256"]:
+            raise RuntimeError("Bundled battery pinout integrity check failed")
     location_manifest = json.loads((locations / "provenance.json").read_text(encoding="utf-8"))
     for record in location_manifest["files"]:
         source = locations / record["path"]

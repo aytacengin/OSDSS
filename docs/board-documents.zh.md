@@ -61,3 +61,7 @@ python -m drone_service board-read "my-boards/board.pdf" --page 1
 python -m drone_service board-read "my-boards/board.pdf" --page 1 --query R1
 python -m drone_service board-render "my-boards/board.pdf" "preview.png" --page 1 --scale 2
 ```
+
+PCB 默认使用 Assembly（元件布局）视图，绘制来源元件外形直线/圆弧、支持的圆形/矩形焊盘及其记录的尺寸/旋转，并在存在时绘制第 28 层闭合板框。Routing（走线）显示数字来源图层路径。不支持的焊盘形状保留小型屏幕标记。原始坐标和虚线逻辑网络连接保持不变；不推断照片、元件值/BOM 或正反面身份。查看器控件仍为英语/土耳其语。
+
+向左/向右旋转将 PCB 视图旋转 90° 并适应窗口；适应窗口保留所选角度。来源坐标与网络关系不变。Assembly/Routing 切换保留旋转；成功打开新 PCB 后重置为 0°。

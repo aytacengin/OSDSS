@@ -34,7 +34,7 @@ Uygulamanın PCB modülünde dosya başarıyla açılınca belgeye daha fazla al
 Depoyu klonlayın veya indirin ve kök klasöründe çalıştırın; örnek Python wheel paketine dahil değildir:
 
 ```bash
-python -m pip install ".[boards,board-ui,transport]"
+python -m pip install ".[boards,board-ui,transport,battery]"
 python examples/reference-ui/main.py --language tr
 ```
 
@@ -67,3 +67,13 @@ Kalıcı yerel işlem günlükleri, otomatik tanılama raporları ve GitHub kayn
 Üretim masaüstü istemcisi, sistemi geliştirmek ve servis hatalarını araştırmak için kayıt ve otomatik raporlamayı zorunlu tutar. İlk ekran djiservicetool.com’a gönderilen bilgisayar/konum ve tanılama alanlarını açıklar; kaydı tamamlamak güncel bilgilendirmenin kabulüdür. Bunun yerine uygulamadan çıkabilirsiniz. Servis araçları yerel kabulden sonra açılır; çevrimdışı kullanımda raporlar bağlantıyı bekler. Ülke ve şehir listeleri çevrimdışı çalışır. Türkiye’de yalnız 81 il gösterilir; ilçe ve semtler listelenmez, diğer ülkelerin veri kapsamı korunur.
 
 Ana pencerenin kayıt kartı, kayıtlı bilgisayar adını, ülke/şehri ve yerel kayıt durumunu gösterir. Düzenle düğmesi formu açar; kaydedince kart güncellenir. Kayıt tamamlandı, güncel bilgilendirmenin yerelde kabul edildiği anlamına gelir; sunucuya teslim onayı değildir.
+
+Batarya paneli, seçilen CP2112 adaptörü üzerinden 32 standart SBS alanını okur; dört hücre kaydı yalnız açıkça seçilen çip/referans profiliyle okunur. Gerçek değerler, okunamayan alanlar ve hatalar gösterilir; yerel JSON/CSV raporları ve beş özgün batarya pinout görseli vardır. Türetilmiş oranlar ve hücre farkları ölçümdür, sağlık kararı değildir; firmware kullanılamaz ve donanım uyumluluğu doğrulanmamıştır. [Batarya rehberi](../../docs/battery-service.tr.md).
+
+PCB görünümü artık Bileşen yerleşimi moduyla açılır: kaynak bileşen gövdesi çizgi/yayları, kayıtlı boyut/dönüşüyle desteklenen yuvarlak/dikdörtgen pad’ler ve varsa kapalı 28. katman kart konturu çizilir. Yollar modu sayısal kaynak katman yollarını gösterir. Desteklenmeyen pad şekilleri küçük ekran işaretçisi olarak kalır. Özgün koordinatlar ve kesikli mantıksal net bağlantıları korunur; fotoğraf, parça değeri/BOM veya ön/arka yüz kimliği çıkarılmaz. Görüntüleyici kontrolleri İngilizce/Türkçe kalır.
+
+Panelde dört sekme vardır: Ölçümler, Okuma geçmişi, Batarya bağlantıları ve CP2112 bağlantı rehberi. Geçmiş, mevcut oturumda elle başlatılan son 200 okumayı tutar ve temizlenebilir; adaptör veya okuma profili değişince temizlenir. Bağlantısı kesilen batarya değiştirilmiş olabilir; bu kalıcı bir batarya kimliği/geçmiş veritabanı değildir. Geçerli okuma JSON veya CSV düğmeleriyle kaydedilebilir.
+
+Bağlantı rehberi, sekiz çeşidin üretici gerilim özelliklerini doğrulanmamış haricî güç kaynağı ayarlarından ayrı gösterir.
+
+Sola/sağa döndür, PCB görünümünü 90° çevirip alana sığdırır; Kartı sığdır seçilen açıyı korur. Kaynak koordinatlar ve net ilişkileri değişmez. Bileşen yerleşimi/Yollar geçişi dönüşü korur; yeni PCB başarıyla açılınca açı 0° olur.

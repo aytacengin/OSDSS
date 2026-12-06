@@ -1,4 +1,4 @@
-"""Battery diagnostics domain; battery/controller adapters are not implemented."""
+"""Battery diagnostics with an explicit CP2112/SBS read-only service adapter."""
 from ..module import Module, Operation
 
 MODULE = Module("battery", "Battery management", (

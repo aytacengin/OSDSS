@@ -8,6 +8,10 @@
 
 ## Yayımlanmamış
 
+- Batarya paneli, seçilen CP2112 adaptörü üzerinden 32 standart SBS alanını okur; dört hücre kaydı yalnız açıkça seçilen çip/referans profiliyle okunur. Gerçek değerler, okunamayan alanlar ve hatalar gösterilir; yerel JSON/CSV raporları ve beş özgün batarya pinout görseli vardır. Türetilmiş oranlar ve hücre farkları ölçümdür, sağlık kararı değildir; firmware kullanılamaz ve donanım uyumluluğu doğrulanmamıştır. [Batarya rehberi](docs/battery-service.tr.md).
+
+- PCB görünümü artık Bileşen yerleşimi moduyla açılır: kaynak bileşen gövdesi çizgi/yayları, kayıtlı boyut/dönüşüyle desteklenen yuvarlak/dikdörtgen pad’ler ve varsa kapalı 28. katman kart konturu çizilir. Yollar modu sayısal kaynak katman yollarını gösterir. Desteklenmeyen pad şekilleri küçük ekran işaretçisi olarak kalır. Özgün koordinatlar ve kesikli mantıksal net bağlantıları korunur; fotoğraf, parça değeri/BOM veya ön/arka yüz kimliği çıkarılmaz. Görüntüleyici kontrolleri İngilizce/Türkçe kalır.
+
 - PCB görüntülemede açık gri tuval kullanılır. Dosya başarıyla açılınca dosya listesi gizlenir; Dosyalar düğmesi geri getirir, model/tür değişiminde liste yeniden görünür. Geniş görünüm genel gezinme alanlarını gizler; kart kontrolleri, Normal görünüm ve coder alt bağlantısı görünür kalır.
 
 - Özgün DJI 4P IMU PCB/PDF çifti, proje sahibinin doğrulamasıyla DJI Phantom 4 Pro — IMU (P02073.05) olarak tanımlandı. Okunabilir model adları standartlaştırıldı; kaynak yolları, dosya adları ve dosya özetleri değişmedi.
@@ -54,3 +58,9 @@ Eklenenler: çevrimdışı Python katalog/CLI; 11 modül ve 59 drone kod profili
 XZZPCB bileşen/pin/net okuma, arama, SVG; PDF metin/PNG; isteğe bağlı `boards` bağımlılıkları, sentetik testler, yerel arşiv kontrolü ve OpenBoardView MIT atfı eklendi. Yerel PySide6 bileşeni tıklanabilir pin/bileşen, mantıksal net çizgileri ve katman anahtarları sağlar.
 
 Şema 2, kaynak beyanlarını uygulamadan ayırır ve mod ön koşulunu belirtir; dış şema 1 profilleri taşınmalıdır. Temel bağlantı, parametre, gimbal ve normal firmware işlemleri deneyseldir; tam 10016 onarımı, gelişmiş kalibrasyonda cihaz tarafı durdurma ve fabrika modu otomasyonu uygulanmadı. Doğrulanmış model/firmware veya kararlı sürüm yoktur. Yerel arayüz ve test paketi mevcuttur; GitHub’da OSDSS uygulamasının EXE sürümü yayımlanmadı.
+
+Dört sekmeli Batarya panelinde durum bayrakları, türetilmiş ölçümler, JSON/CSV dışa aktarımı, oturumdaki son 200 elle okuma, beş model görseli ve özgün CP2112 şeması vardır. Adaptör/profil değişimi geçmişi temizler.
+
+Bağlantı rehberi, sekiz çeşidin üretici gerilim özelliklerini doğrulanmamış haricî güç kaynağı ayarlarından ayrı gösterir.
+
+Sola/sağa döndür, PCB görünümünü 90° çevirip alana sığdırır; Kartı sığdır seçilen açıyı korur. Kaynak koordinatlar ve net ilişkileri değişmez. Bileşen yerleşimi/Yollar geçişi dönüşü korur; yeni PCB başarıyla açılınca açı 0° olur.

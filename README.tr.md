@@ -94,7 +94,7 @@ Uygulanan işlemler belirtilen kapsamda `experimental`, diğerleri `planned` vey
 | Vision ve ToF | Vision kalibrasyonu ve ToF kalibrasyonu için ayrı işlemler |
 | Firmware | Dört deneme profili için deneysel aktarım motoru ve gömülü firmware paneli; katalog boş, cihaz doğrulaması yok |
 | Anakart şemaları ve PCB | Yerel XZZ PCB içeriği, bileşen/pin/net arama, PDF metni, PCB SVG ve PDF PNG çıktısı; model/kart eşleştirmesi doğrulanmadı |
-| Batarya yönetimi | Kimlik, hücre voltajı, sıcaklık, döngü, kapasite ve sağlık bilgisi okuma; raporlama hedefleniyor |
+| Batarya yönetimi | Salt-okunur CP2112/SBS ölçümleri, açık hücre profilleri, JSON/CSV raporları ve pinout galerisi; deneysel, firmware kullanılamıyor |
 
 **Şema okuyucusu:** dosya arama, desteklenen XZZ PCB dosyalarından bileşen/pin/net okuma, PDF sayfa metni, PCB için SVG ve PDF için PNG görüntü çıktısı. Belgeler bilgisayarında kalır. Elektriksel şema, kart yerleşimi ve kart fotoğrafı ayrı türlerdir; model ve kart revizyonu ayrıca doğrulanmalıdır. Ayrıntılar: [şema modülü](docs/board-documents.tr.md).
 
@@ -147,3 +147,9 @@ GitHub her değişiklikte cihaz gerektirmeyen testleri çalıştırır. Gerçek 
 Yazılımı ücretsiz sunuyoruz. [GPLv3 lisansı](LICENSE) ticari kullanıma da izin verir; dağıtılan değişiklikler lisansın kaynak paylaşımı koşullarına uymalıdır. Katkılar gönüllüdür. Proje DJI'dan bağımsızdır.
 
 [Modele göre 10016 kamera onarımı referansları](docs/error-10016.tr.md).
+
+Batarya paneli, seçilen CP2112 adaptörü üzerinden 32 standart SBS alanını okur; dört hücre kaydı yalnız açıkça seçilen çip/referans profiliyle okunur. Gerçek değerler, okunamayan alanlar ve hatalar gösterilir; yerel JSON/CSV raporları ve beş özgün batarya pinout görseli vardır. Türetilmiş oranlar ve hücre farkları ölçümdür, sağlık kararı değildir; firmware kullanılamaz ve donanım uyumluluğu doğrulanmamıştır. [Batarya rehberi](docs/battery-service.tr.md).
+
+Dört sekmeli Batarya panelinde durum bayrakları, türetilmiş ölçümler, JSON/CSV dışa aktarımı, oturumdaki son 200 elle okuma, beş model görseli ve özgün CP2112 şeması vardır. Adaptör/profil değişimi geçmişi temizler.
+
+Bağlantı rehberi, sekiz çeşidin üretici gerilim özelliklerini doğrulanmamış haricî güç kaynağı ayarlarından ayrı gösterir.

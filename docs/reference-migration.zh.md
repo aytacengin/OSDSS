@@ -12,14 +12,14 @@
 
 实际参考镜像归档位于 `assets/camera-service/`：Air 2 / WM231 对应 `factory.img`，Air 2S / WM232 对应 `cali.img`。归档保持所提供镜像的内容，并附文件大小/hash 清单。[Air 相机文件](air-camera-files.zh.md)链接各归档并说明型号区别。提供这些文件不等于实现完整 10016 修复。
 
-本次只迁移选定组件，并未迁移原项目全部功能或文件。完整 10016 修复以及完整应用界面/EXE 尚未实现。测试使用模拟连接和本地文件；OSDSS 尚无型号/固件组合经过实机验证。
+本次只迁移选定组件，并未迁移原项目全部功能或文件。界面和本地 alpha 构建现已提供，但完整 10016 修复和所有模块覆盖仍未实现。测试使用模拟连接和本地文件；OSDSS 尚无型号/固件组合经过实机验证。
 
 Android 文件夹与 APK 是不同版本；已检查识别、共享控制流、流程边界，桌面排除和来源测试结果单独记录。[详情](advanced-gimbal.zh.md)。共享高级流程已迁移到 `advanced_gimbal_service`，通过回调提供姿态提示。Android UI、APK 和 Android USB-host/权限层未迁移。
 
 每个组件记录源文件/作者、许可、含厂商二进制的依赖、待解耦的 UI/激活/账户/付费依赖、型号/固件假设、离线测试及独立硬件证据。来源、行为、兼容性未审查前不迁移命令实现；保留许可证和署名。
 
-私人 PDF/PCB 集合原地索引而不分发。查看器许可证不代表文档作者授权。照片、布局与原理图不同，扩展名/名称不证明内容或修订。
+仓库现包含所提供的 48 份板卡文档（29 PCB、19 PDF），保留原始路径与文件字节。易读机型标签及维护者确认的 Phantom 4 Pro IMU 关联属于元数据，不是板卡版本验证。[板卡库](../assets/board-library/README.zh.md)。
 
-DJI Battery Killer 示例文件夹有 EXE/DLL，源码/文档清单未发现源码；行为、支持电池和再分发权待确认，未包含实现或二进制。[dji-firmware-tools](https://github.com/o-gs/dji-firmware-tools) 是相关开放工具示例，不是主要来源或依赖。
+对所提供的两个 BatteryKiller EXE 进行了静态检查，未运行程序。正常 CP2112/SBS 读取现以独立 Python 实现提供。ReadInfo 流程提供了四个电芯寄存器映射；独立 ReadFW 与 CellVoltage 处理函数为空。五张原始托管资源 PNG 未经修改提取，两个版本的标签页/控件关联一致。参考 EXE/DLL 不作为电池运行引擎导入。 [电池指南](battery-service.zh.md). [dji-firmware-tools](https://github.com/o-gs/dji-firmware-tools) 是相关开放工具示例，不是主要来源或依赖。
 
 实验性高级校准现使用从 Android 来源迁移的引擎及遥控器上已有的 `127.0.0.1:40007` relay。CLI 试用配置为 WM231、WM232、WM162、WA140，不代表实机支持声明。姿态提示通过事件传递。取消只停止监测，不确认设备停止；设备端 `cancel` 仍为计划状态。OSDSS 尚无机型/固件组合经过实机验证。[高级校准指南](advanced-gimbal.zh.md)。

@@ -93,3 +93,7 @@ A PDF may be a board photo, a repair note or an electrical schematic. A PCB boar
 The next step is a reviewed document catalog recording aircraft model, board identifier, hardware revision, document type, author/source, license and permitted distribution. Incorrect board revision matches must remain unresolved rather than silently selecting a nearby match.
 
 The supplied collection is included in `assets/board-library`, with unchanged file hashes and original folder paths. The library displays readable aircraft model names, including the maintainer-identified Phantom 4 Pro IMU. No external viewer EXE is included. Users can also read their own local collections.
+
+PCB viewing now defaults to Assembly, drawing source component-body lines/arcs, supported round/rectangular pads with their recorded size/rotation, and a closed layer-28 board outline where present. Routing shows the numeric source-layer paths. Unsupported pad shapes retain a small screen marker. Original coordinates and dashed logical net links remain; photos, component values/BOM and front/back identities are not inferred. Viewer controls remain English/Turkish.
+
+Rotate left/right turns the PCB view by 90° and fits it; Fit preserves the chosen angle. Source coordinates and net relationships do not change. Assembly/Routing switches preserve rotation; successfully opening a new PCB resets it to 0°.

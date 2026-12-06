@@ -8,6 +8,10 @@
 
 ## Unreleased
 
+- The Battery panel now reads a selected CP2112 adapter through standard SBS: 32 fields, with four cell-register reads only under an explicitly selected chip/reference profile. It reports actual values, unavailable fields and read errors, with local JSON/CSV exports and five original battery pinout images. Derived ratios and cell differences are measurements, not health verdicts; firmware remains unavailable and hardware compatibility is unverified. [Battery guide](docs/battery-service.md).
+
+- PCB viewing now defaults to Assembly, drawing source component-body lines/arcs, supported round/rectangular pads with their recorded size/rotation, and a closed layer-28 board outline where present. Routing shows the numeric source-layer paths. Unsupported pad shapes retain a small screen marker. Original coordinates and dashed logical net links remain; photos, component values/BOM and front/back identities are not inferred. Viewer controls remain English/Turkish.
+
 - PCB viewing now uses a light gray canvas. A successful file open hides the file list; Files restores it, and model/type changes show it again. Expand view hides general navigation while keeping board controls, Restore view and the coder footer visible.
 
 - Identified the original DJI 4P IMU PCB/PDF pair as DJI Phantom 4 Pro — IMU (P02073.05), based on the maintainer’s confirmation. Readable model names were standardized; source paths, filenames and file hashes remain unchanged.
@@ -81,3 +85,9 @@ Experimental advanced calibration now uses the Android-derived engine and the ex
 - No stable release or OSDSS application EXE release has been published on GitHub; a local test package is available.
 
 - The reference interface opens the native PySide6 PCB component with clickable pins/components, logical net links and source-layer switches; the test package is built locally.
+
+The four-tab Battery panel includes status flags, derived measurements, JSON/CSV export, the last 200 manual readings in the current session, five model diagrams and the original CP2112 schematic. Changing adapter/profile clears the history.
+
+The connection guide separates eight variants’ manufacturer voltage specifications from external power-supply settings, which remain unverified.
+
+Rotate left/right turns the PCB view by 90° and fits it; Fit preserves the chosen angle. Source coordinates and net relationships do not change. Assembly/Routing switches preserve rotation; successfully opening a new PCB resets it to 0°.

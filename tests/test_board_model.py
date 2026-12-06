@@ -70,6 +70,17 @@ class BoardModelTests(unittest.TestCase):
         selection = self.model.select_component(4)
         self.assertEqual(selection["links"], [])
         self.assertEqual(selection["own_pin_ids"], [])
+        self.assertEqual(self.model.component_geometry(4), {"lines": [], "arcs": []})
+
+    def test_component_source_geometry_is_returned_without_inference_or_mutation(self):
+        source = model_fixture()
+        geometry = {"included": True, "lines": [{"layer": 17, "x1_mil": 1, "y1_mil": 2,
+                    "x2_mil": 3, "y2_mil": 4}], "arcs": []}
+        source["components"][0]["body_geometry"] = geometry
+        model = BoardModel(source)
+        self.assertEqual(model.component_geometry(1), geometry)
+        model.component_geometry(1)["lines"].clear()
+        self.assertEqual(len(model.component_geometry(1)["lines"]), 1)
 
     def test_invalid_selection_and_layer_are_explicit(self):
         for function, args in ((self.model.select_pin, ("missing",)),

@@ -9,6 +9,11 @@ This Python reader adds bounded records, signed coordinates, explicit unknown
 sides, and structural pin/net linking. No FlexBV implementation is used. The
 public XZZ format key is interoperability data, not a FlexBV license key.
 Component labels are preserved as labels, not asserted to be BOM values.
+
+Pad dimensions/shape/rotation are additionally checked against the independent
+XZZ format notes and the supplied files (no viewer code is incorporated):
+https://github.com/AlexeyInwerp/BoardRipper/blob/main/docs/formats/XZZ_FORMAT.md
+Only matching, nonzero round/rectangular pad records are rendered as geometry.
 """
 
 from collections import Counter
@@ -85,6 +90,20 @@ def _label(payload, encoding):
     return _text(payload, 30, _u32(payload, 26, "label length"), encoding)
 
 
+def _geometry_record(kind, payload):
+    _need(payload, 0, 28, "arc or line")
+    if kind == 5:
+        return {"layer": _u32(payload, 0), "x1_mil": _i32(payload, 4) / _SCALE,
+                "y1_mil": _i32(payload, 8) / _SCALE, "x2_mil": _i32(payload, 12) / _SCALE,
+                "y2_mil": _i32(payload, 16) / _SCALE,
+                "width_mil": _u32(payload, 20) / _SCALE, "net_id": _u32(payload, 24)}
+    return {"layer": _u32(payload, 0), "x_mil": _i32(payload, 4) / _SCALE,
+            "y_mil": _i32(payload, 8) / _SCALE, "radius_mil": _u32(payload, 12) / _SCALE,
+            "start_degrees": _i32(payload, 16) / _SCALE,
+            "end_degrees": _i32(payload, 20) / _SCALE,
+            "width_mil": _u32(payload, 24) / _SCALE}
+
+
 def _pin(payload, encoding):
     size = _u32(payload, 20, "pin name length")
     name = _text(payload, 24, size, encoding)
@@ -95,16 +114,30 @@ def _pin(payload, encoding):
     if bytes(payload[geometry_start + 27:geometry_start + 32]) != b"\0" * 5:
         raise BoardFormatError("Unsupported pin geometry record layout")
     net_offset = geometry_start + 32
+    shapes = [struct.unpack_from("<IIB", payload, geometry_start + 9 * index) for index in range(3)]
+    width, height, shape = shapes[0]
+    # The format stores counter-clockwise pad rotation, in 1/10000 degrees.
+    # These three records are identical in the supplied collection. They are
+    # not proof of top/inner/bottom identity; disagreeing variants stay unknown.
+    supported = len(set(shapes)) == 1 and width > 0 and height > 0 and shape in (1, 2)
+    pad = ({"width_mil": width / _SCALE, "height_mil": height / _SCALE,
+            "shape": "round" if shape == 1 else "rectangle",
+            "rotation_degrees": _u32(payload, 16) / _SCALE,
+            "drill_mil": _u32(payload, 12) / _SCALE,
+            "source": "xzz_pin_record"} if supported else None)
     return {
         "name": name,
         "x_mil": _i32(payload, 4) / _SCALE,
         "y_mil": _i32(payload, 8) / _SCALE,
         "net_id": _u32(payload, net_offset),
         "side": "unknown",
+        "pad_geometry": pad,
+        "pad_geometry_records": [{"width_mil": w / _SCALE, "height_mil": h / _SCALE,
+                                  "shape_code": s} for w, h, s in shapes],
     }
 
 
-def _part(payload, encoding, cipher, budget, component_id):
+def _part(payload, encoding, cipher, budget, component_id, include_geometry=False):
     if not payload or len(payload) % 8:
         raise BoardFormatError("Encrypted component block is not DES-block aligned")
     decoded = memoryview(cipher.decrypt(bytes(payload)))
@@ -126,6 +159,8 @@ def _part(payload, encoding, cipher, budget, component_id):
     component = {
         "id": component_id, "reference": _label(first, encoding),
         "group": group, "side": "unknown", "labels": [], "pin_count": 0,
+        "body_geometry": {"included": bool(include_geometry), "lines": [], "arcs": []},
+        "body_record_count": 0,
     }
     if not component["reference"]:
         raise BoardFormatError("Component reference is empty")
@@ -138,7 +173,12 @@ def _part(payload, encoding, cipher, budget, component_id):
             label = _label(body, encoding)
             if label and label != component["reference"]:
                 component["labels"].append(label)
-        elif kind not in (1, 5):
+        elif kind in (1, 5):
+            geometry = _geometry_record(kind, body)
+            component["body_record_count"] += 1
+            if include_geometry:
+                component["body_geometry"]["lines" if kind == 5 else "arcs"].append(geometry)
+        else:
             unknown[kind] += 1
     component["pin_count"] = len(pins)
     return component, pins, unknown
@@ -223,7 +263,7 @@ def parse_board(data: bytes, *, key_hex=None, include_geometry=False, text_encod
                 except ImportError as error:
                     raise BoardFormatError("XZZ component decoding requires the optional 'boards' dependencies") from error
                 cipher = DES.new(bytes.fromhex(key_text), DES.MODE_ECB)
-            component, part_pins, unknown = _part(payload, text_encoding, cipher, budget, len(components) + 1)
+            component, part_pins, unknown = _part(payload, text_encoding, cipher, budget, len(components) + 1, include_geometry)
             components.append(component)
             pins.extend(part_pins)
             unknown_parts.update(unknown)
@@ -235,15 +275,9 @@ def parse_board(data: bytes, *, key_hex=None, include_geometry=False, text_encod
             layers[layer] += 1
             outline_records += layer == 28
             if include_geometry and kind == 5:
-                lines.append({"layer": layer, "x1_mil": _i32(payload, 4) / _SCALE,
-                              "y1_mil": _i32(payload, 8) / _SCALE, "x2_mil": _i32(payload, 12) / _SCALE,
-                              "y2_mil": _i32(payload, 16) / _SCALE,
-                              "width_mil": _u32(payload, 20) / _SCALE, "net_id": _u32(payload, 24)})
+                lines.append(_geometry_record(kind, payload))
             elif include_geometry:
-                arcs.append({"layer": layer, "x_mil": _i32(payload, 4) / _SCALE,
-                             "y_mil": _i32(payload, 8) / _SCALE, "radius_mil": _u32(payload, 12) / _SCALE,
-                             "start_degrees": _i32(payload, 16) / _SCALE,
-                             "end_degrees": _i32(payload, 20) / _SCALE})
+                arcs.append(_geometry_record(kind, payload))
 
     unresolved = Counter()
     for pin in pins + test_pads:
@@ -265,6 +299,8 @@ def parse_board(data: bytes, *, key_hex=None, include_geometry=False, text_encod
         warnings.append("Some nonzero pin net ids do not resolve in this file's net table.")
     if duplicate_refs:
         warnings.append("Repeated component references are retained with distinct component ids.")
+    if any(pin["pad_geometry"] is None for pin in pins + test_pads):
+        warnings.append("Unsupported or inconsistent pad shapes use symbolic pin markers, not inferred footprints.")
     return {
         "format": "xzzpcb-v1", "sha256": hashlib.sha256(data).hexdigest(),
         "source_bytes": len(data), "text_encoding": text_encoding,

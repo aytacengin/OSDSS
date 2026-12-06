@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "purpose": "Battery pinout reference gallery",
+  "model_association": "Source UI tab and picture control association only. Profile IDs are diagram associations, not hardware compatibility or operation-support claims.",
+  "sources": [
+    {
+      "id": "reference-13-06-2021",
+      "filename": "DJI_Battery_Killer.exe",
+      "size_bytes": 1378816,
+      "sha256": "07f790a3d91b17f9608aa2b397b4df68f123eec75941eae9e7334822f9d0edea",
+      "file_version": null,
+      "version_label_basis": "supplied folder/archive label; no PE FileVersion resource"
+    },
+    {
+      "id": "reference-26-06-2021",
+      "filename": "DJIBatteryKiller.exe",
+      "size_bytes": 1382400,
+      "sha256": "c407dd8f1fae270459d780214f3d676d589161a8f810f4066d99fda31f778c36",
+      "file_version": null,
+      "version_label_basis": "supplied folder/archive label; no PE FileVersion resource"
+    }
+  ],
+  "extraction": {
+    "tool": "ILSpy selected managed-resource export",
+    "method": "Original PNG byte stream sliced from the selected image resource; PNG chunk CRCs and decoded dimensions checked. No BinaryFormatter object deserialization.",
+    "target_executed": false,
+    "images_match_both_source_executables": true,
+    "included_images": 5,
+    "excluded_resources": "MyForm1 donation/standalone QR resources, text resources, executable code and DLLs are not included."
+  },
+  "files": [
+    {
+      "id": "mavic-2-pro-zoom",
+      "model_label": "DJI Mavic 2 Pro / Zoom",
+      "path": "mavic-2-pro-zoom.png",
+      "size_bytes": 200233,
+      "sha256": "be14ec08ed47f00fade96e1d4379efa44278349310b9a7e07b42d6914ec31320",
+      "width": 421,
+      "height": 258,
+      "kind": "png",
+      "profile_ids": [
+        "mavic-2"
+      ],
+      "source_caption": "Mavic 2 pro/zoom",
+      "source_resource": "CppWinForm1.MyForm2.resources/pictureBox1.Image",
+      "source_ui_container": "tabPage1",
+      "source_ui_control": "pictureBox1",
+      "source_ids": [
+        "reference-13-06-2021",
+        "reference-26-06-2021"
+      ],
+      "source_executable_sha256": [
+        "07f790a3d91b17f9608aa2b397b4df68f123eec75941eae9e7334822f9d0edea",
+        "c407dd8f1fae270459d780214f3d676d589161a8f810f4066d99fda31f778c36"
+      ],
+      "source_ui_binding_checked": true,
+      "model_basis": "source UI tab caption and profile catalog name normalization",
+      "raw_resource_size_bytes": 200395,
+      "raw_resource_sha256": "b63f3e244f3ae230d24d53e47889efe47f9ea48ccc848c6ff7777578c6f0fb0a",
+      "png_offset_in_raw_resource": 161,
+      "image_reencoded": false,
+      "hardware_verified": false
+    },
+    {
+      "id": "mavic-air",
+      "model_label": "DJI Mavic Air",
+      "path": "mavic-air.png",
+      "size_bytes": 204379,
+      "sha256": "de96bfd1a71f436205e12d2b14a87b53c7b45003c21915f45518ce0fb7f035a7",
+      "width": 425,
+      "height": 258,
+      "kind": "png",
+      "profile_ids": [
+        "mavic-air"
+      ],
+      "source_caption": "Mavic Air 1",
+      "source_resource": "CppWinForm1.MyForm2.resources/pictureBox2.Image",
+      "source_ui_container": "tabPage2",
+      "source_ui_control": "pictureBox2",
+      "source_ids": [
+        "reference-13-06-2021",
+        "reference-26-06-2021"
+      ],
+      "source_executable_sha256": [
+        "07f790a3d91b17f9608aa2b397b4df68f123eec75941eae9e7334822f9d0edea",
+        "c407dd8f1fae270459d780214f3d676d589161a8f810f4066d99fda31f778c36"
+      ],
+      "source_ui_binding_checked": true,
+      "model_basis": "source UI tab caption and profile catalog name normalization",
+      "raw_resource_size_bytes": 204541,
+      "raw_resource_sha256": "2e40196551358153bd69c4328a4f4c77d1432061a179035c0938cad076f99a0f",
+      "png_offset_in_raw_resource": 161,
+      "image_reencoded": false,
+      "hardware_verified": false
+    },
+    {
+      "id": "mavic-air-2",
+      "model_label": "DJI Air 2",
+      "path": "mavic-air-2.png",
+      "size_bytes": 201061,
+      "sha256": "e4cfea4a0231219d11facf5b78fcd928f7ce7921fa62dd10a7810d2a07b123f3",
+      "width": 429,
+      "height": 258,
+      "kind": "png",
+      "profile_ids": [
+        "mavic-air-2"
+      ],
+      "source_caption": "Mavic Air 2",
+      "source_resource": "CppWinForm1.MyForm2.resources/pictureBox3.Image",
+      "source_ui_container": "tabPage3",
+      "source_ui_control": "pictureBox3",
+      "source_ids": [
+        "reference-13-06-2021",
+        "reference-26-06-2021"
+      ],
+      "source_executable_sha256": [
+        "07f790a3d91b17f9608aa2b397b4df68f123eec75941eae9e7334822f9d0edea",
+        "c407dd8f1fae270459d780214f3d676d589161a8f810f4066d99fda31f778c36"
+      ],
+      "source_ui_binding_checked": true,
+      "model_basis": "source UI tab caption and profile catalog name normalization",
+      "raw_resource_size_bytes": 201223,
+      "raw_resource_sha256": "938e6b1b0038c307629d5945e14eb7ee037a74fcbd8b8b4e5c87856bd2b43326",
+      "png_offset_in_raw_resource": 161,
+      "image_reencoded": false,
+      "hardware_verified": false
+    },
+    {
+      "id": "mini-2",
+      "model_label": "DJI Mini 2",
+      "path": "mini-2.png",
+      "size_bytes": 168149,
+      "sha256": "83e3cb853673801c05edbbce28553ae3d8e323a30d9a44314cb8c845f9db2a8d",
+      "width": 425,
+      "height": 258,
+      "kind": "png",
+      "profile_ids": [
+        "mini-2"
+      ],
+      "source_caption": "Mavic 2 mini",
+      "source_resource": "CppWinForm1.MyForm2.resources/pictureBox4.Image",
+      "source_ui_container": "tabPage4",
+      "source_ui_control": "pictureBox4",
+      "source_ids": [
+        "reference-13-06-2021",
+        "reference-26-06-2021"
+      ],
+      "source_executable_sha256": [
+        "07f790a3d91b17f9608aa2b397b4df68f123eec75941eae9e7334822f9d0edea",
+        "c407dd8f1fae270459d780214f3d676d589161a8f810f4066d99fda31f778c36"
+      ],
+      "source_ui_binding_checked": true,
+      "model_basis": "source UI tab caption and profile catalog name normalization",
+      "raw_resource_size_bytes": 168311,
+      "raw_resource_sha256": "ecdcec52d28c0047826a897790dedef970c0229dc8cea7a1ff2f2a54bbb2b331",
+      "png_offset_in_raw_resource": 161,
+      "image_reencoded": false,
+      "hardware_verified": false
+    },
+    {
+      "id": "mavic-mini",
+      "model_label": "DJI Mavic Mini",
+      "path": "mavic-mini.png",
+      "size_bytes": 259639,
+      "sha256": "1899f344f331cdcf83d97bf683a61165f9f275538f396f8f5a5d044c85f6f31a",
+      "width": 425,
+      "height": 258,
+      "kind": "png",
+      "profile_ids": [
+        "mavic-mini"
+      ],
+      "source_caption": "Mavic 1 mini",
+      "source_resource": "CppWinForm1.MyForm2.resources/pictureBox5.Image",
+      "source_ui_container": "tabPage5",
+      "source_ui_control": "pictureBox5",
+      "source_ids": [
+        "reference-13-06-2021",
+        "reference-26-06-2021"
+      ],
+      "source_executable_sha256": [
+        "07f790a3d91b17f9608aa2b397b4df68f123eec75941eae9e7334822f9d0edea",
+        "c407dd8f1fae270459d780214f3d676d589161a8f810f4066d99fda31f778c36"
+      ],
+      "source_ui_binding_checked": true,
+      "model_basis": "source UI tab caption and profile catalog name normalization",
+      "raw_resource_size_bytes": 259801,
+      "raw_resource_sha256": "1d6e23669898151b3de93a5b237ad528d218c813cba5ef5671725bbc8518daf8",
+      "png_offset_in_raw_resource": 161,
+      "image_reencoded": false,
+      "hardware_verified": false
+    }
+  ]
+}

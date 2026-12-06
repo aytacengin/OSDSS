@@ -14,3 +14,4 @@ importlib_resources==7.1.0
 packaging==26.4
 pefile==2024.8.26
 pywin32-ctypes==0.2.3
+hidapi==0.15.0

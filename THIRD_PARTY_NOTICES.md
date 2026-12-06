@@ -49,7 +49,7 @@ included in this project. The same field offsets were checked against local file
 ## Local document ownership
 
 These notices cover software references, not the user's PDF/PCB documents.
-No third-party board documents, FlexBV executable or APK is distributed here.
+The supplied board collection and its metadata are documented in the [board library](assets/board-library/README.md). No FlexBV executable or APK is distributed here.
 
 ## Optional USB library dependency
 
@@ -66,3 +66,7 @@ The Air helper folder preserves reference `fastboot.exe` / `libusbex.exe`, a leg
 ## Offline country and city data
 
 Data by [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database), release v5.2.0-export.1. The adapted country/city database remains under [ODbL 1.0](src/drone_service/location_data/LICENSE-ODbL-1.0.txt). Country display labels come from [Unicode CLDR 48.0.0](https://github.com/unicode-org/cldr-json/tree/48.0.0), Copyright © 2015-2024 Unicode, Inc., under [Unicode License v3](src/drone_service/location_data/LICENSE-Unicode-3.0.txt). Original source notices and README are retained in [location_data](src/drone_service/location_data); [provenance.json](src/drone_service/location_data/provenance.json) records sources, hashes, adaptations and coverage. The snapshot is community-maintained; city and region names retain source spelling, and not every settlement is included.
+
+## Optional battery HID dependency
+
+The optional `battery` extra uses [hidapi 0.15.0 / cython-hidapi](https://pypi.org/project/hidapi/0.15.0/). Its installed `LICENSE.txt` offers GPLv3, BSD-style or the original cython-hidapi license. The local Windows build collects `LICENSE.txt`, `LICENSE-gpl3.txt`, `LICENSE-bsd.txt` and `LICENSE-orig.txt` from the installed distribution; original notices are preserved. BatteryKiller EXEs and Silicon Labs reference DLLs are not the OSDSS battery runtime.

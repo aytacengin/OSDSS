@@ -3,13 +3,14 @@ import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import unittest
 import importlib.util
+import math
 
 if importlib.util.find_spec("PySide6") is not None:
-    from PySide6.QtCore import Qt
-    from PySide6.QtGui import QColor
+    from PySide6.QtCore import Qt, QPointF, QPoint
+    from PySide6.QtGui import QColor, QWheelEvent
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import QApplication, QPushButton
-    from drone_service.board_widget import BoardWidget
+    from drone_service.board_widget import BoardWidget, _source_paths, _pad_path
 else:
     BoardWidget = None
 
@@ -81,6 +82,43 @@ class BoardWidgetTests(unittest.TestCase):
         self.assertAlmostEqual(before, after, places=5)
         self.assertLess(after, 30)
 
+    def test_pin_markers_stay_small_at_high_zoom_and_remain_clickable(self):
+        pin = self.widget._pin_items["pin:0"]
+        position = pin.scenePos()
+        self.widget.label_mode.setCurrentIndex(self.widget.label_mode.findData("off"))
+
+        def screen_size():
+            return pin.deviceTransform(self.widget.view.viewportTransform()).mapRect(pin.boundingRect()).size()
+
+        normal = screen_size()
+        self.assertLessEqual(normal.width(), 4.1)
+        self.assertLessEqual(normal.height(), 4.1)
+        for factor in (8, 16, .01):
+            self.widget.view.scale(factor, factor)
+            self.widget._zoom_changed()
+            self.widget.view.centerOn(position)
+            self.app.processEvents()
+            self.assertAlmostEqual(screen_size().width(), normal.width(), places=5)
+            self.assertEqual(pin.scenePos(), position)
+        self.widget.view.scale(100, 100)
+        self.widget._zoom_changed()
+        self.widget.view.centerOn(position)
+        self.app.processEvents()
+        point = self.widget.view.mapFromScene(position)
+        QTest.mouseClick(self.widget.view.viewport(), Qt.MouseButton.LeftButton, pos=point)
+        self.assertEqual(self.widget.selection["pin"]["id"], "pin:0")
+        self.assertEqual(self.widget.selection["component_ids"], [1, 2])
+        selected = screen_size()
+        self.assertGreater(selected.width(), normal.width())
+        self.assertLessEqual(selected.width(), 6)
+        self.assertLessEqual(selected.height(), 6)
+        self.widget.view.scale(10, 10)
+        self.widget._zoom_changed()
+        self.assertAlmostEqual(screen_size().width(), selected.width(), places=5)
+        self.assertEqual(pin.scenePos(), position)
+        self.widget.clear_selection()
+        self.assertAlmostEqual(screen_size().width(), normal.width(), places=5)
+
     def test_fit_after_layout_and_resize_uses_the_real_viewport(self):
         self.widget.resize(1400, 950)
         self.app.processEvents()
@@ -92,6 +130,7 @@ class BoardWidgetTests(unittest.TestCase):
         self.assertLessEqual(projected.height(), viewport.height() + 2)
 
     def test_layer_checkbox_updates_scene_without_hiding_unknown_pins(self):
+        self.widget.view_mode.setCurrentIndex(self.widget.view_mode.findData("routing"))
         row = self.widget.layer_list.item(0)
         row.setCheckState(Qt.CheckState.Unchecked)
         layer = row.data(Qt.ItemDataRole.UserRole)
@@ -99,6 +138,120 @@ class BoardWidgetTests(unittest.TestCase):
         self.assertTrue(self.widget._pin_items["pin:0"].isVisible())
         self.widget.set_layer_visible(layer, True)
         self.assertEqual(row.checkState(), Qt.CheckState.Checked)
+        self.assertTrue(self.widget._layer_items[layer].isVisible())
+
+    def test_quarter_turns_preserve_source_selection_hittest_and_fit(self):
+        self.widget.label_mode.setCurrentIndex(self.widget.label_mode.findData("off"))
+        pin = self.widget._pin_items["pin:0"]
+        original_position = QPointF(pin.scenePos())
+        self.widget.select_pin("pin:0")
+        for angle in (90, 180, 270, 0):
+            with self.subTest(angle=angle):
+                self.widget.rotate_right_button.click()
+                self.app.processEvents()
+                self.assertEqual(self.widget.rotation_degrees, angle)
+                self.assertEqual(pin.scenePos(), original_position)
+                self.assertEqual(self.widget.selection["pin"]["id"], "pin:0")
+                for mode in ("routing", "assembly"):
+                    self.widget.view_mode.setCurrentIndex(self.widget.view_mode.findData(mode))
+                    self.widget.fit_board()
+                    self.assertEqual(self.widget.rotation_degrees, angle)
+                projected = self.widget.view.mapFromScene(self.widget.scene.sceneRect()).boundingRect()
+                viewport = self.widget.view.viewport().rect()
+                self.assertLessEqual(projected.width(), viewport.width() + 2)
+                self.assertLessEqual(projected.height(), viewport.height() + 2)
+                point = self.widget.view.mapFromScene(original_position)
+                self.widget.clear_selection()
+                QTest.mouseClick(self.widget.view.viewport(), Qt.MouseButton.LeftButton, pos=point)
+                self.assertEqual(self.widget.selection["pin"]["id"], "pin:0")
+                self.assertEqual(self.widget.selection["component_ids"], [1, 2])
+        self.widget.rotate_left_button.click()
+        self.assertEqual(self.widget.rotation_degrees, 270)
+        with self.assertRaises(ValueError):
+            self.widget.load_file("missing-rotation-test.pcb")
+        self.assertEqual(self.widget.rotation_degrees, 270)
+        self.widget.load_model(BoardModel(model_fixture()))
+        self.assertEqual(self.widget.rotation_degrees, 0)
+        self.assertAlmostEqual(self.widget.view.transform().m12(), 0)
+
+    def test_rotated_view_keeps_wheel_zoom_and_upright_label_size(self):
+        self.widget.label_mode.setCurrentIndex(self.widget.label_mode.findData("always"))
+        self.widget.rotate_right()
+        self.app.processEvents()
+        item = self.widget._component_items[1]
+        device = item.deviceTransform(self.widget.view.viewportTransform())
+        self.assertAlmostEqual(device.m12(), 0, places=5)
+        self.assertAlmostEqual(device.m21(), 0, places=5)
+        self.assertGreater(device.m11(), 0)
+        before = device.mapRect(item.boundingRect()).size()
+        transform = self.widget.view.transform()
+        old_scale = math.hypot(transform.m11(), transform.m12())
+        point = self.widget.view.viewport().rect().center()
+        event = QWheelEvent(QPointF(point), QPointF(self.widget.view.viewport().mapToGlobal(point)),
+                            QPoint(0, 0), QPoint(0, 120), Qt.MouseButton.NoButton,
+                            Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False)
+        QApplication.sendEvent(self.widget.view.viewport(), event)
+        self.app.processEvents()
+        transform = self.widget.view.transform()
+        self.assertGreater(math.hypot(transform.m11(), transform.m12()), old_scale)
+        after = item.deviceTransform(self.widget.view.viewportTransform()).mapRect(item.boundingRect()).size()
+        self.assertAlmostEqual(before.width(), after.width(), places=5)
+        self.assertAlmostEqual(before.height(), after.height(), places=5)
+        point = self.widget.view.mapFromScene(item.mapToScene(item.boundingRect().center()))
+        QTest.mouseClick(self.widget.view.viewport(), Qt.MouseButton.LeftButton, pos=point)
+        self.assertEqual(self.widget.selection["component"]["id"], 1)
+
+    def test_assembly_uses_actual_body_and_pad_geometry_and_routes_on_request(self):
+        source = model_fixture()
+        points = [(-30, -20), (30, -20), (30, 0), (-30, 0), (-30, -20)]
+        source["components"][0]["body_geometry"] = {"included": True, "arcs": [], "lines": [
+            {"layer": 17, "x1_mil": a[0], "y1_mil": a[1], "x2_mil": b[0], "y2_mil": b[1]}
+            for a, b in zip(points, points[1:])]}
+        source["pins"][0]["pad_geometry"] = {"width_mil": 4, "height_mil": 8,
+            "shape": "rectangle", "rotation_degrees": 90, "drill_mil": 0}
+        self.widget.load_model(BoardModel(source))
+        self.app.processEvents()
+        self.assertEqual(self.widget.view_mode.currentData(), "assembly")
+        self.assertFalse(self.widget._layer_items[1].isVisible())
+        self.assertTrue(self.widget._body_items[1][0].isVisible())
+        self.assertTrue(self.widget._pad_items["pin:0"].isVisible())
+        self.assertFalse(self.widget._pin_items["pin:0"].isVisible())
+        pad = self.widget._pad_items["pin:0"]
+        self.assertAlmostEqual(pad.path().boundingRect().width(), 8)
+        self.assertAlmostEqual(pad.path().boundingRect().height(), 4)
+        self.assertEqual(pad.scenePos(), QPointF(-20, -10))
+        point = self.widget.view.mapFromScene(QPointF(0, -10))
+        QTest.mouseClick(self.widget.view.viewport(), Qt.MouseButton.LeftButton, pos=point)
+        self.assertEqual(self.widget.selection["kind"], "component")
+        self.assertEqual({net["id"] for net in self.widget.selection["nets"]}, {7, 8})
+        point = self.widget.view.mapFromScene(pad.scenePos())
+        QTest.mouseClick(self.widget.view.viewport(), Qt.MouseButton.LeftButton, pos=point)
+        self.assertEqual(self.widget.selection["pin"]["id"], "pin:0")
+        self.widget.view_mode.setCurrentIndex(self.widget.view_mode.findData("routing"))
+        self.assertTrue(self.widget._layer_items[1].isVisible())
+        self.assertFalse(self.widget._body_items[1][0].isVisible())
+        self.assertFalse(pad.isVisible())
+        self.assertTrue(self.widget._pin_items["pin:0"].isVisible())
+        self.assertEqual(self.widget.selection["pin"]["id"], "pin:0")
+
+    def test_source_outline_fill_preserves_holes_and_does_not_fill_open_strokes(self):
+        lines = []
+        for points in ([(-50, -50), (50, -50), (50, 50), (-50, 50), (-50, -50)],
+                       [(-10, -10), (10, -10), (10, 10), (-10, 10), (-10, -10)]):
+            lines.extend({"x1_mil": a[0], "y1_mil": a[1], "x2_mil": b[0], "y2_mil": b[1]}
+                         for a, b in zip(points, points[1:]))
+        strokes, closed = _source_paths({"lines": lines})
+        self.assertTrue(closed.contains(QPointF(30, 0)))
+        self.assertFalse(closed.contains(QPointF(0, 0)))
+        self.assertFalse(strokes.isEmpty())
+        _, open_shape = _source_paths({"lines": lines[:3]})
+        self.assertTrue(open_shape.isEmpty())
+
+    def test_pad_rotation_preserves_source_counterclockwise_direction(self):
+        path = _pad_path({"width_mil": 4, "height_mil": 8, "shape": "rectangle",
+                          "rotation_degrees": 45, "drill_mil": 0})
+        self.assertTrue(path.contains(QPointF(2.5, 2.5)))
+        self.assertFalse(path.contains(QPointF(2.5, -2.5)))
 
     def test_short_viewport_keeps_controls_readable_and_reachable_without_growing_host(self):
         self.widget.search.setText("R1")

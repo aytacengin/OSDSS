@@ -42,7 +42,7 @@ SOFTWARE.
 
 </div>
 
-استُشير توصيف XZZ العام لتخطيط الحقول والترميز ومفتاح توافق التنسيق؛ لا يتضمن المشروع تنفيذ BoardRipper أو نص وثائقه، وقورنت الإزاحات بملفات محلية. تخص الإشعارات مراجع البرنامج لا ملفات PDF/PCB الخاصة، ولا تُوزع رسومات الغير أو FlexBV EXE أو APK.
+استُشير توصيف XZZ العام لتخطيط الحقول والترميز ومفتاح توافق التنسيق؛ لا يتضمن المشروع تنفيذ BoardRipper أو نص وثائقه، وقورنت الإزاحات بملفات محلية. تخص الإشعارات مراجع البرنامج لا ملفات PDF/PCB الخاصة، وتُوثق مجموعة اللوحات المقدمة وبياناتها في [مكتبة اللوحات](assets/board-library/README.ar.md). ولا يُوزع FlexBV EXE أو APK.
 
 ## اعتمادية مكتبة USB الاختيارية
 
@@ -59,5 +59,9 @@ SOFTWARE.
 ## بيانات البلدان والمدن دون إنترنت
 
 البيانات من [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database)، الإصدار v5.2.0-export.1. تبقى قاعدة البلدان/المدن المعدلة تحت [ODbL 1.0](src/drone_service/location_data/LICENSE-ODbL-1.0.txt). تأتي أسماء البلدان المعروضة من [Unicode CLDR 48.0.0](https://github.com/unicode-org/cldr-json/tree/48.0.0)، Copyright © 2015-2024 Unicode, Inc.، تحت [Unicode License v3](src/drone_service/location_data/LICENSE-Unicode-3.0.txt). حُفظت إشعارات المصدر وREADME الأصليان في [location_data](src/drone_service/location_data)؛ ويسجل [provenance.json](src/drone_service/location_data/provenance.json) المصادر والبصمات والتعديلات والتغطية. يصون المجتمع هذه النسخة؛ وتحتفظ أسماء المدن والمناطق بتهجئة المصدر، ولا تشمل كل تجمع سكاني.
+
+## اعتماد HID الاختياري للبطارية
+
+يستخدم الملحق الاختياري `battery` حزمة [hidapi 0.15.0 / cython-hidapi](https://pypi.org/project/hidapi/0.15.0/). يتيح `LICENSE.txt` المثبت الاختيار بين GPLv3 وترخيص بأسلوب BSD وترخيص cython-hidapi الأصلي. تجمع بنية Windows المحلية ملفات `LICENSE.txt` و`LICENSE-gpl3.txt` و`LICENSE-bsd.txt` و`LICENSE-orig.txt` من التوزيع المثبت مع حفظ الإشعارات الأصلية. ملفات BatteryKiller EXE وSilicon Labs DLL المرجعية ليست محرك البطارية في OSDSS.
 
 </div>

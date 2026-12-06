@@ -36,7 +36,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Yayımlanmış XZZ tanımı alan düzeni, metin kodlaması ve biçim uyumluluğu anahtarı için incelendi; BoardRipper kodu veya belge metni aktarılmadı. Ofsetler yerel dosyalarla da kontrol edildi. Bu bildirimler yazılım referansları içindir; özel PDF/PCB belgeleri için değildir. Üçüncü taraf çizim, FlexBV EXE veya APK dağıtılmaz.
+Yayımlanmış XZZ tanımı alan düzeni, metin kodlaması ve biçim uyumluluğu anahtarı için incelendi; BoardRipper kodu veya belge metni aktarılmadı. Ofsetler yerel dosyalarla da kontrol edildi. Bu bildirimler yazılım referansları içindir; özel PDF/PCB belgeleri için değildir. Verilen kart koleksiyonu ve metadatası [kart kütüphanesinde](assets/board-library/README.tr.md) açıklanır. FlexBV EXE veya APK dağıtılmaz.
 
 ## İsteğe bağlı USB kütüphanesi bağımlılığı
 
@@ -53,3 +53,7 @@ Air yardımcı klasöründe referanstaki `fastboot.exe` / `libusbex.exe`, eski `
 ## Çevrimdışı ülke ve şehir verileri
 
 Veri: [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database), v5.2.0-export.1 sürümü. Uyarlanan ülke/şehir veritabanı [ODbL 1.0](src/drone_service/location_data/LICENSE-ODbL-1.0.txt) lisansında kalır. Ülke görüntüleme etiketleri [Unicode CLDR 48.0.0](https://github.com/unicode-org/cldr-json/tree/48.0.0) kaynağından gelir; Copyright © 2015-2024 Unicode, Inc., [Unicode License v3](src/drone_service/location_data/LICENSE-Unicode-3.0.txt). Kaynağın özgün bildirimleri ve README dosyası [location_data](src/drone_service/location_data) içinde korunur; [provenance.json](src/drone_service/location_data/provenance.json) kaynakları, özetleri, uyarlamaları ve kapsamı kaydeder. Veri topluluk tarafından sürdürülür; şehir ve bölge adları kaynak yazımını korur, her yerleşim dahil değildir.
+
+## İsteğe bağlı batarya HID bağımlılığı
+
+İsteğe bağlı `battery` paketi [hidapi 0.15.0 / cython-hidapi](https://pypi.org/project/hidapi/0.15.0/) kullanır. Kurulu `LICENSE.txt`, GPLv3, BSD tarzı veya özgün cython-hidapi lisansı seçeneklerini sunar. Yerel Windows derlemesi kurulu dağıtımdan `LICENSE.txt`, `LICENSE-gpl3.txt`, `LICENSE-bsd.txt` ve `LICENSE-orig.txt` dosyalarını toplar; özgün bildirimler korunur. BatteryKiller EXE’leri ve referans Silicon Labs DLL’leri OSDSS batarya çalışma motoru değildir.

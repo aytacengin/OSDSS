@@ -20,7 +20,7 @@ This covers the central registry, selected current service components, Android g
 
 Actual reference image archives are available under `assets/camera-service/`: Air 2 / WM231 uses `factory.img`; Air 2S / WM232 uses `cali.img`. They preserve the provided image contents and include file-size/hash manifests. [Air camera files](air-camera-files.md) links each archive and its model distinction. Their presence is not a complete 10016 repair implementation.
 
-This migration covers selected components, not all capabilities or files from the original project. Complete 10016 repair and general application UI/EXE remain unimplemented. Tests use simulated connections and local assets; no OSDSS model/firmware combination is hardware-verified.
+This migration covers selected components, not all capabilities or files from the original project. The interface and a local alpha build now exist, but complete 10016 repair and all-module coverage remain unimplemented. Tests use simulated connections and local assets; no OSDSS model/firmware combination is hardware-verified.
 
 ## Advanced Android gimbal reference
 
@@ -41,13 +41,13 @@ Keep device command implementations out of a migration until their source, behav
 
 ## Board-document reference
 
-The maintainer has a local collection of PDF and PCB files. The library indexes such collections in place. The initial repository contains no files from that collection. Its bundled viewer has a separate license; that license does not establish the document authors' permissions.
+The repository now includes the supplied collection of 48 board documents (29 PCB and 19 PDF), with original paths and file bytes preserved. Readable model labels and the maintainer-identified Phantom 4 Pro IMU association are metadata, not board-revision verification. [Board library](../assets/board-library/README.md).
 
 PDF, board images, PCB layout data and electrical schematics are different document types. File extensions and names are metadata, not proof that a file contains an electrical schematic or a particular board revision.
 
 ## Battery reference
 
-An existing DJI Battery Killer distribution was identified as an example supplied by the maintainer. The inspected folder contains an executable and DLLs; no source files were found in the source/documentation inventory. Its behavior, supported batteries and redistribution rights have not been established. No executable, DLL or implementation from it is included here.
+The two supplied BatteryKiller executables were inspected statically without running them. Normal CP2112/SBS reading is now implemented independently in Python. The ReadInfo flow supplied four cell-register mappings; its separate ReadFW and CellVoltage handlers were empty. Five original managed-resource PNGs were extracted unchanged, and tab/control associations match in both versions. The reference EXEs and DLLs are not imported as the battery runtime. [Battery guide](battery-service.md).
 
 ## Related open-source work
 

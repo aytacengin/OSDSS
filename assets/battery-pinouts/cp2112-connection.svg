@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" role="img" aria-labelledby="title description">
+  <title id="title">USB / CP2112 / SDA / SCL / GND</title>
+  <desc id="description">Original symbolic connection diagram. Signal positions are logical labels, not physical connector locations. USB connects the computer to the CP2112 adapter. SDA, SCL and GND connect to the corresponding battery signals. No battery power connection is shown.</desc>
+  <!-- Original OSDSS artwork. Source semantics: Silicon Labs CP2112 data sheet,
+       section 7.1; CP2112-EK user guide, section 4. Physical pinouts vary. -->
+  <rect width="1280" height="440" rx="24" fill="#f3f6f7"/>
+
+  <!-- Computer and USB cable. -->
+  <g stroke="#536974" stroke-width="4" stroke-linejoin="round">
+    <rect x="44" y="145" width="198" height="132" rx="10" fill="#ffffff"/>
+    <rect x="57" y="158" width="172" height="102" rx="3" fill="#e5edf0" stroke="none"/>
+    <path d="M32 291 H254 L269 309 H17 Z" fill="#d5dfe3"/>
+    <path d="M242 211 H341" fill="none" stroke-width="8"/>
+    <rect x="329" y="195" width="30" height="32" rx="5" fill="#d5dfe3"/>
+  </g>
+  <g fill="#243b46" font-family="Arial, sans-serif" font-size="26" font-weight="bold">
+    <text x="286" y="181" text-anchor="middle">USB</text>
+  </g>
+
+  <!-- Symbolic adapter board: terminals are labelled signal nodes, not a pin order. -->
+  <rect x="357" y="74" width="310" height="292" rx="22" fill="#deefea" stroke="#0f766e" stroke-width="3"/>
+  <g fill="#f3f6f7" stroke="#87ada3" stroke-width="3">
+    <circle cx="379" cy="96" r="7"/>
+    <circle cx="645" cy="96" r="7"/>
+    <circle cx="379" cy="344" r="7"/>
+    <circle cx="645" cy="344" r="7"/>
+  </g>
+  <rect x="392" y="176" width="171" height="80" rx="10" fill="#243b46"/>
+  <text x="477" y="226" fill="#ffffff" font-family="Arial, sans-serif" font-size="28" font-weight="bold" text-anchor="middle">CP2112</text>
+  <g fill="none" stroke="#88b6a9" stroke-width="3" stroke-linecap="round">
+    <path d="M414 176 V141 H450"/>
+    <path d="M449 256 V300 H408"/>
+    <path d="M502 256 V306 H542"/>
+  </g>
+
+  <!-- Three separate logical signal links; no VCC, pack-positive or charging wire. -->
+  <g fill="none" stroke-width="5" stroke-linecap="round">
+    <path d="M667 140 H1004" stroke="#087f8c"/>
+    <path d="M667 220 H1004" stroke="#87601c"/>
+    <path d="M667 300 H1004" stroke="#4b5563"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="25" font-weight="bold" text-anchor="end">
+    <text x="644" y="149" fill="#075f69">SDA</text>
+    <text x="644" y="229" fill="#765316">SCL</text>
+    <text x="644" y="309" fill="#374151">GND</text>
+  </g>
+
+  <!-- Generic battery silhouette; the connector's physical layout is not represented. -->
+  <path d="M1040 75 H1187 Q1214 75 1214 102 V338 Q1214 365 1187 365 H1040 Q1013 365 1013 338 V102 Q1013 75 1040 75 Z" fill="#ffffff" stroke="#536974" stroke-width="4"/>
+  <rect x="1071" y="57" width="85" height="18" rx="5" fill="#d5dfe3" stroke="#536974" stroke-width="3"/>
+  <g fill="#e4ebed">
+    <rect x="1135" y="111" width="49" height="57" rx="5"/>
+    <rect x="1135" y="191" width="49" height="57" rx="5"/>
+    <rect x="1135" y="271" width="49" height="57" rx="5"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-size="25" font-weight="bold">
+    <text x="1037" y="149" fill="#075f69">SDA</text>
+    <text x="1037" y="229" fill="#765316">SCL</text>
+    <text x="1037" y="309" fill="#374151">GND</text>
+  </g>
+  <g stroke-width="3" fill="#ffffff">
+    <circle cx="667" cy="140" r="7" stroke="#087f8c"/>
+    <circle cx="1013" cy="140" r="7" stroke="#087f8c"/>
+    <circle cx="667" cy="220" r="7" stroke="#87601c"/>
+    <circle cx="1013" cy="220" r="7" stroke="#87601c"/>
+    <circle cx="667" cy="300" r="7" stroke="#4b5563"/>
+    <circle cx="1013" cy="300" r="7" stroke="#4b5563"/>
+  </g>
+</svg>

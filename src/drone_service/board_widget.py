@@ -9,8 +9,8 @@ import html
 import math
 
 try:
-    from PySide6.QtCore import Qt, QRectF, Signal, QTimer
-    from PySide6.QtGui import QColor, QBrush, QFont, QPainter, QPainterPath, QPen
+    from PySide6.QtCore import Qt, QRectF, QPointF, Signal, QTimer
+    from PySide6.QtGui import QColor, QBrush, QFont, QPainter, QPainterPath, QPen, QTransform
     from PySide6.QtWidgets import (QWidget, QGraphicsView, QGraphicsScene, QGraphicsItem, QGraphicsSimpleTextItem,
         QVBoxLayout, QHBoxLayout, QSplitter, QLineEdit, QPushButton, QLabel, QScrollArea, QFrame, QLayout,
         QListWidget, QListWidgetItem, QTreeWidget, QTreeWidgetItem, QCheckBox, QComboBox)
@@ -27,19 +27,106 @@ _PIN_OUTLINE = "#17434e"
 _SELECTION = "#a33e12"
 _LABEL = "#243b46"
 _LABEL_BACKING = "#f8fafb"
+_PIN_RADIUS = 1.7
+_SELECTED_PIN_RADIUS = 2.5
+_BODY = "#ced8d3"
+_BODY_OUTLINE = "#63796e"
+_PAD = "#6e858c"
 
 _WORDS = {
     "en": ["Search component or net", "Fit board", "Clear selection", "Layers", "All", "None",
            "Logical connection lines", "Component / pin", "Net", "Select a component or pin",
            "Layer", "Pins have unknown layers. Dashed links show logical net membership, not copper routing.",
            "No matches", "Results", "Connected pins", "Source layers; front/back identities are unverified",
-           "Component labels", "Auto", "Always", "Off"],
+           "Component labels", "Auto", "Always", "Off", "View", "Assembly", "Routing",
+           "Rotate left 90 degrees", "Rotate right 90 degrees"],
     "tr": ["Bileşen veya hat ara", "Kartı sığdır", "Seçimi temizle", "Katmanlar", "Tümü", "Hiçbiri",
            "Mantıksal bağlantı çizgileri", "Bileşen / pin", "Hat", "Bileşen veya pin seç",
            "Katman", "Pinlerin katmanı bilinmiyor. Kesikli çizgiler aynı hattaki bağlantıları gösterir; bakır güzergâhı değildir.",
            "Eşleşme yok", "Sonuç", "Bağlı pinler", "Dosyadaki katmanlar; ön/arka yüz kimliği doğrulanmadı",
-           "Bileşen adları", "Otomatik", "Her zaman", "Kapalı"],
+           "Bileşen adları", "Otomatik", "Her zaman", "Kapalı", "Görünüm", "Bileşen yerleşimi", "Yollar",
+           "Sola 90 derece döndür", "Sağa 90 derece döndür"],
 }
+
+
+def _view_scale(transform):
+    # m11 alone becomes zero or negative after a quarter/half turn.
+    return math.hypot(transform.m11(), transform.m12())
+
+
+def _source_paths(geometry):
+    """Draw source strokes and fill only closed chains, never a bounding box.
+
+    Endpoint matching rounds to 0.01 mil solely to join exported arc/line
+    rounding; path coordinates themselves remain unchanged. Branched or open
+    chains remain strokes. Odd-even filling preserves nested board cutouts.
+    """
+    segments = []
+    for line in geometry.get("lines", []):
+        path = QPainterPath()
+        path.moveTo(line["x1_mil"], line["y1_mil"])
+        path.lineTo(line["x2_mil"], line["y2_mil"])
+        segments.append(path)
+    for arc in geometry.get("arcs", []):
+        radius = arc["radius_mil"]
+        start, end = sorted((arc["start_degrees"], arc["end_degrees"]))
+        if end - start > 180:
+            start += 360
+        if radius <= 0 or start == end:
+            continue
+        rect = QRectF(arc["x_mil"] - radius, arc["y_mil"] - radius, 2 * radius, 2 * radius)
+        path = QPainterPath()
+        path.arcMoveTo(rect, -start)
+        path.arcTo(rect, -start, start - end)
+        segments.append(path)
+    strokes, closed = QPainterPath(), QPainterPath()
+    closed.setFillRule(Qt.FillRule.OddEvenFill)
+    nodes, ends = defaultdict(list), []
+    def key(point):
+        return (round(point.x(), 2), round(point.y(), 2))
+    for index, path in enumerate(segments):
+        strokes.addPath(path)
+        pair = (key(path.pointAtPercent(0)), key(path.currentPosition()))
+        ends.append(pair)
+        for endpoint in pair:
+            nodes[endpoint].append(index)
+    remaining = set(range(len(segments)))
+    while remaining:
+        first = min(remaining)
+        start, cursor = ends[first]
+        chain = QPainterPath(segments[first])
+        remaining.remove(first)
+        valid = len(nodes[start]) == 2
+        while cursor != start:
+            candidates = [index for index in nodes[cursor] if index in remaining]
+            if len(nodes[cursor]) != 2 or len(candidates) != 1:
+                valid = False
+                break
+            index = candidates[0]
+            remaining.remove(index)
+            a, b = ends[index]
+            chain.connectPath(segments[index] if a == cursor else segments[index].toReversed())
+            cursor = b if a == cursor else a
+        if valid and cursor == start:
+            chain.closeSubpath()
+            closed.addPath(chain)
+    return strokes, closed
+
+
+def _pad_path(geometry):
+    width, height = geometry["width_mil"], geometry["height_mil"]
+    rect = QRectF(-width / 2, -height / 2, width, height)
+    path = QPainterPath()
+    if geometry["shape"] == "rectangle":
+        path.addRect(rect)
+    else:
+        radius = min(width, height) / 2
+        path.addRoundedRect(rect, radius, radius, Qt.SizeMode.AbsoluteSize)
+    drill = geometry.get("drill_mil", 0)
+    if 0 < drill < min(width, height) and width == height:
+        path.setFillRule(Qt.FillRule.OddEvenFill)
+        path.addEllipse(QRectF(-drill / 2, -drill / 2, drill, drill))
+    return QTransform().rotate(-geometry["rotation_degrees"]).map(path)
 
 
 class _ComponentLabel(QGraphicsSimpleTextItem):
@@ -75,7 +162,7 @@ class _BoardView(QGraphicsView):
 
     def wheelEvent(self, event):
         factor = 1.25 if event.angleDelta().y() > 0 else 0.8
-        scale = self.transform().m11() * factor
+        scale = _view_scale(self.transform()) * factor
         if 0.0001 <= scale <= 10000:
             self.scale(factor, factor)
             self.zoomed.emit()
@@ -115,9 +202,12 @@ class BoardWidget(QWidget):
         self.model = None
         self.selection = None
         self._layer_items, self._pin_items, self._component_items = {}, {}, {}
+        self._pad_items, self._body_items = {}, {}
+        self._board_fill = None
         self._links = None
-        self._component_anchors, self._component_spans = {}, {}
+        self._component_anchors, self._component_spans, self._component_heights = {}, {}, {}
         self._hovered_component = None
+        self._rotation_degrees = 0
         self._fit_scale = 1.0
         self._keep_fit, self._fit_pending = True, False
         layout = QVBoxLayout(self)
@@ -140,6 +230,21 @@ class BoardWidget(QWidget):
         for caption, mode in zip(self.words[17:20], ("auto", "always", "off")):
             self.label_mode.addItem(caption, mode)
         label_toolbar.addWidget(self.label_mode)
+        label_toolbar.addWidget(QLabel(self.words[20]))
+        self.view_mode = QComboBox()
+        self.view_mode.addItem(self.words[21], "assembly")
+        self.view_mode.addItem(self.words[22], "routing")
+        self.view_mode.currentIndexChanged.connect(self._view_mode_changed)
+        label_toolbar.addWidget(self.view_mode)
+        self.rotate_left_button = QPushButton("↶ 90°")
+        self.rotate_right_button = QPushButton("↷ 90°")
+        for button, tooltip, callback in ((self.rotate_left_button, self.words[23], self.rotate_left),
+                                           (self.rotate_right_button, self.words[24], self.rotate_right)):
+            button.setToolTip(tooltip)
+            button.setAccessibleName(tooltip)
+            button.setEnabled(False)
+            button.clicked.connect(callback)
+            label_toolbar.addWidget(button)
         label_toolbar.addStretch(1)
         layout.addLayout(label_toolbar)
         splitter = QSplitter()
@@ -218,10 +323,16 @@ class BoardWidget(QWidget):
         self.model = model
         self.selection = None
         self._layer_items, self._pin_items, self._component_items = {}, {}, {}
+        self._pad_items, self._body_items = {}, {}
+        self._board_fill = None
         self.scene.clear()
         self._links = None
-        self._component_anchors, self._component_spans = {}, {}
+        self._component_anchors, self._component_spans, self._component_heights = {}, {}, {}
         self._hovered_component = None
+        self._rotation_degrees = 0
+        self.view.resetTransform()
+        self.rotate_left_button.setEnabled(True)
+        self.rotate_right_button.setEnabled(True)
         self._keep_fit = True
         self.layer_list.blockSignals(True)
         self.layer_list.clear()
@@ -256,16 +367,44 @@ class BoardWidget(QWidget):
             row.setForeground(color)
             self.layer_list.addItem(row)
         self.layer_list.blockSignals(False)
+        outline = {kind: [item for item in model.board["geometry"][kind] if item["layer"] == 28]
+                   for kind in ("lines", "arcs")}
+        _, board_shape = _source_paths(outline)
+        if not board_shape.isEmpty():
+            self._board_fill = self.scene.addPath(board_shape, QPen(Qt.PenStyle.NoPen), QBrush(QColor("#e0e7e6")))
+            self._board_fill.setZValue(-5)
+            self._board_fill.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+        body_bounds = {}
+        for component_id in model.components:
+            strokes, shape = _source_paths(model.component_geometry(component_id))
+            items = []
+            for path, filled in ((shape, True), (strokes, False)):
+                if path.isEmpty():
+                    continue
+                pen = QPen(QColor(_BODY_OUTLINE), .7)
+                pen.setCosmetic(True)
+                item = self.scene.addPath(path, pen, QBrush(QColor(_BODY)) if filled else QBrush(Qt.BrushStyle.NoBrush))
+                item.setData(0, "component")
+                item.setData(1, component_id)
+                item.setToolTip(html.escape(model.components[component_id]["reference"]))
+                item.setZValue(2)
+                items.append(item)
+            if items:
+                self._body_items[component_id] = items
+                body_bounds[component_id] = strokes.boundingRect()
         coordinates = [(p["x_mil"], p["y_mil"]) for p in model.pins.values()]
         bounds = self.scene.itemsBoundingRect()
         for x, y in coordinates:
             bounds = bounds.united(QRectF(x, y, 0.01, 0.01))
         span = max(bounds.width(), bounds.height(), 1)
-        unit = span / 800
         pen = QPen(QColor(_PIN_OUTLINE), 0.6)
         pen.setCosmetic(True)
         for pin_id, pin in model.pins.items():
-            item = self.scene.addEllipse(-2 * unit, -2 * unit, 4 * unit, 4 * unit, pen, QBrush(QColor(_PIN)))
+            # Symbolic pin markers, not measured pad outlines. Their coordinates
+            # remain in the board model; only drawing size is in viewport pixels.
+            item = self.scene.addEllipse(-_PIN_RADIUS, -_PIN_RADIUS,
+                                         2 * _PIN_RADIUS, 2 * _PIN_RADIUS, pen, QBrush(QColor(_PIN)))
+            item.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations, True)
             item.setPos(pin["x_mil"], pin["y_mil"])
             item.setZValue(10)
             item.setData(0, "pin")
@@ -273,12 +412,24 @@ class BoardWidget(QWidget):
             reference = model.components.get(pin.get("component_id"), {}).get("reference", "TP")
             item.setToolTip(html.escape(f"{reference}:{pin['name']} | {pin['net_name'] or '?'}"))
             self._pin_items[pin_id] = item
+            geometry = pin.get("pad_geometry")
+            if geometry is not None:
+                pad_pen = QPen(QColor(_PIN_OUTLINE), .5)
+                pad_pen.setCosmetic(True)
+                pad = self.scene.addPath(_pad_path(geometry), pad_pen, QBrush(QColor(_PAD)))
+                pad.setPos(pin["x_mil"], pin["y_mil"])
+                pad.setData(0, "pin")
+                pad.setData(1, pin_id)
+                pad.setZValue(9)
+                pad.setToolTip(item.toolTip())
+                self._pad_items[pin_id] = pad
         for component_id, component in model.components.items():
             pins = [model.pins[p] for p in model.component_pins.get(component_id, [])]
-            if not pins:
+            if not pins and component_id not in body_bounds:
                 continue
-            x = math.fsum(p["x_mil"] for p in pins) / len(pins)
-            y = math.fsum(p["y_mil"] for p in pins) / len(pins)
+            body = body_bounds.get(component_id)
+            x = body.center().x() if body is not None else math.fsum(p["x_mil"] for p in pins) / len(pins)
+            y = body.center().y() if body is not None else math.fsum(p["y_mil"] for p in pins) / len(pins)
             font = QFont(self.font())
             font.setPixelSize(12)
             item = _ComponentLabel(component["reference"])
@@ -286,9 +437,10 @@ class BoardWidget(QWidget):
             self.scene.addItem(item)
             item.setBrush(QBrush(QColor(_LABEL)))
             self._component_anchors[component_id] = (x, y)
-            self._component_spans[component_id] = max(
+            self._component_spans[component_id] = body.width() if body is not None else max(
                 max(p["x_mil"] for p in pins) - min(p["x_mil"] for p in pins),
                 max(p["y_mil"] for p in pins) - min(p["y_mil"] for p in pins))
+            self._component_heights[component_id] = body.height() if body is not None else self._component_spans[component_id]
             item.setZValue(20)
             item.setData(0, "component")
             item.setData(1, component_id)
@@ -298,7 +450,27 @@ class BoardWidget(QWidget):
         self._links.setZValue(5)
         self.scene.setSceneRect(bounds.adjusted(-span * .04, -span * .04, span * .04, span * .04))
         self.clear_selection()
+        self._view_mode_changed()
         self._search(self.search.text())
+        self.fit_board()
+        self._schedule_fit()
+
+    @property
+    def rotation_degrees(self):
+        """Clockwise viewport rotation, independent of source coordinates."""
+        return self._rotation_degrees
+
+    def rotate_left(self):
+        self._rotate(-90)
+
+    def rotate_right(self):
+        self._rotate(90)
+
+    def _rotate(self, degrees):
+        if self.model is None:
+            return
+        self._rotation_degrees = (self._rotation_degrees + degrees) % 360
+        self.view.setTransform(QTransform().rotate(self._rotation_degrees))
         self.fit_board()
         self._schedule_fit()
 
@@ -306,7 +478,7 @@ class BoardWidget(QWidget):
         if self.model is not None:
             self._keep_fit = True
             self.view.fitInView(self.scene.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
-            self._fit_scale = self.view.transform().m11()
+            self._fit_scale = _view_scale(self.view.transform())
             self._refresh_labels()
 
     def _schedule_fit(self):
@@ -343,13 +515,14 @@ class BoardWidget(QWidget):
     def _refresh_labels(self, *_):
         """Keep text at 12 screen pixels; Auto avoids a full-board text cloud.
 
-        Automatic labels require zoom and enough projected component space.
+        Automatic labels require enough projected component space; assembly
+        bodies may show labels at overview scale when they already fit.
         Hovered/selected components remain identifiable even at overview scale.
         Labels never join nets or change the board's physical layer geometry.
         """
         if self.model is None or not self._component_items:
             return
-        scale = max(0.000001, self.view.transform().m11())
+        scale = max(0.000001, _view_scale(self.view.transform()))
         selected = None
         if self.selection:
             if self.selection["kind"] == "component":
@@ -359,6 +532,10 @@ class BoardWidget(QWidget):
         priority = {identifier for identifier in (selected, self._hovered_component) if identifier is not None}
         mode = self.label_mode.currentData()
         viewport = QRectF(self.view.viewport().rect())
+        to_view = self.view.viewportTransform()
+        to_scene, invertible = to_view.inverted()
+        if not invertible:
+            return
         occupied = []
         ordered = sorted(self._component_items, key=lambda identifier: identifier not in priority)
         for identifier in ordered:
@@ -366,13 +543,17 @@ class BoardWidget(QWidget):
             x, y = self._component_anchors[identifier]
             bounds = item.boundingRect()
             item.setScale(1.0 / scale)
-            item.setPos(x - bounds.width() / (2 * scale), y - (bounds.height() + 3) / scale)
-            rect = self.view.viewportTransform().mapRect(item.sceneBoundingRect()).adjusted(-3, -2, 3, 2)
+            item.setRotation(-self._rotation_degrees)
+            anchor = to_view.map(QPointF(x, y))
+            item.setPos(to_scene.map(anchor + QPointF(-bounds.width() / 2, -bounds.height() - 3)))
+            rect = item.deviceTransform(to_view).mapRect(bounds).adjusted(-3, -2, 3, 2)
             visible = mode == "always"
             if mode == "auto":
                 visible = identifier in priority or (
-                    scale >= self._fit_scale * 2.5
-                    and self._component_spans[identifier] * scale >= max(36, bounds.width()))
+                    (scale >= self._fit_scale * 2.5 or
+                     (self.view_mode.currentData() == "assembly" and identifier in self._body_items))
+                    and (self._component_heights if self._rotation_degrees % 180 else
+                         self._component_spans)[identifier] * scale >= max(36, bounds.width()))
                 visible = visible and viewport.intersects(rect)
                 if visible and identifier not in priority and any(rect.intersects(other) for other in occupied):
                     visible = False
@@ -399,7 +580,14 @@ class BoardWidget(QWidget):
         self.selection = selection
         selected_pins, components = set(selection["pin_ids"]), set(selection["component_ids"])
         for pin_id, item in self._pin_items.items():
-            item.setBrush(QBrush(QColor(_SELECTION if pin_id in selected_pins else _PIN)))
+            self._style_pin(item, pin_id in selected_pins)
+        for pin_id, item in self._pad_items.items():
+            item.setBrush(QBrush(QColor(_SELECTION if pin_id in selected_pins else _PAD)))
+        for component_id, items in self._body_items.items():
+            for item in items:
+                pen = QPen(QColor(_SELECTION if component_id in components else _BODY_OUTLINE), 1.4 if component_id in components else .7)
+                pen.setCosmetic(True)
+                item.setPen(pen)
         for identifier, item in self._component_items.items():
             item.setBrush(QBrush(QColor(_SELECTION if identifier in components else _LABEL)))
         path = QPainterPath()
@@ -435,7 +623,14 @@ class BoardWidget(QWidget):
         self.selection = None
         self.details.clear()
         for item in self._pin_items.values():
-            item.setBrush(QBrush(QColor(_PIN)))
+            self._style_pin(item, False)
+        for item in self._pad_items.values():
+            item.setBrush(QBrush(QColor(_PAD)))
+        for items in self._body_items.values():
+            for item in items:
+                pen = QPen(QColor(_BODY_OUTLINE), .7)
+                pen.setCosmetic(True)
+                item.setPen(pen)
         for item in self._component_items.values():
             item.setBrush(QBrush(QColor(_LABEL)))
         if self._links:
@@ -444,17 +639,40 @@ class BoardWidget(QWidget):
         self._refresh_labels()
         self.selection_changed.emit({})
 
+    @staticmethod
+    def _style_pin(item, selected):
+        radius = _SELECTED_PIN_RADIUS if selected else _PIN_RADIUS
+        item.setRect(-radius, -radius, 2 * radius, 2 * radius)
+        item.setBrush(QBrush(QColor(_SELECTION if selected else _PIN)))
+
     def set_layer_visible(self, layer, visible):
         if self.model is None:
             raise ValueError("Load a board first")
         self.model.set_layer_visible(layer, visible)
-        self._layer_items[layer].setVisible(visible)
+        self._view_mode_changed()
         self.layer_list.blockSignals(True)
         for i in range(self.layer_list.count()):
             row = self.layer_list.item(i)
             if row.data(Qt.ItemDataRole.UserRole) == layer:
                 row.setCheckState(Qt.CheckState.Checked if visible else Qt.CheckState.Unchecked)
         self.layer_list.blockSignals(False)
+
+    def _view_mode_changed(self, *_):
+        if self.model is None:
+            return
+        assembly = self.view_mode.currentData() == "assembly"
+        for layer, item in self._layer_items.items():
+            item.setVisible(layer in self.model.visible_layers and (not assembly or layer in (17, 28)))
+        for items in self._body_items.values():
+            for item in items:
+                item.setVisible(assembly)
+        for pin_id, item in self._pad_items.items():
+            item.setVisible(assembly)
+        for pin_id, item in self._pin_items.items():
+            item.setVisible(not assembly or pin_id not in self._pad_items)
+        if self._board_fill is not None:
+            self._board_fill.setVisible(assembly and 28 in self.model.visible_layers)
+        self._refresh_labels()
 
     def _layer_changed(self, row):
         self.set_layer_visible(row.data(Qt.ItemDataRole.UserRole), row.checkState() == Qt.CheckState.Checked)
