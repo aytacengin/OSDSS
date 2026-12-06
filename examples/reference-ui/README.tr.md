@@ -62,6 +62,6 @@ python tools/build_windows.py
 Çıktı: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.1-windows-x64.zip`. `--prepare-only` yalnız metadata/lisans hazırlığı yapar; EXE üretmez.
 
 Kalıcı yerel işlem günlükleri, açık onaylı tanılama paylaşımı ve GitHub kaynak revizyon kontrolü Günlükler ve güncellemeler bölümündedir. Kurulu firmware yalnız gerçekten okunursa kaydedilir; merkezi alıcı 2026-12-06 tarihinde kuruldu. [Tanılama ve güncelleme kontrolü](../../docs/diagnostics.tr.md).
-Kullanım kaydı isteğe bağlıdır ve günlük paylaşımından ayrıdır; bilgisayar adı ve seçilen ülke/şehir yalnız onayla gönderilir. Hesap gerekmez, servis araçları kayıt olmadan da kullanılabilir. Ülke ve şehir, aranabilir çevrimdışı listelerden seçilir; şehirler ülkeye göre süzülür ve bölge adlarıyla ayrılır.
+Kullanım kaydı isteğe bağlıdır ve günlük paylaşımından ayrıdır; bilgisayar adı ve seçilen ülke/şehir yalnız onayla gönderilir. Hesap gerekmez, servis araçları kayıt olmadan da kullanılabilir. Ülke ve şehir, aranabilir çevrimdışı listelerden seçilir; konumlar ülkeye göre süzülür ve gerektiğinde bölge adlarıyla ayrılır. Türkiye’de şehir listesi yalnız 81 ilden oluşur; ilçe ve semtler gösterilmez. Diğer ülkelerin mevcut veri kapsamı korunur.
 
 Ana pencerenin kullanım kaydı kartı, kayıtlı bilgisayar adını, ülke/şehri ve kayıt paylaşımı tercihini gösterir. Düzenle düğmesi kayıt formunu yeniden açar; kaydedince kart güncellenir. Paylaşım göstergesi onayı belirtir, sunucu bağlantısını veya teslim onayını göstermez.

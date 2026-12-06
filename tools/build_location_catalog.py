@@ -57,6 +57,7 @@ def build(source, output):
     output.mkdir(parents=True, exist_ok=True)
     (output / "cities").mkdir(exist_ok=True)
     total_cities = total_regions = duplicates = 0
+    country_choice_overrides = {}
     all_ids = set()
     fallback_names = {language: [] for language in LANGUAGES}
     for country in sorted(data, key=lambda value: value["iso2"]):
@@ -64,7 +65,20 @@ def build(source, output):
         regions = [[region["id"], region["name"], region.get("iso2") or ""] for region in country["states"]]
         source_rows = [(city, region) for region in country["states"] for city in region["cities"]]
         source_rows += [(city, None) for city in country.get("cities", [])]
-        base_labels = [(city, region, city["name"] + (" — " + region["name"] if region else "")) for city, region in source_rows]
+        if code == "TR":
+            # The registration selector's Turkish "city" means an il (province),
+            # not the source's mixed city/town/district records. Keep this policy
+            # local to Turkey; do not classify settlements in other countries.
+            if len(regions) != 81 or {region[2] for region in regions} != {f"{number:02}" for number in range(1, 82)}:
+                raise ValueError("Turkey's province source must contain exactly codes 01..81")
+            country_choice_overrides[code] = {
+                "selection_kind": "province", "choice_count": 81,
+                "source_city_records_replaced": len(source_rows),
+                "source": "CSC Turkey state/province records",
+                "id_rule": "Negative source state ID; other countries retain positive source city IDs",
+                "label_rule": "Province name only, without district or repeated region suffix"}
+            source_rows = [({"id": -region["id"], "name": region["name"]}, region) for region in country["states"]]
+        base_labels = [(city, region, city["name"] + (" — " + region["name"] if region and code != "TR" else "")) for city, region in source_rows]
         counts = Counter(normalize_search(label) for _, _, label in base_labels)
         cities = []
         for city, region, label in base_labels:
@@ -114,10 +128,11 @@ def build(source, output):
         "source_release": CSC_TAG, "source_commit": CSC_COMMIT, "country_labels_version": CLDR_TAG,
         "country_labels_commit": CLDR_COMMIT, "country_count": len(countries), "region_count": total_regions,
         "city_count": total_cities, "disambiguated_city_count": duplicates,
+        "country_choice_overrides": country_choice_overrides,
         "countries_without_cities": [item["code"] for item in countries if item["city_count"] == 0],
         "country_label_fallbacks": fallback_names,
-        "adaptation": "Country names/codes/aliases and city names/IDs/region labels retained; coordinates, population, postcodes, phone/currency/timezone data omitted. Unicode CLDR labels overlay display translations. Country gzip files are sorted; repeated normalized city+region labels receive their stable source ID. This derivative database remains ODbL-1.0.",
-        "coverage": "Community-maintained snapshot of countries/territories and cities/towns/districts; not every settlement. Source geographical associations are retained without claiming boundary authority.",
+        "adaptation": "Country names/codes/aliases retained; city names/IDs/region labels retained outside Turkey. Turkey's mixed settlement choices are replaced by its 81 source provinces, using negative source state IDs and province-only labels. Coordinates, population, postcodes, phone/currency/timezone data omitted. Unicode CLDR labels overlay display translations. Country gzip files are sorted; repeated normalized city+region labels receive their stable source ID. This derivative database remains ODbL-1.0.",
+        "coverage": "Community-maintained snapshot of countries/territories and cities/towns/districts outside Turkey; Turkey offers only 81 provinces. Not every settlement. Source geographical associations are retained without claiming boundary authority.",
         "reproduction": "python tools/build_location_catalog.py --source-dir <downloaded inputs> --output src/drone_service/location_data",
         "inputs": inputs,
         "files": [{"path": path.relative_to(output).as_posix(), "sha256": checksum(path), "size_bytes": path.stat().st_size}

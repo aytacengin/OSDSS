@@ -9,8 +9,18 @@
   "country_labels_commit": "4d06be52b51bb2f75688d0abe55c52a66afed790",
   "country_count": 250,
   "region_count": 5327,
-  "city_count": 156169,
+  "city_count": 155262,
   "disambiguated_city_count": 11940,
+  "country_choice_overrides": {
+    "TR": {
+      "selection_kind": "province",
+      "choice_count": 81,
+      "source_city_records_replaced": 988,
+      "source": "CSC Turkey state/province records",
+      "id_rule": "Negative source state ID; other countries retain positive source city IDs",
+      "label_rule": "Province name only, without district or repeated region suffix"
+    }
+  },
   "countries_without_cities": [
     "AI",
     "AQ",
@@ -53,8 +63,8 @@
     "th": [],
     "zh_tw": []
   },
-  "adaptation": "Country names/codes/aliases and city names/IDs/region labels retained; coordinates, population, postcodes, phone/currency/timezone data omitted. Unicode CLDR labels overlay display translations. Country gzip files are sorted; repeated normalized city+region labels receive their stable source ID. This derivative database remains ODbL-1.0.",
-  "coverage": "Community-maintained snapshot of countries/territories and cities/towns/districts; not every settlement. Source geographical associations are retained without claiming boundary authority.",
+  "adaptation": "Country names/codes/aliases retained; city names/IDs/region labels retained outside Turkey. Turkey's mixed settlement choices are replaced by its 81 source provinces, using negative source state IDs and province-only labels. Coordinates, population, postcodes, phone/currency/timezone data omitted. Unicode CLDR labels overlay display translations. Country gzip files are sorted; repeated normalized city+region labels receive their stable source ID. This derivative database remains ODbL-1.0.",
+  "coverage": "Community-maintained snapshot of countries/territories and cities/towns/districts outside Turkey; Turkey offers only 81 provinces. Not every settlement. Source geographical associations are retained without claiming boundary authority.",
   "reproduction": "python tools/build_location_catalog.py --source-dir <downloaded inputs> --output src/drone_service/location_data",
   "inputs": [
     {
@@ -1307,8 +1317,8 @@
     },
     {
       "path": "cities/TR.json.gz",
-      "sha256": "62b9a0093c00c498d32b157b8d86170dfbb2ace494cbc6ab97fd4d4c48002497",
-      "size_bytes": 13902
+      "sha256": "5ac5dc25dd548ca4bf6aa8f9150fdf026636ecb76ae016d4f08c4b70ea020c71",
+      "size_bytes": 1489
     },
     {
       "path": "cities/TT.json.gz",
@@ -1437,8 +1447,8 @@
     },
     {
       "path": "countries.json",
-      "sha256": "76fdcaa2ce749bf9575e2d54894b5f612c0d86a33e17aca5babbb66a1dfd9151",
-      "size_bytes": 190519
+      "sha256": "84cba66c371e42c046c1d3e0cee81afc964f3e6a1b48c3e9b524c8a10ae554fa",
+      "size_bytes": 190518
     },
     {
       "path": "LICENSE-ODbL-1.0.txt",

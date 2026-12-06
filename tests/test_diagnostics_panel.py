@@ -297,6 +297,21 @@ class DiagnosticsPanelTests(unittest.TestCase):
         self.assertEqual(dialog.name.text(), 'Service PC')
         self.assertEqual(registration.path.read_bytes(), before)
 
+    def test_turkish_province_labels_restore_but_districts_require_review(self):
+        previous = Registration(self.temp.name)
+        previous.save(False, 'Service PC', 'Turkey', 'Istanbul — İstanbul')
+        registration, _, dialog = self.registration_controls()
+        self.assertEqual(dialog.city.count(), 81)
+        self.assertEqual(dialog.city.currentText(), 'İstanbul')
+        self.assertIsNotNone(dialog.city.selected_key())
+        self.assertEqual(registration.city, 'Istanbul — İstanbul')
+        previous.save(False, 'Service PC', 'Turkey', 'Kadıköy — İstanbul')
+        registration, _, district_dialog = self.registration_controls()
+        self.assertIsNone(district_dialog.city.selected_key())
+        self.assertEqual(district_dialog.city.currentText(), 'Kadıköy — İstanbul')
+        self.assertFalse(district_dialog.save())
+        self.assertEqual(registration.city, 'Kadıköy — İstanbul')
+
     def test_ambiguous_legacy_city_requires_selection_instead_of_first_match(self):
         previous = Registration(self.temp.name)
         previous.save(True, 'Service PC', 'US', 'Springfield')

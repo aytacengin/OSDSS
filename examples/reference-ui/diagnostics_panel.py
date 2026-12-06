@@ -402,6 +402,14 @@ class RegistrationDialog(QDialog):
                 matching = [city for city in self._cities.values() if city_text and city_text == normalize_search(city.label)]
                 if not matching:
                     matching = [city for city in self._cities.values() if city_text and city_text == normalize_search(city.name)]
+                if not matching and matches[0].code == "TR":
+                    # The previous catalog labelled province centres twice, e.g.
+                    # "Istanbul — İstanbul". Restore only identical centre/province
+                    # names; an old district is left visible for the user to review.
+                    parts = self.registration.city.split(" — ")
+                    if len(parts) == 2 and normalize_search(parts[0]) == normalize_search(parts[1]):
+                        matching = [city for city in self._cities.values()
+                                    if normalize_search(city.name) == normalize_search(parts[1])]
                 if len(matching) == 1:
                     self.city.setCurrentIndex(self.city.findData(matching[0].id))
                 elif self.registration.city:

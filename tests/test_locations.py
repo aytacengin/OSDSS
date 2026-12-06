@@ -40,9 +40,27 @@ class LocationCatalogTests(unittest.TestCase):
                     self.assertTrue(city.name)
                     self.assertLessEqual(len(city.label), 120)
                 count += len(cities)
-        self.assertEqual(count, 156169)
+        self.assertEqual(count, 155262)
         self.assertEqual(count, self.provenance['city_count'])
         self.assertLessEqual(self.catalog._city_records.cache_info().currsize, 8)
+
+    def test_turkey_contains_only_81_provinces_with_stable_ids_and_clean_labels(self):
+        choices = self.catalog.cities('TR')
+        self.assertEqual(len(choices), 81)
+        self.assertEqual({city.region_code for city in choices}, {f'{number:02}' for number in range(1, 82)})
+        self.assertTrue(all(city.id < 0 for city in choices))
+        self.assertTrue(all(city.label == city.name == city.region for city in choices))
+        names = {city.name for city in choices}
+        self.assertTrue({'İstanbul', 'Ankara', 'İzmir', 'Iğdır', 'Düzce'} <= names)
+        self.assertFalse({'Kadıköy', 'Esenyurt', 'Silivri', 'Alanya', 'Pendik'} & names)
+        istanbul = self.catalog.cities('TR', 'istanbul')
+        self.assertEqual(len(istanbul), 1)
+        self.assertEqual((istanbul[0].id, istanbul[0].label), (-2170, 'İstanbul'))
+        reloaded = next(city for city in LocationCatalog().cities('TR') if city.id == istanbul[0].id)
+        self.assertEqual(reloaded.label, istanbul[0].label)
+        override = self.provenance['country_choice_overrides']['TR']
+        self.assertEqual(override['selection_kind'], 'province')
+        self.assertEqual(override['source_city_records_replaced'], 988)
 
     def test_twelve_localized_country_names_and_canonical_name_remain_separate(self):
         turkey = self.catalog.country('tr')
