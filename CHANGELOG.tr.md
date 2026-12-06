@@ -8,6 +8,9 @@
 
 ## Yayımlanmamış
 
+Kart kütüphanesinde model seçimi yapılarak PCB/PDF dosyaları ayrı sekmelerde listelenir. Servis profili olmayanlar dahil manifestteki tüm koleksiyonlar seçilebilir. Seçim, bağlı cihazın servis profilinden bağımsız olarak belgeleri süzer; model/tür değişince eski belge temizlenir ve başka dosya otomatik açılmaz. Metinler ve aralıklar daha kompakt hale getirildi; küçük pencereler için PCB kontrolleri kaydırılabilir.
+
+
 Kalıcı yerel işlem günlükleri, otomatik tanılama raporları ve GitHub kaynak revizyon kontrolü Günlükler ve güncellemeler bölümündedir. Kurulu firmware yalnız gerçekten okunursa kaydedilir; merkezi alıcı 2026-12-06 tarihinde kuruldu. [Tanılama ve güncelleme kontrolü](docs/diagnostics.tr.md). Üretim masaüstü istemcisi, sistemi geliştirmek ve servis hatalarını araştırmak için kayıt ve otomatik raporlamayı zorunlu tutar. İlk ekran djiservicetool.com’a gönderilen bilgisayar/konum ve tanılama alanlarını açıklar; kaydı tamamlamak güncel bilgilendirmenin kabulüdür. Bunun yerine uygulamadan çıkabilirsiniz. Servis araçları yerel kabulden sonra açılır; çevrimdışı kullanımda raporlar bağlantıyı bekler.
 
 Ana pencerenin kayıt kartı, kayıtlı bilgisayar adını, ülke/şehri ve yerel kayıt durumunu gösterir. Düzenle düğmesi formu açar; kaydedince kart güncellenir. Kayıt tamamlandı, güncel bilgilendirmenin yerelde kabul edildiği anlamına gelir; sunucuya teslim onayı değildir.

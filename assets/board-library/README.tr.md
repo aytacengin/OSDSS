@@ -8,9 +8,13 @@
 
 Sağlanan koleksiyon **değiştirilmemiş 48 dosya içerir: 29 PCB ve 19 PDF, toplam 82.277.594 bayt**. Dosyaların tamamı gerçek okuyucuyla okundu. Özgün klasör etiketleri ve dosya başına SHA-256 değerleri [manifest.json](manifest.json) içinde korunur.
 
-PCB modülünü açınca kütüphane ve görüntüleyici doğrudan çalışma alanında görünür. Koleksiyon/dosya seçin veya yerel PCB/PDF açın; PDF sayfalarında önceki/sonraki kontrolleri bulunur. Kütüphane kontrolleri 12 dilde, alttaki PCB bileşeni kontrolleri İngilizce/Türkçedir.
+PCB modülünü açın, model seçin; ardından PCB veya PDF sekmesinden dosya seçin. Bağlı profille tek bir koleksiyon eşleşmiyorsa başlangıçta model seçimi boş, PCB sekmesindeki dosya listesi de boştur. Bağlı profil tam bir koleksiyonla ilişkiliyse o koleksiyon önceden seçilebilir. Sonraki cihaz algılama güncellemeleri kullanıcının seçimini değiştirmez.
 
-Klasör etiketleri kaynak koleksiyonunu belirtir; doğrulanmış drone modeli veya kart revizyonu değildir. Profil ilişkileri açık klasör-etiketi eşleştirmeleridir. `DJI 4P IMU` bir profile atanmadığı için Tüm koleksiyonlar altında görünür. Çizimi yorumlamadan önce kart revizyonunu kontrol edin.
+Model listesi, `DJI 4P IMU` gibi profil atanmamış koleksiyonlar dahil manifestteki tüm `model_label` değerlerini içerir. Liste model ve belge türüne birlikte göre süzülür. Seçilen türde dosya yoksa boş liste açıklaması gösterilir; model veya sekme değişince önceki belge temizlenir, otomatik dosya açılmaz.
+
+Gerekirse kütüphaneden seçim yapmadan yerel PCB/PDF açabilirsiniz: uygun sekme seçilir ve kaynak Yerel dosya olarak gösterilir. PDF sayfalarında önceki/sonraki kontrolleri korunur. Kütüphane kontrolleri 12 dildedir; alttaki PCB bileşeni kontrolleri İngilizce/Türkçe kalır.
+
+Model seçimi yalnız belge filtresidir; fiziksel servis profilini değiştirmez. Klasör adları doğrulanmış cihaz modeli veya kart revizyonunu değil, kaynak koleksiyonunu belirtir. Profil ilişkileri açık klasör adı eşlemeleridir; çizimi yorumlamadan önce kart revizyonunu kontrol edin.
 
 PCB/PDF dosyaları depoya ve kaynak ZIP’ine dahildir. Tek dosyalara erişmek için aşağıdaki koleksiyon klasörlerini açın. Harici görüntüleyici EXE’si eklenmez; FlexBV gerekmez.
 

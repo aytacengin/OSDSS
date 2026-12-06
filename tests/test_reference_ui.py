@@ -547,6 +547,34 @@ class ReferenceUIWidgetTests(unittest.TestCase):
             self.window, panel.status.rect().bottomRight())))
         self.assert_author_link(self.window.centralWidget())
 
+    def test_library_selection_does_not_change_aircraft_and_survives_detection_and_language(self):
+        self.use_live_window(detected=False)
+        self.window.select_module("board_schematics")
+        panel = self.window.board_panel
+        self.assertIsNone(panel.filter_picker.currentData())
+        self.assertEqual(panel.file_list.count(), 0)
+        collection = "DJI 4P IMU"  # A manifest collection with no device-profile mapping.
+        index = panel.filter_picker.findData(collection)
+        self.assertGreater(index, 0)
+        original_model = self.window.model_id
+        panel.filter_picker.setCurrentIndex(index)
+        panel.kind_tabs.setCurrentIndex(1)
+        self.assertEqual(self.window.model_id, original_model)
+        self.assertIsNone(self.window.detected)
+        self.apply_detected_model("mini-4-pro")
+        self.assertIs(self.window.board_panel, panel)
+        self.assertEqual(panel.filter_picker.currentData(), collection)
+        self.assertEqual(self.window.model_id, "mini-4-pro")
+        self.window.apply_detection({"status": "waiting", "errors": []})
+        self.assertIs(self.window.board_panel, panel)
+        self.assertEqual(panel.filter_picker.currentData(), collection)
+        self.window.language_picker.setCurrentIndex(self.window.language_picker.findData("tr"))
+        self.flush_events()
+        self.assertEqual(self.window.board_panel.filter_picker.currentData(), collection)
+        self.assertEqual(self.window.board_panel.kind_tabs.currentIndex(), 1)
+        self.assertEqual(self.window.model_id, "mini-4-pro")
+        self.assertIsNone(self.window.board_panel.current_path)
+
     def test_pcb_cancel_and_load_failure_preserve_embedded_empty_state(self):
         from drone_service.board_widget import BoardWidget
         self.use_live_window(detected=False)

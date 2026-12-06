@@ -27,7 +27,7 @@ The embedded Firmware panel lists packages for the selected aircraft and ARB lev
 
 Open service controls for the detected aircraft and explicitly start the desired operation. Parameter writing still requires the current value and write confirmation; gimbal movement requires confirmation. Service engines retain their model-specific limits and close their operation connections. Technical logs retain their source language.
 
-The PCB module now embeds the library and viewer directly: 48 supplied files (29 PCB, 19 PDF), collection/file selection, local-file opening and PDF paging. Original folder labels are collection hints; board-revision compatibility is not verified. [Library and files](../../assets/board-library/README.md).
+The PCB module provides a model selector, separate PCB and PDF tabs, and an embedded viewer for 48 supplied files (29 PCB, 19 PDF). Model selection filters documents only; it does not change the connected aircraft’s service profile. Local-file opening and PDF paging remain available. Folder labels are source-collection hints; board-revision compatibility is not verified. [Library and files](../../assets/board-library/README.md)
 
 Clone or download the repository and run from its root; the example is not included in the Python wheel:
 

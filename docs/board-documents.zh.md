@@ -6,7 +6,7 @@
 
 </div>
 
-PCB 模块现在直接内嵌资料库和查看器：48 个提供的文件（29 PCB、19 PDF）、集合/文件选择、本地文件打开和 PDF 翻页。原文件夹标签仅提示集合，未经电路板版本兼容性验证。 [资料库与文件](../assets/board-library/README.zh.md).
+PCB 模块提供机型选择器、独立的 PCB/PDF 标签页，以及用于 48 个随附文件（29 个 PCB、19 个 PDF）的嵌入式查看器。机型选择仅筛选文档，不改变已连接飞行器的服务配置。仍可打开本地文件和翻阅 PDF。文件夹名称只是来源集合线索，尚未验证电路板版本兼容性。 [资料库与文件](../assets/board-library/README.zh.md)
 
 读取本地 XZZPCB V1.0 boardview 和 PDF，无需 FlexBV、Android、界面或设备连接。文件名/型号/修订提示与内容解析分开。`.[boards]` 安装格式解码、PDFium 和 PNG 依赖；基本目录无运行依赖。[第三方说明](../THIRD_PARTY_NOTICES.zh.md)。
 

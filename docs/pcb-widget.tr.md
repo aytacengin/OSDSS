@@ -6,7 +6,7 @@
 
 </div>
 
-PCB modülü artık kütüphane ve görüntüleyiciyi doğrudan içerir: sağlanan 48 dosya (29 PCB, 19 PDF), koleksiyon/dosya seçimi, yerel dosya açma ve PDF sayfalama. Özgün klasör etiketleri koleksiyon ipucudur; kart revizyonu uyumluluğu doğrulanmış değildir. [Kütüphane ve dosyalar](../assets/board-library/README.tr.md).
+PCB modülünde model seçici, ayrı PCB ve PDF sekmeleri ve sağlanan 48 dosya (29 PCB, 19 PDF) için gömülü görüntüleyici bulunur. Model seçimi yalnız belgeleri süzer; bağlı drone’un servis profilini değiştirmez. Yerel dosya açma ve PDF sayfalama kullanılabilir. Klasör adları kaynak koleksiyonuna ilişkin ipucudur; kart revizyonu uyumluluğu doğrulanmış değildir. [Kütüphane ve dosyalar](../assets/board-library/README.tr.md)
 
 Bileşen etiketleri varsayılan Otomatik kipinde genel görünümde gizlenir; yakınlaştırıldığında çakışmayan etiketler görünür. Her zaman/Kapalı ile tüm etiketler gösterilebilir veya gizlenebilir; üzerine gelinen veya seçilen bileşen adı okunabilir kalır. Metin, yakınlaştırmayla büyümek yerine ekran boyutunu korur. Kart açıldığında alana sığar; pencere boyutu değişince kullanıcının yakınlaştırması korunur.
 

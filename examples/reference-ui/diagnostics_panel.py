@@ -327,11 +327,13 @@ class RegistrationDialog(QDialog):
         super().__init__(parent)
         self.registration, self.journal, self.uploader, self.words = registration, journal, uploader, words
         self.setWindowTitle(words["registration_title"])
-        self.resize(760, 620)
+        self.resize(720, 540)
         self.language = language or getattr(parent, "language", journal.language)
         self.setLayoutDirection(Qt.LayoutDirection.RightToLeft if self.language == "ar"
                                 else Qt.LayoutDirection.LeftToRight)
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(16, 14, 16, 14)
+        layout.setSpacing(9)
         self.notice = QLabel("".join("<p>" + escape(paragraph) + "</p>"
                                     for paragraph in words["registration_required_notice"].split("\n\n")))
         self.notice.setTextFormat(Qt.TextFormat.RichText)
@@ -339,8 +341,8 @@ class RegistrationDialog(QDialog):
         notice_scroll = QScrollArea()
         notice_scroll.setWidgetResizable(True)
         notice_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        notice_scroll.setMinimumHeight(150)
-        notice_scroll.setMaximumHeight(210)
+        notice_scroll.setMinimumHeight(120)
+        notice_scroll.setMaximumHeight(180)
         notice_scroll.setWidget(self.notice)
         layout.addWidget(notice_scroll)
         form = QFormLayout()

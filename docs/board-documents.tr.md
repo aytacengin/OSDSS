@@ -6,7 +6,7 @@
 
 </div>
 
-PCB modülü artık kütüphane ve görüntüleyiciyi doğrudan içerir: sağlanan 48 dosya (29 PCB, 19 PDF), koleksiyon/dosya seçimi, yerel dosya açma ve PDF sayfalama. Özgün klasör etiketleri koleksiyon ipucudur; kart revizyonu uyumluluğu doğrulanmış değildir. [Kütüphane ve dosyalar](../assets/board-library/README.tr.md).
+PCB modülünde model seçici, ayrı PCB ve PDF sekmeleri ve sağlanan 48 dosya (29 PCB, 19 PDF) için gömülü görüntüleyici bulunur. Model seçimi yalnız belgeleri süzer; bağlı drone’un servis profilini değiştirmez. Yerel dosya açma ve PDF sayfalama kullanılabilir. Klasör adları kaynak koleksiyonuna ilişkin ipucudur; kart revizyonu uyumluluğu doğrulanmış değildir. [Kütüphane ve dosyalar](../assets/board-library/README.tr.md)
 
 Yerel XZZPCB V1.0 boardview ve PDF sayfaları okunur; FlexBV, Android, arayüz veya cihaz bağlantısı gerekmez. Dosya adı/model/revizyon ipuçları içerik çözümünden ayrıdır. `.[boards]` şifre çözme, PDFium ve PNG bağımlılıklarını kurar; temel katalog bağımlılıksızdır. [Atıflar](../THIRD_PARTY_NOTICES.tr.md).
 

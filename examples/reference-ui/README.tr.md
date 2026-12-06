@@ -27,7 +27,7 @@ Gömülü Firmware paneli seçilen drone ve ARB seviyesine göre paketleri İndi
 
 Algılanan drone için servis kontrollerini açıp istediğiniz işlemi açıkça başlatın. Parametre yazmak mevcut değer ve yazma onayı; gimbal hareketi onay gerektirir. Servis motorları modele özgü sınırlarını korur ve işlem bağlantılarını kapatır. Teknik günlükler kaynak dilini korur.
 
-PCB modülü artık kütüphane ve görüntüleyiciyi doğrudan içerir: sağlanan 48 dosya (29 PCB, 19 PDF), koleksiyon/dosya seçimi, yerel dosya açma ve PDF sayfalama. Özgün klasör etiketleri koleksiyon ipucudur; kart revizyonu uyumluluğu doğrulanmış değildir. [Kütüphane ve dosyalar](../../assets/board-library/README.tr.md).
+PCB modülünde model seçici, ayrı PCB ve PDF sekmeleri ve sağlanan 48 dosya (29 PCB, 19 PDF) için gömülü görüntüleyici bulunur. Model seçimi yalnız belgeleri süzer; bağlı drone’un servis profilini değiştirmez. Yerel dosya açma ve PDF sayfalama kullanılabilir. Klasör adları kaynak koleksiyonuna ilişkin ipucudur; kart revizyonu uyumluluğu doğrulanmış değildir. [Kütüphane ve dosyalar](../../assets/board-library/README.tr.md)
 
 Depoyu klonlayın veya indirin ve kök klasöründe çalıştırın; örnek Python wheel paketine dahil değildir:
 

@@ -34,6 +34,7 @@ class BoardPanelTests(unittest.TestCase):
         self.widgets = []
         self.records = [self.record("air/a.pcb", b"not opened automatically", ["air-2s"]),
                         self.record("mini/b.pcb", b"not opened automatically", ["mini-3-pro"]),
+                        self.record("mini/b.pdf", b"not opened automatically", ["mini-3-pro"]),
                         self.record("other/c.pdf", b"not opened automatically", [])]
         self.write_manifest()
 
@@ -60,25 +61,86 @@ class BoardPanelTests(unittest.TestCase):
         self.widgets.append(widget)
         return widget
 
-    def test_startup_only_lists_metadata_and_all_collections_without_profile(self):
+    def test_startup_requires_model_selection_and_does_not_parse_documents(self):
         with patch.object(panel_module, "render_pdf_page", side_effect=AssertionError("unexpected render")), \
              patch.object(panel_module, "verify_library_file", side_effect=AssertionError("unexpected board read")):
             widget = self.panel()
-            self.assertEqual(widget.file_list.count(), 3)
+            self.assertEqual(widget.file_list.count(), 0)
             self.assertIsNone(widget.filter_picker.currentData())
+            self.assertEqual(widget.filter_picker.currentText(), "Select a model")
+            self.assertEqual([widget.filter_picker.itemData(i) for i in range(1, widget.filter_picker.count())],
+                             ["air", "mini", "other"])
+            self.assertEqual(widget.kind_tabs.tabData(widget.kind_tabs.currentIndex()), "pcb")
             self.assertIsNone(widget.current_path)
             self.assertIsNone(widget.board_widget)
+            widget.filter_picker.setCurrentIndex(widget.filter_picker.findData("mini"))
+            self.assertEqual(widget.file_list.count(), 1)
+            self.assertIn("b.pcb", widget.file_list.item(0).text())
+            widget.kind_tabs.setCurrentIndex(1)
+            self.assertEqual(widget.file_list.count(), 1)
+            self.assertIn("b.pdf", widget.file_list.item(0).text())
 
-    def test_profile_filter_excludes_unmapped_files_but_all_keeps_them(self):
+    def test_profile_preselection_user_browsing_and_unmapped_collection_are_independent(self):
         widget = self.panel("air-2s")
+        self.assertEqual(widget.filter_picker.currentData(), "air")
         self.assertEqual(widget.file_list.count(), 1)
-        widget.filter_picker.setCurrentIndex(widget.filter_picker.findData(None))
-        self.assertEqual(widget.file_list.count(), 3)
         widget.set_profile("mini-3-pro")
         self.assertEqual(widget.file_list.count(), 1)
         self.assertIn("b.pcb", widget.file_list.item(0).text())
+        widget.filter_picker.setCurrentIndex(widget.filter_picker.findData("other"))
+        self.assertEqual(widget.file_list.count(), 0)
+        self.assertIn("No PCB", widget.empty_label.text())
+        widget.kind_tabs.setCurrentIndex(1)
+        self.assertEqual(widget.file_list.count(), 1)
+        self.assertIn("c.pdf", widget.file_list.item(0).text())
+        widget.set_profile("air-2s")
+        self.assertEqual(widget.profile_id, "air-2s")
+        self.assertEqual(widget.filter_picker.currentData(), "other")
         widget.set_profile(None)
-        self.assertEqual(widget.file_list.count(), 3)
+        self.assertEqual(widget.filter_picker.currentData(), "other")
+        self.assertEqual(widget.file_list.count(), 1)
+
+    def test_ambiguous_or_unknown_profile_does_not_guess_a_collection(self):
+        self.records.append(self.record("other-air/d.pcb", b"unused", ["air-2s"]))
+        self.write_manifest()
+        for profile in ("air-2s", "unknown"):
+            widget = self.panel(profile)
+            self.assertIsNone(widget.filter_picker.currentData())
+            self.assertEqual(widget.file_list.count(), 0)
+
+    @unittest.skipUnless(HAS_CRYPTO, "Install optional board crypto dependency")
+    def test_model_or_type_change_clears_document_and_detection_preserves_browsing(self):
+        from test_board_reader import board_fixture
+        self.records[0] = self.record("air/a.pcb", board_fixture(), ["air-2s"])
+        self.write_manifest()
+        widget = self.panel("air-2s")
+        widget.file_list.itemClicked.emit(widget.file_list.item(0))
+        previous = widget.board_widget
+        widget.set_profile("mini-3-pro")
+        self.assertIs(widget.board_widget, previous)
+        self.assertEqual(widget.filter_picker.currentData(), "air")
+        widget.kind_tabs.setCurrentIndex(1)
+        self.assertIsNone(widget.current_path)
+        self.assertIsNone(widget.board_widget)
+        self.assertIsNone(widget._pdf_path)
+        self.assertIs(widget.stack.currentWidget(), widget.empty_label)
+        self.assertEqual(widget.file_list.count(), 0)
+        self.assertIn("No PDF", widget.status.text())
+        self.assertFalse(widget.next_button.isEnabled())
+        widget.filter_picker.setCurrentIndex(widget.filter_picker.findData("mini"))
+        self.assertEqual(widget.file_list.count(), 1)
+        self.assertIsNone(widget.current_path)
+
+    def test_restored_selection_filters_metadata_without_reopening_file(self):
+        widget = self.panel("air-2s")
+        widget.filter_picker.setCurrentIndex(widget.filter_picker.findData("other"))
+        widget.kind_tabs.setCurrentIndex(1)
+        replacement = self.panel("mini-3-pro")
+        with patch.object(panel_module, "render_pdf_page", side_effect=AssertionError("unexpected render")):
+            replacement.restore_browsing_selection(widget.browsing_selection())
+        self.assertEqual(replacement.filter_picker.currentData(), "other")
+        self.assertEqual(replacement.file_list.count(), 1)
+        self.assertIsNone(replacement.current_path)
 
     def test_manifest_rejects_traversal_absolute_paths_and_duplicate_case_paths(self):
         for name in ("../outside.pcb", "/outside.pcb", "C:/outside.pcb", "air\\a.pcb", "air/./a.pcb"):
@@ -157,6 +219,9 @@ class BoardPanelTests(unittest.TestCase):
             document.close()
         widget = self.panel()
         self.assertTrue(widget.load_file(path))
+        self.assertEqual(widget.kind_tabs.tabData(widget.kind_tabs.currentIndex()), "pdf")
+        self.assertIsNone(widget.filter_picker.currentData())
+        self.assertIn("Local file", widget.status.text())
         self.assertIs(widget.stack.currentWidget(), widget.pdf_view)
         self.assertEqual(widget.page_total.text(), "/ 2")
         self.assertFalse(widget.previous_button.isEnabled())

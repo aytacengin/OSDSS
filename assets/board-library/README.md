@@ -8,9 +8,13 @@
 
 The supplied collection contains **48 unchanged files: 29 PCB and 19 PDF, totaling 82,277,594 bytes**. All 48 were read with the real parser. Original folder labels and per-file SHA-256 values are preserved in [manifest.json](manifest.json).
 
-Open the PCB module to use the embedded library and viewer directly. Choose a collection/file or open a local PCB/PDF; PDF pages have previous/next controls. Library controls have 12 languages; the underlying PCB widget controls remain English/Turkish.
+Open the PCB module, select a model, then choose a file from the PCB or PDF tab. Without a uniquely matched connected profile, the initial model selection is empty and the PCB tab shows no files. A connected profile associated with exactly one collection can preselect it. A later detection update does not override the user’s selection.
 
-Folder labels identify the source collection, not a verified aircraft model or board revision. Profile associations are explicit folder-label mappings. `DJI 4P IMU` has no assigned profile and appears under All collections. Check the board revision before interpreting a drawing.
+The model list includes every manifest `model_label`, including collections with no assigned profile such as `DJI 4P IMU`. Model and document type jointly filter the list. A type with no files shows an empty-state message; changing the model or tab clears the previous document and does not open a file automatically.
+
+Open a local PCB/PDF without a library selection if needed: the matching tab is selected and the source is marked Local file. PDF pages retain previous/next controls. Library controls have 12 languages; the underlying PCB widget controls remain English/Turkish.
+
+Model selection is only a document filter and does not change the physical service profile. Folder labels identify the source collection, not a verified aircraft model or board revision. Profile associations are explicit folder-label mappings; check the board revision before interpreting a drawing.
 
 The PCB/PDF files are included in the repository and its source ZIP. Open a collection folder below to access individual files. No external viewer EXE is included; FlexBV is not required.
 

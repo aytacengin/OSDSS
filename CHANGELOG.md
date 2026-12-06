@@ -8,6 +8,9 @@
 
 ## Unreleased
 
+The board library now requires a model selection and separates PCB/PDF files into tabs. All manifest collections remain selectable, including those without a service profile. The selection filters documents independently of the connected aircraft’s service profile; changing model/type clears the old document without opening another automatically. Text and spacing are more compact, with scrollable PCB controls for smaller windows.
+
+
 Persistent local operation logs, automatic diagnostic reporting and a GitHub source-revision check are available through Logs and updates. Installed firmware is recorded only when actually read; the central receiver was deployed on 2026-12-06. [Diagnostics and update checks](docs/diagnostics.md). The production desktop client requires registration and automatic reporting to improve the system and investigate service errors. The first screen explains the computer/location and diagnostic fields sent to djiservicetool.com; completing registration accepts the current notice. You can exit instead. Service tools become available after local acceptance, including offline use while reports wait for a connection.
 
 The main window’s registration card shows the saved computer name, country/city and local registration status. Edit reopens the form, and saving refreshes the card. Registration complete means the current notice has been accepted locally; it is not confirmation of server delivery.

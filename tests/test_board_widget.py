@@ -7,7 +7,7 @@ import importlib.util
 if importlib.util.find_spec("PySide6") is not None:
     from PySide6.QtCore import Qt
     from PySide6.QtTest import QTest
-    from PySide6.QtWidgets import QApplication
+    from PySide6.QtWidgets import QApplication, QPushButton
     from drone_service.board_widget import BoardWidget
 else:
     BoardWidget = None
@@ -98,6 +98,37 @@ class BoardWidgetTests(unittest.TestCase):
         self.assertTrue(self.widget._pin_items["pin:0"].isVisible())
         self.widget.set_layer_visible(layer, True)
         self.assertEqual(row.checkState(), Qt.CheckState.Checked)
+
+    def test_short_viewport_keeps_controls_readable_and_reachable_without_growing_host(self):
+        self.widget.resize(1100, 280)
+        self.app.processEvents()
+        self.app.processEvents()
+        scroll = self.widget.controls_scroll
+        self.assertEqual(self.widget.height(), 280)
+        self.assertGreaterEqual(self.widget.search.width(), 120)
+        self.assertGreater(self.widget.label_mode.geometry().top(), self.widget.search.geometry().bottom())
+        self.assertGreater(scroll.verticalScrollBar().maximum(), 0)
+        self.assertGreaterEqual(self.widget.results.height(), 72)
+        self.assertGreaterEqual(self.widget.layer_list.height(), 96)
+        self.assertGreaterEqual(self.widget.details.height(), 128)
+        buttons = scroll.widget().findChildren(QPushButton)
+        self.assertEqual(len(buttons), 2)
+        for button in buttons:
+            self.assertGreaterEqual(button.height(), button.minimumSizeHint().height())
+            scroll.ensureWidgetVisible(button)
+            self.app.processEvents()
+            self.assertTrue(scroll.viewport().rect().intersects(button.rect().translated(button.mapTo(scroll.viewport(), button.rect().topLeft()))))
+        scroll.verticalScrollBar().setValue(scroll.verticalScrollBar().maximum())
+        self.app.processEvents()
+        details_bottom = self.widget.details.mapTo(scroll.viewport(), self.widget.details.rect().bottomLeft()).y()
+        self.assertLessEqual(details_bottom, scroll.viewport().height())
+        self.assertGreater(details_bottom, 0)
+        viewport = self.widget.view.viewport().rect()
+        self.assertGreater(viewport.width(), 400)
+        self.assertGreater(viewport.height(), 50)
+        projected = self.widget.view.mapFromScene(self.widget.scene.sceneRect()).boundingRect()
+        self.assertLessEqual(projected.width(), viewport.width() + 2)
+        self.assertLessEqual(projected.height(), viewport.height() + 2)
 
     def test_search_and_pin_list_drive_selection(self):
         self.widget.search.setText("R1")

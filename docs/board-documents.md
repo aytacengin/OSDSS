@@ -6,7 +6,7 @@
 
 </div>
 
-The PCB module now embeds the library and viewer directly: 48 supplied files (29 PCB, 19 PDF), collection/file selection, local-file opening and PDF paging. Original folder labels are collection hints; board-revision compatibility is not verified. [Library and files](../assets/board-library/README.md).
+The PCB module provides a model selector, separate PCB and PDF tabs, and an embedded viewer for 48 supplied files (29 PCB, 19 PDF). Model selection filters documents only; it does not change the connected aircraft’s service profile. Local-file opening and PDF paging remain available. Folder labels are source-collection hints; board-revision compatibility is not verified. [Library and files](../assets/board-library/README.md)
 
 The library reads local **XZZPCB V1.0 boardviews and PDF pages**. It does not require FlexBV, an Android app, a GUI or a device connection. Filename/model/revision hints remain separate from document-content decoding.
 

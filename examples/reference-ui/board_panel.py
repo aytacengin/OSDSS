@@ -15,18 +15,22 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QImage, QPixmap
 from PySide6.QtWidgets import (QComboBox, QFileDialog, QHBoxLayout, QLabel,
     QListWidget, QListWidgetItem, QPushButton, QScrollArea, QSpinBox,
-    QSplitter, QStackedWidget, QVBoxLayout, QWidget)
+    QSplitter, QStackedWidget, QTabBar, QVBoxLayout, QWidget)
 
 MAX_PDF_PIXELS = 10_000_000
 DEFAULT_WORDS = {
     "board_open": "Open PCB/PDF file", "board_library": "Board library",
-    "board_all_models": "All collections", "board_no_files": "No board files for this model.",
+    "board_no_files": "No board files for this model.",
     "board_select_file": "Select a file from the library or open a local PCB/PDF.",
     "board_loading": "Loading board…", "board_loaded": "Document loaded",
     "board_error": "Document could not be opened", "board_page": "Page",
     "board_previous": "Previous", "board_next": "Next", "board_files": "Files",
     "board_library_scope": "Folder labels identify the collection; check the board revision.",
     "board_controls_note": "PCB controls are available in English and Turkish; other interface languages use English controls.",
+    "board_choose_model": "Select a model", "board_model": "Drone model",
+    "board_type": "Document type", "board_tab_pcb": "PCB", "board_tab_pdf": "PDF",
+    "board_no_kind_files": "No {kind} files in this model collection.",
+    "board_local_file": "Local file",
 }
 
 
@@ -142,7 +146,7 @@ def render_pdf_page(path, page_index=0):
 
 
 class BoardPanel(QWidget):
-    def __init__(self, profile_id, words, library_root, parent=None):
+    def __init__(self, profile_id, words, library_root, parent=None, *, language=None):
         super().__init__(parent)
         self.profile_id = profile_id
         self.words = {**DEFAULT_WORDS, **words}
@@ -153,20 +157,36 @@ class BoardPanel(QWidget):
         self._pdf_page = 0
         self._pdf_count = 0
         self._busy = False
-        self._language = "tr" if getattr(parent, "language", None) == "tr" or words.get("board_open") == "PCB/PDF dosyası aç" else "en"
+        self._collection_chosen = False
+        requested_language = language or getattr(parent, "language", None)
+        self._language = "tr" if requested_language == "tr" or (requested_language is None and words.get("board_open") == "PCB/PDF dosyası aç") else "en"
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(6)
         top = QHBoxLayout()
         self.open_button = QPushButton(self.words["board_open"])
         self.open_button.clicked.connect(self.open_local_file)
         self.filter_picker = QComboBox()
-        self.filter_picker.setAccessibleName(self.words["board_library"])
+        self.filter_picker.setAccessibleName(self.words["board_model"])
+        top.addWidget(QLabel(self.words["board_model"]))
+        top.addWidget(self.filter_picker, 1)
         top.addWidget(self.open_button)
-        top.addWidget(self.filter_picker)
         top.addStretch(1)
         self.count_label = QLabel()
         top.addWidget(self.count_label)
         layout.addLayout(top)
+        self.kind_tabs = QTabBar()
+        self.kind_tabs.setAccessibleName(self.words["board_type"])
+        self.kind_tabs.setExpanding(False)
+        for kind in ("pcb", "pdf"):
+            index = self.kind_tabs.addTab(self.words["board_tab_" + kind])
+            self.kind_tabs.setTabData(index, kind)
+        self.kind_tabs.setStyleSheet(
+            "QTabBar::tab { color: #526770; background: #f3f6f7; padding: 6px 20px; "
+            "border: 1px solid #dce3e7; border-bottom: 2px solid #dce3e7; }"
+            "QTabBar::tab:selected { color: #0b625b; background: #e0f1ed; border-bottom: 2px solid #0f8074; }"
+            "QTabBar::tab:hover { background: #edf5f4; }")
+        layout.addWidget(self.kind_tabs)
         scope = QLabel(self.words["board_library_scope"])
         scope.setWordWrap(True)
         layout.addWidget(scope)
@@ -231,37 +251,100 @@ class BoardPanel(QWidget):
         except (OSError, ValueError, TypeError) as failure:
             self.records = []
             error = failure
+        self.filter_picker.addItem(self.words["board_choose_model"], None)
+        for collection in sorted({record["model_label"] for record in self.records}, key=str.casefold):
+            self.filter_picker.addItem(collection, collection)
         self.set_profile(profile_id)
-        self.filter_picker.currentIndexChanged.connect(self._populate)
+        self.filter_picker.currentIndexChanged.connect(self._collection_changed)
+        self.kind_tabs.currentChanged.connect(self._populate)
         if error is not None:
             self._error(error)
 
     def set_profile(self, profile_id):
+        """Offer one unambiguous collection; device detection never overrides browsing."""
         self.profile_id = profile_id
+        if self._collection_chosen:
+            return
+        matches = {record["model_label"] for record in self.records
+                   if profile_id and profile_id in record["profile_ids"]}
+        selected = next(iter(matches)) if len(matches) == 1 else None
+        index = self.filter_picker.findData(selected)
+        changed = index != self.filter_picker.currentIndex()
         self.filter_picker.blockSignals(True)
-        self.filter_picker.clear()
-        if profile_id:
-            self.filter_picker.addItem(profile_id, profile_id)
-        self.filter_picker.addItem(self.words["board_all_models"], None)
+        self.filter_picker.setCurrentIndex(index)
         self.filter_picker.blockSignals(False)
+        self._populate(clear=changed or self.current_path is None)
+
+    def browsing_selection(self):
+        return (self.filter_picker.currentData(),
+                self.kind_tabs.tabData(self.kind_tabs.currentIndex()), self._collection_chosen)
+
+    def restore_browsing_selection(self, selection):
+        collection, kind, chosen = selection
+        index = self.filter_picker.findData(collection)
+        if index < 0 or kind not in {"pcb", "pdf"}:
+            return
+        self.filter_picker.blockSignals(True)
+        self.kind_tabs.blockSignals(True)
+        self.filter_picker.setCurrentIndex(index)
+        self.kind_tabs.setCurrentIndex(0 if kind == "pcb" else 1)
+        self.filter_picker.blockSignals(False)
+        self.kind_tabs.blockSignals(False)
+        self._collection_chosen = chosen
         self._populate()
 
-    def _populate(self, *_):
+    def _collection_changed(self, *_):
+        self._collection_chosen = True
+        self._populate()
+
+    def _clear_document(self):
+        self.current_path = None
+        self._pdf_path = None
+        self._pdf_page = self._pdf_count = 0
+        self.pdf_image.clear()
+        self.page_picker.blockSignals(True)
+        self.page_picker.setRange(1, 1)
+        self.page_picker.setValue(1)
+        self.page_picker.blockSignals(False)
+        self.page_total.clear()
+        self.previous_button.setEnabled(False)
+        self.next_button.setEnabled(False)
+        self.stack.setCurrentWidget(self.empty_label)
+        if self.board_widget is not None:
+            self.stack.removeWidget(self.board_widget)
+            self.board_widget.deleteLater()
+            self.board_widget = None
+        self.controls_note.hide()
+
+    def _populate(self, *_, clear=True):
         selected = self.filter_picker.currentData()
+        kind = self.kind_tabs.tabData(self.kind_tabs.currentIndex())
+        if clear:
+            self._clear_document()
         self.file_list.clear()
         for record in self.records:
-            if selected and selected not in record["profile_ids"]:
+            if selected is None or record["model_label"] != selected or record["kind"] != kind:
                 continue
             item = QListWidgetItem(f"{record['filename']}\n{record['model_label']}")
             item.setData(Qt.ItemDataRole.UserRole, record)
             item.setToolTip(record["path"])
             self.file_list.addItem(item)
         self.count_label.setText(f"{self.words['board_files']}: {self.file_list.count()}")
-        self.empty_label.setText(self.words["board_select_file"] if self.file_list.count() else self.words["board_no_files"])
+        hint = (self.words["board_choose_model"] if selected is None else
+                self.words["board_select_file"] if self.file_list.count() else
+                self.words["board_no_kind_files"].format(kind=self.words["board_tab_" + kind]))
+        self.empty_label.setText(hint)
+        if clear:
+            self.status.setText(hint)
+
+    def _select_document(self, record, kind):
+        # A local file has no inferred aircraft association. Library membership
+        # is based on an exact manifest path, never a name/model guess.
+        self.restore_browsing_selection((record["model_label"] if record else None, kind, True))
 
     def _set_busy(self, busy):
         self._busy = busy
-        for control in (self.open_button, self.filter_picker, self.file_list, self.page_picker):
+        for control in (self.open_button, self.filter_picker, self.kind_tabs, self.file_list, self.page_picker):
             control.setEnabled(not busy)
         self.previous_button.setEnabled(not busy and self._pdf_page > 0)
         self.next_button.setEnabled(not busy and self._pdf_page + 1 < self._pdf_count)
@@ -292,24 +375,26 @@ class BoardPanel(QWidget):
         journal = getattr(self.window(), "journal", None)
         operation = journal.begin("board-open") if journal is not None else None
         try:
+            if record is None:
+                target = Path(path).resolve()
+                record = next((item for item in self.records
+                               if library_path(self.library_root, item["path"]) == target), None)
             path = verify_library_file(self.library_root, record) if record is not None else Path(path).resolve()
             if path.suffix.lower() == ".pcb":
                 from drone_service.board_widget import BoardWidget
                 candidate = BoardWidget(language=self._language)
                 candidate.view.setBackgroundBrush(QColor("#2b2b2b"))
                 candidate.load_file(path)
-                previous = self.board_widget
+                self._select_document(record, "pcb")
                 self.stack.addWidget(candidate)
                 self.stack.setCurrentWidget(candidate)
                 self.board_widget = candidate
                 candidate = None
-                if previous is not None:
-                    self.stack.removeWidget(previous)
-                    previous.deleteLater()
                 self._pdf_path = None
                 self.controls_note.hide()
             elif path.suffix.lower() == ".pdf":
                 image, count = render_pdf_page(path)
+                self._select_document(record, "pdf")
                 self._pdf_path = path
                 self._apply_pdf_page(image, count, 0)
                 self.stack.setCurrentWidget(self.pdf_view)
@@ -324,7 +409,8 @@ class BoardPanel(QWidget):
                     self.file_list.setCurrentItem(item)
                     self.file_list.scrollToItem(item)
                     break
-            self.status.setText(f"{self.words['board_loaded']}: {path.name}")
+            attribution = self.words["board_local_file"] + " · " if record is None else ""
+            self.status.setText(f"{attribution}{self.words['board_loaded']}: {path.name}")
             if operation is not None:
                 operation.finish()
             return True
@@ -355,7 +441,8 @@ class BoardPanel(QWidget):
         try:
             image, count = render_pdf_page(self._pdf_path, index)
             self._apply_pdf_page(image, count, index)
-            self.status.setText(f"{self.words['board_loaded']}: {self._pdf_path.name}")
+            attribution = self.words["board_local_file"] + " · " if self.filter_picker.currentData() is None else ""
+            self.status.setText(f"{attribution}{self.words['board_loaded']}: {self._pdf_path.name}")
         except Exception as error:
             self.page_picker.blockSignals(True)
             self.page_picker.setValue(self._pdf_page + 1)

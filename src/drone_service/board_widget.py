@@ -12,7 +12,7 @@ try:
     from PySide6.QtCore import Qt, QRectF, Signal, QTimer
     from PySide6.QtGui import QColor, QBrush, QFont, QPainter, QPainterPath, QPen
     from PySide6.QtWidgets import (QWidget, QGraphicsView, QGraphicsScene, QGraphicsItem, QGraphicsSimpleTextItem,
-        QVBoxLayout, QHBoxLayout, QSplitter, QLineEdit, QPushButton, QLabel,
+        QVBoxLayout, QHBoxLayout, QSplitter, QLineEdit, QPushButton, QLabel, QScrollArea, QFrame, QLayout,
         QListWidget, QListWidgetItem, QTreeWidget, QTreeWidgetItem, QCheckBox, QComboBox)
 except ImportError as error:
     raise ImportError('Native PCB viewing requires: python -m pip install ".[board-ui]"') from error
@@ -112,25 +112,35 @@ class BoardWidget(QWidget):
         self._fit_scale = 1.0
         self._keep_fit, self._fit_pending = True, False
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(6, 6, 6, 6)
+        layout.setSpacing(5)
         toolbar = QHBoxLayout()
         self.search = QLineEdit()
         self.search.setPlaceholderText(self.words[0])
         self.search.setMaxLength(200)
+        self.search.setMinimumWidth(120)
         toolbar.addWidget(self.search, 1)
         for caption, callback in ((self.words[1], self.fit_board), (self.words[2], self.clear_selection)):
             button = QPushButton(caption)
             button.clicked.connect(callback)
             toolbar.addWidget(button)
-        toolbar.addWidget(QLabel(self.words[16]))
+        layout.addLayout(toolbar)
+        label_toolbar = QHBoxLayout()
+        label_toolbar.addWidget(QLabel(self.words[16]))
         self.label_mode = QComboBox()
         for caption, mode in zip(self.words[17:20], ("auto", "always", "off")):
             self.label_mode.addItem(caption, mode)
-        toolbar.addWidget(self.label_mode)
-        layout.addLayout(toolbar)
+        label_toolbar.addWidget(self.label_mode)
+        label_toolbar.addStretch(1)
+        layout.addLayout(label_toolbar)
         splitter = QSplitter()
         panel = QWidget()
         sidebar = QVBoxLayout(panel)
+        # Preserve useful control sizes inside a scrolling column instead of
+        # forcing the host window or the separate PCB viewport to grow taller.
+        sidebar.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
         self.results = QListWidget()
+        self.results.setMinimumHeight(72)
         self.results.setMaximumHeight(160)
         sidebar.addWidget(self.results)
         layer_title = QLabel(self.words[3])
@@ -143,6 +153,7 @@ class BoardWidget(QWidget):
             buttons.addWidget(button)
         sidebar.addLayout(buttons)
         self.layer_list = QListWidget()
+        self.layer_list.setMinimumHeight(96)
         self.layer_list.setMaximumHeight(190)
         sidebar.addWidget(self.layer_list)
         self.show_links = QCheckBox(self.words[6])
@@ -151,8 +162,14 @@ class BoardWidget(QWidget):
         self.details = QTreeWidget()
         self.details.setHeaderLabels([self.words[7], self.words[8]])
         self.details.setMinimumWidth(260)
+        self.details.setMinimumHeight(128)
         sidebar.addWidget(self.details, 1)
-        splitter.addWidget(panel)
+        self.controls_scroll = QScrollArea()
+        self.controls_scroll.setWidgetResizable(True)
+        self.controls_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.controls_scroll.setWidget(panel)
+        splitter.addWidget(self.controls_scroll)
+        splitter.setChildrenCollapsible(False)
         self.scene = QGraphicsScene(self)
         self.view = _BoardView(self.scene)
         splitter.addWidget(self.view)

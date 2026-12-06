@@ -46,43 +46,43 @@ from PySide6.QtWidgets import (
 )
 
 STYLE = """
-QWidget { color: #24343b; font-family: 'Segoe UI'; font-size: 13px; }
+QWidget { color: #24343b; font-family: 'Segoe UI'; font-size: 12px; }
 QMainWindow, QWidget#root { background: #f0f3f5; }
 QFrame#top { background: #ffffff; border-bottom: 1px solid #dce3e7; }
 QFrame#sidebar { background: #f8fafb; border-right: 1px solid #dce3e7; }
 QFrame#card { background: #ffffff; border: 1px solid #dce3e7; border-radius: 12px; }
 QFrame#hero { background: #ffffff; border: 1px solid #d5e5e1; border-radius: 12px; }
 QLabel { background: transparent; }
-QLabel#brand { color: #163b3b; font-size: 26px; font-weight: 800; letter-spacing: 1.5px; }
+QLabel#brand { color: #163b3b; font-size: 23px; font-weight: 800; letter-spacing: 1.5px; }
 QLabel#brandFullName { color: #5a6c74; font-size: 11px; font-weight: 500; }
-QLabel#title { color: #20363e; font-size: 27px; font-weight: 700; }
-QLabel#model { color: #20363e; font-size: 23px; font-weight: 650; }
-QLabel#heading { color: #243d44; font-size: 17px; font-weight: 650; }
+QLabel#title { color: #20363e; font-size: 21px; font-weight: 700; }
+QLabel#model { color: #20363e; font-size: 18px; font-weight: 650; }
+QLabel#heading { color: #243d44; font-size: 14px; font-weight: 650; }
 QLabel#muted { color: #60727b; }
-QLabel#eyebrow { color: #60747d; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; }
+QLabel#eyebrow { color: #60747d; font-size: 11px; font-weight: 650; letter-spacing: .5px; }
 QLabel#accent { color: #0f766e; font-weight: 600; }
 QLabel#badge { color: #795b17; background: #fff7e4; border: 1px solid #e9d9af; border-radius: 7px; padding: 6px 10px; font-size: 10px; font-weight: 650; letter-spacing: .8px; }
 QLabel#status { color: #52646e; background: #edf2f5; border-radius: 5px; padding: 4px 8px; font-size: 11px; }
-QPushButton { color: #314b54; background: #ffffff; border: 1px solid #cad6dc; border-radius: 8px; padding: 8px 14px; font-weight: 600; }
+QPushButton { color: #314b54; background: #ffffff; border: 1px solid #cad6dc; border-radius: 7px; padding: 6px 11px; font-weight: 600; }
 QPushButton:hover { background: #edf5f4; border-color: #8ab5ae; }
 QPushButton:pressed { background: #dceeea; }
 QPushButton:focus { border: 1px solid #0f8c7e; }
 QPushButton:disabled { color: #8b999f; background: #f1f4f6; border-color: #e0e6e9; }
-QPushButton#primary { color: #ffffff; background: #0f8074; border-color: #0f8074; padding: 11px 19px; }
+QPushButton#primary { color: #ffffff; background: #0f8074; border-color: #0f8074; padding: 8px 15px; }
 QPushButton#primary:hover { background: #0b6c62; border-color: #0b6c62; }
 QPushButton#primary:disabled { color: #728b87; background: #dcebe7; border-color: #dcebe7; }
-QPushButton#nav { text-align: left; border: 1px solid transparent; color: #526770; background: transparent; padding: 10px 9px; font-weight: 500; font-size: 12px; }
+QPushButton#nav { text-align: left; border: 1px solid transparent; color: #526770; background: transparent; padding: 7px 8px; font-weight: 500; font-size: 12px; }
 QPushButton#nav:hover { color: #214d4b; background: #edf3f4; }
 QPushButton#nav:checked { color: #0b625b; background: #e0f1ed; border: 1px solid #bfded6; font-weight: 650; }
 QPushButton#plain { color: #0f766e; background: transparent; border: none; padding: 5px; }
 QPushButton#plain:hover { background: #eaf4f1; }
 QPushButton#primary:focus, QPushButton#nav:focus, QPushButton#plain:focus { border: 2px solid #075e56; }
-QComboBox { background: #ffffff; border: 1px solid #c8d5db; border-radius: 7px; padding: 8px 12px; min-height: 18px; }
+QComboBox { background: #ffffff; border: 1px solid #c8d5db; border-radius: 6px; padding: 6px 10px; min-height: 16px; }
 QComboBox:hover { border-color: #80aea5; }
 QComboBox:disabled { color: #819198; background: #f1f4f6; }
 QComboBox::drop-down { width: 26px; border: none; }
 QComboBox QAbstractItemView { background: #ffffff; color: #24343b; selection-background-color: #dceee9; selection-color: #0c6058; border: 1px solid #c8d5db; padding: 6px; }
-QLineEdit, QSpinBox, QDoubleSpinBox { background: #ffffff; color: #24343b; placeholder-text-color: #60727b; border: 1px solid #c8d5db; border-radius: 6px; padding: 7px; selection-background-color: #cce7df; selection-color: #17483f; }
+QLineEdit, QSpinBox, QDoubleSpinBox { background: #ffffff; color: #24343b; placeholder-text-color: #60727b; border: 1px solid #c8d5db; border-radius: 6px; padding: 5px; selection-background-color: #cce7df; selection-color: #17483f; }
 QLineEdit:disabled { placeholder-text-color: #60727b; }
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus { border: 1px solid #0f8c7e; }
 QPlainTextEdit { background: #f7f9fa; color: #344b54; border: 1px solid #d7e1e5; border-radius: 7px; padding: 8px; font-family: 'Consolas'; }
@@ -168,7 +168,7 @@ class ElidedLabel(QLabel):
         painter.drawText(self.contentsRect(), alignment, text)
 
 
-def box(name="card", margins=20, spacing=12):
+def box(name="card", margins=16, spacing=8):
     frame = QFrame()
     frame.setObjectName(name)
     layout = QVBoxLayout(frame)
@@ -316,6 +316,7 @@ class ReferenceWindow(QMainWindow):
         self.firmware_busy = False
         self.firmware_panel = None
         self.board_panel = None
+        self._board_browsing_selection = None
         self.detected = None
         self.detection_status = "waiting"
         self._detection_thread = None
@@ -353,6 +354,8 @@ class ReferenceWindow(QMainWindow):
         return self.text("operation_inspect" if operation_id == "inspect" else operation_id)
 
     def build(self):
+        if self.board_panel is not None:
+            self._board_browsing_selection = self.board_panel.browsing_selection()
         self.board_panel = None
         self.words = STRINGS[self.language]
         self.setWindowTitle("OSDSS · " + self.text("preview" if self.demo_only else "test_build"))
@@ -369,11 +372,11 @@ class ReferenceWindow(QMainWindow):
         outer.setSpacing(0)
         top = QFrame()
         top.setObjectName("top")
-        top.setFixedHeight(94)
+        top.setFixedHeight(80)
         bar = QHBoxLayout(top)
-        bar.setContentsMargins(26, 12, 28, 12)
+        bar.setContentsMargins(20, 9, 22, 9)
         logo = label("✣", "accent")
-        logo.setStyleSheet("font-size: 38px; color: #0f8074;")
+        logo.setStyleSheet("font-size: 32px; color: #0f8074;")
         bar.addWidget(logo)
         bar.addSpacing(5)
         brand = QVBoxLayout()
@@ -384,8 +387,6 @@ class ReferenceWindow(QMainWindow):
         self.brand_full_name.setFixedWidth(244)
         brand.addWidget(self.brand_full_name)
         bar.addLayout(brand)
-        bar.addSpacing(14)
-        bar.addWidget(ElidedLabel(self.text("brand_sub"), "muted"), 1)
         bar.addStretch()
         preview_badge = label(self.text("preview" if self.demo_only else "test_build"), "badge")
         preview_badge.setFixedHeight(32)
@@ -404,19 +405,19 @@ class ReferenceWindow(QMainWindow):
         body.setSpacing(0)
         sidebar = QFrame()
         sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(254)
+        sidebar.setFixedWidth(238)
         rail = QVBoxLayout(sidebar)
-        rail.setContentsMargins(16, 25, 16, 18)
-        rail.setSpacing(5)
+        rail.setContentsMargins(14, 18, 14, 12)
+        rail.setSpacing(4)
         rail.addWidget(label(self.text("module_label"), "eyebrow"))
-        rail.addSpacing(16)
+        rail.addSpacing(10)
         nav_scroll = QScrollArea()
         nav_scroll.setWidgetResizable(True)
         nav_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         nav_content = QWidget()
         nav_layout = QVBoxLayout(nav_content)
         nav_layout.setContentsMargins(0, 0, 0, 0)
-        nav_layout.setSpacing(5)
+        nav_layout.setSpacing(4)
         self.nav_buttons = {}
         for i, module in enumerate(MODULE_IDS):
             title = self.catalog["modules"][module]
@@ -429,14 +430,14 @@ class ReferenceWindow(QMainWindow):
             button.setToolTip(title)
             button.setAccessibleName(title)
             button.clicked.connect(lambda checked=False, m=module: self.select_module(m))
-            button.setFixedHeight(44)
+            button.setFixedHeight(38)
             self.nav_buttons[module] = button
             nav_layout.addWidget(button)
         nav_layout.addStretch()
         nav_scroll.setWidget(nav_content)
         rail.addWidget(nav_scroll, 1)
         rail.addWidget(line())
-        rail.addSpacing(12)
+        rail.addSpacing(8)
         rail.addWidget(label("OSDSS / 0.1", "accent"))
         rail.addWidget(label(self.text("footer"), "muted", wrap=True))
         self.diagnostics_button = QPushButton(self.text("diagnostics_title"))
@@ -460,12 +461,12 @@ class ReferenceWindow(QMainWindow):
         body.addWidget(sidebar)
         page = QWidget()
         content = QVBoxLayout(page)
-        content.setContentsMargins(27, 23, 27, 14)
-        content.setSpacing(18)
+        content.setContentsMargins(20, 16, 20, 10)
+        content.setSpacing(12)
         content.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
         head = QHBoxLayout()
         titles = QVBoxLayout()
-        titles.setSpacing(7)
+        titles.setSpacing(4)
         titles.addWidget(label(self.text("workspace"), "eyebrow"))
         titles.addWidget(label(self.catalog["modules"][self.module_id], "title", wrap=True))
         titles.addWidget(label(self.text("subtitle"), "muted"))
@@ -479,12 +480,12 @@ class ReferenceWindow(QMainWindow):
         head.addWidget(demo_btn, 0, Qt.AlignmentFlag.AlignVCenter)
         content.addLayout(head)
         overview = QHBoxLayout()
-        overview.setSpacing(17)
-        hero, hero_box = box("hero", 21, 8)
-        hero.setFixedHeight(198)
+        overview.setSpacing(12)
+        hero, hero_box = box("hero", 16, 6)
+        hero.setFixedHeight(166)
         hero_row = QHBoxLayout()
         aircraft = QVBoxLayout()
-        aircraft.setSpacing(9)
+        aircraft.setSpacing(6)
         aircraft.addWidget(label(self.text("selected_model" if self.demo_only else "auto_device"), "eyebrow"))
         has_profile = self.demo_only or self.detected is not None
         aircraft.addWidget(label(self.profile_data["name"] if has_profile else self.text("auto_waiting"), "model", wrap=True))
@@ -507,9 +508,9 @@ class ReferenceWindow(QMainWindow):
         hero_row.addWidget(AircraftDrawing(), 1)
         hero_box.addLayout(hero_row)
         overview.addWidget(hero, 2)
-        connection, connection_box = box(margins=21, spacing=12)
-        connection.setMinimumWidth(280)
-        connection.setFixedHeight(198)
+        connection, connection_box = box(margins=16, spacing=8)
+        connection.setMinimumWidth(250)
+        connection.setFixedHeight(166)
         connection_box.addWidget(label(self.text("connection"), "eyebrow"))
         state_key = ("demo_connected" if self.demo else "disconnected") if self.demo_only else (
             "disconnected" if self.detection_status == "waiting" else "auto_" + self.detection_status)
@@ -527,8 +528,8 @@ class ReferenceWindow(QMainWindow):
         overview.addWidget(connection, 1)
         content.addLayout(overview)
         middle = QHBoxLayout()
-        middle.setSpacing(17)
-        operations, operations_box = box(margins=21, spacing=12)
+        middle.setSpacing(12)
+        operations, operations_box = box(margins=16, spacing=8)
         operations_box.setAlignment(Qt.AlignmentFlag.AlignTop)
         operations_box.addWidget(label(self.text("operation_title"), "heading"))
         if self.demo_only or self.detected:
@@ -539,11 +540,11 @@ class ReferenceWindow(QMainWindow):
         rows = QWidget()
         rows_box = QVBoxLayout(rows)
         rows_box.setContentsMargins(0, 0, 2, 0)
-        rows_box.setSpacing(9)
+        rows_box.setSpacing(6)
         self.operation_buttons = []
         for operation_id, data in self.profile_data["modules"][self.module_id].items():
             item = QFrame()
-            item.setMinimumHeight(63)
+            item.setMinimumHeight(50)
             row = QHBoxLayout(item)
             row.setContentsMargins(0, 5, 0, 5)
             names = QVBoxLayout()
@@ -557,7 +558,7 @@ class ReferenceWindow(QMainWindow):
             machine_name.hide()
             row.addLayout(names, 1)
             status = label(self.text(data["status"]), "status")
-            status.setFixedHeight(28)
+            status.setFixedHeight(26)
             if data["status"] == "experimental":
                 status.setStyleSheet("color: #835c11; background: #fff5df; border-radius: 5px; padding: 4px 8px; font-size: 11px;")
             row.addWidget(status)
@@ -578,8 +579,8 @@ class ReferenceWindow(QMainWindow):
             operations_box.addWidget(label(self.text("auto_waiting"), "muted", wrap=True))
             operations_box.addStretch()
         middle.addWidget(operations, 2)
-        context, context_box = box(margins=21, spacing=13)
-        context.setMinimumWidth(280)
+        context, context_box = box(margins=16, spacing=8)
+        context.setMinimumWidth(250)
         context_box.addWidget(label(self.text("profile"), "heading"))
         context_box.addWidget(label(self.text("local_profile"), "muted"))
         context_box.addWidget(line())
@@ -610,11 +611,13 @@ class ReferenceWindow(QMainWindow):
                 item = middle.takeAt(0)
                 if item.widget() is not None:
                     item.widget().deleteLater()
-            firmware_card, firmware_box = box(margins=21, spacing=12)
+            firmware_card, firmware_box = box(margins=16, spacing=8)
             if self.module_id == "board_schematics":
                 from board_panel import BoardPanel
                 self.board_panel = BoardPanel(self.model_id if self.detected else None, self.words,
-                                             ROOT / "assets/board-library", firmware_card)
+                                             ROOT / "assets/board-library", firmware_card, language=self.language)
+                if self._board_browsing_selection is not None:
+                    self.board_panel.restore_browsing_selection(self._board_browsing_selection)
                 firmware_box.addWidget(self.board_panel)
                 hero.hide()
                 connection.hide()
@@ -629,8 +632,8 @@ class ReferenceWindow(QMainWindow):
                 firmware_box.addWidget(label(self.text("auto_waiting"), "heading", wrap=True))
             middle.addWidget(firmware_card)
         content.addLayout(middle, 1)
-        log_frame, log_box = box(margins=16, spacing=8)
-        log_frame.setFixedHeight(143)
+        log_frame, log_box = box(margins=12, spacing=6)
+        log_frame.setFixedHeight(120)
         log_header = QHBoxLayout()
         log_header.addWidget(label(self.text("log"), "heading"))
         log_header.addStretch()
@@ -667,7 +670,7 @@ class ReferenceWindow(QMainWindow):
             self.workspace_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
             self.workspace_scroll.setWidget(page)
             page_shell_box.addWidget(self.workspace_scroll, 1)
-        foot.setContentsMargins(27, 8, 27, 16)
+        foot.setContentsMargins(20, 6, 20, 10)
         page_shell_box.addLayout(foot)
         body.addWidget(page_shell, 1)
         outer.addLayout(body, 1)
@@ -871,7 +874,14 @@ class ReferenceWindow(QMainWindow):
             self.model_id = self.detected["profile_id"]
         current = (self.detection_status, (self.detected or {}).get("profile_id"), (self.detected or {}).get("endpoint"))
         if previous != current:
-            self.build()
+            if self.board_panel is not None:
+                # Library browsing is independent of the connected aircraft.
+                # Keep the current document and the user's collection selection.
+                self.profile_data = json.loads((ROOT / "src/drone_service/profiles" / f"{self.model_id}.json").read_text(encoding="utf-8"))
+                self.board_panel.set_profile(self.model_id if self.detected else None)
+                self._update_detection_controls()
+            else:
+                self.build()
         self.connection_status.setText("●  " + self.text("disconnected" if status == "waiting" else "auto_" + status))
         if self.detected:
             version = self.detected.get("firmware_version") or self.text("diagnostics_firmware_unknown")
