@@ -12,9 +12,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import importlib.metadata as metadata
+from importlib.util import find_spec
 import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import platform
 import re
 import shutil
@@ -163,11 +164,33 @@ def source_snapshot(path, epoch):
     return [{"path": source.relative_to(ROOT).as_posix(), "sha256": sha256(source)} for source in sorted(files)]
 
 
+def required_codec_files():
+    """External codec binaries needed by this exact build interpreter.
+
+    Windows CPython can compile these modules into python311.dll. That DLL is
+    already mandatory; a built-in codec has no separate .pyd to collect. Keep
+    explicit file requirements for interpreters that ship extension modules.
+    """
+    required = set()
+    for name in ("_codecs_cn", "_multibytecodec"):
+        spec = find_spec(name)
+        if spec is None:
+            raise RuntimeError(f"Required PCB codec is missing from the build interpreter: {name}")
+        if spec.origin == "built-in" and name in sys.builtin_module_names:
+            continue
+        origin = PureWindowsPath(spec.origin or "")
+        if origin.suffix.lower() != ".pyd":
+            raise RuntimeError(f"Required PCB codec has an unsupported build origin: {name}: {spec.origin}")
+        required.add(origin.name.casefold())
+    return required
+
+
 def verify_bundle(bundle):
     import pefile
     files = list(bundle.rglob("*"))
     names = {path.name.casefold() for path in files if path.is_file()}
-    required = {"osdss-service-test.exe", "python311.dll", "qt6core.dll", "qt6gui.dll", "qt6widgets.dll", "qwindows.dll", "shiboken6.abi3.dll", "libusb-1.0.dll", "pdfium.dll", "_codecs_cn.pyd", "_multibytecodec.pyd"}
+    required = {"osdss-service-test.exe", "python311.dll", "qt6core.dll", "qt6gui.dll", "qt6widgets.dll", "qwindows.dll", "shiboken6.abi3.dll", "libusb-1.0.dll", "pdfium.dll"}
+    required.update(required_codec_files())
     missing = sorted(required - names)
     if missing:
         raise RuntimeError(f"Required bundled native files are missing: {missing}")
