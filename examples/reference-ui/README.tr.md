@@ -6,7 +6,7 @@
 
 </div>
 
-Modüller arasında geçerken üst çubuk bağlı drone ve bağlantı bilgilerini korur. Cihazı tekrar algılamak için dairesel oka tıklayın. Bu sürümde fabrika moduna geçiş düğmeleri pasiftir. Vision ve ToF sensörlerinin kalibrasyon işlemleri hazırlanıyor.
+Modüller arasında geçerken üst çubuk bağlı drone ve bağlantı bilgilerini korur. Cihazı tekrar algılamak için dairesel oka tıklayın. Fabrika moduna giriş ve çıkış düğmeleri yalnızca bağlanan drone bu modu destekliyorsa görünür. Bu sürümde mod değiştirilemez. Vision ve ToF sensörlerinin kalibrasyon işlemleri hazırlanıyor.
 
 OSDSS, `01.00.1000` sürümü yüklü DJI Spark’ın (WM100A) seri numarasını ve firmware sürümünü COM üzerinden okudu. Gimbal, Eksen adımını 13 saniyede, Doğrusal adımını 27 saniyede tamamladığını bildirdi. Kalibrasyon penceresinde çalışan adım, geçen süre ve yanıt sayısı görünür.
 

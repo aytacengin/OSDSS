@@ -54,11 +54,11 @@ Factory-mode and firmware columns also describe the primary reference. “USB ro
 | [DJI Inspire 1 Pro](../src/drone_service/profiles/inspire-1-pro.json) | `WM610` | Not listed | Enabled: DevMode | Enabled by registry | No mapping |
 | [DJI Inspire 2](../src/drone_service/profiles/inspire-2.json) | `WM620` | Not listed | Enabled: DevMode | Enabled by registry | Route defined |
 | [DJI Inspire 3](../src/drone_service/profiles/inspire-3.json) | `WM630` | Not listed | Enabled: DevMode | Enabled by registry | Route defined |
-| [DJI Lito 1](../src/drone_service/profiles/lito-1.json) | `WA152` | Named; shared workflow | No registry entry | No mapping | No mapping |
+| [DJI Lito 1](../src/drone_service/profiles/lito-1.json) | `WA152` | Named; shared workflow | No registry entry | Declared in project notes | No mapping |
 | [DJI Lito X1](../src/drone_service/profiles/lito-x1.json) | `WA151` | Named; shared workflow | Enabled: DevMode | Enabled by registry | No mapping |
 | [DJI Matrice 100](../src/drone_service/profiles/matrice-100.json) | `MAT100` | Not listed | Enabled: DevMode | Enabled by registry | No mapping |
 | [DJI Matrice 200](../src/drone_service/profiles/matrice-200.json) | `MAT200` | Not listed | Enabled: DevMode | Enabled by registry | No mapping |
-| [DJI Matrice 4T](../src/drone_service/profiles/matrice-4t.json) | `WA345T` | — | — | — | — |
+| [DJI Matrice 4T](../src/drone_service/profiles/matrice-4t.json) | `WA345T` | — | — | Declared in project notes | — |
 | [DJI Matrice 600](../src/drone_service/profiles/matrice-600.json) | `MAT600` | Not listed | Enabled: DevMode | Enabled by registry | No mapping |
 | [DJI Mavic 2](../src/drone_service/profiles/mavic-2.json) | `WM240` | Not listed | Disabled: DevTool | Disabled by registry | Route defined |
 | [DJI Mavic 2 Enterprise](../src/drone_service/profiles/mavic-2-enterprise.json) | `WM245` | Not listed | Disabled: DevTool | Disabled by registry | Route defined |
@@ -80,7 +80,7 @@ Factory-mode and firmware columns also describe the primary reference. “USB ro
 | [DJI Mini 3 Pro](../src/drone_service/profiles/mini-3-pro.json) | `WM162` | Named; shared workflow | Disabled: DevTool | Enabled by registry | Route defined |
 | [DJI Mini 4 Pro](../src/drone_service/profiles/mini-4-pro.json) | `WA140` | Named; shared workflow | Enabled: DevMode | Enabled by registry | Route defined |
 | [DJI Mini 4K](../src/drone_service/profiles/mini-4k.json) | `WA1617` | Not listed | Enabled: DevMode | Disabled by registry | Route defined |
-| [DJI Mini 4K](../src/drone_service/profiles/mini-4k-wm1617.json) | `WM1617` | Named; shared workflow | No registry entry | No mapping | No mapping |
+| [DJI Mini 4K](../src/drone_service/profiles/mini-4k-wm1617.json) | `WM1617` | Named; shared workflow | No registry entry | Excluded in project notes | No mapping |
 | [DJI Mini 5 Pro](../src/drone_service/profiles/mini-5-pro.json) | `WA150` | Named; shared workflow | Enabled: DevMode | Enabled by registry | Route defined |
 | [DJI Mini SE](../src/drone_service/profiles/mini-se.json) | `WM1605` | Named; shared workflow | Enabled: DevMode | Disabled by registry | Route defined |
 | [DJI Neo](../src/drone_service/profiles/neo.json) | `WA521` | Named; shared workflow | Enabled: DevMode | Enabled by registry | Route defined |

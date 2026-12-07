@@ -31,11 +31,11 @@
 | [DJI Inspire 1 Pro](../src/drone_service/profiles/inspire-1-pro.json) | `WM610` | 未列出 | 启用：DevMode | 来源启用 | 无映射 |
 | [DJI Inspire 2](../src/drone_service/profiles/inspire-2.json) | `WM620` | 未列出 | 启用：DevMode | 来源启用 | 路径已定义 |
 | [DJI Inspire 3](../src/drone_service/profiles/inspire-3.json) | `WM630` | 未列出 | 启用：DevMode | 来源启用 | 路径已定义 |
-| [DJI Lito 1](../src/drone_service/profiles/lito-1.json) | `WA152` | 已识别；共享流程 | 无注册记录 | 无映射 | 无映射 |
+| [DJI Lito 1](../src/drone_service/profiles/lito-1.json) | `WA152` | 已识别；共享流程 | 无注册记录 | 项目记录标注支持 | 无映射 |
 | [DJI Lito X1](../src/drone_service/profiles/lito-x1.json) | `WA151` | 已识别；共享流程 | 启用：DevMode | 来源启用 | 无映射 |
 | [DJI Matrice 100](../src/drone_service/profiles/matrice-100.json) | `MAT100` | 未列出 | 启用：DevMode | 来源启用 | 无映射 |
 | [DJI Matrice 200](../src/drone_service/profiles/matrice-200.json) | `MAT200` | 未列出 | 启用：DevMode | 来源启用 | 无映射 |
-| [DJI Matrice 4T](../src/drone_service/profiles/matrice-4t.json) | `WA345T` | — | — | — | — |
+| [DJI Matrice 4T](../src/drone_service/profiles/matrice-4t.json) | `WA345T` | — | — | 项目记录标注支持 | — |
 | [DJI Matrice 600](../src/drone_service/profiles/matrice-600.json) | `MAT600` | 未列出 | 启用：DevMode | 来源启用 | 无映射 |
 | [DJI Mavic 2](../src/drone_service/profiles/mavic-2.json) | `WM240` | 未列出 | 禁用：DevTool | 来源禁用 | 路径已定义 |
 | [DJI Mavic 2 Enterprise](../src/drone_service/profiles/mavic-2-enterprise.json) | `WM245` | 未列出 | 禁用：DevTool | 来源禁用 | 路径已定义 |
@@ -57,7 +57,7 @@
 | [DJI Mini 3 Pro](../src/drone_service/profiles/mini-3-pro.json) | `WM162` | 已识别；共享流程 | 禁用：DevTool | 来源启用 | 路径已定义 |
 | [DJI Mini 4 Pro](../src/drone_service/profiles/mini-4-pro.json) | `WA140` | 已识别；共享流程 | 启用：DevMode | 来源启用 | 路径已定义 |
 | [DJI Mini 4K](../src/drone_service/profiles/mini-4k.json) | `WA1617` | 未列出 | 启用：DevMode | 来源禁用 | 路径已定义 |
-| [DJI Mini 4K](../src/drone_service/profiles/mini-4k-wm1617.json) | `WM1617` | 已识别；共享流程 | 无注册记录 | 无映射 | 无映射 |
+| [DJI Mini 4K](../src/drone_service/profiles/mini-4k-wm1617.json) | `WM1617` | 已识别；共享流程 | 无注册记录 | 项目记录标注不支持 | 无映射 |
 | [DJI Mini 5 Pro](../src/drone_service/profiles/mini-5-pro.json) | `WA150` | 已识别；共享流程 | 启用：DevMode | 来源启用 | 路径已定义 |
 | [DJI Mini SE](../src/drone_service/profiles/mini-se.json) | `WM1605` | 已识别；共享流程 | 启用：DevMode | 来源禁用 | 路径已定义 |
 | [DJI Neo](../src/drone_service/profiles/neo.json) | `WA521` | 已识别；共享流程 | 启用：DevMode | 来源启用 | 路径已定义 |

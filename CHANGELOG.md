@@ -6,6 +6,10 @@
 
 </div>
 
+## 0.1.0-alpha.15
+
+The factory mode buttons appear only when a connected aircraft supports factory mode. Switching modes is unavailable in this release.
+
 ## 0.1.0-alpha.14
 
 The fixed top bar shows the aircraft and connection across modules. Click the circular arrow to detect it again. Factory mode controls are visible but inactive in this release. Calibration tools for the vision and ToF sensors are in development.

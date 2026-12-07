@@ -6,6 +6,10 @@
 
 </div>
 
+## 0.1.0-alpha.15
+
+Fabrika moduna giriş ve çıkış düğmeleri yalnızca bağlanan drone bu modu destekliyorsa görünür. Bu sürümde mod değiştirilemez.
+
 ## 0.1.0-alpha.14
 
 Modüller arasında geçerken üst çubuk bağlı drone ve bağlantı bilgilerini korur. Cihazı tekrar algılamak için dairesel oka tıklayın. Bu sürümde fabrika moduna geçiş düğmeleri pasiftir. Vision ve ToF sensörlerinin kalibrasyon işlemleri hazırlanıyor.

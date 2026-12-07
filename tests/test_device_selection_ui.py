@@ -89,6 +89,23 @@ class DeviceSelectionTests(unittest.TestCase):
         self.generic.assert_not_called()
         self.detect.assert_not_called()
 
+    def test_factory_controls_follow_connected_model_and_disconnect(self):
+        buttons = tuple(self.window.mode_buttons.values())
+        self.assertEqual(len(buttons), 2)
+        self.assertTrue(all(button.isHidden() for button in buttons))
+        for profile, code, visible in (
+            ("mini-4-pro", "WA140", True), ("spark", "WM100A", False),
+            ("matrice-4t", "WA345T", True), ("mini-4k", "WA1617", False),
+            ("lito-1", "WA152", True), ("mini-4k-wm1617", "WM1617", False),
+            ("mini-3-pro", "WM162", True),
+        ):
+            with self.subTest(profile=profile):
+                device = dict(self.result(self.local), profile_id=profile, model_code=code)
+                self.window.apply_detection(device)
+                self.assertEqual([button.isVisible() for button in buttons], [visible, visible])
+        self.window.apply_detection({"status": "waiting", "errors": []})
+        self.assertTrue(all(button.isHidden() for button in buttons))
+
     def test_header_can_explicitly_redetect_from_board_page(self):
         self.window.select_module("board_schematics")
         self.generic.return_value = self.result(self.local)

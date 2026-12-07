@@ -7,7 +7,8 @@
   "device_kind": "aircraft",
   "reference_source_ids": [
     "advanced-gimbal-apk",
-    "advanced-gimbal-source"
+    "advanced-gimbal-source",
+    "factory-model-notes"
   ],
   "transport_hints": [],
   "modules": {
@@ -380,27 +381,31 @@
         }
       },
       "enter_factory": {
-        "status": "planned",
+        "status": "unsupported",
         "firmware_versions": [],
         "evidence": [],
-        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "notes": "The reference excludes DJI Mini 4K from factory mode.",
         "required_mode": "unknown",
         "reference": {
-          "state": "unmapped",
-          "source_ids": [],
-          "notes": "No exact model-specific reference mapping established."
+          "state": "excluded",
+          "source_ids": [
+            "factory-model-notes"
+          ],
+          "notes": "Model-family declaration in the DJI Service Tool project notes."
         }
       },
       "exit_factory": {
-        "status": "planned",
+        "status": "unsupported",
         "firmware_versions": [],
         "evidence": [],
-        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support.",
+        "notes": "The reference excludes DJI Mini 4K from factory mode.",
         "required_mode": "factory",
         "reference": {
-          "state": "unmapped",
-          "source_ids": [],
-          "notes": "No exact model-specific reference mapping established."
+          "state": "excluded",
+          "source_ids": [
+            "factory-model-notes"
+          ],
+          "notes": "Model-family declaration in the DJI Service Tool project notes."
         }
       }
     }

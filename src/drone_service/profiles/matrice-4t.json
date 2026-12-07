@@ -6,7 +6,8 @@
   "manufacturer": "DJI",
   "device_kind": "aircraft",
   "reference_source_ids": [
-    "maintainer-calibration-list"
+    "maintainer-calibration-list",
+    "factory-model-notes"
   ],
   "transport_hints": [],
   "modules": {
@@ -355,24 +356,28 @@
         "status": "planned",
         "firmware_versions": [],
         "evidence": [],
-        "notes": "No operation declared for this model.",
+        "notes": "Factory switching is not implemented in OSDSS.",
         "required_mode": "unknown",
         "reference": {
-          "state": "unmapped",
-          "source_ids": [],
-          "notes": "No model-specific reference entry."
+          "state": "declared",
+          "source_ids": [
+            "factory-model-notes"
+          ],
+          "notes": "Model-family declaration in the DJI Service Tool project notes."
         }
       },
       "exit_factory": {
         "status": "planned",
         "firmware_versions": [],
         "evidence": [],
-        "notes": "No operation declared for this model.",
-        "required_mode": "unknown",
+        "notes": "Factory switching is not implemented in OSDSS.",
+        "required_mode": "factory",
         "reference": {
-          "state": "unmapped",
-          "source_ids": [],
-          "notes": "No model-specific reference entry."
+          "state": "declared",
+          "source_ids": [
+            "factory-model-notes"
+          ],
+          "notes": "Model-family declaration in the DJI Service Tool project notes."
         }
       }
     }

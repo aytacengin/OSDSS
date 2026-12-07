@@ -31,11 +31,11 @@
 | [DJI Inspire 1 Pro](../src/drone_service/profiles/inspire-1-pro.json) | `WM610` | सूची में नहीं | सक्रिय: DevMode | स्रोत में सक्रिय | Mapping नहीं |
 | [DJI Inspire 2](../src/drone_service/profiles/inspire-2.json) | `WM620` | सूची में नहीं | सक्रिय: DevMode | स्रोत में सक्रिय | मार्ग परिभाषित |
 | [DJI Inspire 3](../src/drone_service/profiles/inspire-3.json) | `WM630` | सूची में नहीं | सक्रिय: DevMode | स्रोत में सक्रिय | मार्ग परिभाषित |
-| [DJI Lito 1](../src/drone_service/profiles/lito-1.json) | `WA152` | पहचान; साझा प्रक्रिया | Registry record नहीं | Mapping नहीं | Mapping नहीं |
+| [DJI Lito 1](../src/drone_service/profiles/lito-1.json) | `WA152` | पहचान; साझा प्रक्रिया | Registry record नहीं | परियोजना के नोट्स में समर्थित | Mapping नहीं |
 | [DJI Lito X1](../src/drone_service/profiles/lito-x1.json) | `WA151` | पहचान; साझा प्रक्रिया | सक्रिय: DevMode | स्रोत में सक्रिय | Mapping नहीं |
 | [DJI Matrice 100](../src/drone_service/profiles/matrice-100.json) | `MAT100` | सूची में नहीं | सक्रिय: DevMode | स्रोत में सक्रिय | Mapping नहीं |
 | [DJI Matrice 200](../src/drone_service/profiles/matrice-200.json) | `MAT200` | सूची में नहीं | सक्रिय: DevMode | स्रोत में सक्रिय | Mapping नहीं |
-| [DJI Matrice 4T](../src/drone_service/profiles/matrice-4t.json) | `WA345T` | — | — | — | — |
+| [DJI Matrice 4T](../src/drone_service/profiles/matrice-4t.json) | `WA345T` | — | — | परियोजना के नोट्स में समर्थित | — |
 | [DJI Matrice 600](../src/drone_service/profiles/matrice-600.json) | `MAT600` | सूची में नहीं | सक्रिय: DevMode | स्रोत में सक्रिय | Mapping नहीं |
 | [DJI Mavic 2](../src/drone_service/profiles/mavic-2.json) | `WM240` | सूची में नहीं | बंद: DevTool | स्रोत में बंद | मार्ग परिभाषित |
 | [DJI Mavic 2 Enterprise](../src/drone_service/profiles/mavic-2-enterprise.json) | `WM245` | सूची में नहीं | बंद: DevTool | स्रोत में बंद | मार्ग परिभाषित |
@@ -57,7 +57,7 @@
 | [DJI Mini 3 Pro](../src/drone_service/profiles/mini-3-pro.json) | `WM162` | पहचान; साझा प्रक्रिया | बंद: DevTool | स्रोत में सक्रिय | मार्ग परिभाषित |
 | [DJI Mini 4 Pro](../src/drone_service/profiles/mini-4-pro.json) | `WA140` | पहचान; साझा प्रक्रिया | सक्रिय: DevMode | स्रोत में सक्रिय | मार्ग परिभाषित |
 | [DJI Mini 4K](../src/drone_service/profiles/mini-4k.json) | `WA1617` | सूची में नहीं | सक्रिय: DevMode | स्रोत में बंद | मार्ग परिभाषित |
-| [DJI Mini 4K](../src/drone_service/profiles/mini-4k-wm1617.json) | `WM1617` | पहचान; साझा प्रक्रिया | Registry record नहीं | Mapping नहीं | Mapping नहीं |
+| [DJI Mini 4K](../src/drone_service/profiles/mini-4k-wm1617.json) | `WM1617` | पहचान; साझा प्रक्रिया | Registry record नहीं | परियोजना के नोट्स में असमर्थित | Mapping नहीं |
 | [DJI Mini 5 Pro](../src/drone_service/profiles/mini-5-pro.json) | `WA150` | पहचान; साझा प्रक्रिया | सक्रिय: DevMode | स्रोत में सक्रिय | मार्ग परिभाषित |
 | [DJI Mini SE](../src/drone_service/profiles/mini-se.json) | `WM1605` | पहचान; साझा प्रक्रिया | सक्रिय: DevMode | स्रोत में बंद | मार्ग परिभाषित |
 | [DJI Neo](../src/drone_service/profiles/neo.json) | `WA521` | पहचान; साझा प्रक्रिया | सक्रिय: DevMode | स्रोत में सक्रिय | मार्ग परिभाषित |

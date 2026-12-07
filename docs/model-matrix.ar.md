@@ -33,11 +33,11 @@
 | [DJI Inspire 1 Pro](../src/drone_service/profiles/inspire-1-pro.json) | `WM610` | غير مدرج | مفعل: DevMode | مفعل بالمصدر | لا مطابقة |
 | [DJI Inspire 2](../src/drone_service/profiles/inspire-2.json) | `WM620` | غير مدرج | مفعل: DevMode | مفعل بالمصدر | مسار معرف |
 | [DJI Inspire 3](../src/drone_service/profiles/inspire-3.json) | `WM630` | غير مدرج | مفعل: DevMode | مفعل بالمصدر | مسار معرف |
-| [DJI Lito 1](../src/drone_service/profiles/lito-1.json) | `WA152` | معروف؛ مسار مشترك | لا سجل | لا مطابقة | لا مطابقة |
+| [DJI Lito 1](../src/drone_service/profiles/lito-1.json) | `WA152` | معروف؛ مسار مشترك | لا سجل | مدعوم وفق ملاحظات المشروع | لا مطابقة |
 | [DJI Lito X1](../src/drone_service/profiles/lito-x1.json) | `WA151` | معروف؛ مسار مشترك | مفعل: DevMode | مفعل بالمصدر | لا مطابقة |
 | [DJI Matrice 100](../src/drone_service/profiles/matrice-100.json) | `MAT100` | غير مدرج | مفعل: DevMode | مفعل بالمصدر | لا مطابقة |
 | [DJI Matrice 200](../src/drone_service/profiles/matrice-200.json) | `MAT200` | غير مدرج | مفعل: DevMode | مفعل بالمصدر | لا مطابقة |
-| [DJI Matrice 4T](../src/drone_service/profiles/matrice-4t.json) | `WA345T` | — | — | — | — |
+| [DJI Matrice 4T](../src/drone_service/profiles/matrice-4t.json) | `WA345T` | — | — | مدعوم وفق ملاحظات المشروع | — |
 | [DJI Matrice 600](../src/drone_service/profiles/matrice-600.json) | `MAT600` | غير مدرج | مفعل: DevMode | مفعل بالمصدر | لا مطابقة |
 | [DJI Mavic 2](../src/drone_service/profiles/mavic-2.json) | `WM240` | غير مدرج | معطل: DevTool | معطل بالمصدر | مسار معرف |
 | [DJI Mavic 2 Enterprise](../src/drone_service/profiles/mavic-2-enterprise.json) | `WM245` | غير مدرج | معطل: DevTool | معطل بالمصدر | مسار معرف |
@@ -59,7 +59,7 @@
 | [DJI Mini 3 Pro](../src/drone_service/profiles/mini-3-pro.json) | `WM162` | معروف؛ مسار مشترك | معطل: DevTool | مفعل بالمصدر | مسار معرف |
 | [DJI Mini 4 Pro](../src/drone_service/profiles/mini-4-pro.json) | `WA140` | معروف؛ مسار مشترك | مفعل: DevMode | مفعل بالمصدر | مسار معرف |
 | [DJI Mini 4K](../src/drone_service/profiles/mini-4k.json) | `WA1617` | غير مدرج | مفعل: DevMode | معطل بالمصدر | مسار معرف |
-| [DJI Mini 4K](../src/drone_service/profiles/mini-4k-wm1617.json) | `WM1617` | معروف؛ مسار مشترك | لا سجل | لا مطابقة | لا مطابقة |
+| [DJI Mini 4K](../src/drone_service/profiles/mini-4k-wm1617.json) | `WM1617` | معروف؛ مسار مشترك | لا سجل | غير مدعوم وفق ملاحظات المشروع | لا مطابقة |
 | [DJI Mini 5 Pro](../src/drone_service/profiles/mini-5-pro.json) | `WA150` | معروف؛ مسار مشترك | مفعل: DevMode | مفعل بالمصدر | مسار معرف |
 | [DJI Mini SE](../src/drone_service/profiles/mini-se.json) | `WM1605` | معروف؛ مسار مشترك | مفعل: DevMode | معطل بالمصدر | مسار معرف |
 | [DJI Neo](../src/drone_service/profiles/neo.json) | `WA521` | معروف؛ مسار مشترك | مفعل: DevMode | مفعل بالمصدر | مسار معرف |

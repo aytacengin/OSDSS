@@ -1100,7 +1100,11 @@ class ReferenceWindow(QMainWindow):
             self.redetect_button.setEnabled(idle and self.registration_ready and self._discovery_thread is None)
             for op, button in self.mode_buttons.items():
                 action = self.profile_data["modules"]["device_modes"][op]
-                runnable = self.detected and action["status"] in {"experimental", "verified"}
+                connected = self.detected is not None and self.detected["profile_id"] == self.profile_data["id"]
+                implemented = action["status"] in {"experimental", "verified"}
+                supported = action["reference"]["state"] == "declared" or implemented
+                button.setVisible(connected and supported and action["status"] != "unsupported")
+                runnable = connected and implemented
                 if runnable:
                     from service_panel import available_actions
                     runnable = op.replace("_", "-") in available_actions(self.model_id)

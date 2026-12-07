@@ -102,6 +102,11 @@
       "scope": "Calibration tab explicitly labels its entries as a model-recognition list",
       "publication": "metadata only; reference source is not bundled"
     },
+    "factory-model-notes": {
+      "project": "DJI Service Tool",
+      "path": "AI_PROJE_HAFIZA.md",
+      "scope": "Factory mode declarations for the Lito and Matrice 4 families and the Mini 4K exclusion recorded on 2026-08-30."
+    },
     "maintainer-calibration-list": {
       "project": "OSDSS",
       "path": "docs/advanced-gimbal.md",

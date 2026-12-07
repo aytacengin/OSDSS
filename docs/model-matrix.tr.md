@@ -54,11 +54,11 @@ Fabrika modu ve firmware sütunları da ana referansın durumudur. “USB yolu k
 | [DJI Inspire 1 Pro](../src/drone_service/profiles/inspire-1-pro.json) | `WM610` | Listede yok | Açık: DevMode | Kaynakta açık | Eşleştirme yok |
 | [DJI Inspire 2](../src/drone_service/profiles/inspire-2.json) | `WM620` | Listede yok | Açık: DevMode | Kaynakta açık | Yöntem tanımlı |
 | [DJI Inspire 3](../src/drone_service/profiles/inspire-3.json) | `WM630` | Listede yok | Açık: DevMode | Kaynakta açık | Yöntem tanımlı |
-| [DJI Lito 1](../src/drone_service/profiles/lito-1.json) | `WA152` | Tanınıyor; ortak işlem | Kayıt yok | Eşleştirme yok | Eşleştirme yok |
+| [DJI Lito 1](../src/drone_service/profiles/lito-1.json) | `WA152` | Tanınıyor; ortak işlem | Kayıt yok | Proje notlarında destekleniyor | Eşleştirme yok |
 | [DJI Lito X1](../src/drone_service/profiles/lito-x1.json) | `WA151` | Tanınıyor; ortak işlem | Açık: DevMode | Kaynakta açık | Eşleştirme yok |
 | [DJI Matrice 100](../src/drone_service/profiles/matrice-100.json) | `MAT100` | Listede yok | Açık: DevMode | Kaynakta açık | Eşleştirme yok |
 | [DJI Matrice 200](../src/drone_service/profiles/matrice-200.json) | `MAT200` | Listede yok | Açık: DevMode | Kaynakta açık | Eşleştirme yok |
-| [DJI Matrice 4T](../src/drone_service/profiles/matrice-4t.json) | `WA345T` | — | — | — | — |
+| [DJI Matrice 4T](../src/drone_service/profiles/matrice-4t.json) | `WA345T` | — | — | Proje notlarında destekleniyor | — |
 | [DJI Matrice 600](../src/drone_service/profiles/matrice-600.json) | `MAT600` | Listede yok | Açık: DevMode | Kaynakta açık | Eşleştirme yok |
 | [DJI Mavic 2](../src/drone_service/profiles/mavic-2.json) | `WM240` | Listede yok | Kapalı: DevTool | Kaynakta kapalı | Yöntem tanımlı |
 | [DJI Mavic 2 Enterprise](../src/drone_service/profiles/mavic-2-enterprise.json) | `WM245` | Listede yok | Kapalı: DevTool | Kaynakta kapalı | Yöntem tanımlı |
@@ -80,7 +80,7 @@ Fabrika modu ve firmware sütunları da ana referansın durumudur. “USB yolu k
 | [DJI Mini 3 Pro](../src/drone_service/profiles/mini-3-pro.json) | `WM162` | Tanınıyor; ortak işlem | Kapalı: DevTool | Kaynakta açık | Yöntem tanımlı |
 | [DJI Mini 4 Pro](../src/drone_service/profiles/mini-4-pro.json) | `WA140` | Tanınıyor; ortak işlem | Açık: DevMode | Kaynakta açık | Yöntem tanımlı |
 | [DJI Mini 4K](../src/drone_service/profiles/mini-4k.json) | `WA1617` | Listede yok | Açık: DevMode | Kaynakta kapalı | Yöntem tanımlı |
-| [DJI Mini 4K](../src/drone_service/profiles/mini-4k-wm1617.json) | `WM1617` | Tanınıyor; ortak işlem | Kayıt yok | Eşleştirme yok | Eşleştirme yok |
+| [DJI Mini 4K](../src/drone_service/profiles/mini-4k-wm1617.json) | `WM1617` | Tanınıyor; ortak işlem | Kayıt yok | Proje notlarında kapsam dışı | Eşleştirme yok |
 | [DJI Mini 5 Pro](../src/drone_service/profiles/mini-5-pro.json) | `WA150` | Tanınıyor; ortak işlem | Açık: DevMode | Kaynakta açık | Yöntem tanımlı |
 | [DJI Mini SE](../src/drone_service/profiles/mini-se.json) | `WM1605` | Tanınıyor; ortak işlem | Açık: DevMode | Kaynakta kapalı | Yöntem tanımlı |
 | [DJI Neo](../src/drone_service/profiles/neo.json) | `WA521` | Tanınıyor; ortak işlem | Açık: DevMode | Kaynakta açık | Yöntem tanımlı |

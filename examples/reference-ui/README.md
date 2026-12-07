@@ -6,7 +6,7 @@
 
 </div>
 
-The fixed top bar shows the aircraft and connection across modules. Click the circular arrow to detect it again. Factory mode controls are visible but inactive in this release. Calibration tools for the vision and ToF sensors are in development.
+The fixed top bar shows the aircraft and connection across modules. Click the circular arrow to detect it again. The factory mode buttons appear only when a connected aircraft supports factory mode. Switching modes is unavailable in this release. Calibration tools for the vision and ToF sensors are in development.
 
 On a physical DJI Spark (WM100A) running firmware `01.00.1000`, OSDSS read the aircraft serial number and package version over COM. The gimbal confirmed Joint Coarse in 13 seconds and Linear Hall in 27 seconds. The calibration window shows the current step, elapsed time and reply count.
 
