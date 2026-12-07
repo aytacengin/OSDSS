@@ -9,8 +9,9 @@
 ## 尚未发布
 
 <!-- usb-bridge:start -->
+- 客户连接向导通过 `--customer` 移入主 OSDSS 可执行文件，技术人员继续使用集成的 USB Bridge 工作区。不再单独分发 `customer.exe`；OSDSS 在用户明确启动后管理随包 USB 服务、驱动和运行时组件的安装，无需打开 USB Nexus 桌面或其独立安装界面。仍可能需要 Windows 批准或重启。私下传递的一小时连接码、匹配代码批准和所选设备访问控制保持不变。[USB Bridge 指南](docs/usb-bridge.zh.md)
 - 修复 Python 3.13 上存在活动连接时的 USB Bridge 关闭问题：先关闭活动数据流，再等待监听器结束，避免关闭超时。
-- 新增 USB Nexus 1.1.3 适配器、12 种界面语言的客户启动程序、技术人员控件和实验性 Cloudflare WSS 隧道。连接使用私下传递的一小时有效码、匹配码的明确批准及所选 DJI 设备访问。构建锁定依赖哈希并携带原始声明/源码。软件检查不证明实机无人机兼容性。 [USB Bridge 设置与源码构建](docs/usb-bridge.zh.md)
+- 软件、Sandbox 和虚拟设备检查与实体无人机兼容性分开报告。尚未在硬件上验证任何 OSDSS 机型与固件组合。
 <!-- usb-bridge:end -->
 
 

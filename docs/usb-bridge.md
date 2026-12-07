@@ -6,64 +6,80 @@
 
 </div>
 
-USB Bridge connects a customer’s selected USB drone to the technician’s computer through USB Nexus. The technician then uses OSDSS’s existing device detection and service controls. It is connection infrastructure; it does not add a new calibration engine or change a model’s supported operations.
+USB Bridge connects the customer's selected USB drone to the technician's OSDSS service workspace. **Both roles use the same OSDSS executable.** Customer mode is a small connection wizard; technician mode is the existing service application. A separate `customer.exe` is not distributed.
 
-The integration targets **USB Nexus 1.1.3**, source revision `5607c00f30049df88dad6d1fbc92449eb50ff681`. OSDSS communicates with its local service through the official JSON API command. Computer pairing and the encrypted USB connection remain USB Nexus responsibilities. AirForge binaries or modified services are not required.
+The bundled USB Nexus 1.1.3 CLI supplies the paired USB transport through its local JSON API. OSDSS provides the interface, dependency setup and temporary Internet transport. Users do not operate a separate USB Nexus desktop. This is connection infrastructure; it adds no calibration engine or hardware compatibility claim.
 
 <!-- customer-preview:start -->
-![Customer connection wizard — English](images/usb-bridge/customer-en.png)
+![OSDSS customer connection mode — English](images/usb-bridge/customer-en.png)
 
-Offline preview of the first step, rendered with the same Qt widgets used by `customer.exe`.
+Offline preview of the customer mode, rendered with the same Qt widgets used by the main OSDSS executable.
 <!-- customer-preview:end -->
 
+## Requirements and first setup
 
-## Requirements on both computers
+- Use the complete Windows x64 OSDSS package on both computers. Keep the executable, `_internal`, licenses and accompanying files together.
+- The customer opens `OSDSS Customer Mode.cmd`, which starts `OSDSS-Service-Test.exe --customer`. The technician starts `OSDSS-Service-Test.exe` normally and opens USB Bridge.
+- Choose **Prepare** to set up the bundled USB support explicitly. OSDSS manages the necessary USB service, driver and Microsoft runtime components; Windows administrator approval or a restart may be required. Copying the executable alone does not install drivers.
+- Connect the customer's DJI drone by USB. The device list filters DJI USB vendor ID `0x2ca3`; this identifies a candidate, not a verified aircraft model. OSDSS still checks actual model identity before service operations.
 
-- Windows x64, the USB Nexus service and its appropriate USB drivers. Run the unchanged upstream installer explicitly: the customer shares devices with the server role; the technician uses remote devices with the client role. Copying `customer.exe` alone does not install these prerequisites.
-- Internet access from both computers. The customer launcher exposes a local forwarding endpoint through a temporary Cloudflare tunnel; the connection code contains its address and a random access token. The technician’s local forwarder carries the USB Nexus TLS connection over WSS. No manually opened router port or cPanel service is required. Tunnel availability depends on Cloudflare; this is not a permanent short numeric customer ID.
-- The customer’s drone connected by USB. The customer list is restricted to DJI USB vendor ID `0x2ca3`; this identifier is a filter, not proof of the aircraft model. OSDSS still reads and checks model identity before service operations.
+Both modes have 12 interface languages: `en`, `tr`, `zh`, `hi`, `ar`, `de`, `fr`, `it`, `ru`, `sw`, `th` and `zh_tw`. GitHub documents have five languages. Third-party setup messages may retain their original language.
 
-The build produces `customer.exe` with embedded runtime components and a separate `licenses/` and `corresponding-source/` directory. Distribute the complete folder so recipients receive the original notices and corresponding source. The USB support installer only runs after an explicit setup action; administrator approval or a restart may be required.
+## Different Internet connections
 
-## Connect a customer and technician
+Customer mode opens an outgoing temporary Cloudflare tunnel to its local forwarding endpoint. The private connection code contains the tunnel address and a random access token. OSDSS on the technician computer forwards the USB Nexus TLS connection over WSS. The customer mode is the component that provides this outgoing path; installing stock USB Nexus alone does not provide generic NAT/CGNAT traversal.
 
-1. The customer opens `customer.exe`, chooses a language and connects the drone by USB. The small guided window shows one step at a time. Use **Continue** to proceed; if USB support is missing, the setup step offers the bundled installer explicitly.
-2. If one DJI USB device is found, it is selected automatically. If more than one is found, the customer chooses the intended drone before continuing. No device is shared at this step.
-3. The next step creates a private connection code. The customer copies it and sends it to the intended technician. Do not paste the code into public issues or logs.
-4. The technician opens the USB Bridge section inside OSDSS, enters the code and requests a connection. The customer window advances to the incoming technician request and its verification code.
-5. Both people compare the verification code. The customer uses **Approve and share drone** to accept the matching request and grant that technician access to the selected drone in one explicit action. The access list contains that technician’s fingerprint; other local USB devices are not shared automatically.
-6. The technician refreshes the remote list and connects the shared drone. The actual attachment status is shown separately from waiting or connecting. The customer window shows the current session state and **End connection**.
-7. The technician returns to the service workspace and runs OSDSS device detection. Existing model checks and confirmations for writes or movement still apply. Pairing, USB attachment and a completed drone service operation are separate states.
+This design does not require a manually forwarded router port or a cPanel service. It requires working outbound Internet access and availability of the Cloudflare tunnel service. It is not a permanent short numeric customer ID. Certificate verification remains enabled. Keep connection codes private; never include them in public issues or operation logs.
 
-Use **End connection** in the customer window or **End session** in OSDSS after stopping active drone service operations. Normal cleanup closes the tunnel and attempts to revoke this session’s shares and attachments. Existing trusted peers are retained. A forced termination can leave USB Nexus service state behind; if cleanup cannot be confirmed, inspect shared devices and attachments in USB Nexus. Keep the customer window and OSDSS open during use. The technician can switch between OSDSS modules without ending the USB session. Connection codes expire after one hour; generate a new code for a new connection after expiry.
+## Connect and finish
 
-## What the connection proves
+1. In customer mode, connect the drone and choose **Prepare and continue**. Complete any Windows setup approval.
+2. One DJI USB candidate is selected automatically. If several are present, choose the intended drone. Nothing is shared merely by detecting it.
+3. Create the temporary code and send it privately to the technician.
+4. In the main OSDSS USB Bridge panel, the technician enters the code and requests a connection.
+5. Compare the verification code on both screens. The customer approves the matching request and grants that technician access to the selected drone.
+6. The technician refreshes the remote list and attaches the shared device. The panel distinguishes waiting, connecting and attached states.
+7. Return to the service workspace and run normal OSDSS device detection. Existing model checks and confirmations for writes or movement still apply.
 
-A successful pairing means the computers have established trust. An attached USB device means that the USB Nexus connection is established. Neither is evidence that calibration, firmware installation or another drone operation succeeded. Those results come from the corresponding OSDSS service log.
+Stop active drone operations before ending the connection. **End connection** in customer mode or **End session** in the technician panel closes the tunnel and attempts to revoke this session's shares and attachments. Trusted peer records remain. Keep the customer mode open throughout the session; the technician can switch OSDSS modules without ending it. Codes expire after one hour.
 
-Software checks cover the integration contract and failure handling. A separate check used two unchanged USB Nexus demo services with temporary identities over loopback TLS: matching-code approval, access denial before sharing, selected-peer access, simulated USB attachment, detachment and revocation were verified. This did not install drivers or operate a physical USB device. A two-computer test with a physical DJI drone is still required for model/firmware compatibility. A network interruption or a drone changing its USB mode can break the connection; do not interpret a missing completion result as success.
+Forced termination can leave native USB service state behind. If cleanup is not confirmed, inspect the connection state before starting another session. A lost completion message is not proof that a drone operation succeeded.
 
-Local WebSocket forwarding tests also passed. The public Cloudflare roundtrip was not verified in the test environment because its certificate chain was not trusted; certificate verification was not disabled. Public Internet transport and physical-drone service still require end-to-end validation.
+## Verification and current limits
+
+Automated checks cover API handling, local TLS pairing, selected-peer access, binary stream transfer and cleanup. Two native USB Nexus demo processes verified pairing and simulated attachment lifecycle; these are not real-device tests.
+
+Earlier customer-mode code passed 12 language self-checks and five screenshot checks in a clean Windows Sandbox. A separate .NET ClientWebSocket probe passed a 30-byte public WSS echo with normal TLS verification; this does not prove the packaged Python application's full remote USB path. The host test environment had a certificate-chain failure, without disabling verification.
+
+A virtual USB device successfully enumerated in Windows and passed five WinUSB echo transfers totalling 4,450 bytes. USB Nexus did not list that imported virtual device, so this did not validate OSDSS customer-device selection or a real DJI operation. An earlier upstream service installation required a retry after a service-start timeout. The integrated setup and combined executable need their own clean-install validation.
+
+No OSDSS drone/model/firmware combination is hardware-verified. Pairing, USB attachment and a completed drone service operation are separate results.
 
 ## Run and build from source
 
-From the repository root with the pinned Windows build environment, prepare verified dependencies and build the customer application. `--offline` requires the complete verified cache; it does not download files. Output: `.test-output/usb-bridge-client/customer.exe`. The dependency lock, build scripts and source remain in GitHub; test distributions are listed in [Releases](https://github.com/aytacengin/OSDSS/releases).
+The build machine needs Windows x64, Python 3.11 and 7-Zip. 7-Zip is used only to extract the verified upstream installer during the build; customers do not need it. For a custom location, use `python tools/prepare_usb_bridge.py --seven-zip ABSOLUTE_PATH_TO_7Z_EXE`.
+
+From the repository root, prepare the pinned dependencies and build the main Windows package:
 
 ```powershell
 python -m pip install -r tools/windows-build-requirements.txt
 python tools/prepare_usb_bridge.py
-python tools/build_usb_bridge_client.py --offline
+python tools/build_windows.py
 ```
+
+Open customer mode directly from the same source entry point:
 
 ```powershell
-python apps/usb-bridge-client/main.py --language en
-python apps/usb-bridge-client/main.py --self-check --language en
+python examples/reference-ui/main.py --customer --language en
+python examples/reference-ui/main.py --customer --self-check customer-check.json --language en
 ```
 
-## Source and licenses
+The main package includes the USB support payload and cloudflared for customer mode, original notices, source archives and a build manifest. Distribute the complete package. Available test packages are listed in [Releases](https://github.com/aytacengin/OSDSS/releases).
 
-[USB Nexus source](https://github.com/inversa-bilisim/usb-nexus/tree/5607c00f30049df88dad6d1fbc92449eb50ff681) is licensed under GPL-3.0-or-later. The dependency lock records the selected upstream package and hashes. Its original source archive and notices accompany the customer distribution. Driver components retain their own upstream notices. [Third-party notices](../THIRD_PARTY_NOTICES.md).
+## Source and notices
 
-[Interface guide](../examples/reference-ui/README.md) · [Connection architecture](architecture.md)
+The integration targets USB Nexus 1.1.3 at source revision `5607c00f30049df88dad6d1fbc92449eb50ff681`. Its unmodified CLI and complete upstream source retain GPL-3.0-or-later notices. The USB drivers, usbip-win2, cloudflared and Microsoft runtime retain their respective vendor licenses. AirForge binaries and modified services are not required.
+
+[Third-party notices](../THIRD_PARTY_NOTICES.md) · [Interface guide](../examples/reference-ui/README.md) · [Connection architecture](architecture.md)
 
 [coder: aytacengin](https://github.com/aytacengin/OSDSS)

@@ -47,11 +47,11 @@ Ana pencerenin kayıt kartı, kayıtlı bilgisayar adını, ülke/şehri ve yere
 <!-- usb-bridge:start -->
 ## USB Bridge
 
-Müşteri uygulaması küçük bir **İleri / İleri** sihirbazıdır: drone’u bağlayın, kodu kopyalayın, ardından eşleşen teknisyen isteğini tek düğmeyle onaylayıp drone’u paylaşın. Tek DJI USB cihazı otomatik seçilir; birden fazla cihaz varsa seçim gerekir. Teknisyen kontrolleri ana OSDSS çalışma alanının içindedir.
+Aynı OSDSS uygulamasında teknisyen çalışma alanı ve sade müşteri bağlantı modu bulunur. Müşteri bilgisayarında `OSDSS Customer Mode.cmd` açılır; bu, aynı EXE'yi `--customer` ile başlatır. Teknisyen ana çalışma alanındaki USB Bridge bölümünü kullanır. Ayrı `customer.exe` veya kullanılacak ayrı bir USB Nexus masaüstü uygulaması yoktur.
 
-Ayrı `customer.exe` ve OSDSS teknisyen paneli, müşterinin seçtiği DJI USB cihazını internet üzerinden bağlar. Müşteri geçici bağlantı kodunu gönderir, eşleşen eşleştirme kodunu onaylar ve yalnız seçtiği cihazı onaylı teknisyenle paylaşır. Eşleştirilmiş USB bağlantısını USB Nexus, deneysel internet tünelini Cloudflare sağlar.
+Müşteri drone'u bağlar, USB desteğini hazırlar, geçici bağlantı kodunu gönderir ve eşleşen teknisyen isteğini onaylar. Tek DJI USB cihazı otomatik seçilir; birden fazla cihaz varsa seçim gerekir. Yalnız seçilen cihaz, onaylanan teknisyenle paylaşılır.
 
-İki Windows x64 bilgisayarda USB Nexus servis/sürücü kurulumu gerekir. Müşteri arayüzü 12, bu rehber beş dildedir. Bağlantı başarısı, drone servisinin başarısını veya model/firmware uyumluluğunu kanıtlamaz.
+OSDSS, paketindeki USB bileşenlerinin kurulumunu açık bir işlem sonrasında yönetir; Windows yönetici onayı veya yeniden başlatma gerekebilir. Eşleştirilmiş USB aktarımını USB Nexus, geçici internet tünelini Cloudflare sağlar. OSDSS'nin iki modu da 12 arayüz dilini, GitHub belgeleri beş dili destekler. Bağlantı başarısı, drone servisinin başarısını veya model/firmware uyumluluğunu kanıtlamaz.
 
 [USB Bridge kurulumu ve kaynaktan derleme](docs/usb-bridge.tr.md) · [Test indirmeleri](https://github.com/aytacengin/OSDSS/releases)
 <!-- usb-bridge:end -->

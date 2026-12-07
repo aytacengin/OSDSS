@@ -59,9 +59,11 @@ Air 辅助文件夹保留参考 `fastboot.exe` / `libusbex.exe`、旧版 `libusb
 可选 `battery` 扩展使用 [hidapi 0.15.0 / cython-hidapi](https://pypi.org/project/hidapi/0.15.0/)。安装包的 `LICENSE.txt` 提供 GPLv3、BSD 风格或原始 cython-hidapi 许可选项。本地 Windows 构建从已安装发行包收集 `LICENSE.txt`、`LICENSE-gpl3.txt`、`LICENSE-bsd.txt` 与 `LICENSE-orig.txt`，保留原始声明。BatteryKiller EXE 和参考 Silicon Labs DLL 并非 OSDSS 电池运行引擎。
 
 <!-- usb-bridge:start -->
-## USB Nexus / cloudflared
+## USB Nexus / cloudflared / Microsoft 运行时
 
-USB Bridge 适配器调用未经修改的 **USB Nexus 1.1.3** 本地 API，源码提交为 `5607c00f30049df88dad6d1fbc92449eb50ff681`，许可证为 **GPL-3.0-or-later**。其未经修改的 Windows 安装程序和完整上游源码归档锁定于 `third_party/usb-nexus/dependency-lock.json`；客户分发包包含源码与原始声明。可选互联网传输使用未经修改、采用 **Apache-2.0** 许可证的 **cloudflared 2026.12.0**。USB Nexus 分发的 Windows USB 驱动保留各自的上游许可证。此集成不包含 AirForge 代码，也不使用 AirForge 服务。
+USB Bridge 适配器使用未修改的 **USB Nexus 1.1.3** 命令行服务的本地 API，源代码提交为 `5607c00f30049df88dad6d1fbc92449eb50ff681`，许可证为 **GPL-3.0-or-later**。构建从固定哈希的上游软件包提取 CLI 和 Windows USB 支持文件，由 OSDSS 管理其安装和使用。独立 USB Nexus 桌面及安装界面不是 OSDSS 的用户界面。发行包保留完整的对应上游源码和原始声明。
 
-[USB Nexus](https://github.com/inversa-bilisim/usb-nexus/tree/5607c00f30049df88dad6d1fbc92449eb50ff681) · [cloudflared](https://github.com/cloudflare/cloudflared/tree/2026.12.0)
+客户侧 VirtualBox 7.2.20 USB 驱动保留上游 **GPL-3.0** 声明；技术人员侧 **usbip-win2** 安装程序保留 **BSD-2-Clause** 许可证。互联网传输使用未修改、采用 **Apache-2.0** 的 **cloudflared 2026.12.0** 及 Python `websockets==17.4` 依赖。Windows 安装载荷还包含采用 Microsoft 自有许可证的未修改 **Microsoft Visual C++ x64 Redistributable 14.52.37029.0**。这些组件记录在 `third_party/usb-nexus/dependency-lock.json` 和生成的支持清单中。重新分发完整软件包时请保留供应商声明。本集成不使用 AirForge 代码或其修改后的服务。
+
+[USB Nexus 源码](https://github.com/inversa-bilisim/usb-nexus/tree/5607c00f30049df88dad6d1fbc92449eb50ff681) · [usbip-win2](https://github.com/vadimgrn/usbip-win2) · [cloudflared](https://github.com/cloudflare/cloudflared/tree/2026.12.0) · [Microsoft 运行时](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)
 <!-- usb-bridge:end -->

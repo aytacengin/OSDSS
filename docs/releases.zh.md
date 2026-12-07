@@ -1,4 +1,4 @@
-# 库版本发布
+# 源码与桌面版本发布
 
 <div dir="ltr">
 
@@ -6,7 +6,9 @@
 
 </div>
 
-发布源代码与 Python 库，含可选原生 PCB 组件；完整桌面应用/EXE 尚无。每次修改和发布前先运行语言检查，同时更新受影响的五种文本。
+项目包含 Python 库、原生 Qt 桌面应用和实验性 Windows x64 软件包。同一个桌面可执行文件提供技术人员工作区，并通过 `--customer` 提供 USB Bridge 客户模式；`OSDSS Customer Mode.cmd` 用于打开该模式。实验测试包通过 [GitHub Releases](https://github.com/aytacengin/OSDSS/releases) 分发；请在该页面查看可用软件包及验证说明。这些软件包不是稳定版本，也不构成硬件兼容性证据。安装方法与当前验证范围请参阅 [USB Bridge 指南](usb-bridge.zh.md)。
+
+每次修改和发布前先运行语言检查，同时更新受影响的五种文本。
 
 开发期间写入 CHANGELOG 的 `Unreleased`，形成一致且已测试的增量才发布，不必每个 commit 发布。早期 `0.x` API 可变化，须明确说明。检查干净安装、测试、打包的配置/翻译、文档示例和准确标签 commit。硬件声明需要独立型号/固件证据。
 

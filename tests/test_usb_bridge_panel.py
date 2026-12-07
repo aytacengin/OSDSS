@@ -41,6 +41,8 @@ class UsbBridgePanelTests(unittest.TestCase):
     def setUp(self):
         self.widgets = []
         self.release = threading.Event()
+        self.restart_required = self.enterContext(patch.object(module, "support_restart_required", return_value=False))
+        self.driver_ready = self.enterContext(patch.object(module, "client_support_ready", return_value=True))
 
     def tearDown(self):
         self.release.set()
@@ -286,18 +288,171 @@ class UsbBridgePanelTests(unittest.TestCase):
         panel, client = self.panel()
         client.readiness.side_effect = UsbBridgeError("setup_required", "missing")
         with patch("drone_service.usb_bridge_runtime.install_support") as install:
+            install.return_value.poll.return_value = None
             panel.prepare_customer()
             self.wait_for(lambda: not panel.busy)
-            install.assert_called_once()
+            install.assert_called_once_with("server")
             self.assertTrue(panel._preparing_install)
             self.assertTrue(panel.timer.isActive())
             client.readiness.side_effect = None
             client.local_devices.return_value = [{"id": "only", "present": True}]
             panel.create_code = Mock()
+            install.return_value.poll.return_value = 0
             panel._poll()
             self.wait_for(lambda: not panel.busy and panel.create_code.called)
             self.assertFalse(panel._preparing_install)
-            install.assert_called_once()
+            install.assert_called_once_with("server")
+
+    def test_setup_failure_does_not_wait_forever_or_share_a_device(self):
+        panel, client = self.panel()
+        client.readiness.side_effect = UsbBridgeError("setup_required", "missing")
+        with patch("drone_service.usb_bridge_runtime.install_support") as install:
+            install.return_value.poll.return_value = 1
+            panel.prepare_customer()
+            self.wait_for(lambda: not panel.busy)
+            panel._poll()
+            self.assertFalse(panel._preparing_install)
+            self.assertFalse(panel.timer.isActive())
+            self.assertTrue(panel.prepare_button.isEnabled())
+            self.assertEqual("setup_failed", panel._status_key)
+            self.assertFalse(client.share_device.called)
+
+    def test_setup_restart_is_reported_without_starting_connection(self):
+        panel, client = self.panel()
+        panel._preparing_install = True
+        panel._support_install = Mock()
+        panel._support_install.poll.return_value = 3010
+        panel.create_code = Mock()
+        panel._poll()
+        self.assertEqual("restart_required", panel._status_key)
+        self.assertFalse(panel._preparing_install)
+        self.assertFalse(panel.create_code.called)
+
+    def test_technician_setup_prepares_client_role_and_observes_completion(self):
+        panel, client = self.panel(role="technician")
+        with patch("drone_service.usb_bridge_runtime.install_support") as install:
+            install.return_value.poll.return_value = None
+            panel.install_support()
+            self.wait_for(lambda: not panel.busy)
+            install.assert_called_once_with("client")
+            self.assertFalse(panel.setup_button.isEnabled())
+            panel._poll()
+            self.assertTrue(panel._preparing_install)
+            install.return_value.poll.return_value = 0
+            panel._poll()
+            self.wait_for(lambda: not panel.busy)
+            self.assertFalse(panel._preparing_install)
+            self.assertTrue(panel.setup_button.isEnabled())
+            self.assertEqual("ready", panel._status_key)
+
+    def test_closing_setup_monitor_never_terminates_windows_installer(self):
+        panel, _ = self.panel()
+        handle = Mock()
+        panel._support_install = handle
+        panel._preparing_install = True
+        panel.shutdown()
+        self.wait_for(lambda: not panel.busy)
+        handle.close.assert_called_once()
+        self.assertFalse(handle.terminate.called)
+
+    def test_pending_restart_blocks_prepare_probe_and_customer_tunnel(self):
+        panel, client = self.panel()
+        client.reset_mock()
+        self.restart_required.return_value = True
+        with patch("drone_service.usb_bridge_runtime.install_support") as install, \
+                patch("drone_service.usb_bridge_tunnel.CustomerTunnel") as tunnel:
+            panel.prepare_customer()
+            self.wait_for(lambda: not panel.busy)
+            self.assertEqual("restart_required", panel._status_key)
+            panel.create_code()
+            self.wait_for(lambda: not panel.busy)
+            install.assert_not_called()
+            tunnel.assert_not_called()
+        for operation in (panel._prepare_probe, panel._read_snapshot):
+            with self.assertRaises(UsbBridgeError) as caught:
+                operation()
+            self.assertEqual("restart_required", caught.exception.code)
+        client.readiness.assert_not_called()
+        client.local_devices.assert_not_called()
+
+    def test_unloaded_vhci_blocks_connect_even_when_nexus_role_is_enabled(self):
+        panel, client = self.panel(role="technician")
+        client.reset_mock()
+        self.driver_ready.return_value = False
+        with patch("drone_service.usb_bridge_tunnel.TechnicianTunnel") as tunnel:
+            panel.connect_code()
+            self.wait_for(lambda: not panel.busy)
+            tunnel.assert_not_called()
+        self.assertEqual("setup_required", panel._status_key)
+        client.request_pairing.assert_not_called()
+        client.readiness.assert_not_called()
+        with self.assertRaises(UsbBridgeError) as caught:
+            panel._read_snapshot()
+        self.assertEqual("setup_required", caught.exception.code)
+
+    def test_setup_audit_is_installing_until_exit_and_readiness_are_observed(self):
+        panel, _ = self.panel(role="technician")
+        records = []
+        panel.action_recorded.connect(lambda action, outcome: records.append((action, outcome)))
+        with patch("drone_service.usb_bridge_runtime.install_support") as install:
+            install.return_value.poll.return_value = None
+            panel.install_support()
+            self.wait_for(lambda: not panel.busy)
+            self.assertEqual(records, [("usb_bridge_setup", "installing")])
+            panel._poll()
+            self.assertEqual(records, [("usb_bridge_setup", "installing")])
+            install.return_value.poll.return_value = 0
+            panel._poll()
+            self.wait_for(lambda: not panel.busy)
+            self.assertEqual(records[-1], ("usb_bridge_setup", "completed"))
+
+    def test_customer_prepare_does_not_log_completion_for_failed_install(self):
+        panel, client = self.panel()
+        records = []
+        panel.action_recorded.connect(lambda action, outcome: records.append((action, outcome)))
+        client.readiness.side_effect = UsbBridgeError("setup_required", "fixture")
+        with patch("drone_service.usb_bridge_runtime.install_support") as install:
+            install.return_value.poll.return_value = None
+            panel.prepare_customer()
+            self.wait_for(lambda: not panel.busy)
+            self.assertEqual(records, [("usb_bridge_prepare", "installing")])
+            install.return_value.poll.return_value = 1
+            panel._poll()
+            self.assertEqual(records[-1], ("usb_bridge_prepare", "error.setup_failed"))
+            self.assertFalse(any(outcome == "completed" for _, outcome in records))
+
+    def test_zero_setup_exit_does_not_log_completion_when_driver_is_still_missing(self):
+        panel, _ = self.panel(role="technician")
+        records = []
+        panel.action_recorded.connect(lambda action, outcome: records.append((action, outcome)))
+        with patch("drone_service.usb_bridge_runtime.install_support") as install:
+            install.return_value.poll.return_value = None
+            panel.install_support()
+            self.wait_for(lambda: not panel.busy)
+            self.driver_ready.return_value = False
+            install.return_value.poll.return_value = 0
+            panel._poll()
+            self.wait_for(lambda: not panel.busy)
+            self.assertEqual(records[-1], ("usb_bridge_setup", "error.setup_required"))
+            self.assertFalse(any(outcome == "completed" for _, outcome in records))
+            self.assertFalse(panel.timer.isActive())
+
+    def test_setup_observer_failure_releases_handle_and_reports_failure(self):
+        panel, _ = self.panel()
+        handle = Mock()
+        handle.poll.side_effect = OSError("fixture process handle unavailable")
+        panel._support_install = handle
+        panel._preparing_install = True
+        panel.timer.start()
+        records = []
+        panel.action_recorded.connect(lambda action, outcome: records.append((action, outcome)))
+        panel._poll()
+        handle.close.assert_called_once()
+        handle.terminate.assert_not_called()
+        self.assertFalse(panel._preparing_install)
+        self.assertFalse(panel.timer.isActive())
+        self.assertEqual("setup_failed", panel._status_key)
+        self.assertEqual(records, [("usb_bridge_setup", "error.setup_failed")])
 
 
 if __name__ == "__main__":

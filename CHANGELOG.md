@@ -9,8 +9,9 @@
 ## Unreleased
 
 <!-- usb-bridge:start -->
+- Moved the customer connection wizard into the main OSDSS executable through `--customer`. The technician keeps the integrated USB Bridge workspace. Standalone `customer.exe` distribution is removed; OSDSS manages explicit setup of the bundled USB service, driver and runtime components without opening the USB Nexus desktop or its separate setup interface. Windows approval or a restart may still be required. The private one-hour connection code, matching-code approval and selected-device access remain. [USB Bridge guide](docs/usb-bridge.md)
 - Fixed USB Bridge shutdown with active connections on Python 3.13: active streams close before waiting for the listener to finish, preventing a shutdown timeout.
-- Added the USB Nexus 1.1.3 adapter, a customer launcher with 12 UI languages, technician controls and an experimental Cloudflare WSS tunnel. Connections use a private, one-hour code, explicit matching-code approval and selected DJI device access. The build pins dependency hashes and carries original notices/source. Software checks do not establish physical-drone compatibility. [USB Bridge setup and source build](docs/usb-bridge.md)
+- Software, Sandbox and virtual-device checks are reported separately from real-drone compatibility. No OSDSS model/firmware combination is hardware-verified.
 <!-- usb-bridge:end -->
 
 

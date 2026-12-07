@@ -11,6 +11,7 @@ import argparse
 import html
 import json
 import os
+import subprocess
 from datetime import datetime
 from pathlib import Path
 import sys
@@ -724,6 +725,7 @@ class ReferenceWindow(QMainWindow):
                 self.usb_bridge_panel = UsbBridgePanel(role="technician", language=self.language,
                                                        offline=self._bridge_offline)
                 self.usb_bridge_panel.device_attached.connect(self.start_detection)
+                self.usb_bridge_panel.customer_mode_requested.connect(self.open_customer_mode)
                 self.usb_bridge_panel.action_recorded.connect(self.record_bridge_action)
             self.usb_bridge_panel.set_language(self.language)
             body.addWidget(self.usb_bridge_panel, 1)
@@ -767,6 +769,20 @@ class ReferenceWindow(QMainWindow):
             return
         self._bridge_selected = True
         self.build()
+
+    def open_customer_mode(self):
+        """Open the same application in its small customer connection mode."""
+        arguments = [sys.executable]
+        if not getattr(sys, "frozen", False):
+            arguments.append(str(HERE / "main.py"))
+        arguments.extend(["--customer", "--language", self.language])
+        if self._bridge_offline:
+            arguments.append("--demo")
+        try:
+            subprocess.Popen(arguments, shell=False,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        except OSError:
+            QMessageBox.warning(self, "OSDSS", BRIDGE_STRINGS[self.language]["customer_mode_launch_error"])
 
     def record_bridge_action(self, action, outcome):
         if self.journal is not None:
@@ -1122,6 +1138,10 @@ class ReferenceWindow(QMainWindow):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--language", choices=LANGUAGES, default="tr")
+    parser.add_argument("--customer", action="store_true", help="Open the integrated customer connection mode")
+    parser.add_argument("--preview-step", type=int, choices=range(4), default=0,
+                        help="Customer screenshot/demo step; never connects a device")
+    parser.add_argument("--install-usb-support", choices=("server", "client"), help=argparse.SUPPRESS)
     parser.add_argument("--screenshot", type=Path)
     parser.add_argument("--demo", action="store_true", help="Keep service actions offline and enable the demo session toggle")
     parser.add_argument("--module", choices=(*MODULE_IDS, "usb_bridge"), default=MODULE_IDS[0])
@@ -1129,6 +1149,11 @@ def main():
     parser.add_argument("--check-board", type=Path, help="Load a PCB during the offline packaging self-check")
     parser.add_argument("--board", type=Path, help="Open a local PCB/PDF in the board workspace")
     options = parser.parse_args()
+    if options.install_usb_support:
+        if options.customer or options.demo or options.screenshot or options.self_check:
+            parser.error("Support installation cannot be combined with an application or offline mode")
+        from drone_service.usb_bridge_setup import run_support_install
+        return run_support_install(options.install_usb_support)
     if options.screenshot and sys.platform != "win32":
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     app = QApplication(sys.argv[:1])
@@ -1142,6 +1167,38 @@ def main():
     app.setApplicationName("OSDSS-Service-Test")
     app.setStyle("Fusion")
     app.setFont(QFont("Segoe UI", 10))
+    if options.customer:
+        from usb_bridge_panel import UsbBridgeWindow
+        offline = bool(options.demo or options.screenshot or options.self_check)
+        window = UsbBridgeWindow(role="customer", language=options.language, offline=offline)
+        if options.self_check:
+            report = {"ok": False, "mode": "customer", "device_opened": False, "network_used": False}
+            try:
+                if window.panel.client is not None or window.panel.timer.isActive():
+                    raise RuntimeError("Customer packaging checks must remain offline")
+                for language in LANGUAGES:
+                    window.panel.set_language(language)
+                    if set(BRIDGE_STRINGS[language]) != set(BRIDGE_STRINGS["en"]):
+                        raise RuntimeError("Incomplete customer interface translation")
+                if getattr(sys, "frozen", False):
+                    from drone_service.usb_bridge_runtime import runtime_file, verify_support_payload
+                    runtime_file("cloudflared")
+                    verify_support_payload()
+                report.update(ok=True, ui_languages=len(LANGUAGES))
+            except Exception as error:
+                report["error"] = f"{type(error).__name__}: {error}"
+            options.self_check.parent.mkdir(parents=True, exist_ok=True)
+            options.self_check.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+            return 0 if report["ok"] else 1
+        if offline:
+            window.panel.show_preview(step=options.preview_step)
+        window.show()
+        if options.screenshot:
+            def capture_customer():
+                options.screenshot.parent.mkdir(parents=True, exist_ok=True)
+                app.exit(0 if window.grab().save(str(options.screenshot)) else 1)
+            QTimer.singleShot(250, capture_customer)
+        return app.exec()
     if options.self_check:
         report = {"ok": False, "device_opened": False, "network_used": False}
         try:
@@ -1195,10 +1252,11 @@ def main():
                     raise RuntimeError("Bundled USB Bridge must open offline during packaging checks")
                 checked.close()
                 checked.deleteLater()
-            from drone_service.usb_bridge_runtime import runtime_file
+            from drone_service.usb_bridge_runtime import runtime_file, verify_support_payload
             from websockets.asyncio.client import connect as bridge_websocket_connect
             if getattr(sys, "frozen", False):
-                runtime_file("usb_nexus_installer")
+                verify_support_payload()
+                runtime_file("cloudflared")
             report["usb_bridge"] = {"embedded_technician_panel": True, "ui_languages": len(LANGUAGES),
                                     "websocket_loaded": callable(bridge_websocket_connect),
                                     "device_opened": False, "network_used": False}

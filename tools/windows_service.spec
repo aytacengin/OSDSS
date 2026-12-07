@@ -32,13 +32,17 @@ datas += [
     (str(ROOT / "assets/board-library"), "assets/board-library"),
     (str(ROOT / "assets/battery-pinouts"), "assets/battery-pinouts"),
 ]
-# Dependencies are downloaded and hash-verified by the build preparer, never
-# retrieved by the running application. Include the same interactive setup on
-# the technician side; cloudflared is used only by the customer side.
+# Both roles use this single application. Build-time extraction preserves only
+# the original verified service/driver payload; the upstream desktop and NSIS
+# interface are not part of the distribution. Setup remains an explicit action.
 sys.path.insert(0, str(ROOT / "tools"))
 from prepare_usb_bridge import prepare, DEFAULT_OUTPUT
-prepare(DEFAULT_OUTPUT, offline=True)
-datas += [(str(DEFAULT_OUTPUT / "USB.Nexus_1.1.3_x64-setup.exe"), "usb-bridge-runtime")]
+prepared = prepare(DEFAULT_OUTPUT, offline=True)
+support_root = prepared["support_payload"]["root"]
+datas += [
+    (str(DEFAULT_OUTPUT / support_root), "usb-bridge-runtime/" + support_root),
+    (str(DEFAULT_OUTPUT / "cloudflared.exe"), "usb-bridge-runtime"),
+]
 binaries = collect_dynamic_libs("libusb_package") + collect_dynamic_libs("pypdfium2_raw")
 binaries += collect_dynamic_libs("Crypto")
 

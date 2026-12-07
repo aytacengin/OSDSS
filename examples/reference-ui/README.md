@@ -13,7 +13,7 @@ The default interface automatically probes connected DJI endpoints with read-onl
 
 A local Windows x64 alpha test build is available. No stable OSDSS service-application EXE release has been published on GitHub. This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
 
-Use the locally built `OSDSS-Service-Test-0.1.0-alpha.2-windows-x64.zip`: extract the entire folder and open `OSDSS-Service-Test.exe`. Keep `_internal` and every accompanying file together. The package includes DLLs, `LICENSES/`, `application-source.zip` and `build-manifest.json`; `SHA256SUMS.txt` is generated beside the local ZIP. OS device drivers remain separate.
+Use the locally built `OSDSS-Service-Test-0.1.0-alpha.3-windows-x64.zip`: extract the entire folder and open `OSDSS-Service-Test.exe`. Keep `_internal` and every accompanying file together. The package includes DLLs, `LICENSES/`, `application-source.zip` and `build-manifest.json`; `SHA256SUMS.txt` is generated beside the local ZIP. OS device drivers remain separate.
 
 ![Light gray and turquoise reference interface](preview-en.png)
 
@@ -49,11 +49,11 @@ python examples/reference-ui/main.py --screenshot reference-ui-en.png --language
 <!-- usb-bridge:start -->
 ## USB Bridge
 
-The customer app is a compact **Continue / Continue** wizard: connect the drone, copy the code, then approve the matching technician request and share the drone with one button. A single DJI USB device is selected automatically; multiple devices require a choice. The technician controls are embedded in the main OSDSS workspace.
+The same OSDSS application provides the technician workspace and a compact customer connection mode. Open `OSDSS Customer Mode.cmd` on the customer computer; it starts the same executable with `--customer`. The technician opens USB Bridge in the main workspace. There is no separate `customer.exe` or USB Nexus desktop application to operate.
 
-A separate `customer.exe` and the OSDSS technician panel connect a customer’s selected DJI USB device over the Internet. The customer sends a temporary connection code, approves the matching pairing code and shares only the selected device with the approved technician. USB Nexus handles the paired USB connection; Cloudflare supplies the experimental Internet tunnel.
+The customer connects the drone, prepares USB support, sends the temporary connection code and approves the matching technician request. A single DJI USB device is selected automatically; multiple devices require a choice. Only the selected device is shared with the approved technician.
 
-USB Nexus service/driver setup is required on both Windows x64 computers. The customer interface has 12 languages; this guide has five. Connection success does not establish drone-service success or model/firmware compatibility.
+OSDSS manages setup of its bundled USB components after an explicit action; Windows administrator approval or a restart may be required. USB Nexus supplies the paired USB transport, and Cloudflare supplies the temporary Internet tunnel. Both OSDSS modes have 12 interface languages; GitHub documentation has five. Connection success does not establish drone-service success or model/firmware compatibility.
 
 [USB Bridge setup and source build](../../docs/usb-bridge.md) · [Test downloads](https://github.com/aytacengin/OSDSS/releases)
 <!-- usb-bridge:end -->
@@ -73,7 +73,7 @@ python -m pip install -r tools/windows-build-requirements.txt
 python tools/build_windows.py
 ```
 
-Output: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.2-windows-x64.zip`. `--prepare-only` prepares metadata/licenses; it does not produce an EXE.
+Output: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.3-windows-x64.zip`. `--prepare-only` prepares metadata/licenses; it does not produce an EXE.
 
 Persistent local operation logs, automatic diagnostic reporting and a GitHub source-revision check are available through Logs and updates. Installed firmware is recorded only when actually read; the central receiver was deployed on 2026-12-06. [Diagnostics and update checks](../../docs/diagnostics.md).
 The production desktop client requires registration and automatic reporting to improve the system and investigate service errors. The first screen explains the computer/location and diagnostic fields sent to djiservicetool.com; completing registration accepts the current notice. You can exit instead. Service tools become available after local acceptance, including offline use while reports wait for a connection. Country and city lists work offline. Türkiye lists only its 81 provinces, without districts or neighbourhoods; other countries retain their existing dataset coverage.

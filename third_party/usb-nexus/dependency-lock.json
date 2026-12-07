@@ -40,10 +40,139 @@
       "sha256": "d0e5ea55d46d0d28e5b55029f5a960b08751594634eb75e43652aeeb0082bcba",
       "size_bytes": 55584112,
       "digest_source": "https://github.com/cloudflare/cloudflared/releases/tag/2026.12.0"
+    },
+    {
+      "id": "microsoft_vc_redist",
+      "filename": "vc_redist.x64.exe",
+      "url": "https://download.visualstudio.microsoft.com/download/pr/78d061c5-9ef3-42ab-98ed-3309d1095dc4/9C02C9ED120F671B900E6B9471D890E3B2414117A7E53F4AE2E855466FA2B7C9/VC_redist.x64.exe",
+      "sha256": "9c02c9ed120f671b900e6b9471d890e3b2414117a7e53f4ae2e855466fa2b7c9",
+      "size_bytes": 18863624,
+      "digest_source": "Downloaded through the Microsoft Learn-listed x64 permalink; verified Authenticode signer Microsoft Corporation and pinned this version-specific URL."
     }
   ],
   "licenses": [
-    {"filename": "LICENSE.txt", "sha256": "e57f1c320b8cf8798a7d2ff83a6f9e06a33a03585f6e065fea97f1d86db84052"},
-    {"filename": "cloudflared-LICENSE.txt", "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"}
-  ]
+    {
+      "filename": "LICENSE.txt",
+      "sha256": "e57f1c320b8cf8798a7d2ff83a6f9e06a33a03585f6e065fea97f1d86db84052"
+    },
+    {
+      "filename": "cloudflared-LICENSE.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    }
+  ],
+  "microsoft_vc_redist": {
+    "name": "Microsoft Visual C++ v14 Redistributable (x64)",
+    "version": "14.52.37029.0",
+    "license": "Microsoft Software License Terms",
+    "license_url": "https://aka.ms/VCRedistLicense",
+    "documentation": "https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist",
+    "unmodified": true,
+    "signature_subject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+  },
+  "support_payload": {
+    "root": "usb-nexus-support",
+    "platform": "windows-x64",
+    "modified": false,
+    "extraction_tool": "7-Zip (build only; source installer is never executed)",
+    "files": [
+      {
+        "path": "drivers/README.md",
+        "sha256": "548839ad0832ba45916bd803cbbbfdd4156dd43ac057eebd9463a1483600445a",
+        "size_bytes": 1335,
+        "source_artifact": "usb_nexus_installer",
+        "archive_path": "drivers/README.md"
+      },
+      {
+        "path": "drivers/x64/VBoxUSB.cat",
+        "sha256": "0d26d5438980fea29090237d7c9971f37af1dc46e98e7eb18e69cc1f157a2d37",
+        "size_bytes": 12014,
+        "source_artifact": "usb_nexus_installer",
+        "archive_path": "drivers/x64/VBoxUSB.cat"
+      },
+      {
+        "path": "drivers/x64/VBoxUSB.cat.license",
+        "sha256": "a5d37372de77645a815aa455ea442c8ea9c550d5f1586e9d504ab268019f9a39",
+        "size_bytes": 88,
+        "source_artifact": "usb_nexus_installer",
+        "archive_path": "drivers/x64/VBoxUSB.cat.license"
+      },
+      {
+        "path": "drivers/x64/VBoxUSB.inf",
+        "sha256": "824575651ce3aa685d31015475716b6a203e352b5b78698b09f11eb3270d7251",
+        "size_bytes": 2944,
+        "source_artifact": "usb_nexus_installer",
+        "archive_path": "drivers/x64/VBoxUSB.inf"
+      },
+      {
+        "path": "drivers/x64/VBoxUSB.inf.license",
+        "sha256": "e75d907236cde3f2db8a0c4a65d920fe91e870c532e7fce7981236180ccb3a5e",
+        "size_bytes": 105,
+        "source_artifact": "usb_nexus_installer",
+        "archive_path": "drivers/x64/VBoxUSB.inf.license"
+      },
+      {
+        "path": "drivers/x64/VBoxUSB.sys",
+        "sha256": "59a2e1a604e220b435e428190b9db5dc0e15476700d2e48bf45092002d928f6f",
+        "size_bytes": 188968,
+        "source_artifact": "usb_nexus_installer",
+        "archive_path": "drivers/x64/VBoxUSB.sys"
+      },
+      {
+        "path": "drivers/x64/VBoxUSB.sys.license",
+        "sha256": "b8d2391bb85a26bae24a36d8b17ee7bf972fb3a4b8039e16f0d8f7c605d37a53",
+        "size_bytes": 105,
+        "source_artifact": "usb_nexus_installer",
+        "archive_path": "drivers/x64/VBoxUSB.sys.license"
+      },
+      {
+        "path": "drivers/x64/VBoxUSBMon.sys",
+        "sha256": "82f9ac77dfbc9d6cd7109894d30f5b9a17d6941727104bc2744108d4f896ca53",
+        "size_bytes": 204432,
+        "source_artifact": "usb_nexus_installer",
+        "archive_path": "drivers/x64/VBoxUSBMon.sys"
+      },
+      {
+        "path": "drivers/x64/VBoxUSBMon.sys.license",
+        "sha256": "b8d2391bb85a26bae24a36d8b17ee7bf972fb3a4b8039e16f0d8f7c605d37a53",
+        "size_bytes": 105,
+        "source_artifact": "usb_nexus_installer",
+        "archive_path": "drivers/x64/VBoxUSBMon.sys.license"
+      },
+      {
+        "path": "usbip-win2/LICENSE.txt",
+        "sha256": "4a4d332cbf1c623639df7ffc756243d86462beb4c79c8b11081cb44a4792eda2",
+        "size_bytes": 1356,
+        "source_artifact": "usb_nexus_installer",
+        "archive_path": "usbip-win2/LICENSE.txt"
+      },
+      {
+        "path": "usbip-win2/usbip-win2-setup.exe",
+        "sha256": "81f426741f7ee2ed991febe24a22daca8400b6ae2f171054e3fb404897e15d39",
+        "size_bytes": 26390744,
+        "source_artifact": "usb_nexus_installer",
+        "archive_path": "usbip-win2/usbip-win2-setup.exe"
+      },
+      {
+        "path": "usbnexus.exe",
+        "sha256": "b8a5cdd143aee9038d0ddcff014cbfde2d5788a109a80092e89c61bb9c4f7046",
+        "size_bytes": 13139968,
+        "source_artifact": "usb_nexus_installer",
+        "archive_path": "usbnexus.exe"
+      },
+      {
+        "path": "LICENSE.usb-nexus.txt",
+        "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+        "size_bytes": 35149,
+        "source_artifact": "usb_nexus_source",
+        "archive_path": "usb-nexus-5607c00f30049df88dad6d1fbc92449eb50ff681/LICENSE"
+      },
+      {
+        "path": "vc_redist.x64.exe",
+        "sha256": "9c02c9ed120f671b900e6b9471d890e3b2414117a7e53f4ae2e855466fa2b7c9",
+        "size_bytes": 18863624,
+        "source_artifact": "microsoft_vc_redist",
+        "archive_path": null
+      }
+    ]
+  }
 }

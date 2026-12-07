@@ -13,7 +13,7 @@ Varsayılan arayüz, bağlı DJI uç noktalarını salt okunur kimlik sorguları
 
 Yerel Windows x64 alpha test paketi mevcuttur. GitHub’da OSDSS servis uygulamasının kararlı EXE sürümü yayımlanmadı. Bu alpha uygulanmış servisleri içerir; 11 modülün tümünü kapsayan uygulama için ek motorlar ve entegrasyon gereklidir.
 
-Yerel derlenen `OSDSS-Service-Test-0.1.0-alpha.2-windows-x64.zip` dosyasını kullanın: klasörün tamamını çıkarıp `OSDSS-Service-Test.exe` dosyasını açın. `_internal` ve yanındaki bütün dosyaları birlikte tutun. Paket DLL’leri, `LICENSES/`, `application-source.zip` ve `build-manifest.json` dosyalarını içerir; `SHA256SUMS.txt` yerel ZIP’in yanında oluşturulur. İşletim sistemi cihaz sürücüleri ayrıdır.
+Yerel derlenen `OSDSS-Service-Test-0.1.0-alpha.3-windows-x64.zip` dosyasını kullanın: klasörün tamamını çıkarıp `OSDSS-Service-Test.exe` dosyasını açın. `_internal` ve yanındaki bütün dosyaları birlikte tutun. Paket DLL’leri, `LICENSES/`, `application-source.zip` ve `build-manifest.json` dosyalarını içerir; `SHA256SUMS.txt` yerel ZIP’in yanında oluşturulur. İşletim sistemi cihaz sürücüleri ayrıdır.
 
 ![Açık gri ve turkuaz referans arayüz](preview-tr.png)
 
@@ -49,11 +49,11 @@ python examples/reference-ui/main.py --screenshot reference-ui-tr.png --language
 <!-- usb-bridge:start -->
 ## USB Bridge
 
-Müşteri uygulaması küçük bir **İleri / İleri** sihirbazıdır: drone’u bağlayın, kodu kopyalayın, ardından eşleşen teknisyen isteğini tek düğmeyle onaylayıp drone’u paylaşın. Tek DJI USB cihazı otomatik seçilir; birden fazla cihaz varsa seçim gerekir. Teknisyen kontrolleri ana OSDSS çalışma alanının içindedir.
+Aynı OSDSS uygulamasında teknisyen çalışma alanı ve sade müşteri bağlantı modu bulunur. Müşteri bilgisayarında `OSDSS Customer Mode.cmd` açılır; bu, aynı EXE'yi `--customer` ile başlatır. Teknisyen ana çalışma alanındaki USB Bridge bölümünü kullanır. Ayrı `customer.exe` veya kullanılacak ayrı bir USB Nexus masaüstü uygulaması yoktur.
 
-Ayrı `customer.exe` ve OSDSS teknisyen paneli, müşterinin seçtiği DJI USB cihazını internet üzerinden bağlar. Müşteri geçici bağlantı kodunu gönderir, eşleşen eşleştirme kodunu onaylar ve yalnız seçtiği cihazı onaylı teknisyenle paylaşır. Eşleştirilmiş USB bağlantısını USB Nexus, deneysel internet tünelini Cloudflare sağlar.
+Müşteri drone'u bağlar, USB desteğini hazırlar, geçici bağlantı kodunu gönderir ve eşleşen teknisyen isteğini onaylar. Tek DJI USB cihazı otomatik seçilir; birden fazla cihaz varsa seçim gerekir. Yalnız seçilen cihaz, onaylanan teknisyenle paylaşılır.
 
-İki Windows x64 bilgisayarda USB Nexus servis/sürücü kurulumu gerekir. Müşteri arayüzü 12, bu rehber beş dildedir. Bağlantı başarısı, drone servisinin başarısını veya model/firmware uyumluluğunu kanıtlamaz.
+OSDSS, paketindeki USB bileşenlerinin kurulumunu açık bir işlem sonrasında yönetir; Windows yönetici onayı veya yeniden başlatma gerekebilir. Eşleştirilmiş USB aktarımını USB Nexus, geçici internet tünelini Cloudflare sağlar. OSDSS'nin iki modu da 12 arayüz dilini, GitHub belgeleri beş dili destekler. Bağlantı başarısı, drone servisinin başarısını veya model/firmware uyumluluğunu kanıtlamaz.
 
 [USB Bridge kurulumu ve kaynaktan derleme](../../docs/usb-bridge.tr.md) · [Test indirmeleri](https://github.com/aytacengin/OSDSS/releases)
 <!-- usb-bridge:end -->
@@ -73,7 +73,7 @@ python -m pip install -r tools/windows-build-requirements.txt
 python tools/build_windows.py
 ```
 
-Çıktı: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.2-windows-x64.zip`. `--prepare-only` yalnız metadata/lisans hazırlığı yapar; EXE üretmez.
+Çıktı: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.3-windows-x64.zip`. `--prepare-only` yalnız metadata/lisans hazırlığı yapar; EXE üretmez.
 
 Kalıcı yerel işlem günlükleri, otomatik tanılama raporları ve GitHub kaynak revizyon kontrolü Günlükler ve güncellemeler bölümündedir. Kurulu firmware yalnız gerçekten okunursa kaydedilir; merkezi alıcı 2026-12-06 tarihinde kuruldu. [Tanılama ve güncelleme kontrolü](../../docs/diagnostics.tr.md).
 Üretim masaüstü istemcisi, sistemi geliştirmek ve servis hatalarını araştırmak için kayıt ve otomatik raporlamayı zorunlu tutar. İlk ekran djiservicetool.com’a gönderilen bilgisayar/konum ve tanılama alanlarını açıklar; kaydı tamamlamak güncel bilgilendirmenin kabulüdür. Bunun yerine uygulamadan çıkabilirsiniz. Servis araçları yerel kabulden sonra açılır; çevrimdışı kullanımda raporlar bağlantıyı bekler. Ülke ve şehir listeleri çevrimdışı çalışır. Türkiye’de yalnız 81 il gösterilir; ilçe ve semtler listelenmez, diğer ülkelerin veri kapsamı korunur.

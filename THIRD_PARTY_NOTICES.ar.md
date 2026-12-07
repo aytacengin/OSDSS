@@ -67,9 +67,11 @@ SOFTWARE.
 </div>
 
 <!-- usb-bridge:start -->
-## USB Nexus / cloudflared
+## USB Nexus / cloudflared / مكونات تشغيل Microsoft
 
-يستدعي محوّل USB Bridge الواجهة المحلية لنسخة **USB Nexus 1.1.3** غير المعدّلة، بمراجعة المصدر `5607c00f30049df88dad6d1fbc92449eb50ff681` وترخيص **GPL-3.0-or-later**. يُثبَّت مثبّت Windows غير المعدّل وأرشيف المصدر الأصلي الكامل في `third_party/usb-nexus/dependency-lock.json`، ويرفق توزيع العميل المصدر والإشعارات الأصلية. يستخدم النقل الاختياري عبر الإنترنت **cloudflared 2026.12.0** غير المعدّل بترخيص **Apache-2.0**. تحتفظ برامج تشغيل Windows USB التي يوزعها USB Nexus بتراخيصها الأصلية. لا يحتوي OSDSS على كود AirForge ولا يستخدم خدمته لهذا التكامل.
+يستخدم محوّل USB Bridge واجهة API المحلية لخدمة سطر الأوامر غير المعدّلة **USB Nexus 1.1.3**، ذات مراجعة المصدر `5607c00f30049df88dad6d1fbc92449eb50ff681` وترخيص **GPL-3.0-or-later**. يستخرج البناء CLI وملفات دعم USB لنظام Windows من حزمة المصدر المثبتة بالبصمة؛ ويتولى OSDSS تثبيتها واستخدامها. لا تمثل واجهتا سطح المكتب والتثبيت المستقلتان لـUSB Nexus واجهة مستخدم OSDSS. يحتفظ التوزيع بكامل المصدر الأصلي المقابل وإشعاراته.
 
-[USB Nexus](https://github.com/inversa-bilisim/usb-nexus/tree/5607c00f30049df88dad6d1fbc92449eb50ff681) · [cloudflared](https://github.com/cloudflare/cloudflared/tree/2026.12.0)
+تحتفظ برامج تشغيل VirtualBox 7.2.20 USB في جهة العميل بإشعارات **GPL-3.0** الأصلية، ويحتفظ مثبّت **usbip-win2** في جهة الفني بترخيص **BSD-2-Clause**. يستخدم نقل الإنترنت **cloudflared 2026.12.0** غير المعدّل بترخيص **Apache-2.0** واعتمادية Python `websockets==17.4`. وتتضمن حمولة إعداد Windows أيضًا حزمة **Microsoft Visual C++ x64 Redistributable 14.52.37029.0** غير المعدّلة بموجب ترخيص Microsoft الخاص بها. تُسجل المكونات في `third_party/usb-nexus/dependency-lock.json` وبيان الدعم المولّد. احتفظ بإشعارات الجهات الأصلية عند إعادة توزيع الحزمة الكاملة. لا تُستخدم شيفرة AirForge أو خدمته المعدّلة.
+
+[مصدر USB Nexus](https://github.com/inversa-bilisim/usb-nexus/tree/5607c00f30049df88dad6d1fbc92449eb50ff681) · [usbip-win2](https://github.com/vadimgrn/usbip-win2) · [cloudflared](https://github.com/cloudflare/cloudflared/tree/2026.12.0) · [مكونات تشغيل Microsoft](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)
 <!-- usb-bridge:end -->

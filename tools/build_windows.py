@@ -131,6 +131,13 @@ def collect_licenses(destination):
     bridge_lock = json.loads((bridge_notices / "dependency-lock.json").read_text(encoding="utf-8"))
     bridge_source = next(item for item in bridge_lock["artifacts"] if item["id"] == "usb_nexus_source")
     shutil.copyfile(DEFAULT_OUTPUT / bridge_source["filename"], bridge_notices / bridge_source["filename"])
+    support = bridge_lock["support_payload"]
+    for item in support["files"]:
+        relative = Path(item["path"])
+        if relative.name.endswith(".license") or relative.name.startswith("LICENSE") or relative.name == "README.md":
+            target = bridge_notices / "support-components" / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(DEFAULT_OUTPUT / support["root"] / relative, target)
     information = {
         "schema_version": 1,
         "scope": "Installed build-environment license metadata; listing includes build tools and does not assert every listed package is runtime code.",
@@ -251,19 +258,30 @@ def verify_bundle(bundle):
             raise RuntimeError(f"Bundled location data is missing: {record['path']}")
         if source.stat().st_size != record["size_bytes"] or sha256(source) != record["sha256"]:
             raise RuntimeError(f"Bundled location data does not match its provenance: {record['path']}")
+    bridge_lock = json.loads((ROOT / "third_party/usb-nexus/dependency-lock.json").read_text(encoding="utf-8"))
+    support = bridge_lock["support_payload"]
+    cloudflared = next(item for item in bridge_lock["artifacts"] if item["id"] == "cloudflared")
+    bridge_files = {cloudflared["filename"]: cloudflared}
+    bridge_files.update({support["root"] + "/" + item["path"]: item for item in support["files"]})
+    bridge_root = bundle / "_internal/usb-bridge-runtime"
+    actual_bridge = {path.relative_to(bridge_root).as_posix() for path in bridge_root.rglob("*") if path.is_file()}
+    if actual_bridge != set(bridge_files):
+        raise RuntimeError("USB support payload does not match the exact locked component set")
+    for relative, item in bridge_files.items():
+        path = bridge_root / relative
+        if path.stat().st_size != item["size_bytes"] or sha256(path) != item["sha256"]:
+            raise RuntimeError(f"USB support component integrity mismatch: {relative}")
     system = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32"
     unresolved, native = [], []
     for path in files:
         if path.suffix.lower() not in {".dll", ".pyd", ".exe"}:
             continue
-        if path.parent == bundle / "_internal/usb-bridge-runtime":
-            # The original NSIS bootstrapper is 32-bit and installs x64 USB
-            # drivers. It is data for explicit setup, not a loaded extension.
-            lock = json.loads((ROOT / "third_party/usb-nexus/dependency-lock.json").read_text(encoding="utf-8"))
-            installer = next(item for item in lock["artifacts"] if item["id"] == "usb_nexus_installer")
-            if path.name != installer["filename"] or sha256(path) != installer["sha256"]:
-                raise RuntimeError("Bundled USB installer does not match its dependency lock")
-            native.append({"path": path.relative_to(bundle).as_posix(), "kind": "verified upstream installer"})
+        if path.is_relative_to(bridge_root):
+            # Original support installers may be x86 bootstrappers deploying
+            # signed x64 drivers/runtime. They run only through explicit setup,
+            # and the service's VC++ prerequisite is included separately.
+            native.append({"path": path.relative_to(bundle).as_posix(),
+                           "kind": "hash-verified unmodified upstream USB support component"})
             continue
         pe = pefile.PE(str(path), fast_load=True)
         try:
@@ -280,7 +298,7 @@ def verify_bundle(bundle):
             pe.close()
     if unresolved:
         raise RuntimeError("Unresolved native dependencies: " + json.dumps(unresolved))
-    return {"method": "Static PE import audit; Windows system DLLs/API sets are external. This does not validate OS USB driver binding or hardware compatibility.", "files": native, "unresolved": unresolved}
+    return {"method": "Static PE import audit for application binaries; unmodified USB support components are checked against pinned sizes/hashes and carry their setup prerequisites. Windows system DLLs/API sets are external. This does not validate OS USB driver binding or hardware compatibility.", "files": native, "unresolved": unresolved}
 
 
 def main(argv=None):
@@ -326,6 +344,12 @@ def main(argv=None):
     ], cwd=ROOT, env=environment, check=True)
     bundle = output / "dist" / APP_NAME
     native_audit = verify_bundle(bundle)
+    # A portable sibling launcher avoids a second customer EXE or a shortcut
+    # whose absolute target points back to the developer's build directory.
+    (bundle / "OSDSS Customer Mode.cmd").write_text(
+        '@echo off\nstart "" "%~dp0' + APP_NAME + '.exe" --customer\n',
+        encoding="ascii", newline="\r\n",
+    )
     shutil.copytree(output / "prepared/LICENSES", bundle / "LICENSES", dirs_exist_ok=True)
     sources = source_snapshot(bundle / "application-source.zip", epoch)
     if options.release_notes:
@@ -336,6 +360,8 @@ def main(argv=None):
         "source_commit": source_commit, "source_repository": "https://github.com/aytacengin/OSDSS",
         "python": platform.python_version(), "platform": "windows-x64", "qt_version": versions["PySide6-Essentials"],
         "dependencies": versions, "layout": "onedir", "entry_point": APP_NAME + ".exe",
+        "customer_mode": {"entry_point": APP_NAME + ".exe", "arguments": ["--customer"],
+                          "portable_launcher": "OSDSS Customer Mode.cmd", "separate_executable": False},
         "source_date_epoch": epoch, "native_dependency_audit": native_audit,
         "source_snapshot_files": sources, "files": records,
         "hardware_verified": False, "startup_device_operations": True,

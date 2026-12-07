@@ -1,4 +1,4 @@
-# लाइब्रेरी रिलीज़
+# स्रोत और डेस्कटॉप रिलीज़
 
 <div dir="ltr">
 
@@ -6,7 +6,9 @@
 
 </div>
 
-Source और Python library जारी होंगे, optional native PCB घटक सहित; पूरा desktop app/EXE नहीं है। हर बदलाव और release से पहले language check चलाकर प्रभावित पाँचों पाठ अपडेट करें।
+प्रोजेक्ट में Python लाइब्रेरी, मूल Qt डेस्कटॉप अनुप्रयोग और प्रयोगात्मक Windows x64 पैकेज शामिल हैं। एक ही डेस्कटॉप EXE तकनीशियन कार्यक्षेत्र और `--customer` के माध्यम से USB Bridge ग्राहक मोड देता है; `OSDSS Customer Mode.cmd` उस मोड को खोलता है। प्रयोगात्मक परीक्षण पैकेज [GitHub Releases](https://github.com/aytacengin/OSDSS/releases) के माध्यम से वितरित होते हैं; उपलब्ध पैकेज और उनके सत्यापन नोट वहाँ देखें। ये पैकेज स्थिर रिलीज़ या हार्डवेयर संगतता का प्रमाण नहीं हैं। स्थापना और वर्तमान सत्यापन सीमाओं के लिए [USB Bridge मार्गदर्शिका](usb-bridge.hi.md) देखें।
+
+हर बदलाव और release से पहले language check चलाकर प्रभावित पाँचों पाठ अपडेट करें।
 
 विकास में CHANGELOG का `Unreleased` उपयोग करें। एक संगत, tested increment बनने पर release करें; हर commit पर जरूरी नहीं। शुरुआती `0.x` API बदल सकती है, स्पष्ट बताएँ। Clean installation, offline suite, bundled profiles/translations, docs examples और tag होने वाला exact commit जाँचें। Hardware claims को अलग model/firmware evidence चाहिए।
 

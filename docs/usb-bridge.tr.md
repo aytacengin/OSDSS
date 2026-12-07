@@ -6,64 +6,80 @@
 
 </div>
 
-USB Bridge, müşterinin seçtiği USB drone’u USB Nexus üzerinden teknisyenin bilgisayarına bağlar. Teknisyen ardından OSDSS’nin mevcut cihaz algılama ve servis kontrollerini kullanır. Bu bir bağlantı altyapısıdır; yeni bir kalibrasyon motoru eklemez ve modellerin desteklediği işlemleri değiştirmez.
+USB Bridge, müşterinin seçtiği USB drone'u teknisyenin OSDSS servis çalışma alanına bağlar. **İki rol de aynı OSDSS EXE'sini kullanır.** Müşteri modu küçük bir bağlantı sihirbazıdır; teknisyen modu mevcut servis uygulamasıdır. Ayrı `customer.exe` dağıtılmaz.
 
-Entegrasyon, `5607c00f30049df88dad6d1fbc92449eb50ff681` kaynak revizyonundaki **USB Nexus 1.1.3** sürümünü hedefler. OSDSS, yerel servisle resmî JSON API komutu üzerinden iletişim kurar. Bilgisayar eşleştirmesi ve şifreli USB bağlantısını USB Nexus yürütür. AirForge dosyaları veya değiştirilmiş servisleri gerekmez.
+Paketlenmiş USB Nexus 1.1.3 CLI, yerel JSON API'si üzerinden eşleştirilmiş USB aktarımını sağlar. Arayüz, bağımlılık kurulumu ve geçici internet aktarımını OSDSS yönetir. Kullanıcı ayrı bir USB Nexus masaüstünü kullanmaz. Bu, bağlantı altyapısıdır; yeni kalibrasyon motoru veya donanım uyumluluğu iddiası eklemez.
 
 <!-- customer-preview:start -->
-![Müşteri bağlantı sihirbazı — Türkçe](images/usb-bridge/customer-tr.png)
+![OSDSS müşteri bağlantı modu — Türkçe](images/usb-bridge/customer-tr.png)
 
-İlk adımın çevrimdışı önizlemesi; `customer.exe` ile aynı Qt arayüz bileşenlerinden oluşturulmuştur.
+Ana OSDSS EXE'sinin kullandığı aynı Qt bileşenleriyle oluşturulmuş çevrimdışı müşteri modu önizlemesi.
 <!-- customer-preview:end -->
 
+## Gereksinimler ve ilk hazırlık
 
-## İki bilgisayarda gerekenler
+- İki bilgisayarda da tam Windows x64 OSDSS paketini kullanın. EXE, `_internal`, lisanslar ve yanındaki dosyaları birlikte tutun.
+- Müşteri, `OSDSS-Service-Test.exe --customer` komutunu başlatan `OSDSS Customer Mode.cmd` dosyasını açar. Teknisyen `OSDSS-Service-Test.exe` dosyasını normal başlatıp USB Bridge bölümüne girer.
+- Paketlenmiş USB desteğini açıkça kurmak için **Hazırla** seçeneğini kullanın. Gerekli USB servisi, sürücü ve Microsoft çalışma zamanı bileşenlerini OSDSS yönetir; Windows yönetici onayı veya yeniden başlatma gerekebilir. Yalnız EXE'yi kopyalamak sürücüleri kurmaz.
+- Müşterinin DJI drone'unu USB ile bağlayın. Liste, DJI USB üretici kimliği `0x2ca3` ile süzülür; bu kimlik doğrulanmış modeli değil bir adayı belirtir. OSDSS, servis işlemlerinden önce gerçek model kimliğini yine denetler.
 
-- Windows x64, USB Nexus servisi ve uygun USB sürücüleri. Değiştirilmemiş kaynak proje kurulumunu açıkça başlatın: müşteri, sunucu rolüyle cihaz paylaşır; teknisyen, istemci rolüyle uzaktaki cihazları kullanır. Yalnız `customer.exe` dosyasını kopyalamak bu gereksinimleri kurmaz.
-- İki bilgisayarda internet erişimi. Müşteri başlatıcısı yerel yönlendirme noktasını geçici bir Cloudflare tüneli üzerinden erişilebilir kılar; bağlantı kodu tünel adresini ve rastgele erişim anahtarını içerir. Teknisyenin yerel yönlendiricisi USB Nexus TLS bağlantısını WSS üzerinden taşır. Modemde elle port açmak veya cPanel servisi kurmak gerekmez. Tünelin kullanılabilirliği Cloudflare’a bağlıdır; bu kalıcı, kısa sayısal bir müşteri kimliği değildir.
-- Müşterinin USB ile bağladığı drone. Müşteri listesi DJI USB üretici kimliği `0x2ca3` ile sınırlıdır; bu kimlik bir filtredir, drone modelini kanıtlamaz. Servis işlemlerinden önce OSDSS model kimliğini yine okuyup kontrol eder.
+İki modda da 12 arayüz dili bulunur: `en`, `tr`, `zh`, `hi`, `ar`, `de`, `fr`, `it`, `ru`, `sw`, `th` ve `zh_tw`. GitHub belgeleri beş dildedir. Üçüncü taraf kurulum mesajları özgün dilini koruyabilir.
 
-Derleme, çalışma bileşenlerini içeren `customer.exe` ile ayrı `licenses/` ve `corresponding-source/` dizinlerini üretir. Alıcıların özgün bildirimleri ve karşılık gelen kaynağı edinmesi için klasörün tamamını dağıtın. USB destek kurucusu yalnız açık kurulum işlemiyle çalışır; yönetici onayı veya yeniden başlatma gerekebilir.
+## Farklı internet bağlantıları
 
-## Müşteri ve teknisyeni bağlama
+Müşteri modu, yerel aktarım uç noktasına doğru dışarı bağlantı kuran geçici bir Cloudflare tüneli açar. Özel bağlantı kodu, tünel adresini ve rastgele erişim anahtarını taşır. Teknisyen bilgisayarındaki OSDSS, USB Nexus TLS bağlantısını WSS üzerinden iletir. Bu dışarı bağlantı yolunu sağlayan bileşen müşteri modudur; yalnız standart USB Nexus kurmak genel NAT/CGNAT geçişi sağlamaz.
 
-1. Müşteri `customer.exe` dosyasını açar, dili seçer ve drone’u USB ile bağlar. Küçük yönlendirme penceresi her seferinde tek adım gösterir. **İleri** ile devam edilir; USB desteği eksikse kurulum adımı paket içindeki kurucuyu açıkça başlatma seçeneği sunar.
-2. Tek DJI USB cihazı bulunursa otomatik seçilir. Birden fazla cihaz varsa müşteri devam etmeden önce doğru drone’u seçer. Bu adımda cihaz paylaşılmaz.
-3. Sonraki adım özel bir bağlantı kodu oluşturur. Müşteri kodu kopyalayıp bağlanmasını istediği teknisyene gönderir. Kodu herkese açık issue veya günlüklere yapıştırmayın.
-4. Teknisyen OSDSS içindeki USB Bridge bölümünü açar, kodu girer ve bağlantı ister. Müşteri penceresi gelen teknisyen isteğini ve doğrulama kodunu gösteren adıma geçer.
-5. İki taraf doğrulama kodunu karşılaştırır. Müşteri **Onayla ve drone’u paylaş** düğmesiyle eşleşen isteği kabul eder ve seçilen drone’a o teknisyenin erişimini tek açık işlemle verir. Erişim listesinde o teknisyenin parmak izi bulunur; diğer yerel USB cihazları otomatik paylaşılmaz.
-6. Teknisyen uzak listeyi yenileyip paylaşılan drone’a bağlanır. Gerçek bağlantı durumu, bekleniyor veya bağlanıyor durumlarından ayrı gösterilir. Müşteri penceresinde oturum durumu ve **Bağlantıyı sonlandır** düğmesi bulunur.
-7. Teknisyen servis çalışma alanına dönüp OSDSS cihaz algılamasını çalıştırır. Mevcut model kontrolleri ile yazma veya hareket onayları geçerliliğini korur. Eşleştirme, USB bağlantısı ve tamamlanmış drone servis işlemi ayrı durumlardır.
+Bu tasarım, modemden elle port yönlendirmeyi veya cPanel servisini gerektirmez. Çalışan dış internet erişimi ve Cloudflare tünel hizmetinin kullanılabilirliğine bağlıdır. Kalıcı kısa sayısal müşteri ID'si değildir. Sertifika doğrulaması açık kalır. Bağlantı kodlarını özel tutun; herkese açık issue'lara veya işlem günlüklerine eklemeyin.
 
-Etkin drone servis işlemlerini durdurduktan sonra müşteri penceresindeki **Bağlantıyı sonlandır** veya OSDSS içindeki **Oturumu sonlandır** düğmesini kullanın. Normal temizlik tüneli kapatır ve bu oturumun paylaşımlarını/bağlantılarını kaldırmayı dener. Önceden güvenilen bilgisayarlar korunur. Zorla kapatma USB Nexus servis durumunu bırakabilir; temizlik doğrulanamazsa USB Nexus içindeki paylaşılan cihazları ve bağlantıları kontrol edin. Kullanım boyunca müşteri penceresini ve OSDSS’yi açık tutun. Teknisyen USB oturumunu sonlandırmadan OSDSS modülleri arasında geçiş yapabilir. Bağlantı kodları bir saat sonra sona erer; süre dolduğunda yeni bağlantı için yeni kod üretin.
+## Bağlanma ve bitirme
 
-## Bağlantı neyi doğrular?
+1. Müşteri modunda drone'u bağlayıp **Hazırla ve ilerle** seçeneğine basın. Gerekli Windows kurulum onayını tamamlayın.
+2. Tek DJI USB adayı otomatik seçilir. Birden fazla varsa ilgili drone'u seçin. Sadece algılama hiçbir cihazı paylaşmaz.
+3. Geçici kodu oluşturup teknisyene özel olarak gönderin.
+4. Teknisyen, ana OSDSS USB Bridge paneline kodu girip bağlantı ister.
+5. İki ekrandaki doğrulama kodunu karşılaştırın. Müşteri eşleşen isteği onaylayıp yalnız seçtiği drone'a o teknisyen için erişim verir.
+6. Teknisyen uzak listeyi yenileyip paylaşılan cihazı bağlar. Panel bekleme, bağlanma ve bağlı durumlarını ayrı gösterir.
+7. Servis çalışma alanına dönüp normal OSDSS cihaz algılamasını çalıştırın. Mevcut model kontrolleri ve yazma/hareket onayları geçerlidir.
 
-Başarılı eşleştirme, bilgisayarlar arasında güven oluşturulduğunu gösterir. Bağlanmış USB cihazı, USB Nexus bağlantısının kurulduğunu gösterir. Bunların hiçbiri kalibrasyon, firmware kurulumu veya başka bir drone işleminin başarılı olduğuna kanıt değildir. Bu sonuçlar ilgili OSDSS servis günlüğünden alınır.
+Bağlantıyı bitirmeden önce etkin drone işlemlerini durdurun. Müşteri modunda **Bağlantıyı bitir** veya teknisyen panelinde **Oturumu bitir**, tüneli kapatır ve bu oturumun paylaşımlarıyla bağlantılarını kaldırmayı dener. Güvenilen eş kayıtları korunur. Oturum boyunca müşteri modunu açık tutun; teknisyen USB oturumunu bitirmeden OSDSS modülleri arasında geçebilir. Kodlar bir saat sonra sona erer.
 
-Yazılım kontrolleri entegrasyon sözleşmesini ve hata işlemeyi kapsar. Ayrı bir kontrolde, geçici kimliklerle yerel döngü TLS bağlantısı üzerinden değiştirilmemiş iki USB Nexus demo servisi kullanıldı: eşleşen kod onayı, paylaşım öncesi erişim reddi, seçili bilgisayara erişim, benzetilmiş USB bağlantısı, ayırma ve paylaşımı kaldırma doğrulandı. Bu kontrolde sürücü kurulmadı veya fiziksel USB cihazı kullanılmadı. Model/firmware uyumluluğu için gerçek DJI drone ile iki bilgisayarlı test hâlâ gereklidir. Ağ kesintisi veya drone’un USB modunu değiştirmesi bağlantıyı kesebilir; tamamlanma sonucu gelmemesini başarı olarak yorumlamayın.
+Zorla kapatma, yerel USB servisinde durum bırakabilir. Temizleme doğrulanmazsa yeni oturumdan önce bağlantı durumunu inceleyin. Bitiş mesajının kaybolması, drone işleminin başarılı olduğu anlamına gelmez.
 
-Yerel WebSocket yönlendirme testleri de geçti. Test ortamında sertifika zincirine güvenilmediği için herkese açık Cloudflare üzerinden uçtan uca aktarım doğrulanamadı; sertifika doğrulaması kapatılmadı. Gerçek internet taşıması ve fiziksel drone servisi için uçtan uca doğrulama hâlâ gereklidir.
+## Doğrulama ve mevcut sınırlar
+
+Otomatik kontroller API işleme, yerel TLS eşleştirmesi, seçili eş erişimi, ikili veri aktarımı ve temizlemeyi kapsar. İki gerçek USB Nexus demo süreciyle eşleştirme ve benzetim bağlantı yaşam döngüsü doğrulandı; bunlar gerçek cihaz testleri değildir.
+
+Önceki müşteri modu kodu, temiz Windows Sandbox'ta 12 dil öz denetimini ve beş ekran görüntüsü kontrolünü geçti. Ayrı bir .NET ClientWebSocket denemesi, normal TLS doğrulamasıyla 30 baytlık herkese açık WSS echo testini geçti; bu, paketlenmiş Python uygulamasının tüm uzak USB yolunu kanıtlamaz. Ana bilgisayarın test ortamında sertifika zinciri hatası oluştu; doğrulama kapatılmadı.
+
+Sanal USB aygıtı Windows'ta başarıyla tanındı ve toplam 4.450 baytlık beş WinUSB echo aktarımını geçti. USB Nexus içeri alınmış bu sanal aygıtı listelemediği için bu test OSDSS müşteri cihaz seçimini veya gerçek DJI işlemini doğrulamadı. Önceki özgün servis kurulumu, servis başlangıcında zaman aşımından sonra tekrar deneme gerektirdi. Entegre kurulum ve birleşik EXE'nin ayrıca temiz kurulum doğrulaması gerekir.
+
+Hiçbir OSDSS drone/model/firmware birleşimi donanım üzerinde doğrulanmış değildir. Eşleştirme, USB bağlantısı ve tamamlanmış drone servis işlemi ayrı sonuçlardır.
 
 ## Kaynaktan çalıştırma ve derleme
 
-Sabitlenmiş Windows derleme ortamıyla depo kökünden doğrulanan bağımlılıkları hazırlayın ve müşteri uygulamasını derleyin. `--offline`, doğrulanmış önbelleğin tamamını gerektirir; dosya indirmez. Çıktı: `.test-output/usb-bridge-client/customer.exe`. Bağımlılık kilidi, derleme betikleri ve kaynaklar GitHub’da bulunur; test dağıtımları [Releases](https://github.com/aytacengin/OSDSS/releases) sayfasındadır.
+Derleme bilgisayarında Windows x64, Python 3.11 ve 7-Zip gerekir. 7-Zip yalnız derleme sırasında doğrulanmış özgün kurucuyu açmak için kullanılır; müşteride gerekmez. Özel konum için `python tools/prepare_usb_bridge.py --seven-zip ABSOLUTE_PATH_TO_7Z_EXE` kullanın.
+
+Depo kökünde sabitlenmiş bağımlılıkları hazırlayıp ana Windows paketini derleyin:
 
 ```powershell
 python -m pip install -r tools/windows-build-requirements.txt
 python tools/prepare_usb_bridge.py
-python tools/build_usb_bridge_client.py --offline
+python tools/build_windows.py
 ```
+
+Müşteri modunu aynı kaynak giriş noktasından doğrudan açın:
 
 ```powershell
-python apps/usb-bridge-client/main.py --language tr
-python apps/usb-bridge-client/main.py --self-check --language tr
+python examples/reference-ui/main.py --customer --language tr
+python examples/reference-ui/main.py --customer --self-check customer-check.json --language tr
 ```
 
-## Kaynak ve lisanslar
+Ana paket, müşteri modu için USB destek yükü ve cloudflared ile özgün bildirimleri, kaynak arşivlerini ve derleme manifestini içerir. Tam paketi birlikte dağıtın. Mevcut test paketleri [Releases](https://github.com/aytacengin/OSDSS/releases) bölümündedir.
 
-[USB Nexus kaynak kodu](https://github.com/inversa-bilisim/usb-nexus/tree/5607c00f30049df88dad6d1fbc92449eb50ff681), GPL-3.0-or-later lisanslıdır. Bağımlılık kilit kaydı seçilen kaynak paketi ve özetlerini belirtir. Özgün kaynak arşivi ve bildirimleri müşteri dağıtımına eşlik eder. Sürücü bileşenlerinin kendi özgün bildirimleri korunur. [Üçüncü taraf bildirimleri](../THIRD_PARTY_NOTICES.tr.md).
+## Kaynak ve bildirimler
 
-[Arayüz rehberi](../examples/reference-ui/README.tr.md) · [Bağlantı mimarisi](architecture.tr.md)
+Entegrasyon, `5607c00f30049df88dad6d1fbc92449eb50ff681` kaynak revizyonundaki USB Nexus 1.1.3'ü hedefler. Değiştirilmemiş CLI ve eksiksiz özgün kaynak, GPL-3.0-or-later bildirimlerini korur. USB sürücüleri, usbip-win2, cloudflared ve Microsoft çalışma zamanı kendi üretici lisanslarını korur. AirForge EXE'leri veya değiştirilmiş servisleri gerekmez.
+
+[Üçüncü taraf bildirimleri](../THIRD_PARTY_NOTICES.tr.md) · [Arayüz rehberi](../examples/reference-ui/README.tr.md) · [Bağlantı mimarisi](architecture.tr.md)
 
 [coder: aytacengin](https://github.com/aytacengin/OSDSS)

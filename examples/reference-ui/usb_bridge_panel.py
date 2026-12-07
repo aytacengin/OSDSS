@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 )
 
 from drone_service.usb_bridge import UsbBridgeClient, UsbBridgeError
+from drone_service.usb_bridge_setup import client_support_ready, support_restart_required
 
 HERE = Path(sys._MEIPASS) / "reference-ui" if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 STRINGS = json.loads((HERE / "usb_bridge_strings.json").read_text(encoding="utf-8"))
@@ -70,6 +71,7 @@ class UsbBridgePanel(QWidget):
     session_ended = Signal()
     action_recorded = Signal(str, str)
     shutdown_finished = Signal(bool)
+    customer_mode_requested = Signal()
 
     def __init__(self, role="customer", language="tr", parent=None, client=None, offline=False):
         super().__init__(parent)
@@ -98,6 +100,8 @@ class UsbBridgePanel(QWidget):
         self._wizard_shared = False
         self._wizard_connected = False
         self._preparing_install = False
+        self._support_install = None
+        self._support_action = "usb_bridge_setup"
         self._multiple_devices = False
         self._bindings = []
         self._status_key = "idle"
@@ -170,6 +174,8 @@ class UsbBridgePanel(QWidget):
         self.refresh_button = self._button("refresh", self.refresh)
         row.addWidget(self.setup_button)
         row.addWidget(self.refresh_button)
+        self.customer_mode_button = self._button("customer_mode", self.customer_mode_requested.emit)
+        row.addWidget(self.customer_mode_button)
         row.addStretch()
         setup.addLayout(row)
         content.addWidget(setup_card)
@@ -401,23 +407,27 @@ class UsbBridgePanel(QWidget):
             self._set_status("wizard_select")
             return
         def prepare():
+            self._check_support("server")
             try:
                 self.client.readiness("server")
             except UsbBridgeError as error:
                 if error.code not in ("setup_required", "service_unavailable", "unsupported_version", "role_required"):
                     raise
                 from drone_service.usb_bridge_runtime import install_support
-                install_support()
-                return {"installing": True}
+                process = install_support("server")
+                return {"installing": True, "process": process}
             return {"devices": self.client.local_devices(), "selected": selected}
         self._run(prepare, self._prepared, action="usb_bridge_prepare")
 
     def _prepare_probe(self):
+        self._check_support("server")
         self.client.readiness("server")
         return {"devices": self.client.local_devices(), "selected": None}
 
     def _prepared(self, data):
         if data.get("installing"):
+            self._support_install = data.get("process")
+            self._support_action = "usb_bridge_prepare"
             self._preparing_install = True
             self._set_status("wizard_setup_wait")
             self.timer.start()
@@ -500,7 +510,7 @@ class UsbBridgePanel(QWidget):
             self._set_status("wizard_setup_wait")
             return
         aliases = {"service_unavailable": "service_missing", "unsupported_version": "setup_required",
-                   "restart_required": "setup_required", "role_required": "setup_required",
+                   "role_required": "setup_required",
                    "timeout": "connection_lost", "unreachable": "connection_lost"}
         self._set_status(aliases.get(code, code) if aliases.get(code, code) in STRINGS["en"] else "error")
         # Stable code only: exception strings can contain connection details.
@@ -510,8 +520,9 @@ class UsbBridgePanel(QWidget):
         if self.role == "customer":
             self._enable_wizard()
             return
-        enabled = not self.busy and not self.offline and not self._closing
+        enabled = not self.busy and not self.offline and not self._closing and not self._preparing_install
         self.setup_button.setEnabled(enabled and not self.active)
+        self.customer_mode_button.setEnabled(enabled and not self.active)
         self.refresh_button.setEnabled(enabled)
         self.code_button.setEnabled(enabled and not self.active)
         self.copy_button.setEnabled(enabled and bool(self.code_edit.text()) and self.active)
@@ -557,7 +568,9 @@ class UsbBridgePanel(QWidget):
                 success(data)
             if action:
                 outcome = "cleanup_failed" if stopping and data else "completed"
-                if isinstance(data, dict) and data.get("state") in (
+                if isinstance(data, dict) and data.get("installing"):
+                    outcome = "installing"
+                elif isinstance(data, dict) and data.get("state") in (
                         "waiting", "accepted", "failed", "connecting", "attached", "retrying", "queued"):
                     outcome = data["state"]
                 self.action_recorded.emit(action, outcome)
@@ -599,12 +612,28 @@ class UsbBridgePanel(QWidget):
 
     def install_support(self):
         def install():
+            if support_restart_required():
+                raise UsbBridgeError("restart_required", "Restart Windows to complete support setup.")
             from drone_service.usb_bridge_runtime import install_support
-            return install_support()
-        self._run(install, lambda _: self._set_status("setup_required"), action="usb_bridge_setup")
+            return {"installing": True, "process": install_support("server" if self.role == "customer" else "client")}
+        def started(data):
+            self._support_install = data["process"]
+            self._support_action = "usb_bridge_setup"
+            self._preparing_install = True
+            self._set_status("wizard_setup_wait")
+            self.timer.start()
+        self._run(install, started, action="usb_bridge_setup")
+
+    def _check_support(self, role):
+        if support_restart_required():
+            raise UsbBridgeError("restart_required", "Restart Windows to complete support setup.")
+        if role == "client" and not client_support_ready():
+            raise UsbBridgeError("setup_required", "The Windows USB import driver is not ready.")
 
     def _read_snapshot(self):
-        data = {"status": self.client.readiness("server" if self.role == "customer" else "client"),
+        role = "server" if self.role == "customer" else "client"
+        self._check_support(role)
+        data = {"status": self.client.readiness(role),
                 "peers": self.client.peers()}
         if self.role == "customer":
             data["devices"] = self.client.local_devices()
@@ -624,6 +653,31 @@ class UsbBridgePanel(QWidget):
 
     def _poll(self):
         if self.offline or self.busy or self._closing:
+            return
+        if self._support_install is not None:
+            try:
+                code = self._support_install.poll()
+            except Exception:
+                code = 1
+            if code is None:
+                return
+            try:
+                self._support_install.close()
+            except Exception:
+                code = 1
+            self._support_install = None
+            self._preparing_install = False
+            self.timer.stop()
+            if code != 0:
+                self._set_status("restart_required" if code == 3010 else "setup_failed")
+                self.action_recorded.emit(self._support_action, "restart_required" if code == 3010 else "error.setup_failed")
+                self._enable_actions()
+                return
+            if self.role == "customer":
+                self._run(self._prepare_probe, self._prepared, quiet=True, action=self._support_action)
+            else:
+                self.timer.stop()
+                self._run(self._read_snapshot, self._apply_snapshot, quiet=True, action=self._support_action)
             return
         if self.role == "customer" and self._preparing_install:
             self._run(self._prepare_probe, self._prepared, quiet=True)
@@ -656,7 +710,7 @@ class UsbBridgePanel(QWidget):
             self._apply_customer_snapshot(data)
             return
         status = data["status"]
-        if self._status_key in ("idle", "service_missing", "setup_required", "error") and not self.active:
+        if self._status_key in ("idle", "service_missing", "setup_required", "wizard_setup_wait", "error") and not self.active:
             self._set_status("ready")
         if self.role == "customer":
             self._fill_combo(self.request_combo, status.get("pair_requests", []), "no_requests", "id",
@@ -729,6 +783,7 @@ class UsbBridgePanel(QWidget):
         def start():
             from drone_service.usb_bridge_runtime import runtime_file
             from drone_service.usb_bridge_tunnel import CustomerTunnel
+            self._check_support("server")
             self.client.readiness("server")
             self._tunnel = CustomerTunnel(runtime_file("cloudflared"))
             return self._tunnel.start()
@@ -744,6 +799,7 @@ class UsbBridgePanel(QWidget):
         code = self.code_edit.text().strip()
         def start():
             from drone_service.usb_bridge_tunnel import TechnicianTunnel
+            self._check_support("client")
             self.client.readiness("client")
             self._tunnel = TechnicianTunnel()
             try:
@@ -800,6 +856,13 @@ class UsbBridgePanel(QWidget):
         self.timer.stop()
         self._generation += 1
         self._preparing_install = False
+        if self._support_install is not None:
+            try:
+                self._support_install.close()  # Release observation; never abort a Windows driver installation.
+            except Exception:
+                pass
+            self.action_recorded.emit(self._support_action, "monitoring_stopped")
+            self._support_install = None
         self._next_action = None
         if self.busy:
             self._shutdown_waiting = True
@@ -876,7 +939,7 @@ class UsbBridgePanel(QWidget):
 
 
 class UsbBridgeWindow(QDialog):
-    """Modeless window shared by OSDSS and the standalone customer launcher."""
+    """Modeless USB Bridge window opened by the same main OSDSS application."""
 
     def __init__(self, role="customer", language="tr", parent=None, offline=False, client=None):
         super().__init__(parent)

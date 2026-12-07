@@ -1,4 +1,4 @@
-# Library releases
+# Source and desktop releases
 
 <div dir="ltr">
 
@@ -6,7 +6,7 @@
 
 </div>
 
-The project ships source and Python library versions, including an optional native PCB widget. A complete desktop application and standalone EXE distribution are not available.
+The project includes the Python library, a native Qt desktop application and an experimental Windows x64 package. The same desktop executable provides the technician workspace and the USB Bridge customer mode through `--customer`; `OSDSS Customer Mode.cmd` opens that mode. Experimental test packages are distributed through [GitHub Releases](https://github.com/aytacengin/OSDSS/releases); check that page for available packages and their validation notes. These packages are not stable releases or evidence of hardware compatibility. See the [USB Bridge guide](usb-bridge.md) for setup and current verification limits.
 
 Keep changes under `Unreleased` in CHANGELOG.md while developing. Create a release only when there is a coherent, tested increment. Early `0.x` versions may change APIs; describe changes explicitly.
 

@@ -3,6 +3,9 @@ import importlib.util
 import os
 from pathlib import Path
 import sys
+import json
+import subprocess
+import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
@@ -72,6 +75,36 @@ class EmbeddedBridgeTests(unittest.TestCase):
             "usb_bridge_activity", operation="usb_bridge_attach", status="info",
             summary={"stage": "usb_bridge_attach", "status": "connecting"})
         self.window.journal = None
+
+    def test_customer_mode_opens_same_program_with_selected_language(self):
+        self.window.language = "tr"
+        with patch.object(ui.subprocess, "Popen") as launch:
+            self.window.open_customer_mode()
+        arguments = launch.call_args.args[0]
+        self.assertEqual(arguments[0], sys.executable)
+        self.assertIn(str(ROOT / "examples/reference-ui/main.py"), arguments)
+        self.assertIn("--customer", arguments)
+        self.assertIn("--demo", arguments)
+        self.assertFalse(launch.call_args.kwargs["shell"])
+        self.assertFalse(any("customer.exe" in value for value in arguments))
+
+
+@unittest.skipUnless(HAS_QT, "Install the board-ui/bridge extra")
+class MainCustomerEntryTests(unittest.TestCase):
+    def test_main_executable_customer_entry_has_offline_self_check(self):
+        with tempfile.TemporaryDirectory(prefix="osdss-main-customer-") as temporary:
+            output = Path(temporary) / "result.json"
+            result = subprocess.run([sys.executable, str(ROOT / "examples/reference-ui/main.py"),
+                                     "--customer", "--self-check", str(output), "--language", "ar"],
+                                    capture_output=True, text=True, timeout=30,
+                                    env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
+            self.assertEqual(result.returncode, 0, result.stderr[-2000:])
+            report = json.loads(output.read_text(encoding="utf-8"))
+            self.assertTrue(report["ok"])
+            self.assertEqual(report["mode"], "customer")
+            self.assertEqual(report["ui_languages"], 12)
+            self.assertFalse(report["network_used"])
+            self.assertFalse(report["device_opened"])
 
 
 if __name__ == "__main__":

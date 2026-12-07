@@ -13,7 +13,7 @@ Python/PySide6 界面提供 **12 种界面语言、用于识别的 59 个无人�
 
 已有本地 Windows x64 alpha 测试包。GitHub 上尚未发布 OSDSS 维修应用的稳定 EXE 版本。此 alpha 包含已实现的服务；完整覆盖 11 个模块仍需补充服务引擎及集成。
 
-使用本地构建的 `OSDSS-Service-Test-0.1.0-alpha.2-windows-x64.zip`：完整解压文件夹并打开 `OSDSS-Service-Test.exe`。保留 `_internal` 和所有配套文件在一起。包内包含 DLL、`LICENSES/`、`application-source.zip` 和 `build-manifest.json`；`SHA256SUMS.txt` 生成在本地 ZIP 旁。操作系统设备驱动程序需另行具备。
+使用本地构建的 `OSDSS-Service-Test-0.1.0-alpha.3-windows-x64.zip`：完整解压文件夹并打开 `OSDSS-Service-Test.exe`。保留 `_internal` 和所有配套文件在一起。包内包含 DLL、`LICENSES/`、`application-source.zip` 和 `build-manifest.json`；`SHA256SUMS.txt` 生成在本地 ZIP 旁。操作系统设备驱动程序需另行具备。
 
 ![浅灰色与青绿色参考界面](preview-zh.png)
 
@@ -49,13 +49,13 @@ python examples/reference-ui/main.py --screenshot reference-ui-zh.png --language
 <!-- usb-bridge:start -->
 ## USB Bridge
 
-客户应用采用紧凑的 **下一步 / 下一步** 向导：连接无人机、复制连接码，然后用一个按钮批准匹配的技术人员请求并共享无人机。单个 DJI USB 设备会自动选中；有多个设备时需要选择。技术人员控件嵌入 OSDSS 主工作区。
+同一个 OSDSS 应用提供技术人员工作区和简洁的客户连接模式。客户电脑打开 `OSDSS Customer Mode.cmd`，它以 `--customer` 启动同一个可执行文件；技术人员使用主工作区中的 USB Bridge。无需单独操作 `customer.exe` 或 USB Nexus 桌面应用。
 
-独立的 `customer.exe` 与 OSDSS 技术人员面板通过互联网连接客户选定的 DJI USB 设备。客户发送临时连接码，批准匹配的配对码，并仅向获批技术人员共享所选设备。USB Nexus 负责配对后的 USB 连接，Cloudflare 提供实验性互联网隧道。
+客户连接无人机、准备 USB 支持、发送临时连接码并批准匹配的技术人员请求。只有一台 DJI USB 设备时自动选择；有多台时需要选择。仅与获准的技术人员共享所选设备。
 
-两台 Windows x64 电脑都需要安装 USB Nexus 服务/驱动。客户界面支持 12 种语言，本指南有五种语言。连接成功不能证明无人机维修成功或型号/固件兼容。
+用户明确启动后，OSDSS 管理随包 USB 组件的安装；可能需要 Windows 管理员批准或重启。USB Nexus 提供配对 USB 传输，Cloudflare 提供临时互联网隧道。OSDSS 的两种模式都支持 12 种界面语言；GitHub 文档提供五种语言。连接成功不证明无人机维修成功或机型与固件兼容。
 
-[USB Bridge 设置与源码构建](../../docs/usb-bridge.zh.md) · [测试下载](https://github.com/aytacengin/OSDSS/releases)
+[USB Bridge 安装与源码构建](../../docs/usb-bridge.zh.md) · [测试版下载](https://github.com/aytacengin/OSDSS/releases)
 <!-- usb-bridge:end -->
 
 [coder: aytacengin](https://github.com/aytacengin/OSDSS)
@@ -73,7 +73,7 @@ python -m pip install -r tools/windows-build-requirements.txt
 python tools/build_windows.py
 ```
 
-输出：`.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.2-windows-x64.zip`。`--prepare-only` 仅准备元数据/许可证，不生成 EXE。
+输出：`.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.3-windows-x64.zip`。`--prepare-only` 仅准备元数据/许可证，不生成 EXE。
 
 “日志与更新”提供持久本地操作记录、自动诊断报告及 GitHub 源码修订检查。仅实际读取后才记录已安装固件；中央接收器已于 2026-12-06 部署。 [诊断与更新检查](../../docs/diagnostics.zh.md).
 正式桌面客户端要求登记和自动报告，以改进系统并调查服务错误。首次屏幕说明发送至 djiservicetool.com 的计算机/位置及诊断字段；完成登记即接受当前说明。也可以选择退出。服务工具在本地接受后开放；离线使用时报告等待连接。 国家和城市列表可离线使用。土耳其仅列出 81 个省，不含区县或街区；其他国家保留原有数据范围。

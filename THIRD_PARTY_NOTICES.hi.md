@@ -59,9 +59,11 @@ Air helper folder में reference `fastboot.exe` / `libusbex.exe`, legacy `l
 वैकल्पिक `battery` extra [hidapi 0.15.0 / cython-hidapi](https://pypi.org/project/hidapi/0.15.0/) उपयोग करता है। स्थापित `LICENSE.txt` में GPLv3, BSD-शैली या मूल cython-hidapi लाइसेंस के विकल्प हैं। स्थानीय Windows बिल्ड स्थापित वितरण से `LICENSE.txt`, `LICENSE-gpl3.txt`, `LICENSE-bsd.txt` और `LICENSE-orig.txt` रखता है; मूल नोटिस सुरक्षित रहते हैं। BatteryKiller EXE और संदर्भ Silicon Labs DLL, OSDSS बैटरी रनटाइम नहीं हैं।
 
 <!-- usb-bridge:start -->
-## USB Nexus / cloudflared
+## USB Nexus / cloudflared / Microsoft रनटाइम
 
-USB Bridge एडाप्टर अपरिवर्तित **USB Nexus 1.1.3** के स्थानीय API को बुलाता है; स्रोत कमिट `5607c00f30049df88dad6d1fbc92449eb50ff681` और लाइसेंस **GPL-3.0-or-later** है। उसका अपरिवर्तित Windows इंस्टॉलर और पूरा मूल स्रोत आर्काइव `third_party/usb-nexus/dependency-lock.json` में निश्चित हैं; ग्राहक वितरण में स्रोत और मूल नोटिस शामिल हैं। वैकल्पिक इंटरनेट परिवहन **Apache-2.0** के अंतर्गत अपरिवर्तित **cloudflared 2026.12.0** उपयोग करता है। USB Nexus के Windows USB ड्राइवर अपने मूल लाइसेंस रखते हैं। इस एकीकरण में OSDSS न AirForge कोड रखता है और न AirForge सेवा इस्तेमाल करता है।
+USB Bridge एडेप्टर अपरिवर्तित **USB Nexus 1.1.3** कमांड-लाइन सेवा का स्थानीय API उपयोग करता है। स्रोत कमिट `5607c00f30049df88dad6d1fbc92449eb50ff681` और लाइसेंस **GPL-3.0-or-later** है। बिल्ड निश्चित हैश वाले मूल पैकेज से CLI और Windows USB समर्थन फ़ाइलें निकालता है; OSDSS उनकी स्थापना और उपयोग संभालता है। अलग USB Nexus डेस्कटॉप और स्थापना स्क्रीन OSDSS का उपयोगकर्ता इंटरफ़ेस नहीं हैं। वितरण में पूरा संबंधित मूल स्रोत और मूल सूचनाएँ सुरक्षित रहती हैं।
 
-[USB Nexus](https://github.com/inversa-bilisim/usb-nexus/tree/5607c00f30049df88dad6d1fbc92449eb50ff681) · [cloudflared](https://github.com/cloudflare/cloudflared/tree/2026.12.0)
+ग्राहक पक्ष के VirtualBox 7.2.20 USB ड्राइवर अपनी मूल **GPL-3.0** सूचनाएँ और तकनीशियन पक्ष का **usbip-win2** इंस्टॉलर **BSD-2-Clause** लाइसेंस बनाए रखते हैं। इंटरनेट परिवहन में **Apache-2.0** के अंतर्गत अपरिवर्तित **cloudflared 2026.12.0** और Python `websockets==17.4` निर्भरता उपयोग होती है। Windows स्थापना पैकेज में Microsoft के अपने लाइसेंस के अंतर्गत अपरिवर्तित **Microsoft Visual C++ x64 Redistributable 14.52.37029.0** भी है। घटक `third_party/usb-nexus/dependency-lock.json` और तैयार समर्थन मैनिफ़ेस्ट में दर्ज हैं। पूरा पैकेज पुनर्वितरित करते समय विक्रेता सूचनाएँ सुरक्षित रखें। AirForge कोड या संशोधित AirForge सेवा उपयोग नहीं होती।
+
+[USB Nexus स्रोत](https://github.com/inversa-bilisim/usb-nexus/tree/5607c00f30049df88dad6d1fbc92449eb50ff681) · [usbip-win2](https://github.com/vadimgrn/usbip-win2) · [cloudflared](https://github.com/cloudflare/cloudflared/tree/2026.12.0) · [Microsoft रनटाइम](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)
 <!-- usb-bridge:end -->
