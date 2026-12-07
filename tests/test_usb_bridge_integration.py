@@ -46,16 +46,30 @@ class EmbeddedBridgeTests(unittest.TestCase):
         self.assertFalse(panel.isWindow())
         self.assertIsNone(panel.client)  # Offline previews never discover USB.
         panel.code_edit.setText("example-code-preserved")
-        self.window.select_module("parameters")
+        original_set_parent = panel.setParent
+        reparented_states = []
+        def track_parent(parent):
+            self.assertFalse(panel.isVisible(), "Hide the embedded panel before changing its parent")
+            original_set_parent(parent)
+            reparented_states.append((parent, panel.isWindow(), panel.window()))
+        with patch.object(panel, "setParent", side_effect=track_parent):
+            self.window.select_module("parameters")
         self.app.processEvents()
         self.assertFalse(panel.isVisible())
+        self.assertTrue(reparented_states)
+        self.assertTrue(all(parent is not None and not top_level and owner is self.window
+                            for parent, top_level, owner in reparented_states))
         self.window.open_usb_bridge()
         self.app.processEvents()
         self.assertIs(self.window.usb_bridge_panel, panel)
         self.assertEqual(panel.code_edit.text(), "example-code-preserved")
-        self.window.change_language(list(ui.LANGUAGES).index("ar"))
+        with patch.object(panel, "setParent", side_effect=track_parent):
+            self.window.change_language(list(ui.LANGUAGES).index("ar"))
         self.assertIs(self.window.usb_bridge_panel, panel)
         self.assertEqual(panel.language, "ar")
+        self.assertFalse(panel.isWindow())
+        self.assertTrue(all(parent is not None and not top_level and owner is self.window
+                            for parent, top_level, owner in reparented_states))
         self.assertEqual(len(self.window.nav_buttons), 11)
 
     def test_declining_shutdown_keeps_application_usable(self):

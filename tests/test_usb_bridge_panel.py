@@ -101,6 +101,45 @@ class UsbBridgePanelTests(unittest.TestCase):
             self.assertIn("coder: aytacengin", panel.footer.text())
             self.assertIn("https://github.com/aytacengin/OSDSS", panel.footer.text())
 
+    def test_customer_package_browser_and_clipboard_require_explicit_clicks(self):
+        clipboard = Mock()
+        with patch.object(module.QDesktopServices, "openUrl", return_value=True) as browser, \
+             patch.object(module.QApplication, "clipboard", return_value=clipboard):
+            panel, _ = self.panel(role="technician")
+            browser.assert_not_called()
+            clipboard.setText.assert_not_called()
+            panel.customer_package_download_button.click()
+            browser.assert_called_once()
+            url = browser.call_args.args[0].toString()
+            self.assertEqual(url, module.customer_package_url())
+            self.assertIn('/releases/download/v0.1.0-alpha.3/', url)
+            self.assertTrue(url.endswith('OSDSS-Service-Test-0.1.0-alpha.3-windows-x64.zip'))
+            clipboard.setText.assert_not_called()
+            panel.customer_package_copy_button.click()
+            clipboard.setText.assert_called_once_with(url)
+            self.assertEqual(panel.customer_package_feedback.text(), panel.text("customer_package_link_copied"))
+            for language in module.LANGUAGES:
+                panel.set_language(language)
+                self.assertTrue({"customer_package_download", "customer_package_copy_link", "customer_package_note",
+                                 "customer_package_link_copied", "customer_package_unavailable"}.issubset(module.STRINGS[language]))
+                self.assertEqual(panel.customer_package_download_button.text(), panel.text("customer_package_download"))
+                self.assertEqual(panel.customer_package_copy_button.text(), panel.text("customer_package_copy_link"))
+
+    def test_package_preview_and_invalid_manifest_cannot_open_or_copy(self):
+        with patch.object(module.QDesktopServices, "openUrl") as browser, \
+             patch.object(module.QApplication, "clipboard") as clipboard:
+            panel, _ = self.panel(role="technician", offline=True)
+            panel.open_customer_package()
+            panel.copy_customer_package_link()
+            self.assertFalse(panel.customer_package_download_button.isEnabled())
+            with patch.object(module, "customer_package_url", side_effect=ValueError("Invalid manifest")):
+                invalid, _ = self.panel(role="technician")
+            self.assertFalse(invalid.customer_package_copy_button.isEnabled())
+            invalid.open_customer_package()
+            invalid.copy_customer_package_link()
+            browser.assert_not_called()
+            clipboard.assert_not_called()
+
     def test_selected_pair_request_and_device_are_explicit(self):
         panel, client = self.panel()
         panel.active = True
@@ -183,6 +222,7 @@ class UsbBridgePanelTests(unittest.TestCase):
         panel, client = self.panel(role="technician")
         panel.active = True
         panel._server = "a" * 64
+        panel._target_device = "drone"
         notices = []
         panel.device_attached.connect(lambda: notices.append(True))
         base = {"status": {}, "peers": {"clients": []}, "devices": [], "server": panel._server,
@@ -196,6 +236,51 @@ class UsbBridgePanelTests(unittest.TestCase):
         base["attachments"][0]["state"] = "retrying"
         panel._apply_snapshot(base)
         self.assertEqual(panel.text("connection_lost"), panel.status_label.text())
+
+    def test_attachment_metadata_requires_exact_selected_device_and_unique_record(self):
+        panel, _ = self.panel(role="technician")
+        panel.active = True
+        panel._server, panel._target_device = "a" * 64, "remote-drone"
+        published, lost = [], []
+        panel.remote_attachment_changed.connect(published.append)
+        panel.remote_attachment_lost.connect(lambda: lost.append(True))
+        record = {"server": panel._server, "device": "remote-drone", "state": "attached", "port": 2}
+        data = {"status": {}, "peers": {"clients": []}, "devices": [], "attachments": [
+            {**record, "device": "other-drone"}, record]}
+        panel._apply_snapshot(data)
+        self.assertEqual(published, [record])
+        data["attachments"] = [record, {**record, "port": 3}]
+        panel._apply_snapshot(data)
+        self.assertEqual(lost, [True])
+        self.assertIsNone(panel._published_attachment)
+        data["attachments"] = [record]
+        panel._apply_snapshot(data)
+        data["attachments"] = []
+        panel._apply_snapshot(data)
+        self.assertEqual(len(lost), 2)
+
+    def test_stop_invalidates_target_before_waiting_for_pending_attach(self):
+        panel, _ = self.panel(role="technician")
+        panel.active = True
+        panel._server, panel._target_device = "a" * 64, "remote-drone"
+        record = {"server": panel._server, "device": "remote-drone", "state": "attached", "port": 2}
+        published, lost = [], []
+        panel.remote_attachment_changed.connect(published.append)
+        panel.remote_attachment_lost.connect(lambda: lost.append(True))
+        entered = threading.Event()
+        def pending():
+            entered.set()
+            self.release.wait(3)
+            return record
+        panel._run(pending, panel._publish_remote_attachment)
+        self.wait_for(entered.is_set)
+        results = []
+        panel.shutdown(results.append)
+        self.assertEqual(lost, [True])
+        self.release.set()
+        self.wait_for(lambda: bool(results))
+        self.assertEqual(published, [])
+        self.assertEqual(results, [True])
 
     def test_small_window_keeps_footer_outside_scroll_area(self):
         window = module.UsbBridgeWindow(offline=True)

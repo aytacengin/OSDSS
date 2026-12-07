@@ -114,11 +114,12 @@ class _Worker(QObject):
     failed = Signal(str)
     finished = Signal()
 
-    def __init__(self, dispatcher, arguments, journal=None):
+    def __init__(self, dispatcher, arguments, journal=None, preflight=None):
         super().__init__()
         self.dispatcher = dispatcher
         self.arguments = arguments
         self.journal = journal
+        self.preflight = preflight
 
     @Slot()
     def run(self):
@@ -129,6 +130,8 @@ class _Worker(QObject):
                 # Until this operation reads identity, its installed firmware is unknown.
                 operation = self.journal.begin(self.arguments.service_action,
                                                context={"profile_id": getattr(self.arguments, "profile", None)})
+            if self.preflight is not None:
+                self.preflight()
             if self.dispatcher is dispatch and operation is not None:
                 result, exit_code = self.dispatcher(self.arguments, context_callback=operation.set_context)
             else:
@@ -170,6 +173,7 @@ class ServiceDialog(QDialog):
         self._thread = None
         self._worker = None
         self._pending_action = None
+        self._remote_context = None
         self.setWindowTitle(self.words["service_title"])
         self.resize(760, 700)
         if parent is not None:
@@ -287,6 +291,8 @@ class ServiceDialog(QDialog):
         return self.action_picker.currentData()
 
     def _clear_endpoints(self, *_):
+        if self._remote_context is not None:
+            return
         self.endpoint_picker.clear()
         self.endpoint_picker.addItem(self.words["service_select_endpoint"], None)
         self.baudrate.setEnabled(self.kind_picker.currentData() == "serial")
@@ -322,6 +328,14 @@ class ServiceDialog(QDialog):
         self._selection_changed()
 
     def _validation_error(self):
+        if self._remote_context is not None:
+            context = self._remote_context
+            endpoint = context["endpoint"]
+            if (endpoint is None or not context["active"]()
+                    or self.endpoint_picker.currentData() != endpoint.locator
+                    or self.kind_picker.currentData() != endpoint.kind
+                    or self.baudrate.value() != context["baudrate"]):
+                return self.words["service_required"]
         if not self.endpoint_picker.currentData():
             return self.words["service_required"]
         if self.action == "parameters-write":
@@ -352,7 +366,7 @@ class ServiceDialog(QDialog):
                 self.status.setText(self.words["service_backup_exists"])
 
     def discover(self):
-        if self.busy:
+        if self.busy or self._remote_context is not None:
             return
         self._clear_endpoints()
         arguments = ["service", "devices", "--kind", self.kind_picker.currentData(), "--baudrate", str(self.baudrate.value())]
@@ -360,7 +374,7 @@ class ServiceDialog(QDialog):
 
     def use_detected_endpoint(self, endpoint, baudrate=115200):
         """Prefill the exact auto-detected transport; execution still rechecks it."""
-        if self.busy:
+        if self.busy or self._remote_context is not None:
             return
         self.kind_picker.setCurrentIndex(self.kind_picker.findData(endpoint.kind))
         self.baudrate.setValue(baudrate)
@@ -368,6 +382,27 @@ class ServiceDialog(QDialog):
         self.endpoint_picker.addItem(endpoint.locator, endpoint.locator)
         self.endpoint_picker.setCurrentIndex(1)
         self.status.setText(endpoint.locator)
+
+    def bind_remote_endpoint(self, *, endpoint, baudrate=115200, guard, active):
+        """Lock this dialog to a single remote session; never offer local discovery."""
+        if self.busy:
+            raise RuntimeError("Cannot replace a running service target")
+        if endpoint is not None:
+            self.use_detected_endpoint(endpoint, baudrate)
+        else:
+            self._clear_endpoints()
+        self._remote_context = {"endpoint": endpoint, "baudrate": baudrate, "guard": guard, "active": active}
+        for control in (self.kind_picker, self.baudrate, self.endpoint_picker, self.discover_button):
+            control.setEnabled(False)
+        self._refresh_enabled()
+
+    def invalidate_remote_binding(self):
+        if self._remote_context is not None:
+            self.confirm_write.setChecked(False)
+            self.confirm_motion.setChecked(False)
+            self.run_button.setEnabled(False)
+            if not self.busy:
+                self.status.setText(self.words["service_required"])
 
     def run_operation(self):
         if self.busy:
@@ -399,6 +434,16 @@ class ServiceDialog(QDialog):
         self._start(parsed)
 
     def _start(self, arguments):
+        context = self._remote_context
+        preflight = None
+        if context is not None:
+            def preflight():
+                endpoint = context["endpoint"]
+                if (endpoint is None or not context["active"]() or arguments.service_action == "devices"
+                        or arguments.kind != endpoint.kind or arguments.locator != endpoint.locator
+                        or arguments.baudrate != context["baudrate"]):
+                    raise RuntimeError("Remote USB target is no longer valid")
+                context["guard"]()
         self.busy = True
         self.last_result = self.last_exit_code = self.last_error = None
         self._pending_action = arguments.service_action
@@ -407,7 +452,7 @@ class ServiceDialog(QDialog):
         self.status.setText(self.words["service_busy"])
         self.result_view.clear()
         thread = QThread(self)
-        worker = _Worker(self._dispatcher, arguments, self.journal)
+        worker = _Worker(self._dispatcher, arguments, self.journal, preflight=preflight)
         self._thread, self._worker = thread, worker
         worker.moveToThread(thread)
         thread.started.connect(worker.run)

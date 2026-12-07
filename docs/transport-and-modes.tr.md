@@ -8,6 +8,14 @@
 
 LibUSB ve seri/COM ortak bağlantı katmanını kullanır. Fabrika moduna giriş ve çıkış, drone profillerinde ayrı tanımlanan ve henüz uygulanmamış servis yetenekleridir.
 
+## Masaüstünde elle bağlantı seçimi
+
+Varsayılan masaüstü arayüzü kullanılabilir tüm COM ve USB/LibUSB bağlantılarını listeler. Listeleme veya yenileme yalnız keşif yapar; model ya da firmware sorgusu göndermez. Tam bağlantıyı seçip **Bağlan** dediğinizde yalnız o cihazın model ve firmware bilgisi sorgulanır, kimliği 59 profillik katalogla eşleştirilir. Seçili bağlantı koparsa veya bulunamazsa başka cihaza geçilmez. Bir bağlantının listelenmesi cihaz desteğini kanıtlamaz; seçilmesi fiziksel kimliğini veya uzak kaynağını doğrulamaz, yazma ya da hareket izni vermez.
+
+Teknisyen bilgisayarında servis çalışma alanının bağlantılarını yenileyin, ilgili COM veya USB/LibUSB bağlantısını seçin ve **Bağlan** deyin. Yalnız seçilen bağlantı sorgulanır. **Doğrulanmış uzak bağlantı** etiketi için kaynağı köprüyle ilişkilendiren kanıt gerekir; elle seçim tek başına yeterli değildir ve doğrulanmamış kaynak **Kaynak doğrulanmadı** olarak gösterilir. Bağlantı koptuğunda hedef başka bir cihaza geçirilmez.
+
+Gelişmiş kalibrasyon, önceden bulunan ayrı `127.0.0.1:40007` kumanda relay'ini gerektirmeye devam eder; COM/LibUSB bağlantısı seçmek veya USB Bridge kullanmak bu relay'i oluşturmaz. Flash veya mod değişimi USB PID'sini, arayüzünü ya da COM bağlantı adresini değiştirebilir. Bu değişikliklerden sonra otomatik devam vaat edilmez: listeyi yenileyin, geri gelen bağlantıyı açıkça seçin ve sonraki işlemden önce kimliğini kontrol edin. Uzak aktarımın kullanılabilir olması her servis modülünün uzaktan çalıştığını veya model/firmware birleşiminin donanımda doğrulandığını göstermez.
+
 ## Uygulanan normal bağlantılar
 
 - `transport.py`: ortak uç/keşif/okuma/yazma/kapatma sözleşmeleri.

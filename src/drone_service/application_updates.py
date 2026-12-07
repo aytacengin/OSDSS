@@ -1,4 +1,4 @@
-"""Read-only GitHub source-update checks. Never download or execute an installer."""
+"""Read-only update checks and version-pinned package links; never run installers."""
 from __future__ import annotations
 
 import json
@@ -8,10 +8,38 @@ import time
 from urllib.error import HTTPError
 from urllib.request import Request, build_opener
 
-from .diagnostics import NoRedirect
+from .diagnostics import APP_VERSION, NoRedirect
 
 REPOSITORY = "https://github.com/aytacengin/OSDSS"
 API = "https://api.github.com/repos/aytacengin/OSDSS"
+WINDOWS_APPLICATION = "OSDSS-Service-Test"
+
+
+def customer_package_url(directory=None, *, version=None):
+    """Build an exact release ZIP URL locally; never query GitHub's latest release.
+
+    Packaged callers provide the executable directory containing their build
+    manifest. Source callers use APP_VERSION. Manifest URLs and filenames are
+    deliberately ignored: only a validated version enters the fixed URL shape.
+    """
+    if directory is not None and version is not None:
+        raise ValueError("Choose a build directory or an explicit version")
+    if directory is not None:
+        try:
+            info = json.loads((Path(directory) / "build-manifest.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError, TypeError) as error:
+            raise ValueError("The application build manifest is unavailable") from error
+        if (not isinstance(info, dict) or info.get("application") != WINDOWS_APPLICATION
+                or info.get("platform") != "windows-x64" or info.get("source_repository") != REPOSITORY):
+            raise ValueError("The application build manifest does not identify this package")
+        version = info.get("version")
+    elif version is None:
+        version = APP_VERSION
+    if (not isinstance(version, str) or len(version) > 64
+            or re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?", version) is None):
+        raise ValueError("The package version is invalid")
+    filename = f"{WINDOWS_APPLICATION}-{version}-windows-x64.zip"
+    return f"{REPOSITORY}/releases/download/v{version}/{filename}"
 
 
 def build_identity(directory):

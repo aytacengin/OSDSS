@@ -7,7 +7,8 @@ import re
 import sys
 import time
 
-from PySide6.QtCore import Qt, QThread, QTimer, Signal
+from PySide6.QtCore import Qt, QThread, QTimer, QUrl, Signal
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
     QMessageBox, QPushButton, QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget,
@@ -15,6 +16,7 @@ from PySide6.QtWidgets import (
 
 from drone_service.usb_bridge import UsbBridgeClient, UsbBridgeError
 from drone_service.usb_bridge_setup import client_support_ready, support_restart_required
+from drone_service.application_updates import customer_package_url
 
 HERE = Path(sys._MEIPASS) / "reference-ui" if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 STRINGS = json.loads((HERE / "usb_bridge_strings.json").read_text(encoding="utf-8"))
@@ -72,6 +74,9 @@ class UsbBridgePanel(QWidget):
     action_recorded = Signal(str, str)
     shutdown_finished = Signal(bool)
     customer_mode_requested = Signal()
+    remote_session_started = Signal()
+    remote_attachment_changed = Signal(object)
+    remote_attachment_lost = Signal()
 
     def __init__(self, role="customer", language="tr", parent=None, client=None, offline=False):
         super().__init__(parent)
@@ -92,6 +97,8 @@ class UsbBridgePanel(QWidget):
         self._shutdown_result = None
         self._shutdown_callbacks = []
         self._seen_attached = set()
+        self._target_device = None
+        self._published_attachment = None
         self._next_action = None
         self._generation = 0
         self._wizard_step = 0
@@ -105,6 +112,13 @@ class UsbBridgePanel(QWidget):
         self._multiple_devices = False
         self._bindings = []
         self._status_key = "idle"
+        self._package_feedback_key = None
+        try:
+            self._customer_package_url = customer_package_url(Path(sys.executable).parent
+                                                              if getattr(sys, "frozen", False) else None)
+        except ValueError:
+            self._customer_package_url = None
+            self._package_feedback_key = "customer_package_unavailable"
         self.setObjectName("usbBridge")
         self.setStyleSheet(STYLE)
         self._build()
@@ -178,6 +192,19 @@ class UsbBridgePanel(QWidget):
         row.addWidget(self.customer_mode_button)
         row.addStretch()
         setup.addLayout(row)
+        setup.addWidget(self._label("customer_package_note", "bridgeMuted"))
+        package_row = QHBoxLayout()
+        self.customer_package_download_button = self._button("customer_package_download", self.open_customer_package)
+        self.customer_package_copy_button = self._button("customer_package_copy_link", self.copy_customer_package_link)
+        package_row.addWidget(self.customer_package_download_button)
+        package_row.addWidget(self.customer_package_copy_button)
+        package_row.addStretch()
+        setup.addLayout(package_row)
+        self.customer_package_feedback = QLabel()
+        self.customer_package_feedback.setObjectName("bridgeMuted")
+        self.customer_package_feedback.setTextFormat(Qt.TextFormat.PlainText)
+        self.customer_package_feedback.setWordWrap(True)
+        setup.addWidget(self.customer_package_feedback)
         content.addWidget(setup_card)
 
         connection_card, connection = self._card()
@@ -494,6 +521,8 @@ class UsbBridgePanel(QWidget):
         self.setLayoutDirection(Qt.LayoutDirection.RightToLeft if self.language == "ar" else Qt.LayoutDirection.LeftToRight)
         self.code_edit.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         self._set_status(self._status_key)
+        if self.role == "technician":
+            self.customer_package_feedback.setText(self.text(self._package_feedback_key) if self._package_feedback_key else "")
         for combo, key in ((self.request_combo, "no_requests"), (self.device_combo, "no_devices"), (self.peer_combo, "no_peers")):
             if combo.count() == 1 and combo.itemData(0) is None:
                 combo.setItemText(0, self.text(key))
@@ -504,6 +533,8 @@ class UsbBridgePanel(QWidget):
         self.status_label.setText("" if self.role == "customer" and key == "idle" else self.text(key))
 
     def _error(self, error):
+        if self.role == "technician" and self.active:
+            self._publish_remote_loss()
         code = getattr(error, "code", "error")
         if self.role == "customer" and self._preparing_install and code in (
                 "setup_required", "service_unavailable", "unsupported_version", "role_required"):
@@ -521,6 +552,9 @@ class UsbBridgePanel(QWidget):
             self._enable_wizard()
             return
         enabled = not self.busy and not self.offline and not self._closing and not self._preparing_install
+        package_available = not self.offline and not self._closing and bool(self._customer_package_url)
+        self.customer_package_download_button.setEnabled(package_available)
+        self.customer_package_copy_button.setEnabled(package_available)
         self.setup_button.setEnabled(enabled and not self.active)
         self.customer_mode_button.setEnabled(enabled and not self.active)
         self.refresh_button.setEnabled(enabled)
@@ -536,6 +570,20 @@ class UsbBridgePanel(QWidget):
         peer_ready = self.peer_combo.currentData() is not None if self.role == "customer" else bool(self._server)
         self.share_button.setEnabled(enabled and self.active and device is not None and peer_ready)
         self.stop_button.setEnabled(not self.offline and (self.active or self.busy) and not self._closing)
+
+    def open_customer_package(self):
+        if self.role != "technician" or self.offline or self._closing or not self._customer_package_url:
+            return
+        if not QDesktopServices.openUrl(QUrl(self._customer_package_url)):
+            self._package_feedback_key = "customer_package_unavailable"
+            self.customer_package_feedback.setText(self.text(self._package_feedback_key))
+
+    def copy_customer_package_link(self):
+        if self.role != "technician" or self.offline or self._closing or not self._customer_package_url:
+            return
+        QApplication.clipboard().setText(self._customer_package_url)
+        self._package_feedback_key = "customer_package_link_copied"
+        self.customer_package_feedback.setText(self.text(self._package_feedback_key))
 
     def _enable_wizard(self):
         enabled = not self.busy and not self.offline and not self._closing
@@ -563,7 +611,10 @@ class UsbBridgePanel(QWidget):
             self._set_status("working")
         self._enable_actions()
         worker = self._worker = _Worker(operation, self)
+        generation = self._generation
         def complete(data):
+            if not stopping and (generation != self._generation or self._closing):
+                return
             if success is not None:
                 success(data)
             if action:
@@ -575,6 +626,8 @@ class UsbBridgePanel(QWidget):
                     outcome = data["state"]
                 self.action_recorded.emit(action, outcome)
         def failed(error):
+            if not stopping and (generation != self._generation or self._closing):
+                return
             (self._stop_failed if stopping else self._error)(error)
             if action:
                 code = str(getattr(error, "code", "error"))
@@ -732,12 +785,14 @@ class UsbBridgePanel(QWidget):
                 else:
                     self._set_status("pair_waiting")
             current = set()
+            selected_attachments = []
             for record in data.get("attachments", []):
-                if record.get("server") != self._server:
+                if record.get("server") != self._server or record.get("device") != self._target_device:
                     continue
                 if record.get("state") == "attached":
                     key = (record["server"], record["device"])
                     current.add(key)
+                    selected_attachments.append(record)
                     self._set_status("attached")
                     if key not in self._seen_attached:
                         self.attached.emit()
@@ -745,6 +800,10 @@ class UsbBridgePanel(QWidget):
                 elif record.get("state") in ("retrying", "waiting", "failed", "stopped"):
                     self._set_status("connection_lost")
             self._seen_attached = current
+            if len(selected_attachments) == 1:
+                self._publish_remote_attachment(selected_attachments[0])
+            else:
+                self._publish_remote_loss()
         self._fill_combo(self.device_combo, [row for row in data.get("devices", []) if row.get("present")],
                          "no_devices", "id", lambda r: f"{r.get('product') or 'DJI USB'} · {r.get('busid') or 'USB'}")
         self._enable_actions()
@@ -796,6 +855,13 @@ class UsbBridgePanel(QWidget):
         self._run(start, ready, action="usb_bridge_create_session")
 
     def connect_code(self):
+        if self.offline or self.busy or self._closing or self.active:
+            return
+        self._generation += 1
+        self.active = True
+        self._target_device = None
+        self._published_attachment = None
+        self.remote_session_started.emit()
         code = self.code_edit.text().strip()
         def start():
             from drone_service.usb_bridge_tunnel import TechnicianTunnel
@@ -837,17 +903,41 @@ class UsbBridgePanel(QWidget):
                   lambda _: self._set_status("shared"), action="usb_bridge_share")
 
     def attach_device(self):
+        if self.offline or self.busy or self._closing or not self.active:
+            return
         device = self.device_combo.currentData()
         if not device or not self._server:
             self._set_status("select_drone")
             return
+        self._publish_remote_loss()
+        self._target_device = device["id"]
+        server = self._server
         def attached(record):
             self._set_status("attached" if record.get("state") == "attached" else "connecting")
             if record.get("state") == "attached":
-                self._seen_attached.add((self._server, device["id"]))
+                self._seen_attached.add((server, device["id"]))
                 self.attached.emit()
                 self.device_attached.emit()
-        self._run(lambda: self.client.attach(self._server, device["id"]), attached, action="usb_bridge_attach")
+                self._publish_remote_attachment(record)
+        self._run(lambda: self.client.attach(server, device["id"]), attached, action="usb_bridge_attach")
+
+    def _publish_remote_attachment(self, record):
+        if (self.role != "technician" or not self.active or self._closing
+                or record.get("state") != "attached" or record.get("server") != self._server
+                or not self._target_device or record.get("device") != self._target_device):
+            self._publish_remote_loss()
+            return
+        # Preserve the actual native attachment metadata for the Windows port
+        # resolver. A VID or model name is never enough to select a local device.
+        attachment = dict(record)
+        if attachment != self._published_attachment:
+            self._published_attachment = attachment
+            self.remote_attachment_changed.emit(attachment)
+
+    def _publish_remote_loss(self):
+        if self._published_attachment is not None:
+            self._published_attachment = None
+            self.remote_attachment_lost.emit()
 
     def shutdown(self, callback=None):
         # clicked(bool) is not a shutdown callback.
@@ -855,6 +945,9 @@ class UsbBridgePanel(QWidget):
             self._shutdown_callbacks.append(callback)
         self.timer.stop()
         self._generation += 1
+        if self.role == "technician":
+            self._published_attachment = None
+            self.remote_attachment_lost.emit()
         self._preparing_install = False
         if self._support_install is not None:
             try:
@@ -900,6 +993,8 @@ class UsbBridgePanel(QWidget):
         self._request_id = None
         self._server = None
         self._seen_attached.clear()
+        self._target_device = None
+        self._published_attachment = None
         own_code = self.code_edit.text()
         if own_code and QApplication.clipboard().text() == own_code:
             QApplication.clipboard().clear()

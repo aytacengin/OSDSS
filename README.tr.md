@@ -54,6 +54,9 @@ Müşteri drone'u bağlar, USB desteğini hazırlar, geçici bağlantı kodunu g
 OSDSS, paketindeki USB bileşenlerinin kurulumunu açık bir işlem sonrasında yönetir; Windows yönetici onayı veya yeniden başlatma gerekebilir. Eşleştirilmiş USB aktarımını USB Nexus, geçici internet tünelini Cloudflare sağlar. OSDSS'nin iki modu da 12 arayüz dilini, GitHub belgeleri beş dili destekler. Bağlantı başarısı, drone servisinin başarısını veya model/firmware uyumluluğunu kanıtlamaz.
 
 [USB Bridge kurulumu ve kaynaktan derleme](docs/usb-bridge.tr.md) · [Test indirmeleri](https://github.com/aytacengin/OSDSS/releases)
+Teknisyen bilgisayarında servis çalışma alanının bağlantılarını yenileyin, ilgili COM veya USB/LibUSB bağlantısını seçin ve **Bağlan** deyin. Yalnız seçilen bağlantı sorgulanır. **Doğrulanmış uzak bağlantı** etiketi için kaynağı köprüyle ilişkilendiren kanıt gerekir; elle seçim tek başına yeterli değildir ve doğrulanmamış kaynak **Kaynak doğrulanmadı** olarak gösterilir. Bağlantı koptuğunda hedef başka bir cihaza geçirilmez.
+
+Gelişmiş kalibrasyon, önceden bulunan ayrı `127.0.0.1:40007` kumanda relay'ini gerektirmeye devam eder; COM/LibUSB bağlantısı seçmek veya USB Bridge kullanmak bu relay'i oluşturmaz. Flash veya mod değişimi USB PID'sini, arayüzünü ya da COM bağlantı adresini değiştirebilir. Bu değişikliklerden sonra otomatik devam vaat edilmez: listeyi yenileyin, geri gelen bağlantıyı açıkça seçin ve sonraki işlemden önce kimliğini kontrol edin. Uzak aktarımın kullanılabilir olması her servis modülünün uzaktan çalıştığını veya model/firmware birleşiminin donanımda doğrulandığını göstermez.
 <!-- usb-bridge:end -->
 
 
@@ -61,7 +64,7 @@ OSDSS, paketindeki USB bileşenlerinin kurulumunu açık bir işlem sonrasında 
 
 Python/PySide6 arayüzünde **12 arayüz dili, tanıma için 59 drone kod profili ve 11 modül grubu** vardır. Yerel profil bilgilerini okur ve artık mevcut normal servis motorunu açar. Modüllerdeki bütün işlemler henüz uygulanmış değildir.
 
-Varsayılan arayüz, bağlı DJI uç noktalarını salt okunur kimlik sorgularıyla otomatik araştırıp 59 profillik katalogla eşleştirir. Varsayılan bir drone kabul etmez; birden fazla veya bilinmeyen cihaz varsa durumun çözülmesi gerekir. Algılanan bağlantı noktası servis kontrollerine aktarılır; işlem sırasında tarama duraklar. Algılama yazma izni veya cihaz uyumluluğu kanıtı değildir. `--demo` dört çevrimdışı örnek profil kullanır; görüntü/self-check kiplerinde donanım sorgusu kapalıdır.
+Varsayılan masaüstü arayüzü kullanılabilir tüm COM ve USB/LibUSB bağlantılarını listeler. Listeleme veya yenileme yalnız keşif yapar; model ya da firmware sorgusu göndermez. Tam bağlantıyı seçip **Bağlan** dediğinizde yalnız o cihazın model ve firmware bilgisi sorgulanır, kimliği 59 profillik katalogla eşleştirilir. Seçili bağlantı koparsa veya bulunamazsa başka cihaza geçilmez. Bir bağlantının listelenmesi cihaz desteğini kanıtlamaz; seçilmesi fiziksel kimliğini veya uzak kaynağını doğrulamaz, yazma ya da hareket izni vermez. `--demo` dört çevrimdışı örnek kullanır; ekran görüntüsü ve öz denetim kipleri donanımı sorgulamaz.
 
 Servis paneli drone modelini, Air 2/Air 2S kamera seri numarasını okuyabilir; WM231/WM232/WM162/WA140 için parametre okuma/sayma/listeleme/yedekleme ve desteklenen sayısal parametre yazma işlemlerini, WM162 için gimbal merkezlemeyi çalıştırabilir. İşlemler deneyseldir; OSDSS içinde hiçbir model/firmware bileşimi cihaz üzerinde doğrulanmamıştır.
 

@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
 
-from drone_service.application_updates import API, REPOSITORY, build_identity, check_updates
+from drone_service.application_updates import API, REPOSITORY, build_identity, check_updates, customer_package_url
 from drone_service.diagnostics import NoRedirect
 
 CURRENT = 'a' * 40
@@ -46,6 +46,31 @@ class ApplicationUpdateTests(unittest.TestCase):
                 'checked_at': 1000, 'etag': '"old"', 'url': REPOSITORY + '/commits/main', **values}
         self.cache.write_text(json.dumps(data))
         return data
+
+    def test_customer_package_link_uses_exact_version_and_fixed_repository(self):
+        expected = REPOSITORY + '/releases/download/v0.1.0-alpha.3/OSDSS-Service-Test-0.1.0-alpha.3-windows-x64.zip'
+        self.assertEqual(customer_package_url(version='0.1.0-alpha.3'), expected)
+        manifest = {'application': 'OSDSS-Service-Test', 'platform': 'windows-x64',
+                    'source_repository': REPOSITORY, 'version': '0.2.0-alpha.1',
+                    'download_url': 'https://untrusted.invalid/file.exe'}
+        (self.root / 'build-manifest.json').write_text(json.dumps(manifest))
+        with patch('drone_service.application_updates.build_opener', side_effect=AssertionError('No network')):
+            url = customer_package_url(self.root)
+        self.assertEqual(url, REPOSITORY + '/releases/download/v0.2.0-alpha.1/OSDSS-Service-Test-0.2.0-alpha.1-windows-x64.zip')
+        self.assertNotIn('latest', url)
+        self.assertNotIn('file.exe', url)
+
+    def test_customer_package_link_rejects_unsafe_versions_and_invalid_manifest(self):
+        for version in ('../next', '1.2.3/evil', '1.2.3?x=1', 'https://other.invalid', '', 3, '1.2.3\n', 'v1.2.3'):
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                customer_package_url(version=version)
+        with self.assertRaises(ValueError):
+            customer_package_url(self.root)
+        for manifest in ({'version': '1.2.3'}, [], {'application': 'other', 'platform': 'windows-x64',
+                                                'source_repository': REPOSITORY, 'version': '1.2.3'}):
+            (self.root / 'build-manifest.json').write_text(json.dumps(manifest))
+            with self.subTest(manifest=manifest), self.assertRaises(ValueError):
+                customer_package_url(self.root)
 
     def test_missing_or_invalid_build_identity_does_not_start_network(self):
         self.assertIsNone(build_identity(self.root))

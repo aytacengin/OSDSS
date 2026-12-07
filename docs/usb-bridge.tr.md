@@ -18,6 +18,8 @@ Ana OSDSS EXE'sinin kullandığı aynı Qt bileşenleriyle oluşturulmuş çevri
 
 ## Gereksinimler ve ilk hazırlık
 
+Teknisyenin USB Bridge panelinde **Müşteri paketini indir** ve **İndirme bağlantısını kopyala** düğmeleri bulunur. İkisi de bu OSDSS sürümüne sabit GitHub Release ZIP'ini kullanır; müşteri eşleşen paketi alır. Kopyalanan bağlantıyı müşteriye gönderin: ZIP'i indirip tamamını çıkarsın, ardından `OSDSS Customer Mode.cmd` dosyasını açsın. Ana EXE, `_internal`, lisanslar ve yanındaki dosyalar birlikte kalmalıdır. Ayrı `customer.exe` yoktur.
+
 - İki bilgisayarda da tam Windows x64 OSDSS paketini kullanın. EXE, `_internal`, lisanslar ve yanındaki dosyaları birlikte tutun.
 - Müşteri, `OSDSS-Service-Test.exe --customer` komutunu başlatan `OSDSS Customer Mode.cmd` dosyasını açar. Teknisyen `OSDSS-Service-Test.exe` dosyasını normal başlatıp USB Bridge bölümüne girer.
 - Paketlenmiş USB desteğini açıkça kurmak için **Hazırla** seçeneğini kullanın. Gerekli USB servisi, sürücü ve Microsoft çalışma zamanı bileşenlerini OSDSS yönetir; Windows yönetici onayı veya yeniden başlatma gerekebilir. Yalnız EXE'yi kopyalamak sürücüleri kurmaz.
@@ -39,7 +41,13 @@ Bu tasarım, modemden elle port yönlendirmeyi veya cPanel servisini gerektirmez
 4. Teknisyen, ana OSDSS USB Bridge paneline kodu girip bağlantı ister.
 5. İki ekrandaki doğrulama kodunu karşılaştırın. Müşteri eşleşen isteği onaylayıp yalnız seçtiği drone'a o teknisyen için erişim verir.
 6. Teknisyen uzak listeyi yenileyip paylaşılan cihazı bağlar. Panel bekleme, bağlanma ve bağlı durumlarını ayrı gösterir.
-7. Servis çalışma alanına dönüp normal OSDSS cihaz algılamasını çalıştırın. Mevcut model kontrolleri ve yazma/hareket onayları geçerlidir.
+7. Servis çalışma alanına dönün, COM ve USB/LibUSB listesini yenileyin, ilgili bağlantıyı seçip **Bağlan** deyin. Model ve firmware bilgisi yalnız o bağlantıdan sorgulanır. Yazma veya hareket için mevcut kontroller ve onaylar geçerlidir.
+
+Varsayılan masaüstü arayüzü kullanılabilir tüm COM ve USB/LibUSB bağlantılarını listeler. Listeleme veya yenileme yalnız keşif yapar; model ya da firmware sorgusu göndermez. Tam bağlantıyı seçip **Bağlan** dediğinizde yalnız o cihazın model ve firmware bilgisi sorgulanır, kimliği 59 profillik katalogla eşleştirilir. Seçili bağlantı koparsa veya bulunamazsa başka cihaza geçilmez. Bir bağlantının listelenmesi cihaz desteğini kanıtlamaz; seçilmesi fiziksel kimliğini veya uzak kaynağını doğrulamaz, yazma ya da hareket izni vermez.
+
+Teknisyen bilgisayarında servis çalışma alanının bağlantılarını yenileyin, ilgili COM veya USB/LibUSB bağlantısını seçin ve **Bağlan** deyin. Yalnız seçilen bağlantı sorgulanır. **Doğrulanmış uzak bağlantı** etiketi için kaynağı köprüyle ilişkilendiren kanıt gerekir; elle seçim tek başına yeterli değildir ve doğrulanmamış kaynak **Kaynak doğrulanmadı** olarak gösterilir. Bağlantı koptuğunda hedef başka bir cihaza geçirilmez.
+
+Gelişmiş kalibrasyon, önceden bulunan ayrı `127.0.0.1:40007` kumanda relay'ini gerektirmeye devam eder; COM/LibUSB bağlantısı seçmek veya USB Bridge kullanmak bu relay'i oluşturmaz. Flash veya mod değişimi USB PID'sini, arayüzünü ya da COM bağlantı adresini değiştirebilir. Bu değişikliklerden sonra otomatik devam vaat edilmez: listeyi yenileyin, geri gelen bağlantıyı açıkça seçin ve sonraki işlemden önce kimliğini kontrol edin. Uzak aktarımın kullanılabilir olması her servis modülünün uzaktan çalıştığını veya model/firmware birleşiminin donanımda doğrulandığını göstermez.
 
 Bağlantıyı bitirmeden önce etkin drone işlemlerini durdurun. Müşteri modunda **Bağlantıyı bitir** veya teknisyen panelinde **Oturumu bitir**, tüneli kapatır ve bu oturumun paylaşımlarıyla bağlantılarını kaldırmayı dener. Güvenilen eş kayıtları korunur. Oturum boyunca müşteri modunu açık tutun; teknisyen USB oturumunu bitirmeden OSDSS modülleri arasında geçebilir. Kodlar bir saat sonra sona erer.
 
@@ -49,11 +57,11 @@ Zorla kapatma, yerel USB servisinde durum bırakabilir. Temizleme doğrulanmazsa
 
 Otomatik kontroller API işleme, yerel TLS eşleştirmesi, seçili eş erişimi, ikili veri aktarımı ve temizlemeyi kapsar. İki gerçek USB Nexus demo süreciyle eşleştirme ve benzetim bağlantı yaşam döngüsü doğrulandı; bunlar gerçek cihaz testleri değildir.
 
-Önceki müşteri modu kodu, temiz Windows Sandbox'ta 12 dil öz denetimini ve beş ekran görüntüsü kontrolünü geçti. Ayrı bir .NET ClientWebSocket denemesi, normal TLS doğrulamasıyla 30 baytlık herkese açık WSS echo testini geçti; bu, paketlenmiş Python uygulamasının tüm uzak USB yolunu kanıtlamaz. Ana bilgisayarın test ortamında sertifika zinciri hatası oluştu; doğrulama kapatılmadı.
+`d3f3c0674adce2de23f32d22dc60b3e906ad310d` kaynağı için kaydedilen doğrulamalar, paketlenmiş ana EXE öz denetimini ve 12 müşteri modu dilinin tamamını içerir. Windows Sandbox'ta üretimde kullanılan Python `CustomerTunnel` ve `TechnicianTunnel` kodu, normal TLS sertifika doğrulamasıyla **genel internet WSS üzerinden toplam 196.896 baytlık beş gidiş-dönüş aktarımını** tamamladı; tüm veriler eşleşti ve iki aktarım süreci de durdu. Bu, önceki ayrı .NET denemesinin ötesinde gerçek üretim Python aktarımı kanıtıdır; yerel USB aktarımı veya drone işlemi değildir.
 
-Sanal USB aygıtı Windows'ta başarıyla tanındı ve toplam 4.450 baytlık beş WinUSB echo aktarımını geçti. USB Nexus içeri alınmış bu sanal aygıtı listelemediği için bu test OSDSS müşteri cihaz seçimini veya gerçek DJI işlemini doğrulamadı. Önceki özgün servis kurulumu, servis başlangıcında zaman aşımından sonra tekrar deneme gerektirdi. Entegre kurulum ve birleşik EXE'nin ayrıca temiz kurulum doğrulaması gerekir.
+Kurulum da o paketle denendi. Microsoft Visual C++ Minimum ve Additional bileşenlerinin ilk kurulumu **242 saniye** sürdü; yardımcının eski 180 saniyelik sınırı 600 saniyeye düzeltildi. Aynı Sandbox'ta Visual C++ 14.52 zaten kuruluyken ana EXE'nin sunucu kurulum yardımcısı **4,01 saniyede çıkış kodu 0** verdi. İlk imzalı istemci sürücüsü kurulumu normal yeniden başlatma için 3010 döndürdü; yeniden başlatma işaretçisini elle değiştirmeden yeniden başlatıldıktan sonra istemci yardımcısı **1,90 saniyede çıkış kodu 0** verdi ve `usbnexus`, `VBoxUSBMon`, `usbip2_ude`, `usbip2_filter` Running durumundaydı. USB Nexus masaüstü veya NSIS kurulum arayüzü açılmadı. Sandbox görüntüsü yanıt vermediğinden kurulum, normal Windows oturumundan ana EXE'nin komut girişiyle başlatıldı; arayüzde kurulum düğmesine tıklama yolu denenmedi.
 
-Hiçbir OSDSS drone/model/firmware birleşimi donanım üzerinde doğrulanmış değildir. Eşleştirme, USB bağlantısı ve tamamlanmış drone servis işlemi ayrı sonuçlardır.
+Bu sonuçlar kaydedilen d3f3c067 paketine ve değişmeyen kurulum/tünel bileşenlerine aittir; yeni elle seçim arayüzünün fiziksel cihaz doğrulaması değildir. Önceki sanal USB denemesi toplam 4.450 baytlık beş WinUSB aktarımını geçti, ancak USB Nexus bu içe aktarılan cihazı listelemedi. Yerel USB aktarımı, fiziksel DJI işlemleri ve model/firmware uyumu doğrulanmış değildir. Başarılı eşleştirme, hizmet kurulumu, USB bağlama ve tamamlanmış drone servis işlemi ayrı sonuçlardır.
 
 ## Kaynaktan çalıştırma ve derleme
 

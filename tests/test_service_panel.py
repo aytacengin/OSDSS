@@ -6,6 +6,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import Mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 HAS_QT = importlib.util.find_spec("PySide6") is not None
@@ -93,6 +94,46 @@ class ServicePanelTests(unittest.TestCase):
         self.assertEqual((args.service_action, args.locator, args.profile), ("info", "selected-2", "mini-3-pro"))
         self.assertEqual((args.timeout, args.baudrate), (2.0, 115200))
         self.assertTrue(all(worker_id != threading.get_ident() for worker_id in self.thread_ids))
+
+    def test_remote_dialog_locks_discovery_and_dispatches_only_bound_endpoint(self):
+        dialog = self.make_dialog()
+        endpoint = Endpoint("serial", "REMOTE-COM", "imported-controller:1")
+        guard = Mock(return_value=True)
+        dialog.bind_remote_endpoint(endpoint=endpoint, baudrate=57600, guard=guard, active=lambda: True)
+        self.assertTrue(all(not control.isEnabled() for control in
+                            (dialog.kind_picker, dialog.baudrate, dialog.endpoint_picker, dialog.discover_button)))
+        dialog.discover()
+        dialog.use_detected_endpoint(Endpoint("serial", "LOCAL-COM", "local"))
+        self.assertEqual(self.calls, [])
+        dialog.run_operation()
+        self.wait_idle(dialog)
+        guard.assert_called_once_with()
+        self.assertEqual(len(self.calls), 1)
+        self.assertEqual((self.calls[0].locator, self.calls[0].baudrate), ("REMOTE-COM", 57600))
+        self.assertFalse(dialog.discover_button.isEnabled())
+
+    def test_remote_live_guard_failure_prevents_dispatch_after_click(self):
+        dialog = self.make_dialog()
+        guard = Mock(side_effect=RuntimeError("Imported device disappeared"))
+        dialog.bind_remote_endpoint(endpoint=Endpoint("serial", "REMOTE-COM", "imported-controller:1"),
+                                    guard=guard, active=lambda: True)
+        dialog.run_operation()
+        self.wait_idle(dialog)
+        self.assertEqual(self.calls, [])
+        self.assertIn("Imported device disappeared", dialog.last_error)
+
+    def test_remote_session_cancelled_with_dialog_open_cannot_restart(self):
+        dialog = self.make_dialog()
+        cancelled = threading.Event()
+        guard = Mock(return_value=True)
+        dialog.bind_remote_endpoint(endpoint=Endpoint("serial", "REMOTE-COM", "imported-controller:1"),
+                                    guard=guard, active=lambda: not cancelled.is_set())
+        cancelled.set()
+        dialog.invalidate_remote_binding()
+        self.assertFalse(dialog.run_button.isEnabled())
+        dialog.run_operation()
+        self.assertEqual(self.calls, [])
+        guard.assert_not_called()
 
     def test_kind_change_invalidates_old_endpoint_and_discovers_the_new_backend(self):
         dialog = self.make_dialog()

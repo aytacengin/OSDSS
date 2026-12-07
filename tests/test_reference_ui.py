@@ -445,17 +445,20 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         self.assertEqual(events[1]['error']['type'], 'ValueError')
         self.assertIn('Synthetic PCB read failure', events[1]['error']['message'])
 
-    def test_waiting_for_detection_has_no_manual_aircraft_selector_or_service_action(self):
+    def test_waiting_requires_connection_selection_before_device_query(self):
         from PySide6.QtWidgets import QComboBox
         self.use_live_window(detected=False)
         self.assertIsNone(self.window.detected)
         self.assertFalse(self.window.detection_timer.isActive())
         self.assertNotIsInstance(self.window.model_picker, QComboBox)
+        self.assertIsInstance(self.window.endpoint_picker, QComboBox)
+        self.assertIsNone(self.window.endpoint_picker.currentData())
+        self.assertFalse(self.window.model_picker.isEnabled())
         self.assertTrue(all(not button.isEnabled() for button in self.window.operation_buttons))
-        self.assertEqual(self.window.service_button.text(), self.window.words["auto_retry"])
+        self.assertEqual(self.window.service_button.text(), self.window.words["service_title"])
         with patch.object(self.window, "start_detection") as detect:
             self.window.service_button.click()
-        detect.assert_called_once_with()
+        detect.assert_not_called()
         self.apply_detected_model("mini-4-pro")
         self.assertEqual(self.window.model_id, "mini-4-pro")
         self.window.apply_detection({"status": "waiting", "errors": []})

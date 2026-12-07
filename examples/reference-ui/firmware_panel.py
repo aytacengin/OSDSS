@@ -125,6 +125,7 @@ class FlashDialog(QDialog):
         self.words = {**DEFAULT_WORDS, **words}
         self.last_result = self.last_error = None
         self._operation = None
+        self._remote_context = None
         self.setWindowTitle(self.words["fw_flash"])
         self.resize(800, 640)
         if parent is not None:
@@ -198,11 +199,24 @@ class FlashDialog(QDialog):
             self._clear_endpoints()
             self.endpoint_picker.addItem(endpoint.locator, endpoint)
             self.endpoint_picker.setCurrentIndex(1)
+        owner = parent.window() if parent is not None else None
+        context_provider = getattr(owner, "remote_operation_context", None)
+        if callable(context_provider):
+            context = context_provider()
+            if context is not None:
+                if context.get("profile_id") != record.profile_id:
+                    context = {**context, "endpoint": None}
+                self.bind_remote_endpoint(context)
+                invalidated = getattr(owner, "remote_binding_invalidated", None)
+                if invalidated is not None:
+                    invalidated.connect(self.invalidate_remote_binding)
 
     def _backend(self):
         return SerialBackend(baudrate=self.baudrate.value()) if self.kind_picker.currentData() == "serial" else LibUSBBackend()
 
     def _clear_endpoints(self, *_):
+        if self._remote_context is not None:
+            return
         self.endpoint_picker.clear()
         self.endpoint_picker.addItem(self.words["service_select_endpoint"], None)
         self.baudrate.setEnabled(self.kind_picker.currentData() == "serial")
@@ -214,7 +228,42 @@ class FlashDialog(QDialog):
 
     def _enabled(self, *_):
         self.flash_button.setEnabled(not self.runner.busy and self.confirm.isChecked()
-                                     and self.endpoint_picker.currentData() is not None)
+                                     and self.endpoint_picker.currentData() is not None
+                                     and self._remote_valid())
+
+    def _remote_valid(self):
+        context = self._remote_context
+        if context is None:
+            return True
+        endpoint = context["endpoint"]
+        return bool(endpoint is not None and context["active"]()
+                    and self.endpoint_picker.currentData() == endpoint
+                    and self.kind_picker.currentData() == endpoint.kind
+                    and self.baudrate.value() == context["baudrate"])
+
+    def bind_remote_endpoint(self, context):
+        if self.runner.busy:
+            raise RuntimeError("Cannot replace a running firmware target")
+        endpoint = context["endpoint"]
+        if endpoint is not None:
+            self.kind_picker.setCurrentIndex(self.kind_picker.findData(endpoint.kind))
+            self.baudrate.setValue(context["baudrate"])
+            self._clear_endpoints()
+            self.endpoint_picker.addItem(endpoint.locator, endpoint)
+            self.endpoint_picker.setCurrentIndex(1)
+        else:
+            self._clear_endpoints()
+        self._remote_context = context
+        for control in (self.kind_picker, self.baudrate, self.endpoint_picker, self.discover_button):
+            control.setEnabled(False)
+        self._enabled()
+
+    def invalidate_remote_binding(self):
+        if self._remote_context is not None:
+            self.confirm.setChecked(False)
+            self.flash_button.setEnabled(False)
+            if not self.runner.busy:
+                self.status.setText(self.words["service_required"])
 
     def _busy(self, busy):
         self.inputs.setEnabled(not busy)
@@ -224,7 +273,7 @@ class FlashDialog(QDialog):
         self._enabled()
 
     def discover(self):
-        if self.runner.busy:
+        if self.runner.busy or self._remote_context is not None:
             return
         self._clear_endpoints()
         backend = self._backend()
@@ -249,7 +298,7 @@ class FlashDialog(QDialog):
         self.runner.start(execute)
 
     def flash(self):
-        if self.runner.busy or not self.confirm.isChecked():
+        if self.runner.busy or not self.confirm.isChecked() or not self._remote_valid():
             return
         endpoint = self.endpoint_picker.currentData()
         if endpoint is None:
@@ -260,12 +309,21 @@ class FlashDialog(QDialog):
         self._operation = "flash"
         self.progress.setRange(0, 0)
         journal = getattr(self.parent().window(), "journal", None) if self.parent() else None
+        context = self._remote_context
         def execute(progress, log):
             operation = journal.begin("firmware-flash", context={"profile_id": record.profile_id}) if journal else None
             try:
+                if context is not None:
+                    if not context["active"]():
+                        raise RuntimeError("Remote USB target is no longer valid")
+                    context["guard"]()
                 target = download_firmware(record, _cache_path(record))
                 log(self.words["fw_downloaded"] + ": " + str(target))
                 kwargs = {"context_callback": operation.set_context} if operation else {}
+                if context is not None:
+                    if not context["active"]():
+                        raise RuntimeError("Remote USB session ended while preparing firmware")
+                    context["guard"]()
                 result = flash_catalog_firmware(record, target, backend=backend, endpoint=endpoint,
                                                 confirm_model_arb=True, timeout=timeout,
                                                 progress=progress, log=log, **kwargs)

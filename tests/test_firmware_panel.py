@@ -113,6 +113,65 @@ class FirmwarePanelTests(unittest.TestCase):
         self.flash.assert_not_called()
         self.backend.discover.assert_not_called()
 
+    def remote_context(self, *, active=lambda: True, guard=None):
+        return {"endpoint": Endpoint("serial", "REMOTE-COM", "imported-controller:1"),
+                "baudrate": 57600, "active": active, "guard": guard or Mock(return_value=True),
+                "profile_id": "mini-4-pro"}
+
+    def test_remote_flash_dialog_locks_discovery_and_checks_live_binding_twice(self):
+        dialog = self.make_dialog()
+        context = self.remote_context()
+        dialog.bind_remote_endpoint(context)
+        self.assertTrue(all(not control.isEnabled() for control in
+                            (dialog.kind_picker, dialog.baudrate, dialog.endpoint_picker, dialog.discover_button)))
+        dialog.discover()
+        self.backend.discover.assert_not_called()
+        dialog.confirm.setChecked(True)
+        dialog.flash()
+        self.wait_idle(dialog)
+        self.assertEqual(context["guard"].call_count, 2)
+        self.assertEqual(self.flash.call_args.kwargs["endpoint"], context["endpoint"])
+        self.assertFalse(dialog.discover_button.isEnabled())
+
+    def test_remote_disconnect_during_download_prevents_flash(self):
+        dialog = self.make_dialog()
+        cancelled = threading.Event()
+        context = self.remote_context(active=lambda: not cancelled.is_set())
+        dialog.bind_remote_endpoint(context)
+        def download(*_args):
+            cancelled.set()
+            return Path(self.temp) / "verified.fw.sig"
+        self.download.side_effect = download
+        dialog.confirm.setChecked(True)
+        dialog.flash()
+        self.wait_idle(dialog)
+        self.flash.assert_not_called()
+        self.assertIn("session ended", dialog.last_error)
+        self.assertFalse(dialog.flash_button.isEnabled())
+
+    def test_remote_rebinding_before_flash_prevents_dispatch(self):
+        dialog = self.make_dialog()
+        context = self.remote_context(guard=Mock(side_effect=[True, RuntimeError("USB instance changed")]))
+        dialog.bind_remote_endpoint(context)
+        dialog.confirm.setChecked(True)
+        dialog.flash()
+        self.wait_idle(dialog)
+        self.download.assert_called_once()
+        self.flash.assert_not_called()
+        self.assertIn("USB instance changed", dialog.last_error)
+
+    def test_unresolved_remote_target_clears_local_prefill_and_stays_disabled(self):
+        dialog = self.make_dialog()
+        self.select_endpoint(dialog)
+        context = {**self.remote_context(), "endpoint": None}
+        dialog.bind_remote_endpoint(context)
+        self.assertIsNone(dialog.endpoint_picker.currentData())
+        dialog.confirm.setChecked(True)
+        dialog.flash()
+        self.download.assert_not_called()
+        self.flash.assert_not_called()
+        self.assertFalse(dialog.discover_button.isEnabled())
+
     def test_model_isolation_arb_order_and_two_real_buttons_per_row(self):
         records = [self.record(arb=10, version="1.10"), self.record(arb=2, version="1.10"),
                    self.record(arb=2, version="1.2"), self.record(profile="air-2s", model="WM232")]
@@ -303,8 +362,13 @@ class FirmwarePanelTests(unittest.TestCase):
         main = importlib.util.module_from_spec(main_spec)
         main_spec.loader.exec_module(main)
         window = main.ReferenceWindow("en", auto_detect=False)
+        from drone_service.device_selection import EndpointChoice
+        endpoint = Endpoint("serial", "TEST-COM", "serial-location:synthetic")
+        window._accept_endpoint_choices({"choices": (EndpointChoice(endpoint, "Test connection"),)},
+                                        window._detection_generation)
+        window.endpoint_picker.setCurrentIndex(1)
         window.apply_detection({"status": "detected", "profile_id": "mini-4-pro", "model_code": "WA140",
-                                "endpoint": Endpoint("serial", "TEST-COM", "serial-location:synthetic"),
+                                "endpoint": endpoint,
                                 "baudrate": 115200, "errors": []})
         try:
             window.select_module("firmware")
