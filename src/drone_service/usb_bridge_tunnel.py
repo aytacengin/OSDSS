@@ -266,7 +266,7 @@ class CustomerTunnel(_Background):
         if self.active:
             raise TunnelError("already_active")
         try:
-            return self._run(self._start())
+            return self._run(self._start(), timeout=90)
         except Exception as error:
             self.close()
             if isinstance(error, TunnelError):
@@ -294,10 +294,12 @@ class CustomerTunnel(_Background):
             match = re.search(rb"https://([a-z0-9]+(?:-[a-z0-9]+)*\.trycloudflare\.com)\b", line)
             if match:
                 hostname = match.group(1).decode("ascii")
+                from .usb_bridge_codes import publish
+                short, self.bridge.token = await asyncio.to_thread(publish, hostname, expires)
                 self.active = True
-                self._expire_after(LIFETIME)
+                self._expire_after(max(0, expires - time.time()))
                 self._drainer = asyncio.create_task(self._drain())
-                return ConnectionCode(hostname, token, expires).encode()
+                return short
         raise TunnelError("tunnel_failed")
 
     async def _drain(self):
@@ -334,7 +336,9 @@ class TechnicianTunnel(_Background):
         self.forwarder = None
 
     def start(self, text):
-        code = ConnectionCode.parse(text.strip() if isinstance(text, str) else text)
+        from .usb_bridge_codes import resolve
+        value = text.strip() if isinstance(text, str) else ""
+        code = resolve(value) if len(value) == 8 else ConnectionCode.parse(value)
         if self.active:
             raise TunnelError("already_active")
         async def start():

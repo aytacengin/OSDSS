@@ -1204,24 +1204,24 @@
       },
       "review": {
         "en": {
-          "content_sha256": "5d0d2828e8006be967306047d670c0e9cb168551dc660c102f073c5b2336892b",
-          "source_sha256": "5d0d2828e8006be967306047d670c0e9cb168551dc660c102f073c5b2336892b"
+          "content_sha256": "dbaac0e0bc37b3f1b947e3780ded13097f30fb3ee74360dae6cf2e0c03e5e5ef",
+          "source_sha256": "dbaac0e0bc37b3f1b947e3780ded13097f30fb3ee74360dae6cf2e0c03e5e5ef"
         },
         "tr": {
-          "content_sha256": "0ba5ca92aafaaf0e968bfe5d7eefa6cfa9855c2688f43af08da9e46fa92da035",
-          "source_sha256": "5d0d2828e8006be967306047d670c0e9cb168551dc660c102f073c5b2336892b"
+          "content_sha256": "c8c01c4f1a691921cbac132120d032b180d881c27d3e8c2c2a7d1734d623ea90",
+          "source_sha256": "dbaac0e0bc37b3f1b947e3780ded13097f30fb3ee74360dae6cf2e0c03e5e5ef"
         },
         "zh": {
-          "content_sha256": "edd165d6fe98a9ab65ca582ddeef3518a4b8446360d4b737c857265557b4d373",
-          "source_sha256": "5d0d2828e8006be967306047d670c0e9cb168551dc660c102f073c5b2336892b"
+          "content_sha256": "18aec7a17d753f9ab17933cd38b62a7051014d55afb20579934f27a4ee279d9d",
+          "source_sha256": "dbaac0e0bc37b3f1b947e3780ded13097f30fb3ee74360dae6cf2e0c03e5e5ef"
         },
         "hi": {
-          "content_sha256": "c9b507b509abc61bcbbe3e112c8b84eb8a3d2d34d4ad6703f7fe3105804212a6",
-          "source_sha256": "5d0d2828e8006be967306047d670c0e9cb168551dc660c102f073c5b2336892b"
+          "content_sha256": "a1eb4584bb73f766924b73382fcf11b0ef024801ea08a573ac04eda06183a8c9",
+          "source_sha256": "dbaac0e0bc37b3f1b947e3780ded13097f30fb3ee74360dae6cf2e0c03e5e5ef"
         },
         "ar": {
-          "content_sha256": "4c602101862938a48ad4ff645fe490f6738c5c2648ce61cfa03e310704e3fdd3",
-          "source_sha256": "5d0d2828e8006be967306047d670c0e9cb168551dc660c102f073c5b2336892b"
+          "content_sha256": "447769a4f04ccf3d7eab8fbcd3f339a53f4b4acfdfecd7c82856f0ada82a34bb",
+          "source_sha256": "dbaac0e0bc37b3f1b947e3780ded13097f30fb3ee74360dae6cf2e0c03e5e5ef"
         }
       }
     },

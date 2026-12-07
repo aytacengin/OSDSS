@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -25,9 +26,24 @@ from .usb_bridge_runtime import support_payload_files
 SETUP_OK = 0
 SETUP_FAILED = 1
 SETUP_CONFLICT = 2
+SETUP_PORT_BUSY = 3
 SETUP_RESTART_REQUIRED = 3010
 OWNER = "OSDSS USB Support"
 PAYLOAD_VERSION = "1.1.3"
+
+
+def nexus_port_busy():
+    """The pinned Windows service always binds TCP 3241, even in client-only mode."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        try:
+            probe.bind(("0.0.0.0", 3241))
+        except OSError as exc:
+            if exc.errno in (98, 48, 10048, 10013):
+                return True
+            raise
+    return False
 
 
 class SetupFailure(RuntimeError):
@@ -327,6 +343,8 @@ class SupportSetup:
         existing = self.service_lookup()
         client = self.client(existing) if existing else None
         status = self.status(client) if client is not None else None
+        if status is None and nexus_port_busy():
+            raise SetupFailure("usb_port_busy", SETUP_PORT_BUSY)
         if status is not None:
             if status.get("reboot_required"):
                 return self.record_restart()

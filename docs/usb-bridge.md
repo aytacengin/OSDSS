@@ -16,7 +16,7 @@ The bundled USB Nexus 1.1.3 CLI supplies the paired USB transport through its lo
 Offline preview of the customer connection wizard, using the same Qt widgets packaged in `customer.exe`.
 <!-- customer-preview:end -->
 
-If Windows requests a restart during technician setup, the USB Bridge panel pauses setup and pairing. Restart the technician computer, reopen OSDSS, and choose **Prepare USB support** to continue.
+The technician uses **USB Bridge Driver** to install the bundled service and driver. The button is disabled once both are ready. Windows may request administrator approval or a restart. If another USB sharing service occupies TCP port 3241, stop that service before retrying. The customer sends an 8-character code; the technician enters it and the customer approves the matching request. A current technician app can also accept a still-valid code from an older customer app.
 
 ## Requirements and first setup
 
@@ -39,9 +39,7 @@ Alpha.8 restores the setup and retry controls when preparation fails before pair
 
 ## Different Internet connections
 
-Customer mode opens an outgoing temporary Cloudflare tunnel to its local forwarding endpoint. The private connection code contains the tunnel address and a random access token. OSDSS on the technician computer forwards the USB Nexus TLS connection over WSS. The customer mode is the component that provides this outgoing path; installing stock USB Nexus alone does not provide generic NAT/CGNAT traversal.
-
-This design does not require a manually forwarded router port or a cPanel service. It requires working outbound Internet access and availability of the Cloudflare tunnel service. It is not a permanent short numeric customer ID. Certificate verification remains enabled. Keep connection codes private; never include them in public issues or operation logs.
+The customer opens an outbound Cloudflare tunnel. Both computers use `djiservicetool.com/api/bridge-code.php` to match a private 8-character code to the temporary tunnel. The directory stores an authenticated routing record until expiry. The code and the USB tunnel token stay on the two computers. The customer must approve the pairing before sharing the selected device. Keep the code out of public issues and logs.
 
 ## Connect and finish
 

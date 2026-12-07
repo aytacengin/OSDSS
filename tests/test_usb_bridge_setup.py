@@ -62,6 +62,7 @@ class SetupTests(unittest.TestCase):
             runner=self.runner, client_factory=lambda *a, **kw: self.client,
             service_lookup=lambda: self.state["registered"], clock=lambda: self.now, sleep=self.sleep)
         self.enterContext(patch.object(setup, "support_restart_required", return_value=False))
+        self.port_busy = self.enterContext(patch.object(setup, "nexus_port_busy", return_value=False))
         self.enterContext(patch.object(setup, "_boot_started", return_value=123456.0))
         self.enterContext(patch.object(setup, "_known_folder", return_value=self.root / "System32"))
         self.usbip_ready = self.enterContext(patch.object(setup, "_usbip_ready", return_value=True))
@@ -108,6 +109,13 @@ class SetupTests(unittest.TestCase):
         # MSI packages; keep a finite ten-minute budget for this prerequisite.
         self.assertEqual(self.command_options[0]["timeout"], 600)
         self.assertFalse(any("USB.Nexus_" in arg or "usb-nexus.exe" in arg for args in self.commands for arg in args))
+
+    def test_busy_port_identified_before_running_installers(self):
+        self.port_busy.return_value = True
+        with self.assertRaises(setup.SetupFailure) as caught:
+            self.coordinator.install("client", self.payload)
+        self.assertEqual(caught.exception.exit_code, setup.SETUP_PORT_BUSY)
+        self.assertEqual(self.commands, [])
 
     def test_compatible_existing_service_is_reused_without_install_or_config_change(self):
         path = self.existing()

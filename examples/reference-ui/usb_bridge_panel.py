@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from drone_service.usb_bridge import UsbBridgeClient, UsbBridgeError
-from drone_service.usb_bridge_setup import client_support_ready, support_restart_required
+from drone_service.usb_bridge_setup import SETUP_PORT_BUSY, client_support_ready, support_restart_required
 from drone_service.application_updates import customer_package_url
 
 HERE = Path(sys._MEIPASS) / "reference-ui" if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
@@ -108,6 +108,7 @@ class UsbBridgePanel(QWidget):
         self._wizard_connected = False
         self._preparing_install = False
         self._setup_restart_pending = False
+        self._driver_ready = False
         self._support_install = None
         self._support_action = "usb_bridge_setup"
         self._multiple_devices = False
@@ -551,6 +552,8 @@ class UsbBridgePanel(QWidget):
         if self.role == "technician":
             if key == "restart_required":
                 self._setup_restart_pending = True
+            if key in ("restart_required", "setup_required", "service_missing", "setup_failed", "usb_port_busy"):
+                self._driver_ready = False
             if self._setup_restart_pending:
                 self.setup_note.setText(self.text("setup_after_restart"))
             elif self._preparing_install:
@@ -581,7 +584,7 @@ class UsbBridgePanel(QWidget):
         package_available = not self.offline and not self._closing and bool(self._customer_package_url)
         self.customer_package_download_button.setEnabled(package_available)
         self.customer_package_copy_button.setEnabled(package_available)
-        self.setup_button.setEnabled(enabled and not self.active and not self._setup_restart_pending)
+        self.setup_button.setEnabled(enabled and not self.active and not self._driver_ready)
         self.customer_mode_button.setEnabled(enabled and not self.active)
         self.refresh_button.setEnabled(enabled)
         self.code_button.setEnabled(enabled and not self.active and not self._setup_restart_pending)
@@ -691,6 +694,9 @@ class UsbBridgePanel(QWidget):
             QTimer.singleShot(0, lambda: action() if generation == self._generation else None)
 
     def install_support(self):
+        if self.role == "technician" and self._setup_restart_pending:
+            QMessageBox.information(self, self.text("setup"), self.text("setup_after_restart"))
+            return
         def install():
             if support_restart_required():
                 raise UsbBridgeError("restart_required", "Restart Windows to complete support setup.")
@@ -753,8 +759,9 @@ class UsbBridgePanel(QWidget):
             self._preparing_install = False
             self.timer.stop()
             if code != 0:
-                self._set_status("restart_required" if code == 3010 else "setup_failed")
-                self.action_recorded.emit(self._support_action, "restart_required" if code == 3010 else "error.setup_failed")
+                key = {3010: "restart_required", SETUP_PORT_BUSY: "usb_port_busy"}.get(code, "setup_failed")
+                self._set_status(key)
+                self.action_recorded.emit(self._support_action, key if code == 3010 else "error." + key)
                 self._enable_actions()
                 return
             if self.role == "customer":
@@ -795,7 +802,8 @@ class UsbBridgePanel(QWidget):
             return
         status = data["status"]
         self._setup_restart_pending = False
-        if self._status_key in ("idle", "service_missing", "setup_required", "wizard_setup_wait", "error", "restart_required") and not self.active:
+        self._driver_ready = True
+        if self._status_key in ("idle", "service_missing", "setup_required", "wizard_setup_wait", "error", "restart_required", "usb_port_busy", "setup_failed") and not self.active:
             self._set_status("ready")
         if self.role == "customer":
             self._fill_combo(self.request_combo, status.get("pair_requests", []), "no_requests", "id",

@@ -16,7 +16,7 @@ Paketlenmiş USB Nexus 1.1.3 CLI, yerel JSON API'si üzerinden eşleştirilmiş 
 `customer.exe` içinde paketlenen aynı Qt bileşenleriyle oluşturulmuş çevrimdışı müşteri bağlantı sihirbazı önizlemesi.
 <!-- customer-preview:end -->
 
-Teknisyen kurulumu sırasında Windows yeniden başlatma isterse USB Bridge, kurulum ve eşleştirme düğmelerini devre dışı bırakır. Teknisyen bilgisayarını yeniden başlatın, OSDSS’yi açın ve **USB desteğini hazırla** ile devam edin.
+Teknisyen, EXE içindeki hizmeti ve sürücüyü **USB Bridge Driver** ile kurar. İkisi de hazır olduğunda düğme pasiftir. Windows yönetici onayı veya yeniden başlatma isteyebilir. Başka bir USB paylaşım hizmeti 3241 numaralı TCP bağlantı noktasını kullanıyorsa yeniden denemeden önce o hizmeti durdurun. Müşteri 8 karakterli kodu gönderir, teknisyen kodu girer ve müşteri eşleşen isteği onaylar. Güncel teknisyen uygulaması, eski müşteri uygulamasından gelen geçerli kodları da kabul eder.
 
 ## Gereksinimler ve ilk hazırlık
 
@@ -39,9 +39,7 @@ Alpha.8, eşleştirme başlamadan hazırlık başarısız olduğunda kurulum ve 
 
 ## Farklı internet bağlantıları
 
-Müşteri modu, yerel aktarım uç noktasına doğru dışarı bağlantı kuran geçici bir Cloudflare tüneli açar. Özel bağlantı kodu, tünel adresini ve rastgele erişim anahtarını taşır. Teknisyen bilgisayarındaki OSDSS, USB Nexus TLS bağlantısını WSS üzerinden iletir. Bu dışarı bağlantı yolunu sağlayan bileşen müşteri modudur; yalnız standart USB Nexus kurmak genel NAT/CGNAT geçişi sağlamaz.
-
-Bu tasarım, modemden elle port yönlendirmeyi veya cPanel servisini gerektirmez. Çalışan dış internet erişimi ve Cloudflare tünel hizmetinin kullanılabilirliğine bağlıdır. Kalıcı kısa sayısal müşteri ID'si değildir. Sertifika doğrulaması açık kalır. Bağlantı kodlarını özel tutun; herkese açık issue'lara veya işlem günlüklerine eklemeyin.
+Müşteri uygulaması dışarıya doğru geçici bir Cloudflare tüneli açar. İki bilgisayar, 8 karakterli özel kodu tünelle eşleştirmek için `djiservicetool.com/api/bridge-code.php` hizmetini kullanır. Sunucu, süresi dolana kadar yalnızca doğrulanabilir yönlendirme kaydını tutar. Kod ve USB tünelinin erişim anahtarı iki bilgisayarda kalır. Müşteri, seçtiği cihazı paylaşmadan önce eşleştirmeyi onaylar. Kodu herkese açık hata bildirimlerine veya günlüklere yazmayın.
 
 ## Bağlanma ve bitirme
 
