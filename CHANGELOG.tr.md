@@ -9,6 +9,7 @@
 ## Yayımlanmamış
 
 <!-- usb-bridge:start -->
+- Python 3.13’te etkin bağlantılar varken USB Bridge kapanışı düzeltildi: dinleyicinin kapanması beklenmeden önce etkin veri akışları kapatılarak kapanışta zaman aşımı önlendi.
 - USB Nexus 1.1.3 adaptörü, 12 arayüz dilli müşteri başlatıcısı, teknisyen kontrolleri ve deneysel Cloudflare WSS tüneli eklendi. Bağlantıda özel olarak paylaşılan bir saatlik kod, eşleşen kodun açık onayı ve seçilen DJI cihazına erişim kullanılır. Derleme bağımlılık özetlerini sabitler ve özgün bildirim/kaynakları taşır. Yazılım kontrolleri gerçek drone uyumluluğunu kanıtlamaz. [USB Bridge kurulumu ve kaynaktan derleme](docs/usb-bridge.tr.md)
 <!-- usb-bridge:end -->
 

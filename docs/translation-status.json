@@ -84,24 +84,24 @@
       },
       "review": {
         "en": {
-          "content_sha256": "d0a1870d412e3b9fe202a7a52508e71ad705ea0803b1ff978f984b6aa3aeff05",
-          "source_sha256": "d0a1870d412e3b9fe202a7a52508e71ad705ea0803b1ff978f984b6aa3aeff05"
+          "content_sha256": "d41143b474a09040d2207dcaf3e38af7169ecd4d526aeedcf2fa2d01b562ac29",
+          "source_sha256": "d41143b474a09040d2207dcaf3e38af7169ecd4d526aeedcf2fa2d01b562ac29"
         },
         "tr": {
-          "content_sha256": "532926e75b074cdbc5fdfe0512225681d0ecaec64ff8fb06aa75be1214682760",
-          "source_sha256": "d0a1870d412e3b9fe202a7a52508e71ad705ea0803b1ff978f984b6aa3aeff05"
+          "content_sha256": "db074cf78877e0fec0599d85ca4c97b3652698dda9b574fb447e3740edb2d897",
+          "source_sha256": "d41143b474a09040d2207dcaf3e38af7169ecd4d526aeedcf2fa2d01b562ac29"
         },
         "zh": {
-          "content_sha256": "d330a91f690d7585e2d3aa78e87834de9b86103f919321963a58a9478f7e9160",
-          "source_sha256": "d0a1870d412e3b9fe202a7a52508e71ad705ea0803b1ff978f984b6aa3aeff05"
+          "content_sha256": "bf5e867352e9749276dc9daf807b19974e411e59be791e04224106195e802e9c",
+          "source_sha256": "d41143b474a09040d2207dcaf3e38af7169ecd4d526aeedcf2fa2d01b562ac29"
         },
         "hi": {
-          "content_sha256": "9edbd99d6b36f63a167cd4f0ffa202e22dbc515366cf4a6b97b75c522c123895",
-          "source_sha256": "d0a1870d412e3b9fe202a7a52508e71ad705ea0803b1ff978f984b6aa3aeff05"
+          "content_sha256": "659d1e0f3b5e29c4e80edd4b808e506d60539718f06346b0bfeae36b063fc024",
+          "source_sha256": "d41143b474a09040d2207dcaf3e38af7169ecd4d526aeedcf2fa2d01b562ac29"
         },
         "ar": {
-          "content_sha256": "5fae973a72aca9dd2393208068efffaa07b1b0f6b89017948ebbf3451014eb09",
-          "source_sha256": "d0a1870d412e3b9fe202a7a52508e71ad705ea0803b1ff978f984b6aa3aeff05"
+          "content_sha256": "e5f0a77d0046fab5bca52625e40badc684a878e74b8a7e1ffbe6545e8e71b2ee",
+          "source_sha256": "d41143b474a09040d2207dcaf3e38af7169ecd4d526aeedcf2fa2d01b562ac29"
         }
       }
     },

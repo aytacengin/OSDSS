@@ -9,6 +9,7 @@
 ## Unreleased
 
 <!-- usb-bridge:start -->
+- Fixed USB Bridge shutdown with active connections on Python 3.13: active streams close before waiting for the listener to finish, preventing a shutdown timeout.
 - Added the USB Nexus 1.1.3 adapter, a customer launcher with 12 UI languages, technician controls and an experimental Cloudflare WSS tunnel. Connections use a private, one-hour code, explicit matching-code approval and selected DJI device access. The build pins dependency hashes and carries original notices/source. Software checks do not establish physical-drone compatibility. [USB Bridge setup and source build](docs/usb-bridge.md)
 <!-- usb-bridge:end -->
 

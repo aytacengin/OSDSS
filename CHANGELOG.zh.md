@@ -9,6 +9,7 @@
 ## 尚未发布
 
 <!-- usb-bridge:start -->
+- 修复 Python 3.13 上存在活动连接时的 USB Bridge 关闭问题：先关闭活动数据流，再等待监听器结束，避免关闭超时。
 - 新增 USB Nexus 1.1.3 适配器、12 种界面语言的客户启动程序、技术人员控件和实验性 Cloudflare WSS 隧道。连接使用私下传递的一小时有效码、匹配码的明确批准及所选 DJI 设备访问。构建锁定依赖哈希并携带原始声明/源码。软件检查不证明实机无人机兼容性。 [USB Bridge 设置与源码构建](docs/usb-bridge.zh.md)
 <!-- usb-bridge:end -->
 

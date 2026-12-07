@@ -1188,8 +1188,20 @@ def main():
                 checked.battery_panel.tabs.setCurrentIndex(3)
                 if not checked.battery_panel.connection_view.scene().items():
                     raise RuntimeError("Bundled CP2112 diagram is missing")
+                checked._bridge_offline = True
+                checked.select_module("usb_bridge")
+                bridge_panel = checked.usb_bridge_panel
+                if bridge_panel is None or bridge_panel.client is not None or bridge_panel.timer.isActive():
+                    raise RuntimeError("Bundled USB Bridge must open offline during packaging checks")
                 checked.close()
                 checked.deleteLater()
+            from drone_service.usb_bridge_runtime import runtime_file
+            from websockets.asyncio.client import connect as bridge_websocket_connect
+            if getattr(sys, "frozen", False):
+                runtime_file("usb_nexus_installer")
+            report["usb_bridge"] = {"embedded_technician_panel": True, "ui_languages": len(LANGUAGES),
+                                    "websocket_loaded": callable(bridge_websocket_connect),
+                                    "device_opened": False, "network_used": False}
             pinout_root = ROOT / "assets/battery-pinouts"
             pinouts = read_pinout_catalog(pinout_root)
             for pinout in pinouts:

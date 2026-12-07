@@ -158,8 +158,10 @@ class _LocalForwarder:
         self.server = None
         self.tasks = set()
         self.error_code = None
+        self._closing = False
 
     async def start(self):
+        self._closing = False
         self.server = await asyncio.start_server(self.handle, "127.0.0.1", 0)
         return "127.0.0.1:" + str(self.server.sockets[0].getsockname()[1])
 
@@ -168,6 +170,8 @@ class _LocalForwarder:
         task = asyncio.current_task()
         self.tasks.add(task)
         try:
+            if self._closing:
+                return
             if time.time() >= self.code.expires:
                 raise TunnelError("code_expired")
             async with connect(self.uri, additional_headers={"Authorization": "Bearer " + self.code.token},
@@ -187,14 +191,18 @@ class _LocalForwarder:
             self.tasks.discard(task)
 
     async def close(self):
-        if self.server:
-            self.server.close()
-            await self.server.wait_closed()
-            self.server = None
+        self._closing = True
+        server, self.server = self.server, None
+        if server:
+            server.close()
         tasks = list(self.tasks)
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
+        # Python 3.13 also waits for active clients here. Their handlers must
+        # close their streams first; queued handlers reject work while closing.
+        if server:
+            await server.wait_closed()
 
 
 class _Background:
