@@ -6,6 +6,10 @@
 
 </div>
 
+PCB/PDF çalışma alanında drone bağlantı seçicisi, bağlantıları yenile/bağlan düğmeleri ve Servis işlemleri düğmesi gösterilmez. Dosyalar drone bağlamadan incelenebilir. Model filtresi, PCB/PDF sekmeleri, geniş/normal görünüm kontrolleri ve coder alt bağlantısı korunur; servis modülüne dönünce seçili drone bağlantısı korunur.
+
+![PCB / PDF](pcb-preview/preview-tr.png)
+
 Alpha.5 ile ortak OSDSS drone simgesi iki Windows EXE dosyasına, pencere başlıklarına ve görev çubuğuna eklendi. Özgün SVG, PNG ve çok çözünürlüklü ICO dosyaları `assets/branding` içindedir. Uygulamanın 12 arayüz dili ve belgelerin beş dili korunur.
 
 
@@ -16,7 +20,7 @@ Varsayılan masaüstü arayüzü kullanılabilir tüm COM ve USB/LibUSB bağlant
 
 Yerel Windows x64 alpha test paketi mevcuttur. GitHub’da OSDSS servis uygulamasının kararlı EXE sürümü yayımlanmadı. Bu alpha uygulanmış servisleri içerir; 11 modülün tümünü kapsayan uygulama için ek motorlar ve entegrasyon gereklidir.
 
-Yerel derlenen `OSDSS-Service-Test-0.1.0-alpha.5-windows-x64.zip` dosyasını kullanın: klasörün tamamını çıkarıp `OSDSS-Service-Test.exe` dosyasını açın. `_internal` ve yanındaki bütün dosyaları birlikte tutun. Paket DLL’leri, `LICENSES/`, `application-source.zip` ve `build-manifest.json` dosyalarını içerir; `SHA256SUMS.txt` yerel ZIP’in yanında oluşturulur. İşletim sistemi cihaz sürücüleri ayrıdır.
+Yerel derlenen `OSDSS-Service-Test-0.1.0-alpha.7-windows-x64.zip` dosyasını kullanın: klasörün tamamını çıkarıp `OSDSS-Service-Test.exe` dosyasını açın. `_internal` ve yanındaki bütün dosyaları birlikte tutun. Paket DLL’leri, `LICENSES/`, `application-source.zip` ve `build-manifest.json` dosyalarını içerir; `SHA256SUMS.txt` yerel ZIP’in yanında oluşturulur. İşletim sistemi cihaz sürücüleri ayrıdır.
 
 ![Açık gri ve turkuaz referans arayüz](preview-tr.png)
 
@@ -81,7 +85,7 @@ python -m pip install -r tools/windows-build-requirements.txt
 python tools/build_windows.py
 ```
 
-Çıktı: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.5-windows-x64.zip`. `--prepare-only` yalnız metadata/lisans hazırlığı yapar; EXE üretmez.
+Çıktı: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.7-windows-x64.zip`. `--prepare-only` yalnız metadata/lisans hazırlığı yapar; EXE üretmez.
 
 Kalıcı yerel işlem günlükleri, otomatik tanılama raporları ve GitHub kaynak revizyon kontrolü Günlükler ve güncellemeler bölümündedir. Kurulu firmware yalnız gerçekten okunursa kaydedilir; merkezi alıcı 2026-12-06 tarihinde kuruldu. [Tanılama ve güncelleme kontrolü](../../docs/diagnostics.tr.md).
 Üretim masaüstü istemcisi, sistemi geliştirmek ve servis hatalarını araştırmak için kayıt ve otomatik raporlamayı zorunlu tutar. İlk ekran djiservicetool.com’a gönderilen bilgisayar/konum ve tanılama alanlarını açıklar; kaydı tamamlamak güncel bilgilendirmenin kabulüdür. Bunun yerine uygulamadan çıkabilirsiniz. Servis araçları yerel kabulden sonra açılır; çevrimdışı kullanımda raporlar bağlantıyı bekler. Ülke ve şehir listeleri çevrimdışı çalışır. Türkiye’de yalnız 81 il gösterilir; ilçe ve semtler listelenmez, diğer ülkelerin veri kapsamı korunur.

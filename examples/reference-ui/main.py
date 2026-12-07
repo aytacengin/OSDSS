@@ -688,6 +688,8 @@ class ReferenceWindow(QMainWindow):
                     self.board_panel.restore_browsing_selection(self._board_browsing_selection)
                 self.board_panel.expanded_view_changed.connect(self.set_board_expanded)
                 firmware_box.addWidget(self.board_panel)
+                selection_card.hide()
+                self.service_button.hide()
                 hero.hide()
                 connection.hide()
             elif self.module_id == "battery":
@@ -729,7 +731,8 @@ class ReferenceWindow(QMainWindow):
         if self.module_id in {"board_schematics", "battery"} and not self.demo_only:
             log_frame.hide()
         foot = QHBoxLayout()
-        foot.addWidget(label("CP2112 / SMBus" if self.module_id == "battery" and not self.demo_only else
+        foot.addWidget(label(self.text("boards_short") if self.module_id == "board_schematics" and not self.demo_only else
+                             "CP2112 / SMBus" if self.module_id == "battery" and not self.demo_only else
                              "●  " + self.text("preview_note" if self.demo_only else "live_note"), "muted", wrap=True), 1)
         foot.addWidget(author_link())
         foot.addSpacing(16)
