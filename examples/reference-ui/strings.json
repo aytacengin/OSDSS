@@ -362,7 +362,12 @@
     "factory_unavailable": "Factory mode switching is unavailable in this version.",
     "fw_local": "Choose firmware from this computer",
     "fw_transfer_phase": "Transferring firmware",
-    "fw_install_phase": "Installing on the aircraft"
+    "fw_install_phase": "Installing on the aircraft",
+    "fw_category": "Category",
+    "fw_gimbal_package": "Gimbal calibration",
+    "fw_system_package": "Standard firmware",
+    "fw_arb_unknown": "Unknown",
+    "fw_all_categories": "All categories"
   },
   "tr": {
     "workspace": "SERVİS ÇALIŞMA ALANI",
@@ -727,7 +732,12 @@
     "factory_unavailable": "Bu sürümde fabrika modu geçişi kullanılamıyor.",
     "fw_local": "Bilgisayardan firmware seç",
     "fw_transfer_phase": "Firmware aktarılıyor",
-    "fw_install_phase": "Drone üzerinde kuruluyor"
+    "fw_install_phase": "Drone üzerinde kuruluyor",
+    "fw_category": "Kategori",
+    "fw_gimbal_package": "Gimbal kalibrasyonu",
+    "fw_system_package": "Standart firmware",
+    "fw_arb_unknown": "Okunamadı",
+    "fw_all_categories": "Tüm kategoriler"
   },
   "zh": {
     "workspace": "维修工作区",
@@ -1092,7 +1102,12 @@
     "factory_unavailable": "此版本暂不支持切换工厂模式。",
     "fw_local": "从此电脑选择固件",
     "fw_transfer_phase": "正在传输固件",
-    "fw_install_phase": "正在飞行器上安装"
+    "fw_install_phase": "正在飞行器上安装",
+    "fw_category": "类别",
+    "fw_gimbal_package": "云台校准",
+    "fw_system_package": "标准固件",
+    "fw_arb_unknown": "未读取",
+    "fw_all_categories": "所有类别"
   },
   "hi": {
     "workspace": "सर्विस कार्यक्षेत्र",
@@ -1457,7 +1472,12 @@
     "factory_unavailable": "इस संस्करण में फ़ैक्टरी मोड बदलना उपलब्ध नहीं है।",
     "fw_local": "कंप्यूटर से फ़र्मवेयर चुनें",
     "fw_transfer_phase": "फ़र्मवेयर भेजा जा रहा है",
-    "fw_install_phase": "ड्रोन पर इंस्टॉल किया जा रहा है"
+    "fw_install_phase": "ड्रोन पर इंस्टॉल किया जा रहा है",
+    "fw_category": "श्रेणी",
+    "fw_gimbal_package": "गिम्बल कैलिब्रेशन",
+    "fw_system_package": "सामान्य फ़र्मवेयर",
+    "fw_arb_unknown": "अज्ञात",
+    "fw_all_categories": "सभी श्रेणियाँ"
   },
   "ar": {
     "workspace": "مساحة عمل الصيانة",
@@ -1822,7 +1842,12 @@
     "factory_unavailable": "تبديل وضع المصنع غير متاح في هذا الإصدار.",
     "fw_local": "اختر البرنامج الثابت من هذا الكمبيوتر",
     "fw_transfer_phase": "جارٍ نقل البرنامج الثابت",
-    "fw_install_phase": "جارٍ التثبيت على الطائرة"
+    "fw_install_phase": "جارٍ التثبيت على الطائرة",
+    "fw_category": "الفئة",
+    "fw_gimbal_package": "معايرة الجيمبال",
+    "fw_system_package": "برنامج ثابت قياسي",
+    "fw_arb_unknown": "غير معروف",
+    "fw_all_categories": "جميع الفئات"
   },
   "de": {
     "workspace": "SERVICE-ARBEITSBEREICH",
@@ -2187,7 +2212,12 @@
     "factory_unavailable": "Der Werksmodus kann in dieser Version nicht umgeschaltet werden.",
     "fw_local": "Firmware vom Computer auswählen",
     "fw_transfer_phase": "Firmware wird übertragen",
-    "fw_install_phase": "Installation auf der Drohne"
+    "fw_install_phase": "Installation auf der Drohne",
+    "fw_category": "Kategorie",
+    "fw_gimbal_package": "Gimbal-Kalibrierung",
+    "fw_system_package": "Standard-Firmware",
+    "fw_arb_unknown": "Unbekannt",
+    "fw_all_categories": "Alle Kategorien"
   },
   "fr": {
     "workspace": "ESPACE DE MAINTENANCE",
@@ -2552,7 +2582,12 @@
     "factory_unavailable": "Le changement de mode usine est indisponible dans cette version.",
     "fw_local": "Choisir un firmware sur cet ordinateur",
     "fw_transfer_phase": "Transfert du firmware",
-    "fw_install_phase": "Installation sur le drone"
+    "fw_install_phase": "Installation sur le drone",
+    "fw_category": "Catégorie",
+    "fw_gimbal_package": "Étalonnage de la nacelle",
+    "fw_system_package": "Firmware standard",
+    "fw_arb_unknown": "Inconnu",
+    "fw_all_categories": "Toutes les catégories"
   },
   "it": {
     "workspace": "AREA DI ASSISTENZA",
@@ -2917,7 +2952,12 @@
     "factory_unavailable": "Il cambio della modalità di fabbrica non è disponibile in questa versione.",
     "fw_local": "Scegli il firmware dal computer",
     "fw_transfer_phase": "Trasferimento del firmware",
-    "fw_install_phase": "Installazione sul drone"
+    "fw_install_phase": "Installazione sul drone",
+    "fw_category": "Categoria",
+    "fw_gimbal_package": "Calibrazione gimbal",
+    "fw_system_package": "Firmware standard",
+    "fw_arb_unknown": "Sconosciuto",
+    "fw_all_categories": "Tutte le categorie"
   },
   "ru": {
     "workspace": "РАБОЧАЯ ОБЛАСТЬ СЕРВИСА",
@@ -3282,7 +3322,12 @@
     "factory_unavailable": "Переключение заводского режима в этой версии недоступно.",
     "fw_local": "Выбрать прошивку на компьютере",
     "fw_transfer_phase": "Передача прошивки",
-    "fw_install_phase": "Установка на дрон"
+    "fw_install_phase": "Установка на дрон",
+    "fw_category": "Категория",
+    "fw_gimbal_package": "Калибровка подвеса",
+    "fw_system_package": "Стандартная прошивка",
+    "fw_arb_unknown": "Неизвестно",
+    "fw_all_categories": "Все категории"
   },
   "sw": {
     "workspace": "ENEO LA HUDUMA",
@@ -3647,7 +3692,12 @@
     "factory_unavailable": "Kubadili hali ya kiwandani hakupatikani katika toleo hili.",
     "fw_local": "Chagua programu dhibiti kwenye kompyuta",
     "fw_transfer_phase": "Inatuma programu dhibiti",
-    "fw_install_phase": "Inasakinisha kwenye droni"
+    "fw_install_phase": "Inasakinisha kwenye droni",
+    "fw_category": "Kategoria",
+    "fw_gimbal_package": "Urekebishaji wa gimbal",
+    "fw_system_package": "Firmware ya kawaida",
+    "fw_arb_unknown": "Haijulikani",
+    "fw_all_categories": "Kategoria zote"
   },
   "th": {
     "workspace": "พื้นที่งานซ่อมบำรุง",
@@ -4012,7 +4062,12 @@
     "factory_unavailable": "เวอร์ชันนี้ยังไม่รองรับการสลับโหมดโรงงาน",
     "fw_local": "เลือกเฟิร์มแวร์จากคอมพิวเตอร์",
     "fw_transfer_phase": "กำลังถ่ายโอนเฟิร์มแวร์",
-    "fw_install_phase": "กำลังติดตั้งบนโดรน"
+    "fw_install_phase": "กำลังติดตั้งบนโดรน",
+    "fw_category": "หมวดหมู่",
+    "fw_gimbal_package": "การสอบเทียบกิมบอล",
+    "fw_system_package": "เฟิร์มแวร์มาตรฐาน",
+    "fw_arb_unknown": "ไม่ทราบ",
+    "fw_all_categories": "ทุกหมวดหมู่"
   },
   "zh_tw": {
     "workspace": "維修工作區",
@@ -4377,6 +4432,11 @@
     "factory_unavailable": "此版本尚不支援切換工廠模式。",
     "fw_local": "從此電腦選擇韌體",
     "fw_transfer_phase": "正在傳輸韌體",
-    "fw_install_phase": "正在飛行器上安裝"
+    "fw_install_phase": "正在飛行器上安裝",
+    "fw_category": "類別",
+    "fw_gimbal_package": "雲台校準",
+    "fw_system_package": "標準韌體",
+    "fw_arb_unknown": "未讀取",
+    "fw_all_categories": "所有類別"
   }
 }

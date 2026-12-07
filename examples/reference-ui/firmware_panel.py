@@ -30,6 +30,8 @@ DEFAULT_WORDS = {
     "fw_title": "Calibration firmware", "fw_description": "Select the calibration package for your device model and ARB level.",
     "fw_arb_label": "ARB level", "fw_all_arb": "All ARB levels", "fw_version": "Version",
     "fw_file": "File", "fw_size": "Size", "fw_download": "Download", "fw_flash": "Flash",
+    "fw_category": "Category", "fw_gimbal_package": "Gimbal calibration", "fw_system_package": "Standard firmware",
+    "fw_arb_unknown": "Unknown", "fw_all_categories": "All categories",
     "fw_empty": "No firmware has been added for this model yet.", "fw_refresh": "Refresh catalog",
     "fw_downloaded": "File verified and saved",
     "fw_local": "Choose firmware from this computer",
@@ -464,6 +466,12 @@ class FirmwarePanel(QWidget):
         row.addWidget(QLabel(self.words["fw_arb_label"]))
         self.arb_picker = QComboBox()
         row.addWidget(self.arb_picker)
+        self.category_picker = QComboBox()
+        self.category_picker.setAccessibleName(self.words["fw_category"])
+        self.category_picker.addItem(self.words["fw_all_categories"], None)
+        self.category_picker.addItem(self.words["fw_gimbal_package"], "gimbal_calibration")
+        self.category_picker.addItem(self.words["fw_system_package"], "system_firmware")
+        row.addWidget(self.category_picker)
         row.addStretch()
         self.local_button = QPushButton(self.words["fw_local"])
         self.local_button.setEnabled(self.profile.model_code in FIRMWARE_MODELS)
@@ -475,7 +483,7 @@ class FirmwarePanel(QWidget):
         self.tree.setRootIsDecorated(False)
         self.tree.setAlternatingRowColors(True)
         self.tree.setHeaderLabels([self.words[key] for key in
-                                   ("fw_version", "fw_file", "fw_size", "fw_arb_label", "fw_download", "fw_flash")])
+                                   ("fw_version", "fw_file", "fw_category", "fw_arb_label", "fw_size", "fw_download", "fw_flash")])
         self.tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self.tree, 1)
         self.status = QLabel(self.words["fw_ready"])
@@ -492,6 +500,7 @@ class FirmwarePanel(QWidget):
         self.refresh_button.clicked.connect(self.refresh)
         self.local_button.clicked.connect(self.choose_local)
         self.arb_picker.currentIndexChanged.connect(self._render)
+        self.category_picker.currentIndexChanged.connect(self._render)
         if self.catalog_path.is_file():
             try:
                 self.records = load_catalog(self.catalog_path)
@@ -510,6 +519,7 @@ class FirmwarePanel(QWidget):
         self.local_button.setEnabled(not busy and self.profile.model_code in FIRMWARE_MODELS)
         self.refresh_button.setEnabled(not busy)
         self.arb_picker.setEnabled(not busy)
+        self.category_picker.setEnabled(not busy)
         self.tree.setEnabled(not busy)
         if busy:
             self.catalog_progress.waiting()
@@ -529,7 +539,7 @@ class FirmwarePanel(QWidget):
         self.arb_picker.blockSignals(True)
         self.arb_picker.clear()
         self.arb_picker.addItem(self.words["fw_all_arb"], None)
-        for arb in sorted({r.arb for r in self._packages()}):
+        for arb in sorted({r.arb for r in self._packages() if r.arb is not None}):
             self.arb_picker.addItem(str(arb), arb)
         index = self.arb_picker.findData(previous)
         self.arb_picker.setCurrentIndex(max(0, index))
@@ -541,22 +551,29 @@ class FirmwarePanel(QWidget):
         self.row_buttons.clear()
         records = self._packages(arb=self.arb_picker.currentData())
         for record in records:
-            item = QTreeWidgetItem([record.version, record.filename, f"{record.size_bytes:,} B", str(record.arb), "", ""])
+            purpose = record.purpose
+            if self.category_picker.currentData() not in (None, purpose):
+                continue
+            category = self.words["fw_gimbal_package" if purpose == "gimbal_calibration" else "fw_system_package"]
+            arb = str(record.arb) if record.arb is not None else self.words["fw_arb_unknown"]
+            version = "—" if record.version == "unknown" else record.version
+            item = QTreeWidgetItem([version, record.filename, category, arb, f"{record.size_bytes:,} B", "", ""])
             item.setData(0, Qt.ItemDataRole.UserRole, record)
             self.tree.addTopLevelItem(item)
             download = None
             if not isinstance(record, LocalFirmware):
                 download = QPushButton(self.words["fw_download"])
                 download.clicked.connect(lambda _checked=False, r=record: self.download(r))
-                self.tree.setItemWidget(item, 4, download)
+                self.tree.setItemWidget(item, 5, download)
             else:
                 item.setToolTip(1, str(record.path))
             flash = QPushButton(self.words["fw_flash"])
-            flash.setEnabled(self.profile.model_code in FIRMWARE_MODELS)
+            flash.setEnabled(record.arb is not None and self.profile.model_code in FIRMWARE_MODELS)
             flash.clicked.connect(lambda _checked=False, r=record: self.flash(r))
-            self.tree.setItemWidget(item, 5, flash)
+            self.tree.setItemWidget(item, 6, flash)
             self.row_buttons.append((record, download, flash))
-        self.status.setText(self.words["fw_ready" if records else "fw_empty"])
+        self.tree.resizeColumnToContents(2)
+        self.status.setText(self.words["fw_ready" if self.row_buttons else "fw_empty"])
 
     def choose_local(self):
         if self.is_busy or self.profile.model_code not in FIRMWARE_MODELS:
@@ -608,7 +625,7 @@ class FirmwarePanel(QWidget):
             raise
 
     def flash(self, record):
-        if self.is_busy or record.profile_id != self.profile_id:
+        if self.is_busy or record.profile_id != self.profile_id or record.arb is None:
             return
         self._modal_active = True
         self._busy()

@@ -152,10 +152,8 @@ function drive_catalog(string $model, callable $children): array {
             $name = $row['name'];
             $id = $row['id'];
             if (!valid_drive_id($id) || empty($row['capabilities']['canDownload'])
-                || !preg_match('/\.bin$/iD', $name)
+                || !preg_match('/\.(bin|zip|tar|tgz|gz|sig|fw)$/iD', $name)
                 || strpbrk($name, '<>:"/\\|?*') !== false || preg_match('/[\x00-\x1f]/', $name)
-                || !preg_match('/^v?(\d+\.\d+\.\d+(?:\.\d+)?)(?![\d.])/i', $name, $version)
-                || preg_match_all('/arb[ _-]*(\d+)(?![a-z0-9])/i', $name, $arb) !== 1
                 || !preg_match('/^[a-f0-9]{64}$/iD', $row['sha256Checksum'] ?? '')
                 || (int)($row['size'] ?? 0) < 1) {
                 continue;
@@ -172,9 +170,11 @@ function drive_catalog(string $model, callable $children): array {
             $latest[$key] = $stamp;
             $records[$id] = [
                 'id' => 'drive-' . hash('sha256', $id), 'profile_id' => $profile,
-                'model_code' => $model, 'arb' => (int)$arb[1][0], 'version' => $version[1],
+                'model_code' => $model, 'arb' => null, 'version' => 'unknown',
                 'filename' => $name, 'size_bytes' => (int)$row['size'],
-                'sha256' => strtolower($row['sha256Checksum']), 'purpose' => 'gimbal_calibration',
+                'sha256' => strtolower($row['sha256Checksum']),
+                'purpose' => stripos($name, 'calibration') !== false ? 'gimbal_calibration' : 'system_firmware',
+                'model_arb_basis' => 'unavailable',
                 'download_url' => MEDIA_ENDPOINT . '?model=' . $model . '&file=' . $id,
             ];
         }
@@ -184,6 +184,153 @@ function drive_catalog(string $model, callable $children): array {
 
 function folder_name(string $name): string {
     return preg_replace('/^dji/', '', strtolower(preg_replace('/[^A-Za-z0-9]/', '', $name)));
+}
+
+// Read only a bounded prefix for catalog display. The desktop checks the full
+// downloaded package again before a device operation.
+const HEADER_BYTES = 262144;
+
+function firmware_header(string $blob): ?array {
+    if (substr($blob, 0, 2) === "\x1f\x8b") {
+        $stream = inflate_init(ZLIB_ENCODING_GZIP);
+        $plain = '';
+        // Feed small slices so a compressed header cannot expand without bound.
+        for ($i = 0; $i < strlen($blob) && strlen($plain) < HEADER_BYTES; $i += 256) {
+            $part = @inflate_add($stream, substr($blob, $i, 256), ZLIB_SYNC_FLUSH);
+            if ($part === false || $part === '' && inflate_get_status($stream) === ZLIB_STREAM_END) {
+                break;
+            }
+            $plain .= $part;
+        }
+        $blob = substr($plain, 0, HEADER_BYTES);
+    } elseif (substr($blob, 0, 4) === "PK\x03\x04") {
+        $xmlParts = [];
+        for ($i = 0; substr($blob, $i, 4) === "PK\x03\x04" && $i + 30 <= strlen($blob);) {
+            $h = unpack('vflags/vmethod/x4/x4/Vcompressed/Vsize/vname/vextra', substr($blob, $i + 6, 24));
+            $filename = substr($blob, $i + 30, $h['name']);
+            $start = $i + 30 + $h['name'] + $h['extra'];
+            $end = $start + $h['compressed'];
+            if (($h['flags'] & 9) || $end > strlen($blob)) {
+                break;
+            }
+            if ($h['size'] <= HEADER_BYTES && preg_match('/\.(xml|cfg|cfg\.sig)$/iD', $filename)) {
+                $data = substr($blob, $start, $h['compressed']);
+                $plain = $h['method'] === 8 ? @gzinflate($data, HEADER_BYTES) : ($h['method'] === 0 ? $data : false);
+                if ($plain !== false && strlen($plain) === $h['size']) {
+                    $xmlParts[] = $plain;
+                    if (array_sum(array_map('strlen', $xmlParts)) >= HEADER_BYTES) {
+                        break;
+                    }
+                }
+            }
+            $i = $end;
+        }
+        $blob = implode("\n", $xmlParts);
+    }
+    if (!preg_match_all('~<dji\b[^>]*>.*?</dji\s*>~is', $blob, $parts)) {
+        return null;
+    }
+    $versions = $models = $levels = [];
+    foreach ($parts[0] as $part) {
+        if (stripos($part, '<!') !== false) {
+            continue;
+        }
+        $xml = @simplexml_load_string($part, 'SimpleXMLElement', LIBXML_NONET);
+        if ($xml === false) {
+            continue;
+        }
+        foreach ($xml->xpath('//device[@id]') as $device) {
+            $models[] = strtoupper(trim((string)$device['id']));
+        }
+        foreach ($xml->xpath('//firmware[@formal]') as $fw) {
+            $versions[] = trim((string)$fw['formal']);
+        }
+        foreach ($xml->xpath('//release[@version][@antirollback]') as $release) {
+            $arb = (string)$release['antirollback'];
+            if (preg_match('/^[0-9]{1,9}$/D', $arb)) {
+                $levels[(string)$release['version']][] = (int)$arb;
+            }
+        }
+    }
+    $versions = array_values(array_unique($versions));
+    $models = array_values(array_unique($models));
+    if (!$models || count($versions) !== 1 || !preg_match('/^[0-9]+(?:\.[0-9]+){1,4}$/D', $versions[0])) {
+        return null;
+    }
+    $values = array_values(array_unique($levels[$versions[0]] ?? []));
+    return ['models'=>$models, 'version'=>$versions[0], 'arb'=>count($values) === 1 ? $values[0] : null];
+}
+
+function apply_header(array &$records, string $id, ?array $meta): void {
+    if ($meta === null) {
+        return;
+    }
+    if (!in_array($records[$id]['model_code'], $meta['models'], true)) {
+        unset($records[$id]);
+        return;
+    }
+    $records[$id]['version'] = $meta['version'];
+    $records[$id]['arb'] = $meta['arb'];
+    $records[$id]['model_arb_basis'] = $meta['arb'] === null ? 'unavailable' : 'package_manifest';
+}
+
+function catalog_headers(array $records, string $key, string $cache): array {
+    if (!is_dir($cache)) {
+        @mkdir($cache, 0700, true);
+    }
+    foreach (array_chunk(array_keys($records), 6) as $ids) {
+        $multi = curl_multi_init();
+        $pending = [];
+        $buffers = [];
+        try {
+            foreach ($ids as $id) {
+                $path = $cache . '/' . $records[$id]['sha256'] . '.json';
+                $saved = @file_get_contents($path);
+                if ($saved !== false && is_array($entry = json_decode($saved, true)) && array_key_exists('metadata', $entry)) {
+                    apply_header($records, $id, $entry['metadata']);
+                    continue;
+                }
+                $curl = drive_request(DRIVE_FILES . '/' . $id . '?alt=media', $key);
+                $buffers[$id] = '';
+                curl_setopt($curl, CURLOPT_RANGE, '0-' . (HEADER_BYTES - 1));
+                curl_setopt($curl, CURLOPT_WRITEFUNCTION, static function ($handle, $chunk) use (&$buffers, $id) {
+                    $remaining = HEADER_BYTES - strlen($buffers[$id]);
+                    $buffers[$id] .= substr($chunk, 0, $remaining);
+                    return strlen($chunk) <= $remaining ? strlen($chunk) : 0;
+                });
+                curl_multi_add_handle($multi, $curl);
+                $pending[$id] = [$curl, $path];
+            }
+            do {
+                $status = curl_multi_exec($multi, $active);
+                if ($active && $status === CURLM_OK && curl_multi_select($multi, 1.0) === -1) {
+                    usleep(10000);
+                }
+            } while ($active && $status === CURLM_OK);
+            foreach ($pending as $id => [$curl, $path]) {
+                $expected = min(HEADER_BYTES, $records[$id]['size_bytes']);
+                if (in_array(curl_getinfo($curl, CURLINFO_RESPONSE_CODE), [200, 206], true)
+                    && strlen($buffers[$id]) === $expected) {
+                    $meta = firmware_header($buffers[$id]);
+                    apply_header($records, $id, $meta);
+                    if (is_dir($cache) && ($temp = @tempnam($cache, 'header-')) !== false) {
+                        if (@file_put_contents($temp, json_encode(['metadata'=>$meta])) !== false) {
+                            @rename($temp, $path);
+                        }
+                        if (is_file($temp)) {
+                            @unlink($temp);
+                        }
+                    }
+                }
+            }
+        } finally {
+            foreach ($pending as [$curl]) {
+                curl_multi_remove_handle($multi, $curl);
+            }
+            curl_multi_close($multi);
+        }
+    }
+    return $records;
 }
 
 function stream_firmware(string $id, array $record, string $key): void {
@@ -233,6 +380,7 @@ function serve_catalog(): void {
             return drive_children($folder, $key);
         });
         if ($id === null) {
+            $records = catalog_headers($records, $key, dirname($private) . '/osdss-firmware-headers-v1');
             echo json_encode(['schema_version' => 1, 'firmware' => array_values($records)], JSON_THROW_ON_ERROR);
         } elseif (!isset($records[$id])) {
             http_response_code(404);

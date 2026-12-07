@@ -42,6 +42,10 @@ class LocalFirmware:
     def id(self):
         return self.sha256
 
+    @property
+    def purpose(self):
+        return "gimbal_calibration" if "calibration" in self.filename.casefold() else "system_firmware"
+
 
 def inspect_local_firmware(path, profile_id):
     path = Path(path).resolve(strict=True)
@@ -91,6 +95,8 @@ def flash_catalog_firmware(record, path, *, backend, endpoint, confirm_model_arb
         if hashlib.file_digest(stream, "sha256").hexdigest() != record.sha256:
             raise ValueError("Firmware file SHA256 differs from the catalog")
     if drive:
+        if record.arb is None:
+            raise ValueError("The package ARB level is unavailable")
         package = inspect_local_firmware(path, record.profile_id)
         if (package.arb, package.version, package.sha256) != (record.arb, record.version, record.sha256):
             raise ValueError("Firmware package version, ARB or content differs from the Drive listing")

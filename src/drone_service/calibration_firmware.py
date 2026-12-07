@@ -32,7 +32,7 @@ def drive_media_model(url):
 
 GIT_FILE_LIMIT = 100 * 1024 * 1024
 ASSET_PREFIX = PurePosixPath("assets/gimbal-calibration-firmware")
-SUPPORTED_SUFFIXES = frozenset({".sig", ".bin", ".fw", ".img", ".enc", ".gz", ".zip"})
+SUPPORTED_SUFFIXES = frozenset({".sig", ".bin", ".fw", ".img", ".enc", ".gz", ".zip", ".tar", ".tgz"})
 _RESERVED_NAMES = {"CON", "PRN", "AUX", "NUL"} | {f"{prefix}{number}" for prefix in ("COM", "LPT") for number in range(1, 10)}
 
 
@@ -116,7 +116,7 @@ class FirmwareRecord:
     id: str
     profile_id: str
     model_code: str
-    arb: int
+    arb: int | None
     version: str
     filename: str
     size_bytes: int
@@ -150,7 +150,10 @@ def _record(value):
     profile = _profile(value["profile_id"])
     if value["model_code"] != profile.model_code:
         raise FirmwareCatalogError("Firmware model_code does not match its aircraft profile")
-    _arb(value["arb"])
+    drive_model = drive_media_model(value["download_url"])
+    basis = value.get("model_arb_basis", "user_declared")
+    if not (drive_model and basis == "unavailable" and value["arb"] is None):
+        _arb(value["arb"])
     _version(value["version"])
     filename = _component(value["filename"], "filename")
     if Path(filename).suffix.lower() not in SUPPORTED_SUFFIXES:
@@ -159,15 +162,17 @@ def _record(value):
         raise FirmwareCatalogError("size_bytes must be a positive integer")
     if not isinstance(value["sha256"], str) or not re.fullmatch(r"[0-9a-fA-F]{64}", value["sha256"]):
         raise FirmwareCatalogError("sha256 must contain exactly 64 hexadecimal characters")
-    if value["purpose"] != "gimbal_calibration":
+    if value["purpose"] != "gimbal_calibration" and not (drive_model and value["purpose"] == "system_firmware"):
         raise FirmwareCatalogError("Unsupported firmware purpose")
     source = value.get("compatibility_source")
     if source is not None and (not isinstance(source, str) or not source.strip()):
         raise FirmwareCatalogError("compatibility_source must be a nonempty description")
-    if value.get("model_arb_basis", "user_declared") != "user_declared" or value.get("vendor_signature_verified", False) is not False:
-        raise FirmwareCatalogError("This catalog records user declarations, not vendor signature verification")
+    allowed_bases = {"user_declared", "package_manifest", "unavailable"} if drive_model else {"user_declared"}
+    if basis not in allowed_bases or value.get("vendor_signature_verified", False) is not False:
+        raise FirmwareCatalogError("Unsupported metadata source or signature claim")
+    if drive_model and basis == "unavailable" and value["arb"] is not None:
+        raise FirmwareCatalogError("An unknown ARB must not have a numeric value")
     validate_download_url(value["download_url"], filename=filename)
-    drive_model = drive_media_model(value["download_url"])
     if drive_model and drive_model != profile.model_code:
         raise FirmwareCatalogError("Drive file and aircraft model differ")
     return FirmwareRecord(**{**value, "sha256": value["sha256"].lower()})
@@ -179,7 +184,7 @@ def _version_key(version):
 
 
 def _sort_key(record):
-    return record.arb, _version_key(record.version), record.filename.casefold(), record.id
+    return record.arb is None, record.arb or 0, _version_key(record.version), record.filename.casefold(), record.id
 
 
 def _download_identity(url):

@@ -243,6 +243,23 @@ class FirmwarePanelTests(unittest.TestCase):
         self.assertEqual(widget.tree.topLevelItemCount(), 1)
         self.assertEqual(widget.row_buttons[0][0].model_code, "WA140")
 
+    def test_category_column_and_filter_preserve_unknown_arb_without_enabling_flash(self):
+        from dataclasses import replace
+        from drone_service.calibration_firmware import DRIVE_SERVICE
+        widget = self.make_panel()
+        cal = self.record()
+        standard = replace(cal, id="regular", purpose="system_firmware", arb=None, model_arb_basis="unavailable",
+                           filename="standard.bin", download_url=DRIVE_SERVICE+"?model=WA140&file=regular00001")
+        widget._operation = "refresh"
+        widget._completed((standard, cal))
+        self.assertEqual(widget.tree.topLevelItem(0).text(2), "Gimbal calibration")
+        widget.category_picker.setCurrentIndex(widget.category_picker.findData("system_firmware"))
+        self.assertEqual(widget.tree.topLevelItemCount(), 1)
+        self.assertEqual(widget.tree.topLevelItem(0).text(3), "Unknown")
+        _, download, flash = widget.row_buttons[0]
+        self.assertTrue(download.isEnabled())
+        self.assertFalse(flash.isEnabled())
+
     def test_drive_flash_download_then_upload_share_one_progress_bar(self):
         from dataclasses import replace
         from drone_service.calibration_firmware import DRIVE_SERVICE

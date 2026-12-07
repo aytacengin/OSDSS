@@ -1,9 +1,13 @@
 import json
+import base64
+import gzip
+import io
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import unittest
+import zipfile
 
 from drone_service.profiles import list_profiles
 
@@ -22,6 +26,26 @@ class DriveFirmwareFolderTests(unittest.TestCase):
     def test_server_model_codes_and_profiles_match_aircraft_catalog(self):
         actual = self.php("echo json_encode(array_map(fn($row) => $row[0], MODELS));")
         self.assertEqual(actual, {p.model_code: p.id for p in list_profiles() if p.device_kind == "aircraft"})
+
+    def test_manifest_selects_the_formal_release_in_plain_gzip_and_zip(self):
+        xml = (b'<dji><device id="wm163"/><firmware formal="20.00.0100"/>'
+               b'<release version="19.00.0100" antirollback="9"/>'
+               b'<release version="20.00.0100" antirollback="0"/></dji>')
+        zipped = io.BytesIO()
+        with zipfile.ZipFile(zipped, 'w', zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr('config.cfg.sig', xml)
+        for data in [b'padding' + xml, gzip.compress(xml), zipped.getvalue()]:
+            with self.subTest(header=data[:4]):
+                encoded = base64.b64encode(data).decode()
+                result = self.php(f"echo json_encode(firmware_header(base64_decode('{encoded}')));")
+                self.assertEqual(result, {'models':['WM163'], 'version':'20.00.0100', 'arb':0})
+
+    def test_missing_and_conflicting_release_levels_do_not_produce_a_guess(self):
+        self.assertIsNone(self.php("echo json_encode(firmware_header('my-firmware_ARB7.bin'));"))
+        result = self.php("""$xml = '<dji><device id="wm163"/><firmware formal="1.2.3"/>
+                <release version="1.2.3" antirollback="2"/><release version="1.2.3" antirollback="3"/></dji>';
+                echo json_encode(firmware_header($xml));""")
+        self.assertIsNone(result["arb"])
 
     def test_similarly_named_folders_and_nested_models_stay_separate(self):
         rows = self.php("""

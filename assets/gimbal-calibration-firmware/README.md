@@ -12,11 +12,13 @@ Local and catalog packages appear in the Firmware list. Click Flash beside the p
 
 Opening Firmware or selecting Refresh reads the connected aircraft’s model folder in Google Drive. Files are sorted by numeric ARB level, then version. Flash downloads the selected package, checks its SHA-256, embedded model, version and ARB, and starts the supported update. The progress window shows percentages through download, transfer and installation.
 
-Keep one folder per model under the shared Drive root. Use the exact model name or aircraft code. For example, put Mini 3 packages in `Mini3` and Mini 3 Pro packages in `Mini 3 Pro`. For profiles with the same product name, use the aircraft code. Use complete `.bin` packages whose names start with the version and include a single ARB level, such as `V20.00.0400_Calibration-wm2605_ARB1.bin`. Changes appear on the next refresh.
+Keep one folder per model under the shared Drive root. Use the exact model name or aircraft code. For example, put Mini 3 packages in `Mini3` and Mini 3 Pro packages in `Mini 3 Pro`. For profiles with the same product name, use the aircraft code. Use complete packages in each folder. Newly uploaded, replaced and removed files appear on the next refresh.
+
+The Category column and filter distinguish gimbal calibration packages from standard firmware. Keep `Calibration` anywhere in a calibration file’s name. The catalog reads the model, version and numeric ARB for the active release from the package header. You can upload packages without adding ARB to their names. An unreadable ARB appears as Unknown and the package remains available to download.
 
 ## Hosting your own catalog
 
-To build against your own catalog, enable Google Drive API v3 in your Google Cloud project and create your own API key restricted to the Drive API. Give the catalog folder and its files public read access. Install PHP with cURL and upload `server/firmware/firmware-drive.php` to `public_html/api/`. Store your key on the server in `OSDSS_DRIVE_API_KEY` or in `~/osdss-drive-key.txt` outside the web root with permissions `0600`. Set `DRIVE_ROOT` to your Drive folder ID and `MEDIA_ENDPOINT` to your HTTPS endpoint in PHP. Set `DRIVE_SERVICE` in `src/drone_service/calibration_firmware.py` to the same endpoint before building. Keep keys out of Git and the executable.
+To build against your own catalog, enable Google Drive API v3 in your Google Cloud project and create your own API key restricted to the Drive API. Give the catalog folder and its files public read access. Install PHP with cURL, SimpleXML and zlib and upload `server/firmware/firmware-drive.php` to `public_html/api/`. Store your key on the server in `OSDSS_DRIVE_API_KEY` or in `~/osdss-drive-key.txt` outside the web root with permissions `0600`. Set `DRIVE_ROOT` to your Drive folder ID and `MEDIA_ENDPOINT` to your HTTPS endpoint in PHP. Set `DRIVE_SERVICE` in `src/drone_service/calibration_firmware.py` to the same endpoint before building. Keep keys out of Git and the executable.
 
 ## Registering a static package
 

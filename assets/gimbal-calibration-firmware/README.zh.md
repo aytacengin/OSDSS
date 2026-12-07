@@ -12,11 +12,13 @@
 
 打开固件页面或点击刷新时，应用会读取 Google 云端硬盘中与当前飞行器型号对应的文件夹。文件先按 ARB 数值排序，再按版本排序。点击刷写后，应用会下载所选固件包，核对 SHA-256 以及包内的机型、版本和 ARB，然后在支持的设备上开始更新。下载、传输和安装进度均以百分比显示。
 
-请在云端硬盘根文件夹下为每个机型建立单独的文件夹，使用完整机型名称或机型代码。例如，Mini 3 的固件放在 `Mini3` 中，Mini 3 Pro 的固件放在 `Mini 3 Pro` 中。同名机型请使用机型代码。完整的 `.bin` 包应以版本号开头，且仅含一个 ARB 等级，例如 `V20.00.0400_Calibration-wm2605_ARB1.bin`。刷新后即可看到文件变更。
+请在云端硬盘根文件夹下为每个机型建立单独的文件夹，使用完整机型名称或机型代码。例如，Mini 3 的固件放在 `Mini3` 中，Mini 3 Pro 的固件放在 `Mini 3 Pro` 中。同名机型请使用机型代码。 请在各机型文件夹中上传完整固件包。刷新后会显示文件的新增、替换和删除。
+
+类别列和筛选器可以区分云台校准包和标准固件。校准包的文件名中只需包含 `Calibration`。目录从固件包头部读取机型、版本及该版本的 ARB 数值，文件名无需包含 ARB。无法读取 ARB 时，表格显示“未读取”，文件仍可下载。
 
 ## 使用自己的目录构建应用
 
-在自己的 Google Cloud 项目中启用 Google Drive API v3，创建仅限该 API 使用的密钥。将目录文件夹及其文件设为公开可读。在服务器上启用 PHP cURL，并把 `server/firmware/firmware-drive.php` 上传到 `public_html/api/`。将自己的密钥保存在服务器环境变量 `OSDSS_DRIVE_API_KEY` 中，或保存在网站根目录之外、权限为 `0600` 的 `~/osdss-drive-key.txt` 中。在 PHP 中将 `DRIVE_ROOT` 设为自己的文件夹 ID，将 `MEDIA_ENDPOINT` 设为自己的 HTTPS 服务地址。构建前将 `src/drone_service/calibration_firmware.py` 中的 `DRIVE_SERVICE` 设为相同地址。不要将密钥放进 Git 或可执行文件。
+在自己的 Google Cloud 项目中启用 Google Drive API v3，创建仅限该 API 使用的密钥。将目录文件夹及其文件设为公开可读。在服务器上启用 PHP 的 cURL、SimpleXML 和 zlib 扩展，并把 `server/firmware/firmware-drive.php` 上传到 `public_html/api/`。将自己的密钥保存在服务器环境变量 `OSDSS_DRIVE_API_KEY` 中，或保存在网站根目录之外、权限为 `0600` 的 `~/osdss-drive-key.txt` 中。在 PHP 中将 `DRIVE_ROOT` 设为自己的文件夹 ID，将 `MEDIA_ENDPOINT` 设为自己的 HTTPS 服务地址。构建前将 `src/drone_service/calibration_firmware.py` 中的 `DRIVE_SERVICE` 设为相同地址。不要将密钥放进 Git 或可执行文件。
 
 ## 登记静态固件包
 
