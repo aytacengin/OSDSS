@@ -23,7 +23,7 @@ Teknisyenin indirme ve bağlantı kopyalama düğmeleri [djiservicetool.com/api/
 - Teknisyen, Windows x64 OSDSS ana paketini EXE, `_internal`, lisanslar ve yanındaki dosyalarla birlikte kullanır.
 - Müşteri `customer.exe` dosyasını indirip doğrudan açar. Teknisyen `OSDSS-Service-Test.exe` dosyasını normal başlatıp USB Bridge bölümüne girer.
 - Paketlenmiş USB desteğini açıkça kurmak için **Hazırla** seçeneğini kullanın. Gerekli USB servisi, sürücü ve Microsoft çalışma zamanı bileşenlerini OSDSS yönetir; Windows yönetici onayı veya yeniden başlatma gerekebilir. Yalnız EXE'yi kopyalamak sürücüleri kurmaz.
-- Müşterinin DJI drone'unu USB ile bağlayın. Liste, DJI USB üretici kimliği `0x2ca3` ile süzülür; bu kimlik doğrulanmış modeli değil bir adayı belirtir. OSDSS, servis işlemlerinden önce gerçek model kimliğini yine denetler.
+- Alpha.6, USB Nexus’un bildirdiği tüm USB cihazlarını DJI üretici filtresi olmadan listeler. Tek cihaz olsa bile cihazı açıkça seçin; Yenile listeyi yeniden yükler. Kaybolan seçim başka cihaza geçmez. USB seri adaptörleri temel USB cihazı olarak görünebilir; tek başına bir COM portu paylaşılabilir USB cihazı değildir. USB Nexus envanterinde olmayan Windows cihazları bu listeden paylaşılamaz. Listelenmek DJI servis uyumluluğunu kanıtlamaz. Paylaşım için seçilen teknisyenin onaylanması gerekir.
 
 İki modda da 12 arayüz dili bulunur: `en`, `tr`, `zh`, `hi`, `ar`, `de`, `fr`, `it`, `ru`, `sw`, `th` ve `zh_tw`. GitHub belgeleri beş dildedir. Üçüncü taraf kurulum mesajları özgün dilini koruyabilir.
 
@@ -36,7 +36,7 @@ Bu tasarım, modemden elle port yönlendirmeyi veya cPanel servisini gerektirmez
 ## Bağlanma ve bitirme
 
 1. Müşteri modunda drone'u bağlayıp **Hazırla ve ilerle** seçeneğine basın. Gerekli Windows kurulum onayını tamamlayın.
-2. Tek DJI USB adayı otomatik seçilir. Birden fazla varsa ilgili drone'u seçin. Sadece algılama hiçbir cihazı paylaşmaz.
+2. Listede tek cihaz olsa bile paylaşacağınız cihazı seçin.
 3. Geçici kodu oluşturup teknisyene özel olarak gönderin.
 4. Teknisyen, ana OSDSS USB Bridge paneline kodu girip bağlantı ister.
 5. İki ekrandaki doğrulama kodunu karşılaştırın. Müşteri eşleşen isteği onaylayıp yalnız seçtiği drone'a o teknisyen için erişim verir.
@@ -86,7 +86,7 @@ python tools/build_windows.py
 Yukarıdaki sabitlenmiş bağımlıkları hazırladıktan sonra müşteri EXE'sini derleyin. `FULL_COMMIT_SHA` yerine tam 40 karakterli kaynak revizyonunu yazın. Müşteri bilgisayarında yalnız üretilen `customer.exe` gerekir:
 
 ```powershell
-python tools/build_usb_bridge_customer.py --offline --source-commit FULL_COMMIT_SHA --version 0.1.0-alpha.4 --output-dir .test-output/usb-bridge-customer
+python tools/build_usb_bridge_customer.py --offline --source-commit FULL_COMMIT_SHA --version 0.1.0-alpha.6 --output-dir .test-output/usb-bridge-customer
 ```
 
 `.test-output/usb-bridge-customer/dist/customer.exe`

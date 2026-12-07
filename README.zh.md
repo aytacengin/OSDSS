@@ -56,7 +56,7 @@ PCB 模块提供机型选择器、独立的 PCB/PDF 标签页，以及用于 48 
 
 配置的客户下载地址是 [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe)。EXE 与对应源码文件由 GitHub Releases 托管。网站部署与验证请参阅 [USB Bridge 指南](docs/usb-bridge.zh.md)。
 
-客户连接无人机、准备 USB 支持、发送临时连接码并批准匹配的技术人员请求。只有一台 DJI USB 设备时自动选择；有多台时需要选择。仅与获准的技术人员共享所选设备。
+客户连接无人机、准备 USB 支持、发送临时连接码并批准匹配的技术人员请求。USB Nexus 报告的所有 USB 设备均会列出，不再按 DJI 厂商筛选。即使只有一台设备，也必须手动选择；重新连接后请刷新列表。仅与获准的技术人员共享所选设备。
 
 用户明确启动后，OSDSS 管理随包 USB 组件的安装；可能需要 Windows 管理员批准或重启。USB Nexus 提供配对 USB 传输，Cloudflare 提供临时互联网隧道。OSDSS 的两种模式都支持 12 种界面语言；GitHub 文档提供五种语言。连接成功不证明无人机维修成功或机型与固件兼容。
 

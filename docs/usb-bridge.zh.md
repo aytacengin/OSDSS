@@ -23,7 +23,7 @@ USB Bridge 将客户选择的 USB 无人机连接到技术人员的 OSDSS 维修
 - 技术人员使用完整的 Windows x64 OSDSS 主软件包，将 EXE、`_internal`、许可证及附带文件保留在一起。
 - 客户下载并直接打开 `customer.exe`。技术人员正常启动 `OSDSS-Service-Test.exe` 并打开 USB Bridge。
 - 选择**准备**，明确启动随包 USB 支持的安装。OSDSS 管理所需 USB 服务、驱动及 Microsoft 运行时组件；可能需要 Windows 管理员批准或重启。单独复制可执行文件不会安装驱动。
-- 将客户的 DJI 无人机通过 USB 连接。设备列表按 DJI USB 厂商 ID `0x2ca3` 筛选；它表示候选设备，并不验证机型。OSDSS 在维修操作前仍检查实际机型身份。
+- Alpha.6 列出 USB Nexus 报告的所有 USB 设备，不再按 DJI 厂商筛选。即使只有一个设备，也必须手动选择；刷新会重新加载列表。所选设备消失时不会改用其他设备。USB 串口适配器可能以其底层 USB 设备显示；单独的 COM 端口不是可共享的 USB 设备。未出现在 USB Nexus 清单中的 Windows 设备无法通过此列表共享。列出设备不代表 DJI 服务兼容性。共享仍需批准所选技术人员。
 
 两种模式均支持 12 种界面语言：`en`、`tr`、`zh`、`hi`、`ar`、`de`、`fr`、`it`、`ru`、`sw`、`th` 和 `zh_tw`。GitHub 文档有五种语言。第三方安装消息可能保留原始语言。
 
@@ -36,7 +36,7 @@ USB Bridge 将客户选择的 USB 无人机连接到技术人员的 OSDSS 维修
 ## 连接与结束
 
 1. 在客户模式中连接无人机，选择**准备并继续**，完成必要的 Windows 安装批准。
-2. 只有一个 DJI USB 候选设备时自动选择；多个设备时选择目标无人机。仅检测不会共享设备。
+2. 即使列表中只有一个设备，也请手动选择要共享的设备。
 3. 创建临时代码并私下发送给技术人员。
 4. 技术人员在主 OSDSS USB Bridge 面板输入代码并请求连接。
 5. 比较两侧屏幕上的验证代码。客户批准匹配请求，并仅向该技术人员授予所选无人机的访问权限。
@@ -86,7 +86,7 @@ python tools/build_windows.py
 准备好上述固定依赖后，构建客户 EXE。将 `FULL_COMMIT_SHA` 替换为准确的 40 字符源码修订。客户电脑只需生成的 `customer.exe`：
 
 ```powershell
-python tools/build_usb_bridge_customer.py --offline --source-commit FULL_COMMIT_SHA --version 0.1.0-alpha.4 --output-dir .test-output/usb-bridge-customer
+python tools/build_usb_bridge_customer.py --offline --source-commit FULL_COMMIT_SHA --version 0.1.0-alpha.6 --output-dir .test-output/usb-bridge-customer
 ```
 
 `.test-output/usb-bridge-customer/dist/customer.exe`

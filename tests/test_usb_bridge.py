@@ -150,7 +150,7 @@ class UsbBridgeContractTests(unittest.TestCase):
         self.assertEqual("accepted", self.technician.pairing_progress(request["id"])["state"])
 
     def test_pair_share_attach_observe_and_cleanup(self):
-        self.assertEqual([DRONE], [item["id"] for item in self.customer.local_devices()])
+        self.assertEqual([DRONE, "0781:1234:private-disk"], [item["id"] for item in self.customer.local_devices()])
         self.assertFalse(self.service.shared)
         self.pair()
         self.assert_code("access_denied", self.technician.attach, CUSTOMER, DRONE)
@@ -165,10 +165,21 @@ class UsbBridgeContractTests(unittest.TestCase):
         self.assertEqual([], self.customer.close())
         self.assertFalse(self.service.shared)
 
-    def test_unpaired_share_and_non_dji_share_refused(self):
+    def test_non_dji_usb_is_listed_shared_and_attached_with_explicit_approval(self):
+        with patch(__name__ + ".DJI_VENDOR_ID", 0x0403):
+            self.assertEqual(0x0403, self.customer.local_devices()[0]["vendor_id"])
+            self.pair()
+            self.customer.share_device(DRONE, TECHNICIAN)
+            self.assertEqual(0x0403, self.technician.remote_devices(CUSTOMER)[0]["vendor_id"])
+            self.technician.attach(CUSTOMER, DRONE)
+            self.assertEqual(0x0403, self.technician.attachments()[0]["vendor_id"])
+            self.assertEqual([], self.technician.close())
+            self.assertEqual([], self.customer.close())
+
+    def test_unpaired_and_unowned_existing_share_refused(self):
         self.assert_code("not_trusted", self.customer.share_device, DRONE, TECHNICIAN)
         self.pair()
-        self.assert_code("not_found", self.customer.share_device, "0781:1234:private-disk", TECHNICIAN)
+        self.assert_code("already_shared", self.customer.share_device, "0781:1234:private-disk", TECHNICIAN)
         self.assert_code("not_found", self.customer.stop_sharing, "0781:1234:private-disk")
         self.assertFalse(any(r["cmd"] == "set_shared" for _, r in self.service.requests))
 

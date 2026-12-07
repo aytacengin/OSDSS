@@ -230,8 +230,7 @@ class UsbBridgeClient:
         return data
 
     def local_devices(self) -> list[dict]:
-        return [row for row in self._records(self._call("local_devices"))
-                if row.get("vendor_id") == DJI_VENDOR_ID]
+        return self._records(self._call("local_devices"))
 
     def discover(self, seconds: int = 3) -> list[dict]:
         if isinstance(seconds, bool) or not isinstance(seconds, int) or not 1 <= seconds <= 5:
@@ -267,10 +266,10 @@ class UsbBridgeClient:
         device_id, technician_fingerprint = _identifier(device_id), _fingerprint(technician_fingerprint)
         self._require_ready("server")
         if not any(p.get("fingerprint") == technician_fingerprint for p in self.peers()["clients"]):
-            raise UsbBridgeError("not_trusted", "Pair and approve the technician before sharing the drone.")
+            raise UsbBridgeError("not_trusted", "Pair and approve the technician before sharing the device.")
         current = next((d for d in self.local_devices() if d.get("id") == device_id), None)
         if current is None or current.get("present") is not True:
-            raise UsbBridgeError("not_found", "The selected DJI USB device is not connected.")
+            raise UsbBridgeError("not_found", "The selected USB device is not connected.")
         if current.get("shared") is True and device_id not in self._owned_shares:
             raise UsbBridgeError("already_shared", "This device is already shared by another session. Stop that share explicitly before starting a new one.")
         if current.get("used_by_fingerprint") not in (None, technician_fingerprint):
@@ -299,9 +298,9 @@ class UsbBridgeClient:
     def stop_sharing(self, device_id: str) -> None:
         device_id = _identifier(device_id)
         # Stopping is allowed even when unplugged or setup/version is broken.
-        # Prevent a generic identifier from revoking unrelated non-DJI shares.
-        if device_id not in self._owned_shares and not any(d.get("id") == device_id for d in self.local_devices()):
-            raise UsbBridgeError("not_found", "The selected DJI USB share was not found.")
+        # This client can revoke only shares created by this session.
+        if device_id not in self._owned_shares:
+            raise UsbBridgeError("not_found", "The selected USB share was not found.")
         self._call("set_shared", device=device_id, shared=False, access="selected", allowed=[])
         observed = next((d for d in self.local_devices() if d.get("id") == device_id), None)
         if observed and observed.get("shared") is True:
@@ -311,16 +310,15 @@ class UsbBridgeClient:
     def remote_devices(self, server_fingerprint: str) -> list[dict]:
         server_fingerprint = _fingerprint(server_fingerprint)
         self._require_ready("client")
-        return [row for row in self._records(self._call("remote_devices", server=server_fingerprint))
-                if row.get("vendor_id") == DJI_VENDOR_ID]
+        return self._records(self._call("remote_devices", server=server_fingerprint))
 
     def attach(self, server_fingerprint: str, device_id: str) -> dict:
         server_fingerprint, device_id = _fingerprint(server_fingerprint), _identifier(device_id)
         device = next((row for row in self.remote_devices(server_fingerprint) if row.get("id") == device_id), None)
         if device is None or device.get("present") is not True:
-            raise UsbBridgeError("not_found", "The selected remote DJI USB device is not connected.")
+            raise UsbBridgeError("not_found", "The selected remote USB device is not connected.")
         if device.get("allowed") is not True:
-            raise UsbBridgeError("access_denied", "The customer must share this drone with this technician.")
+            raise UsbBridgeError("access_denied", "The customer must share this device with this technician.")
         if device.get("attached_here") is True and (server_fingerprint, device_id) not in self._owned_attachments:
             raise UsbBridgeError("already_attached", "This device is already attached by another session. Detach it explicitly before starting a new one.")
         self._owned_attachments.add((server_fingerprint, device_id))
@@ -330,16 +328,14 @@ class UsbBridgeClient:
                     {"server": server_fingerprint, "device": device_id, "state": "connecting"})
 
     def attachments(self) -> list[dict]:
-        return [row for row in self._records(self._call("attachments"))
-                if row.get("vendor_id") == DJI_VENDOR_ID or
-                (row.get("server"), row.get("device")) in self._owned_attachments]
+        return self._records(self._call("attachments"))
 
     def detach(self, server_fingerprint: str, device_id: str) -> None:
         server_fingerprint, device_id = _fingerprint(server_fingerprint), _identifier(device_id)
         key = (server_fingerprint, device_id)
         if key not in self._owned_attachments and not any(
                 (row.get("server"), row.get("device")) == key for row in self.attachments()):
-            raise UsbBridgeError("not_found", "The selected DJI USB attachment was not found.")
+            raise UsbBridgeError("not_found", "The selected USB attachment was not found.")
         self._call("detach", server=server_fingerprint, device=device_id)
         if any((row.get("server"), row.get("device")) == key for row in self.attachments()):
             raise UsbBridgeError("verification_failed", "The service still reports this USB attachment. Refresh and detach it again.")

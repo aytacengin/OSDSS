@@ -56,7 +56,7 @@ The technician uses USB Bridge inside the main OSDSS service application. The cu
 
 The configured customer download address is [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe). GitHub Releases hosts the EXE and corresponding source artifacts. See the [USB Bridge guide](docs/usb-bridge.md) for website deployment and validation.
 
-The customer connects the drone, prepares USB support, sends the temporary connection code and approves the matching technician request. A single DJI USB device is selected automatically; multiple devices require a choice. Only the selected device is shared with the approved technician.
+The customer connects the drone, prepares USB support, sends the temporary connection code and approves the matching technician request. All USB devices reported by USB Nexus are listed without a DJI vendor filter. Select a device explicitly even when only one is present; refresh the list after reconnecting. Only the selected device is shared with the approved technician.
 
 OSDSS manages setup of its bundled USB components after an explicit action; Windows administrator approval or a restart may be required. USB Nexus supplies the paired USB transport, and Cloudflare supplies the temporary Internet tunnel. Both OSDSS modes have 12 interface languages; GitHub documentation has five. Connection success does not establish drone-service success or model/firmware compatibility.
 

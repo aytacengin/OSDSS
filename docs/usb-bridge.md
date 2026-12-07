@@ -23,7 +23,7 @@ The technician download and copy-link buttons use [djiservicetool.com/api/downlo
 - The technician uses the complete Windows x64 OSDSS main package, keeping its EXE, `_internal`, licenses and accompanying files together.
 - The customer downloads and opens `customer.exe` directly. The technician starts `OSDSS-Service-Test.exe` normally and opens USB Bridge.
 - Choose **Prepare** to set up the bundled USB support explicitly. OSDSS manages the necessary USB service, driver and Microsoft runtime components; Windows administrator approval or a restart may be required. Copying the executable alone does not install drivers.
-- Connect the customer's DJI drone by USB. The device list filters DJI USB vendor ID `0x2ca3`; this identifies a candidate, not a verified aircraft model. OSDSS still checks actual model identity before service operations.
+- Alpha.6 lists every USB device reported by USB Nexus without a DJI vendor filter. Select the device explicitly, even when only one is listed; Refresh reloads the list. A missing selection never switches to another device. USB serial adapters may appear as their underlying USB device; a COM port alone is not a shareable USB device. Windows devices absent from the USB Nexus inventory cannot be shared through this list. Device listing does not establish DJI service compatibility. Sharing still requires approval of the selected technician.
 
 Both modes have 12 interface languages: `en`, `tr`, `zh`, `hi`, `ar`, `de`, `fr`, `it`, `ru`, `sw`, `th` and `zh_tw`. GitHub documents have five languages. Third-party setup messages may retain their original language.
 
@@ -36,7 +36,7 @@ This design does not require a manually forwarded router port or a cPanel servic
 ## Connect and finish
 
 1. In customer mode, connect the drone and choose **Prepare and continue**. Complete any Windows setup approval.
-2. One DJI USB candidate is selected automatically. If several are present, choose the intended drone. Nothing is shared merely by detecting it.
+2. Choose the device to share, even if only one is listed.
 3. Create the temporary code and send it privately to the technician.
 4. In the main OSDSS USB Bridge panel, the technician enters the code and requests a connection.
 5. Compare the verification code on both screens. The customer approves the matching request and grants that technician access to the selected drone.
@@ -86,7 +86,7 @@ python tools/build_windows.py
 Build the customer EXE after preparing the pinned dependencies above. Replace `FULL_COMMIT_SHA` with the exact 40-character source revision. Only the resulting `customer.exe` is needed on the customer computer:
 
 ```powershell
-python tools/build_usb_bridge_customer.py --offline --source-commit FULL_COMMIT_SHA --version 0.1.0-alpha.4 --output-dir .test-output/usb-bridge-customer
+python tools/build_usb_bridge_customer.py --offline --source-commit FULL_COMMIT_SHA --version 0.1.0-alpha.6 --output-dir .test-output/usb-bridge-customer
 ```
 
 `.test-output/usb-bridge-customer/dist/customer.exe`

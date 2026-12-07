@@ -56,7 +56,7 @@ Teknisyen, ana OSDSS servis uygulamasındaki USB Bridge bölümünü kullanır. 
 
 Yapılandırılan müşteri indirme adresi [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe) adresidir. EXE ve karşılık gelen kaynak dosyaları GitHub Releases'te barındırılır. Site kurulumu ve doğrulama için [USB Bridge kılavuzuna](../../docs/usb-bridge.tr.md) bakın.
 
-Müşteri drone'u bağlar, USB desteğini hazırlar, geçici bağlantı kodunu gönderir ve eşleşen teknisyen isteğini onaylar. Tek DJI USB cihazı otomatik seçilir; birden fazla cihaz varsa seçim gerekir. Yalnız seçilen cihaz, onaylanan teknisyenle paylaşılır.
+Müşteri drone'u bağlar, USB desteğini hazırlar, geçici bağlantı kodunu gönderir ve eşleşen teknisyen isteğini onaylar. USB Nexus’un bildirdiği tüm USB cihazları DJI üretici filtresi olmadan listelenir. Tek cihaz olsa bile açıkça seçin; yeniden bağladıktan sonra listeyi yenileyin. Yalnız seçilen cihaz, onaylanan teknisyenle paylaşılır.
 
 OSDSS, paketindeki USB bileşenlerinin kurulumunu açık bir işlem sonrasında yönetir; Windows yönetici onayı veya yeniden başlatma gerekebilir. Eşleştirilmiş USB aktarımını USB Nexus, geçici internet tünelini Cloudflare sağlar. OSDSS'nin iki modu da 12 arayüz dilini, GitHub belgeleri beş dili destekler. Bağlantı başarısı, drone servisinin başarısını veya model/firmware uyumluluğunu kanıtlamaz.
 

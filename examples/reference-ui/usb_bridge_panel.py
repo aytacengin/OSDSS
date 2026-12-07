@@ -324,6 +324,8 @@ class UsbBridgePanel(QWidget):
         self.device_combo.setMinimumContentsLength(12)
         self.device_combo.currentIndexChanged.connect(self._enable_actions)
         layout.addWidget(self.device_combo)
+        self.device_refresh_button = self._button("refresh", self.refresh_customer_devices)
+        layout.addWidget(self.device_refresh_button)
         layout.addStretch()
         self.prepare_button = self._button("wizard_prepare", self.prepare_customer, True)
         layout.addWidget(self.prepare_button)
@@ -416,8 +418,8 @@ class UsbBridgePanel(QWidget):
             return
         self.pages.setCurrentIndex(self._wizard_step)
         self.step_label.setText(self.text("wizard_step").format(number=self._wizard_step + 1))
-        self.selection_note.setVisible(self._multiple_devices)
-        self.device_combo.setVisible(self._multiple_devices)
+        self.selection_note.setVisible(True)
+        self.device_combo.setVisible(True)
         self.prepare_button.setText(self.text("wizard_continue" if self._multiple_devices else "wizard_prepare"))
         self.request_combo.setVisible(self.request_combo.count() > 1)
         self.back_button.setVisible(self._wizard_step > 0 and not self.active)
@@ -449,6 +451,13 @@ class UsbBridgePanel(QWidget):
             return {"devices": self.client.local_devices(), "selected": selected}
         self._run(prepare, self._prepared, action="usb_bridge_prepare")
 
+    def refresh_customer_devices(self):
+        if self.busy or self.active or self.offline or self._preparing_install or self._closing:
+            return
+        self._multiple_devices = False
+        self._selected_drone = None
+        self.prepare_customer()
+
     def _prepare_probe(self):
         self._check_support("server")
         self.client.readiness("server")
@@ -470,20 +479,23 @@ class UsbBridgePanel(QWidget):
         if not devices:
             self._set_status("wizard_no_drone")
             self._multiple_devices = False
-        elif len(devices) > 1 and chosen is None:
+            self._selected_drone = None
+            self._fill_combo(self.device_combo, [], "no_devices", "id", lambda row: "")
+        elif chosen is None or not any(row["id"] == chosen["id"] for row in devices):
             self._multiple_devices = True
+            self._selected_drone = None
             self._fill_combo(self.device_combo, devices, "no_devices", "id",
-                             lambda row: f"{row.get('product') or 'DJI USB'} · {row.get('busid') or 'USB'}")
+                             lambda row: f"{row.get('product') or 'USB'} · {row.get('busid') or row['id']}")
             self.device_combo.setCurrentIndex(-1)
             self.device_combo.setPlaceholderText(self.text("select_drone"))
             self._set_status("wizard_select")
         else:
-            selected = next((row for row in devices if chosen and row["id"] == chosen["id"]), None) if chosen else devices[0]
+            selected = next((row for row in devices if row["id"] == chosen["id"]), None)
             if selected is None:
                 self._set_status("wizard_no_drone")
                 return
             self._selected_drone = selected
-            self.selected_name.setText(str(selected.get("product") or "DJI USB"))
+            self.selected_name.setText(str(selected.get("product") or "USB"))
             self._wizard_step = 1
             self._next_action = self.create_code
             self._set_status("working")
@@ -591,6 +603,7 @@ class UsbBridgePanel(QWidget):
     def _enable_wizard(self):
         enabled = not self.busy and not self.offline and not self._closing
         self.prepare_button.setEnabled(enabled and not self.active and not self._preparing_install)
+        self.device_refresh_button.setEnabled(enabled and not self.active and not self._preparing_install)
         self.device_combo.setEnabled(enabled and self._multiple_devices)
         self.copy_button.setEnabled(enabled and self.active and bool(self.code_edit.text()))
         self.code_button.setEnabled(enabled and not self.active)
@@ -1027,6 +1040,10 @@ class UsbBridgePanel(QWidget):
                          "no_peers", "fingerprint", lambda row: row["name"])
         if self.role == "customer":
             self._wizard_step = min(3, max(0, step))
+            if step == 0:
+                self._multiple_devices = True
+                self.device_combo.setCurrentIndex(-1)
+                self.device_combo.setPlaceholderText(self.text("select_drone"))
             self.active = step > 0  # Inert preview state; offline blocks every action.
             self._selected_drone = {"id": "demo", "product": "DJI USB", "present": True}
             self.selected_name.setText("DJI USB")

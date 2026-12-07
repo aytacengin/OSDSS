@@ -350,15 +350,21 @@ class UsbBridgePanelTests(unittest.TestCase):
         self.assertEqual([], client.mock_calls)
         self.assertEqual(0, panel.pages.currentIndex())
 
-    def test_prepare_selects_only_a_single_present_dji_candidate(self):
+    def test_single_usb_device_also_requires_explicit_choice(self):
         panel, client = self.panel()
         client.local_devices.return_value = [{"id": "only-drone", "present": True, "product": "DJI USB"}]
         panel.create_code = Mock()
         panel.prepare_customer()
+        self.wait_for(lambda: not panel.busy)
+        self.assertIsNone(panel._selected_drone)
+        self.assertEqual(-1, panel.device_combo.currentIndex())
+        self.assertFalse(panel.create_code.called)
+        panel.device_combo.setCurrentIndex(0)
+        panel.prepare_customer()
         self.wait_for(lambda: not panel.busy and panel.create_code.called)
         self.assertEqual("only-drone", panel._selected_drone["id"])
         self.assertEqual(1, panel._wizard_step)
-        self.assertFalse(panel._multiple_devices)
+        self.assertTrue(panel._multiple_devices)
         self.assertFalse(client.share_device.called)
 
     def test_multiple_candidates_require_explicit_choice(self):
@@ -376,6 +382,35 @@ class UsbBridgePanelTests(unittest.TestCase):
         panel.prepare_customer()
         self.wait_for(lambda: not panel.busy and panel.create_code.called)
         self.assertEqual("two", panel._selected_drone["id"])
+
+    def test_removed_selection_does_not_fall_back_to_another_device(self):
+        panel, client = self.panel()
+        original = {"id": "usb-adapter", "present": True, "vendor_id": 0x0403}
+        client.local_devices.return_value = [original]
+        panel.create_code = Mock()
+        panel.prepare_customer()
+        self.wait_for(lambda: not panel.busy)
+        panel.device_combo.setCurrentIndex(0)
+        client.local_devices.return_value = [{"id": "replacement", "present": True}]
+        panel.prepare_customer()
+        self.wait_for(lambda: not panel.busy)
+        self.assertIsNone(panel._selected_drone)
+        self.assertEqual(-1, panel.device_combo.currentIndex())
+        self.assertFalse(panel.create_code.called)
+        self.assertFalse(client.share_device.called)
+
+    def test_refresh_removes_disconnected_items_and_resets_selection(self):
+        panel, client = self.panel()
+        client.local_devices.return_value = [{"id": "adapter", "present": True}]
+        panel.prepare_customer()
+        self.wait_for(lambda: not panel.busy)
+        panel.device_combo.setCurrentIndex(0)
+        client.local_devices.return_value = []
+        panel.refresh_customer_devices()
+        self.wait_for(lambda: not panel.busy)
+        self.assertIsNone(panel.device_combo.currentData())
+        self.assertIsNone(panel._selected_drone)
+        self.assertEqual("wizard_no_drone", panel._status_key)
 
     def test_connected_customer_state_requires_matching_active_peer(self):
         panel, client = self.panel()
@@ -406,7 +441,9 @@ class UsbBridgePanelTests(unittest.TestCase):
             panel.create_code = Mock()
             install.return_value.poll.return_value = 0
             panel._poll()
-            self.wait_for(lambda: not panel.busy and panel.create_code.called)
+            self.wait_for(lambda: not panel.busy)
+            self.assertFalse(panel.create_code.called)
+            self.assertEqual(-1, panel.device_combo.currentIndex())
             self.assertFalse(panel._preparing_install)
             install.assert_called_once_with("server")
 
