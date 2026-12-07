@@ -78,7 +78,7 @@ class DeviceSelectionTests(unittest.TestCase):
             self.assertIs(self.window.brand_bar, header)
             self.assertIs(self.window.detected, result)
             self.assertIn("COM7", self.window.connection_status.text())
-            self.assertIn(result["firmware_version"], self.window.header_identity.text())
+            self.assertNotIn(result["firmware_version"], self.window.connection_status.text())
         self.generic.assert_not_called()
         self.detect.assert_not_called()
 

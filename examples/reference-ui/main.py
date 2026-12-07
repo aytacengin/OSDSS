@@ -442,13 +442,8 @@ class ReferenceWindow(QMainWindow):
         brand.addWidget(self.brand_full_name)
         bar.addLayout(brand)
         bar.addStretch()
-        connection = QVBoxLayout()
-        connection.setSpacing(1)
         self.connection_status = label("", "accent")
-        self.header_identity = label("", "muted")
-        connection.addWidget(self.connection_status)
-        connection.addWidget(self.header_identity)
-        bar.addLayout(connection)
+        bar.addWidget(self.connection_status)
         if not self.demo_only:
             self.redetect_button = QPushButton()
             self.redetect_button.setIcon(refresh_icon())
@@ -483,11 +478,6 @@ class ReferenceWindow(QMainWindow):
         key = ("demo_connected" if self.demo else "disconnected") if self.demo_only else (
             "disconnected" if self.detection_status == "waiting" else "auto_" + self.detection_status)
         self.connection_status.setText(self._connection_caption(key))
-        device = self.detected or {}
-        details = [f"{self.text(label_key)}: {device[field]}" for label_key, field in
-                   (("firmware", "firmware_version"), ("serial", "serial_number")) if device.get(field)]
-        self.header_identity.setText("   ·   ".join(details))
-        self.header_identity.setVisible(bool(details))
 
     def build(self):
         if self.usb_bridge_panel is not None:

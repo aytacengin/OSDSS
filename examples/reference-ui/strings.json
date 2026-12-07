@@ -376,7 +376,7 @@
     "connection": "BAĞLANTI",
     "connection_hint": "Açık servis oturumu yok.",
     "demo_hint": "Örnek veriler · cihazla iletişim yok.",
-    "firmware": "Donanım yazılımı",
+    "firmware": "Firmware sürümü",
     "serial": "Seri numarası",
     "unavailable": "Okunmadı",
     "operation_title": "Servis işlemleri",
