@@ -15,19 +15,22 @@
   "modules": {
     "gimbal_calibration": {
       "calibrate": {
-        "status": "experimental",
-        "firmware_versions": [],
-        "evidence": [
-          "tests/test_classic_gimbal_service.py (offline only)"
+        "status": "verified",
+        "firmware_versions": [
+          "01.00.1000"
         ],
-        "notes": "The desktop reference provides Joint and Linear calibration after a gimbal presence check. Device completion must be confirmed independently.",
+        "evidence": [
+          "docs/model-matrix.md (Spark WM100A, firmware 01.00.1000, actual COM test)",
+          "tests/test_classic_gimbal_service.py"
+        ],
+        "notes": "Spark acknowledged Joint Coarse in 13.0 s and Linear Hall in 26.8 s on firmware 01.00.1000.",
         "required_mode": "unknown",
         "reference": {
           "state": "declared",
           "source_ids": [
             "gimbal-reference"
           ],
-          "notes": "The desktop classic action uses calib_steps_for for connected aircraft. USB PID 0020 and WA140/WA150 use the newer step table."
+          "notes": "Spark uses its dedicated calibration table from dji-firmware-tools. Joint Coarse and Linear Hall each return a distinct terminal report."
         }
       },
       "center": {

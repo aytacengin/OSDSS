@@ -51,6 +51,22 @@ def document(version='01.07.0200', model='WA140'):
 
 
 class FirmwareIdentityTests(unittest.TestCase):
+    def test_spark_xml_and_detected_model_use_the_same_profile(self):
+        self.assertEqual(parse_firmware_block(document("01.00.1000", "wm100"), expected_model="WM100A"), "01.00.1000")
+        with self.assertRaises(ValueError):
+            parse_firmware_block(document("01.00.1000", "wm100"), expected_model="WM162")
+
+    def test_aircraft_serial_uses_flight_controller_fallback(self):
+        from drone_service.identity import read_aircraft_serial
+        def response(request):
+            if request["cmd_id"] == 1:
+                foreign = reply(request, b"\x00\x00WRONGCOMPONENT00", sender=4)
+                return foreign + reply(request, b"\x00\x00FC123456789012" + bytes(15))
+            return reply(request, b"\xe0")
+        t = Transport(self.clock, response)
+        self.assertEqual(read_aircraft_serial(t, timeout=3), "FC123456789012")
+        self.assertEqual(t.writes[-1]["receiver"], 3)
+
     def setUp(self):
         self.clock = Clock()
         self.clock_patch = patch('drone_service.firmware_identity.time.monotonic', self.clock)

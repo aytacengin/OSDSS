@@ -190,7 +190,7 @@ class ServiceCliTests(unittest.TestCase):
         self.assertFalse(data["result"]["completion_verified"])
         self.assertEqual(self.identity.call_args.kwargs["expected_model"], "WM231")
         self.assertEqual(self.classic.call_args.kwargs,
-                         {"expected_model": "WM231", "selection": "linear", "usb_pid": None, "timeout": 80.0})
+                         {"expected_model": "WM231", "selection": "linear", "usb_pid": None, "timeout": 80.0, "on_observation": None})
         self.assertTrue(self.connection.closed)
 
     def test_classic_motion_consent_and_timeout_validate_before_discovery(self):

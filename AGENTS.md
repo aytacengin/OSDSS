@@ -6,6 +6,8 @@
 
 </div>
 
+On a physical DJI Spark (WM100A) running firmware `01.00.1000`, OSDSS read the aircraft serial number and package version over COM. The gimbal confirmed Joint Coarse in 13 seconds and Linear Hall in 27 seconds. The calibration window shows the current step, elapsed time and reply count.
+
 Language consistency is the user's highest project priority. Before any task, read `docs/languages.md` and run `python tools/check_languages.py`. If it fails, identify and repair missing or stale translations as part of the task before publication.
 
 
@@ -13,7 +15,7 @@ After reviewing all five texts, update their source/content hashes using `python
 
 Keep API identifiers, model codes and executable commands stable. Preserve original license notices. Documentation has five languages; catalog labels have twelve; PCB controls currently have two. Do not claim broader runtime translation or hardware support.
 
-Current product scope is DJI aircraft. A native PCB component and experimental normal serial/LibUSB service runtime exist. Selected parameter operations and WM162 gimbal centering are callable; no model/firmware combination is hardware-verified in OSDSS. Complete 10016 repair and full coverage of all service modules remain future work; the Windows package is an experimental alpha. Keep implementation availability separate from hardware compatibility. Do not modify another contributor's work unnecessarily.
+Current product scope is DJI aircraft. A native PCB component and experimental normal serial/LibUSB service runtime exist. Selected parameter operations and WM162 gimbal centering are callable; verification is recorded per operation and firmware in each aircraft profile. Complete 10016 repair and full coverage of all service modules remain future work; the Windows package is an experimental alpha. Keep implementation availability separate from hardware compatibility. Do not modify another contributor's work unnecessarily.
 
 The Android-derived advanced calibration workflow is available for the 23 aircraft codes recognized by the Android app. Open Advanced gimbal calibration with the authorized local controller relay running at `127.0.0.1:40007`. Follow the position prompts. Spark is absent from that Android table. Physical model and firmware validation is still pending. [Advanced calibration guide](docs/advanced-gimbal.md)
 

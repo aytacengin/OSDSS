@@ -613,13 +613,16 @@ class ReferenceWindow(QMainWindow):
             names.addWidget(machine_name)
             machine_name.hide()
             row.addLayout(names, 1)
+            live_action = None if self.demo_only else self.service_action_for(operation_id)
             status = label(self.text(data["status"]), "status")
             status.setFixedHeight(26)
             if data["status"] == "experimental":
                 status.setStyleSheet("color: #835c11; background: #fff5df; border-radius: 5px; padding: 4px 8px; font-size: 11px;")
             row.addWidget(status)
+            if live_action:
+                version = (self.detected or {}).get("firmware_version")
+                status.setVisible(data["status"] == "verified" and version in data.get("firmware_versions", []))
             row.addSpacing(9)
-            live_action = None if self.demo_only else self.service_action_for(operation_id)
             view = QPushButton(self.text("service_open" if live_action else "inspect"))
             view.clicked.connect(lambda checked=False, op=operation_id: self.activate_operation(op))
             self.operation_buttons.append(view)
@@ -1150,11 +1153,16 @@ class ReferenceWindow(QMainWindow):
         self._selected_endpoint = endpoint
         self.apply_detection(result, remote=remote)
 
+    def _displayed_identity(self):
+        seen = self.detected or {}
+        return (self.detection_status, seen.get("profile_id"), seen.get("endpoint"),
+                seen.get("firmware_version"), seen.get("serial_number"))
+
     def apply_detection(self, result, *, remote=False):
         if self._remote_scope and not remote:
             return
         status = result.get("status", "waiting")
-        previous = (self.detection_status, (self.detected or {}).get("profile_id"), (self.detected or {}).get("endpoint"))
+        previous = self._displayed_identity()
         self.detection_status = status
         self.detected = result if status == "detected" else None
         if self.journal is not None:
@@ -1166,7 +1174,7 @@ class ReferenceWindow(QMainWindow):
             self._last_detection_error = error_key
         if self.detected:
             self.model_id = self.detected["profile_id"]
-        current = (self.detection_status, (self.detected or {}).get("profile_id"), (self.detected or {}).get("endpoint"))
+        current = self._displayed_identity()
         if previous != current:
             if self._service_active or self.firmware_busy:
                 self._deferred_detection_build = True

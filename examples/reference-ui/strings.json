@@ -95,7 +95,6 @@
     "service_value": "New numeric value",
     "service_expected": "Current numeric value (read first)",
     "service_confirm_write": "I confirm writing this parameter",
-    "service_confirm_motion": "I confirm gimbal movement",
     "service_output": "Backup JSON file",
     "service_browse": "Choose file",
     "service_run": "Run operation",
@@ -351,7 +350,11 @@
     "advanced_vertical_required": "Stand the aircraft upright and hold it still.",
     "advanced_starting": "Keep the aircraft level and still.",
     "advanced_keep_still": "Keep the aircraft level and still.",
-    "advanced_running": "Keep the aircraft level and still."
+    "advanced_running": "Keep the aircraft level and still.",
+    "service_start_calibration": "Start calibration",
+    "service_live_phase": "{phase} · {seconds} s · {reports} replies",
+    "service_no_gimbal": "The gimbal did not reply to the connection check.",
+    "service_no_confirmation": "The gimbal did not confirm completion."
   },
   "tr": {
     "workspace": "SERVİS ÇALIŞMA ALANI",
@@ -449,7 +452,6 @@
     "service_value": "Yeni sayısal değer",
     "service_expected": "Mevcut sayısal değer (önce okuyun)",
     "service_confirm_write": "Bu parametrenin yazılmasını onaylıyorum",
-    "service_confirm_motion": "Gimbal hareketini onaylıyorum",
     "service_output": "Yedek JSON dosyası",
     "service_browse": "Dosya seç",
     "service_run": "İşlemi çalıştır",
@@ -705,7 +707,11 @@
     "advanced_vertical_required": "Drone’u dik konuma getirip sabit tutun.",
     "advanced_starting": "Drone’u düz ve hareketsiz tutun.",
     "advanced_keep_still": "Drone’u düz ve hareketsiz tutun.",
-    "advanced_running": "Drone’u düz ve hareketsiz tutun."
+    "advanced_running": "Drone’u düz ve hareketsiz tutun.",
+    "service_start_calibration": "Kalibrasyonu başlat",
+    "service_live_phase": "{phase} · {seconds} sn · {reports} yanıt",
+    "service_no_gimbal": "Gimbal bağlantı kontrolüne yanıt vermedi.",
+    "service_no_confirmation": "Gimbal işlemin tamamlandığını bildirmedi."
   },
   "zh": {
     "workspace": "维修工作区",
@@ -803,7 +809,6 @@
     "service_value": "新数值",
     "service_expected": "当前数值（先读取）",
     "service_confirm_write": "我确认写入此参数",
-    "service_confirm_motion": "我确认云台运动",
     "service_output": "备份 JSON 文件",
     "service_browse": "选择文件",
     "service_run": "执行操作",
@@ -1059,7 +1064,11 @@
     "advanced_vertical_required": "请竖起无人机并保持静止。",
     "advanced_starting": "请让无人机保持水平和静止。",
     "advanced_keep_still": "请让无人机保持水平和静止。",
-    "advanced_running": "请让无人机保持水平和静止。"
+    "advanced_running": "请让无人机保持水平和静止。",
+    "service_start_calibration": "开始校准",
+    "service_live_phase": "{phase} · {seconds} 秒 · {reports} 条回复",
+    "service_no_gimbal": "云台未响应连接检查。",
+    "service_no_confirmation": "云台未确认完成。"
   },
   "hi": {
     "workspace": "सर्विस कार्यक्षेत्र",
@@ -1157,7 +1166,6 @@
     "service_value": "नया संख्यात्मक मान",
     "service_expected": "वर्तमान संख्यात्मक मान (पहले पढ़ें)",
     "service_confirm_write": "मैं इस पैरामीटर को लिखने की पुष्टि करता/करती हूँ",
-    "service_confirm_motion": "मैं गिम्बल की गति की पुष्टि करता/करती हूँ",
     "service_output": "बैकअप JSON फ़ाइल",
     "service_browse": "फ़ाइल चुनें",
     "service_run": "कार्रवाई चलाएँ",
@@ -1413,7 +1421,11 @@
     "advanced_vertical_required": "ड्रोन को सीधा खड़ा करें और स्थिर रखें।",
     "advanced_starting": "ड्रोन को समतल और स्थिर रखें।",
     "advanced_keep_still": "ड्रोन को समतल और स्थिर रखें।",
-    "advanced_running": "ड्रोन को समतल और स्थिर रखें।"
+    "advanced_running": "ड्रोन को समतल और स्थिर रखें।",
+    "service_start_calibration": "कैलिब्रेशन शुरू करें",
+    "service_live_phase": "{phase} · {seconds} सेकंड · {reports} उत्तर",
+    "service_no_gimbal": "गिम्बल ने कनेक्शन जाँच का उत्तर नहीं दिया।",
+    "service_no_confirmation": "गिम्बल से पूरा होने की पुष्टि नहीं मिली।"
   },
   "ar": {
     "workspace": "مساحة عمل الصيانة",
@@ -1511,7 +1523,6 @@
     "service_value": "القيمة الرقمية الجديدة",
     "service_expected": "القيمة الرقمية الحالية (اقرأها أولاً)",
     "service_confirm_write": "أؤكد كتابة هذه المعلمة",
-    "service_confirm_motion": "أؤكد حركة الجيمبال",
     "service_output": "ملف النسخ الاحتياطي JSON",
     "service_browse": "اختر ملفاً",
     "service_run": "تنفيذ العملية",
@@ -1767,7 +1778,11 @@
     "advanced_vertical_required": "ضع الطائرة عموديًا وثبّتها.",
     "advanced_starting": "أبقِ الطائرة مستوية وثابتة.",
     "advanced_keep_still": "أبقِ الطائرة مستوية وثابتة.",
-    "advanced_running": "أبقِ الطائرة مستوية وثابتة."
+    "advanced_running": "أبقِ الطائرة مستوية وثابتة.",
+    "service_start_calibration": "بدء المعايرة",
+    "service_live_phase": "{phase} · {seconds} ث · {reports} ردود",
+    "service_no_gimbal": "لم يستجب الجيمبال لفحص الاتصال.",
+    "service_no_confirmation": "لم يؤكد الجيمبال اكتمال العملية."
   },
   "de": {
     "workspace": "SERVICE-ARBEITSBEREICH",
@@ -1865,7 +1880,6 @@
     "service_value": "Neuer Zahlenwert",
     "service_expected": "Aktueller Zahlenwert (zuerst lesen)",
     "service_confirm_write": "Ich bestätige das Schreiben dieses Parameters",
-    "service_confirm_motion": "Ich bestätige die Gimbalbewegung",
     "service_output": "JSON-Sicherungsdatei",
     "service_browse": "Datei auswählen",
     "service_run": "Aktion ausführen",
@@ -2121,7 +2135,11 @@
     "advanced_vertical_required": "Drohne aufrecht stellen und stillhalten.",
     "advanced_starting": "Drohne waagerecht und ruhig halten.",
     "advanced_keep_still": "Drohne waagerecht und ruhig halten.",
-    "advanced_running": "Drohne waagerecht und ruhig halten."
+    "advanced_running": "Drohne waagerecht und ruhig halten.",
+    "service_start_calibration": "Kalibrierung starten",
+    "service_live_phase": "{phase} · {seconds} s · {reports} Antworten",
+    "service_no_gimbal": "Der Gimbal hat auf die Verbindungsprüfung nicht geantwortet.",
+    "service_no_confirmation": "Der Gimbal hat den Abschluss nicht bestätigt."
   },
   "fr": {
     "workspace": "ESPACE DE MAINTENANCE",
@@ -2219,7 +2237,6 @@
     "service_value": "Nouvelle valeur numérique",
     "service_expected": "Valeur numérique actuelle (à lire d’abord)",
     "service_confirm_write": "Je confirme l’écriture de ce paramètre",
-    "service_confirm_motion": "Je confirme le mouvement de la nacelle",
     "service_output": "Fichier de sauvegarde JSON",
     "service_browse": "Choisir un fichier",
     "service_run": "Exécuter l’opération",
@@ -2475,7 +2492,11 @@
     "advanced_vertical_required": "Placez le drone à la verticale et maintenez-le immobile.",
     "advanced_starting": "Gardez le drone à plat et immobile.",
     "advanced_keep_still": "Gardez le drone à plat et immobile.",
-    "advanced_running": "Gardez le drone à plat et immobile."
+    "advanced_running": "Gardez le drone à plat et immobile.",
+    "service_start_calibration": "Démarrer l’étalonnage",
+    "service_live_phase": "{phase} · {seconds} s · {reports} réponses",
+    "service_no_gimbal": "La nacelle ne répond pas au contrôle de connexion.",
+    "service_no_confirmation": "La nacelle n’a pas confirmé la fin de l’opération."
   },
   "it": {
     "workspace": "AREA DI ASSISTENZA",
@@ -2573,7 +2594,6 @@
     "service_value": "Nuovo valore numerico",
     "service_expected": "Valore numerico attuale (leggere prima)",
     "service_confirm_write": "Confermo la scrittura di questo parametro",
-    "service_confirm_motion": "Confermo il movimento del gimbal",
     "service_output": "File di backup JSON",
     "service_browse": "Scegli file",
     "service_run": "Esegui operazione",
@@ -2829,7 +2849,11 @@
     "advanced_vertical_required": "Metti il drone in verticale e tienilo fermo.",
     "advanced_starting": "Tieni il drone in piano e fermo.",
     "advanced_keep_still": "Tieni il drone in piano e fermo.",
-    "advanced_running": "Tieni il drone in piano e fermo."
+    "advanced_running": "Tieni il drone in piano e fermo.",
+    "service_start_calibration": "Avvia calibrazione",
+    "service_live_phase": "{phase} · {seconds} s · {reports} risposte",
+    "service_no_gimbal": "Il gimbal non ha risposto alla verifica della connessione.",
+    "service_no_confirmation": "Il gimbal non ha confermato il completamento."
   },
   "ru": {
     "workspace": "РАБОЧАЯ ОБЛАСТЬ СЕРВИСА",
@@ -2927,7 +2951,6 @@
     "service_value": "Новое числовое значение",
     "service_expected": "Текущее числовое значение (сначала прочитайте)",
     "service_confirm_write": "Подтверждаю запись этого параметра",
-    "service_confirm_motion": "Подтверждаю движение подвеса",
     "service_output": "Файл резервной копии JSON",
     "service_browse": "Выбрать файл",
     "service_run": "Выполнить операцию",
@@ -3183,7 +3206,11 @@
     "advanced_vertical_required": "Поставьте дрон вертикально и удерживайте неподвижно.",
     "advanced_starting": "Держите дрон горизонтально и неподвижно.",
     "advanced_keep_still": "Держите дрон горизонтально и неподвижно.",
-    "advanced_running": "Держите дрон горизонтально и неподвижно."
+    "advanced_running": "Держите дрон горизонтально и неподвижно.",
+    "service_start_calibration": "Начать калибровку",
+    "service_live_phase": "{phase} · {seconds} с · ответов: {reports}",
+    "service_no_gimbal": "Подвес не ответил на проверку связи.",
+    "service_no_confirmation": "Подвес не подтвердил завершение операции."
   },
   "sw": {
     "workspace": "ENEO LA HUDUMA",
@@ -3281,7 +3308,6 @@
     "service_value": "Thamani mpya ya nambari",
     "service_expected": "Thamani ya sasa ya nambari (soma kwanza)",
     "service_confirm_write": "Ninathibitisha kuandika kigezo hiki",
-    "service_confirm_motion": "Ninathibitisha mwendo wa gimbal",
     "service_output": "Faili ya nakala rudufu ya JSON",
     "service_browse": "Chagua faili",
     "service_run": "Tekeleza operesheni",
@@ -3537,7 +3563,11 @@
     "advanced_vertical_required": "Simamisha droni wima na uiweke bila kusogea.",
     "advanced_starting": "Weka droni sawa bila kuisogeza.",
     "advanced_keep_still": "Weka droni sawa bila kuisogeza.",
-    "advanced_running": "Weka droni sawa bila kuisogeza."
+    "advanced_running": "Weka droni sawa bila kuisogeza.",
+    "service_start_calibration": "Anza urekebishaji",
+    "service_live_phase": "{phase} · sek {seconds} · majibu {reports}",
+    "service_no_gimbal": "Gimbali haikujibu ukaguzi wa muunganisho.",
+    "service_no_confirmation": "Gimbali haikuthibitisha kukamilika kwa kazi."
   },
   "th": {
     "workspace": "พื้นที่งานซ่อมบำรุง",
@@ -3635,7 +3665,6 @@
     "service_value": "ค่าตัวเลขใหม่",
     "service_expected": "ค่าตัวเลขปัจจุบัน (อ่านก่อน)",
     "service_confirm_write": "ฉันยืนยันการเขียนพารามิเตอร์นี้",
-    "service_confirm_motion": "ฉันยืนยันการเคลื่อนที่ของกิมบอล",
     "service_output": "ไฟล์สำรอง JSON",
     "service_browse": "เลือกไฟล์",
     "service_run": "ดำเนินการ",
@@ -3891,7 +3920,11 @@
     "advanced_vertical_required": "ตั้งโดรนในแนวดิ่งและถือให้นิ่ง",
     "advanced_starting": "วางโดรนในแนวราบและให้นิ่ง",
     "advanced_keep_still": "วางโดรนในแนวราบและให้นิ่ง",
-    "advanced_running": "วางโดรนในแนวราบและให้นิ่ง"
+    "advanced_running": "วางโดรนในแนวราบและให้นิ่ง",
+    "service_start_calibration": "เริ่มการปรับเทียบ",
+    "service_live_phase": "{phase} · {seconds} วินาที · ตอบกลับ {reports} ครั้ง",
+    "service_no_gimbal": "กิมบอลไม่ตอบสนองต่อการตรวจสอบการเชื่อมต่อ",
+    "service_no_confirmation": "กิมบอลไม่ได้ยืนยันว่าเสร็จสมบูรณ์"
   },
   "zh_tw": {
     "workspace": "維修工作區",
@@ -3989,7 +4022,6 @@
     "service_value": "新數值",
     "service_expected": "目前數值（先讀取）",
     "service_confirm_write": "我確認寫入此參數",
-    "service_confirm_motion": "我確認雲台運動",
     "service_output": "備份 JSON 檔案",
     "service_browse": "選擇檔案",
     "service_run": "執行操作",
@@ -4245,6 +4277,10 @@
     "advanced_vertical_required": "將無人機直立並保持靜止。",
     "advanced_starting": "讓無人機保持水平和靜止。",
     "advanced_keep_still": "讓無人機保持水平和靜止。",
-    "advanced_running": "讓無人機保持水平和靜止。"
+    "advanced_running": "讓無人機保持水平和靜止。",
+    "service_start_calibration": "開始校準",
+    "service_live_phase": "{phase} · {seconds} 秒 · {reports} 則回覆",
+    "service_no_gimbal": "雲台未回應連線檢查。",
+    "service_no_confirmation": "雲台未確認操作完成。"
   }
 }

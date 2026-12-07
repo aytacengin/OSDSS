@@ -6,6 +6,10 @@
 
 </div>
 
+Android 参考程序可识别的 23 个机型配置使用同一姿态指引。飞行器请求竖直姿态时，动画演示如何抬起机头。右图是需要保持的姿态。进度按飞行器报告的阶段估算。此预览通过回放设备事件生成。
+
+![高级校准姿态指引](images/calibration/advanced-gimbal-zh.png)
+
 `advanced_gimbal_service` 将 Android 参考中的共享校准流程迁移为可调用的 Python 引擎。它独立于 `gimbal_service.center_gimbal`，处于**实验阶段，OSDSS 尚未进行任何实机或固件验证**。它不实现 10016 修复。[机型记录](model-matrix.zh.md) 区分来源识别、实现状态与测试证据。
 
 ## 连接所在的环境

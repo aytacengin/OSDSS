@@ -6,6 +6,8 @@
 
 </div>
 
+OSDSS, `01.00.1000` sürümü yüklü DJI Spark’ın (WM100A) seri numarasını ve firmware sürümünü COM üzerinden okudu. Gimbal, Eksen adımını 13 saniyede, Doğrusal adımını 27 saniyede tamamladığını bildirdi. Kalibrasyon penceresinde çalışan adım, geçen süre ve yanıt sayısı görünür.
+
 Klasik gimbal kalibrasyonu 59 drone profilinde kullanılabilir. Servis, seçilen Joint veya Linear adımını başlatmadan önce drone kimliğini ve gimbalın bağlantısını kontrol eder. Spark, WM100A kodunu bildirebilir. Kalibrasyonun tamamlandığı, ilgili cihaz ve firmware üzerinde sınanmalıdır. Sıfır noktası merkezleme, gimbal giriş isteğini kabul edince başlar. Ret veya zaman aşımı ekranda gösterilir.
 
 Alpha.5 ile ortak OSDSS drone simgesi iki Windows EXE dosyasına, pencere başlıklarına ve görev çubuğuna eklendi. Özgün SVG, PNG ve çok çözünürlüklü ICO dosyaları `assets/branding` içindedir. Uygulamanın 12 arayüz dili ve belgelerin beş dili korunur.
@@ -73,7 +75,7 @@ Python/PySide6 arayüzünde **12 arayüz dili, tanıma için 59 drone kod profil
 
 OSDSS, DJI drone’u COM veya LibUSB üzerinden otomatik tanır. Model ve port sabit üst çubukta görünür. Bağlı kaldığı sürece portu yeniden açmadan varlığını kontrol eder. USB cihaz listesi müşterinin USB Bridge ekranındadır. `--demo` dört çevrimdışı örnek kullanır; ekran görüntüsü ve öz denetim kipleri donanımı sorgulamaz.
 
-Servis paneli drone modelini, Air 2/Air 2S kamera seri numarasını okuyabilir; WM231/WM232/WM162/WA140 için parametre okuma/sayma/listeleme/yedekleme ve desteklenen sayısal parametre yazma işlemlerini, WM162 için gimbal merkezlemeyi çalıştırabilir. İşlemler deneyseldir; OSDSS içinde hiçbir model/firmware bileşimi cihaz üzerinde doğrulanmamıştır.
+Servis paneli drone modelini, Air 2/Air 2S kamera seri numarasını okuyabilir; WM231/WM232/WM162/WA140 için parametre okuma/sayma/listeleme/yedekleme ve desteklenen sayısal parametre yazma işlemlerini, WM162 için gimbal merkezlemeyi çalıştırabilir. İşlemler deneyseldir; cihaz testleri her profilde işlem ve firmware sürümüne göre kaydedilir.
 
 Klasik gimbal kalibrasyonu 59 drone profilinde kullanılabilir. Servis, seçilen Joint veya Linear adımını başlatmadan önce drone kimliğini ve gimbalın bağlantısını kontrol eder. Spark, WM100A kodunu bildirebilir. Kalibrasyonun tamamlandığı, ilgili cihaz ve firmware üzerinde sınanmalıdır. Sıfır noktası merkezleme, gimbal giriş isteğini kabul edince başlar. Ret veya zaman aşımı ekranda gösterilir.
 

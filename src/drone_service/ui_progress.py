@@ -1,0 +1,31 @@
+"""Progress display shared by the Qt service modules and the customer wizard."""
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QProgressBar
+
+
+class OperationProgress(QProgressBar):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.setFixedHeight(19)
+        self.setStyleSheet(
+            "QProgressBar { background: #eaf0ef; border: 1px solid #cad9d6; "
+            "border-radius: 5px; color: #143f3a; font-weight: 600; text-align: center; }"
+            "QProgressBar::chunk { background: #77c6b7; border-radius: 4px; }"
+        )
+        self.hide()
+
+    def waiting(self):
+        self.setRange(0, 0)
+        self.setTextVisible(False)
+        self.show()
+
+    def counted(self, done, total, *, percent=False):
+        if total <= 0:
+            self.waiting()
+            return
+        self.setRange(0, total)
+        self.setValue(max(0, min(done, total)))
+        self.setFormat("%p%" if percent else "%v / %m")
+        self.setTextVisible(True)
+        self.show()

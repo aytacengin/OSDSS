@@ -6,12 +6,14 @@
 
 </div>
 
+फ़र्मवेयर `01.00.1000` वाले DJI Spark (WM100A) पर OSDSS ने COM से विमान का सीरियल नंबर और फ़र्मवेयर संस्करण पढ़ा। गिम्बल ने 13 सेकंड में Joint Coarse और 27 सेकंड में Linear Hall पूरा होने की पुष्टि की। कैलिब्रेशन विंडो में वर्तमान चरण, बीता समय और उत्तरों की संख्या दिखती है।
+
 भाषा संगति उपयोगकर्ता की सर्वोच्च प्राथमिकता है। हर कार्य से पहले `docs/languages.md` पढ़ें और `python tools/check_languages.py` चलाएँ; missing/stale translations प्रकाशन से पहले सुधारें।
 
 
 पाँचों पाठ review करके `python tools/record_translation_review.py PAGE_ID` से hashes दर्ज करें; यह अनुवाद नहीं करता। पुराना पाठ छिपाने के लिए hashes न बदलें। Commit/publish से पहले language check और संबंधित tests दोहराएँ; शेष कमी साफ बताएँ।
 
-API IDs, model codes, executable commands और original licenses सुरक्षित रखें। Docs पाँच, catalog labels बारह, PCB controls दो भाषाओं में हैं; runtime translation या hardware support बढ़ा-चढ़ाकर न बताएँ। दायरा DJI aircraft है। Native PCB घटक और प्रयोगात्मक सामान्य serial/LibUSB service runtime उपलब्ध हैं। चुने हुए parameter कार्य और WM162 gimbal centering चलाने योग्य हैं; OSDSS में किसी मॉडल/फ़र्मवेयर संयोजन का वास्तविक उपकरण पर सत्यापन नहीं हुआ है। पूर्ण 10016 मरम्मत और सभी सर्विस मॉड्यूल का पूरा कार्यान्वयन भविष्य का काम हैं; Windows पैकेज प्रयोगात्मक alpha है। कार्यान्वयन की उपलब्धता और hardware compatibility को अलग रखें। दूसरे contributors का काम अनावश्यक न बदलें।
+API IDs, model codes, executable commands और original licenses सुरक्षित रखें। Docs पाँच, catalog labels बारह, PCB controls दो भाषाओं में हैं; runtime translation या hardware support बढ़ा-चढ़ाकर न बताएँ। दायरा DJI aircraft है। Native PCB घटक और प्रयोगात्मक सामान्य serial/LibUSB service runtime उपलब्ध हैं। चुने हुए parameter कार्य और WM162 gimbal centering चलाने योग्य हैं; हर प्रोफ़ाइल में उपकरण परीक्षण का परिणाम कार्य और फ़र्मवेयर संस्करण के अनुसार दर्ज होता है। पूर्ण 10016 मरम्मत और सभी सर्विस मॉड्यूल का पूरा कार्यान्वयन भविष्य का काम हैं; Windows पैकेज प्रयोगात्मक alpha है। कार्यान्वयन की उपलब्धता और hardware compatibility को अलग रखें। दूसरे contributors का काम अनावश्यक न बदलें।
 
 Android ऐप द्वारा पहचाने गए 23 ड्रोन कोड के लिए उन्नत कैलिब्रेशन उपलब्ध है। `127.0.0.1:40007` पर अधिकृत स्थानीय कंट्रोलर रिले चालू करें और उन्नत गिम्बल कैलिब्रेशन में स्थिति संबंधी निर्देशों का पालन करें। Android की सूची में Spark नहीं है। मॉडल और फ़र्मवेयर की पुष्टि वास्तविक उपकरण पर होनी बाकी है। [उन्नत कैलिब्रेशन गाइड](docs/advanced-gimbal.hi.md)
 

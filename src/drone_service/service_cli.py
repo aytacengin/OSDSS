@@ -166,7 +166,7 @@ def _dispatch(args, *, context_callback):
             firmware = read_firmware_identity(
                 LegacyTransportAdapter(connection, timeout=min(args.timeout, .1)),
                 expected_model=identity.model_code, usb_pid=endpoint_usb_pid(endpoint),
-                timeout=min(args.timeout, 1.2))
+                timeout=min(5.0, args.timeout * 4))
         except Exception as error:
             firmware = unavailable_firmware(error=error)
         device_context = {"profile_id": profile.id, "model_code": identity.model_code,
@@ -183,16 +183,18 @@ def _dispatch(args, *, context_callback):
         elif args.service_action == "gimbal-center":
             from .classic_gimbal_service import check_gimbal_presence
             from .gimbal_service import center_gimbal
-            check_gimbal_presence(legacy)
+            check_gimbal_presence(legacy, expected_model=profile.model_code)
             result = center_gimbal(legacy)
             status = 0 if result.get("ok") else 3
         elif args.service_action == "gimbal-classic":
             from .classic_gimbal_service import calibrate_classic_gimbal
             from .classic_gimbal_service import check_gimbal_presence
-            check_gimbal_presence(legacy)
+            check_gimbal_presence(legacy, expected_model=profile.model_code)
             result = calibrate_classic_gimbal(
                 legacy, expected_model=profile.model_code, selection=args.selection,
-                usb_pid=endpoint_usb_pid(endpoint), timeout=args.calibration_timeout)
+                usb_pid=endpoint_usb_pid(endpoint), timeout=args.calibration_timeout,
+                on_observation=getattr(args, "progress_listener", None))
+            result["hardware_verified_in_osdss"] = profile.capability("gimbal_calibration", "calibrate").verified_for(firmware.get("firmware_version"))
             status = 0 if result.get("ok") else 3
         else:
             from .parameter_service import ParameterClient
@@ -215,7 +217,7 @@ def _dispatch(args, *, context_callback):
             else:
                 raise ValueError("Unknown service action")
         return {"profile": profile.id, "model_code": profile.model_code,
-                "hardware_verified_in_osdss": False, "device_context": device_context,
+                "hardware_verified_in_osdss": bool(isinstance(result, dict) and result.get("hardware_verified_in_osdss")), "device_context": device_context,
                 "result": result}, status
 
 

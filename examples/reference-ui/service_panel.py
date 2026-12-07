@@ -18,6 +18,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
+from drone_service.ui_progress import OperationProgress
+from drone_service.gimbal_orientation import OrientationGuide
 from drone_service.profiles import load_profile
 from drone_service.service_cli import add_parser, dispatch, json_value
 
@@ -36,8 +38,12 @@ DEFAULT_WORDS = {
     "service_value": "New numeric value",
     "service_expected": "Current numeric value (read first)",
     "service_confirm_write": "I confirm writing this parameter",
-    "service_confirm_motion": "I confirm gimbal movement",
+    "service_live_phase": "{phase} \u00b7 {seconds} s \u00b7 {reports} replies",
+    "service_no_gimbal": "The gimbal did not reply to the connection check.",
+    "service_no_confirmation": "The gimbal did not confirm completion.",
+    "service_start_calibration": "Start calibration",
     "service_advanced_gimbal": "Advanced gimbal calibration",
+    "advanced_vertical_required": "Stand the aircraft upright and hold it still.",
     "advanced_setup": "Start the local controller relay (127.0.0.1:40007), close DJI Fly and stop the motors. Keep the aircraft level and the gimbal free.",
     "service_output": "Backup JSON file",
     "service_browse": "Choose file",
@@ -127,7 +133,7 @@ class _Worker(QObject):
     def run(self):
         operation = None
         try:
-            if self.arguments.service_action == "advanced-gimbal":
+            if self.arguments.service_action in {"advanced-gimbal", "gimbal-classic"}:
                 self.arguments.progress_listener = self.progress.emit
             if self.journal is not None:
                 # A manually selected endpoint may differ from auto-detection.
@@ -183,17 +189,28 @@ class ServiceDialog(QDialog):
         self._pending_action = None
         self._remote_context = None
         self.setWindowTitle(self.words["service_title"])
-        self.resize(760, 700)
+        self.compact = action in {"gimbal-classic", "gimbal-center", "advanced-gimbal"}
+        if self.compact:
+            self.resize(510, 260)
+        else:
+            self.resize(760, 700)
         if parent is not None:
             self.setLayoutDirection(parent.layoutDirection())
             if callable(getattr(parent, "centralWidget", None)) and parent.centralWidget() is not None:
                 self.setLayoutDirection(parent.centralWidget().layoutDirection())
         layout = QVBoxLayout(self)
+        if self.compact:
+            layout.setContentsMargins(18, 16, 18, 14)
+            layout.setSpacing(10)
         profile = load_profile(profile_id)
         layout.addWidget(QLabel(f"{profile.name} / {profile.model_code}"))
-        notice = QLabel(self.words["advanced_setup" if action == "advanced-gimbal" else "service_notice"])
-        notice.setWordWrap(True)
-        layout.addWidget(notice)
+        self.setup_note = None
+        if action == "advanced-gimbal" or not self.compact:
+            notice = QLabel(self.words["advanced_setup" if action == "advanced-gimbal" else "service_notice"])
+            notice.setWordWrap(True)
+            layout.addWidget(notice)
+            if action == "advanced-gimbal":
+                self.setup_note = notice
 
         self.inputs = QWidget()
         form = QFormLayout(self.inputs)
@@ -254,20 +271,30 @@ class ServiceDialog(QDialog):
         form.addRow(selection_label, self.calibration_selection)
         self._rows["calibration_selection"] = (selection_label, self.calibration_selection)
         self.confirm_write = QCheckBox(self.words["service_confirm_write"])
-        self.confirm_motion = QCheckBox(self.words["service_confirm_motion"])
         form.addRow(self.confirm_write)
-        form.addRow(self.confirm_motion)
         layout.addWidget(self.inputs)
         self.status = QLabel(self.words["service_idle"])
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
+        self.progress_bar = OperationProgress()
+        self.progress_bar.setTextVisible(True)
+        self.progress_bar.setAccessibleName(self.words["service_calibration_selection"])
+        self.progress_bar.hide()
+        layout.addWidget(self.progress_bar)
+        self.orientation = OrientationGuide(self) if action == "advanced-gimbal" else None
+        if self.orientation is not None:
+            self.orientation.setAccessibleName(self.words["advanced_vertical_required"])
+            layout.addWidget(self.orientation)
         self.result_view = QPlainTextEdit()
         self.result_view.setReadOnly(True)
         self.result_view.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         layout.addWidget(self.result_view, 1)
+        self.result_view.setVisible(not self.compact)
         buttons = QHBoxLayout()
         buttons.addStretch()
-        self.run_button = QPushButton(self.words["service_run"])
+        self.run_button = QPushButton(self.words["service_start_calibration" if action in {"gimbal-classic", "advanced-gimbal"} else "service_run"])
+        if self.compact:
+            self.run_button.setStyleSheet("QPushButton {background: #087d71; color: white; border-radius: 5px; padding: 7px 14px;} QPushButton:disabled {background: #d4dfde; color: #425554;}")
         self.close_button = QPushButton(self.words["service_close"])
         self.run_button.setDefault(False)
         self.run_button.setAutoDefault(False)
@@ -292,7 +319,6 @@ class ServiceDialog(QDialog):
         self.expected.textChanged.connect(self._reset_write_confirmation)
         self.output_path.textChanged.connect(self._refresh_enabled)
         self.confirm_write.toggled.connect(self._refresh_enabled)
-        self.confirm_motion.toggled.connect(self._refresh_enabled)
         self.calibration_selection.currentIndexChanged.connect(self._selection_changed)
         self.browse_button.clicked.connect(self.choose_backup)
         self._clear_endpoints()
@@ -312,7 +338,6 @@ class ServiceDialog(QDialog):
 
     def _selection_changed(self, *_):
         self.confirm_write.setChecked(False)
-        self.confirm_motion.setChecked(False)
         self._refresh_enabled()
 
     def _index_changed(self, *_):
@@ -336,7 +361,6 @@ class ServiceDialog(QDialog):
             for widget in widgets:
                 widget.setVisible(shown[name])
         self.confirm_write.setVisible(action == "parameters-write")
-        self.confirm_motion.setVisible(action in {"gimbal-center", "gimbal-classic", "advanced-gimbal"})
         self._selection_changed()
 
     def _validation_error(self):
@@ -358,8 +382,6 @@ class ServiceDialog(QDialog):
                 _numeric(self.expected.text())
             except ValueError as error:
                 return str(error)
-        if self.action in {"gimbal-center", "gimbal-classic", "advanced-gimbal"} and not self.confirm_motion.isChecked():
-            return self.words["service_confirm_motion"]
         if self.action == "parameters-backup":
             if not self.output_path.text().strip():
                 return self.words["service_required"]
@@ -413,7 +435,6 @@ class ServiceDialog(QDialog):
     def invalidate_remote_binding(self):
         if self._remote_context is not None:
             self.confirm_write.setChecked(False)
-            self.confirm_motion.setChecked(False)
             self.run_button.setEnabled(False)
             if not self.busy:
                 self.status.setText(self.words["service_required"])
@@ -468,6 +489,9 @@ class ServiceDialog(QDialog):
         self.run_button.setEnabled(False)
         self.status.setText(self.words["service_busy"])
         self.result_view.clear()
+        self.progress_bar.waiting()
+        if self.compact:
+            self.result_view.hide()
         thread = QThread(self)
         worker = _Worker(self._dispatcher, arguments, self.journal, preflight=preflight)
         self._thread, self._worker = thread, worker
@@ -484,11 +508,31 @@ class ServiceDialog(QDialog):
 
     @Slot(object)
     def _progress(self, event):
+        if isinstance(event, dict):
+            self.progress_bar.counted(event["completed"], event["total"])
+            self.status.setText(self.words["service_live_phase"].format(
+                phase=self.words["service_" + event["phase"]], seconds=int(event["elapsed"]),
+                reports=event["reports"]))
+            return
+        if self.orientation is not None:
+            self.setup_note.setVisible(event.kind in {"detecting", "starting"})
+            self.orientation.guide(event.kind == "vertical_required")
+        if event.progress_percent is not None:
+            # Android progress is inferred from distinct reported stages.
+            self.progress_bar.counted(event.progress_percent, 100, percent=True)
+            if 0 < event.progress_percent < 100:
+                self.progress_bar.setFormat("≈ %p%")
         self.status.setText(self.words.get("advanced_" + event.kind, event.message))
         self.result_view.appendPlainText(self.status.text())
 
     @Slot(object, int)
     def _completed(self, result, exit_code):
+        if self.orientation is not None:
+            self.orientation.guide(False)
+        if exit_code == 0:
+            self.progress_bar.counted(1, 1, percent=True)
+        else:
+            self.progress_bar.hide()
         self.last_result = result
         self.last_exit_code = exit_code
         try:
@@ -506,16 +550,34 @@ class ServiceDialog(QDialog):
                               and detail.get("reason") == "reference_observation_complete"
                               and not detail.get("error"))
                 key = "service_unverified" if unverified else "service_success" if exit_code == 0 else "service_failure"
-                self.status.setText(self.words[key] + f" ({exit_code})")
+                if self._pending_action == "gimbal-classic" and isinstance(detail, dict):
+                    steps = detail.get("steps", [])
+                    self.progress_bar.counted(sum(bool(step.get("completion_verified") or step.get("reference_heuristic_met"))
+                                                  for step in steps), max(1, len(steps)))
+                    self.status.setText(self.words[key])
+                    if detail.get("completion_verified"):
+                        self.status.setText("  ·  ".join(self.words["service_" + step["phase"]] +
+                                            " ✓" for step in steps))
+                    elif key == "service_failure":
+                        self.result_view.setPlainText(detail.get("error") or self.words.get(
+                            "service_" + str(detail.get("reason")), self.words["service_no_confirmation"]))
+                        self.result_view.show()
+                else:
+                    self.status.setText(self.words[key] + f" ({exit_code})")
         except Exception as error:
             self._failed(f"{type(error).__name__}: {error}")
 
     @Slot(str)
     def _failed(self, message):
+        if self.orientation is not None:
+            self.orientation.guide(False)
         self.last_error = message
         self.last_exit_code = 1
         self.status.setText(self.words["service_failure"])
-        self.result_view.setPlainText(message)
+        self.progress_bar.hide()
+        self.result_view.setPlainText(self.words["service_no_gimbal"] if
+                                      "Gimbal did not answer its presence check" in message else message)
+        self.result_view.show()
 
     @Slot()
     def _finished(self):

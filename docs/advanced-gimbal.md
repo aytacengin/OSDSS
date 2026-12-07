@@ -6,6 +6,10 @@
 
 </div>
 
+The 23 aircraft profiles recognized by the Android reference share its orientation guide. A vertical-position request from the aircraft starts the nose-up animation. The picture on the right shows the position to hold. The progress estimate uses the stages reported by the aircraft. This preview replays a device event.
+
+![Advanced calibration orientation guide](images/calibration/advanced-gimbal-en.png)
+
 `advanced_gimbal_service` ports the Android reference's shared calibration workflow into a callable Python engine. It is separate from `gimbal_service.center_gimbal` and is **experimental, with no OSDSS hardware or firmware verification**. It does not implement 10016 repair. [Model records](model-matrix.md) distinguish reference recognition from implementation and test evidence.
 
 ## The connection environment matters

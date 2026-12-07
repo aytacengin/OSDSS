@@ -89,3 +89,35 @@ def _query_aircraft_identity(transport, *, expected_model, timeout):
             raise IdentityError("Aircraft model response differs from the expected model or is ambiguous")
         return AircraftIdentity(next(iter(models)), payload, bytes(raw))
     raise IdentityError("No matching aircraft model response was received")
+
+
+
+def read_aircraft_serial(transport, *, timeout=3.0):
+    """Read the aircraft identifier, with the reference flight-controller fallback."""
+    from .common_queries import send_common_query, read_common_reply
+    deadline = time.monotonic() + validate_timeout(timeout)
+    # Read the full aircraft number first. Some older aircraft (including
+    # Spark) publish it in the flight controller's GetVersion response instead.
+    routes = ((3, 6), (8, 3), (3, 0), (8, 0), (1, 0))
+    for sequence, (peer, index) in enumerate(routes, start=0x5201):
+        route = (Dev.PC, 1, peer, index)
+        send_common_query(transport, route, 0x51, sequence, b"\x04")
+        payload = read_common_reply(transport, route, 0x51, sequence,
+                                    min(deadline, time.monotonic() + timeout / 8))
+        if payload and len(payload) > 3 and payload[0] == 0:
+            length = int.from_bytes(payload[1:3], "little")
+            value = payload[3:3 + length]
+            if len(value) == length and re.fullmatch(rb"[A-Za-z0-9]{8,32}", value):
+                return value.decode("ascii")
+        if time.monotonic() >= deadline:
+            return None
+    route = (Dev.PC, 0, 3, 0)
+    send_common_query(transport, route, 1, 0x5210, b"")
+    payload = read_common_reply(transport, route, 1, 0x5210, deadline)
+    if payload and payload[0] == 0:
+        # The flight controller's 16-byte identification field follows the
+        # status byte. Never substitute a USB descriptor or a gimbal serial.
+        found = re.search(rb"(?<![A-Za-z0-9])[A-Za-z0-9]{8,16}(?![A-Za-z0-9])", payload[1:17])
+        if found and re.search(rb"[0-9]", found.group()) and re.search(rb"[A-Za-z]", found.group()):
+            return found.group().decode("ascii")
+    return None

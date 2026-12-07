@@ -16,8 +16,9 @@ import struct
 import time
 from datetime import datetime, timezone
 
-from .camera_service.protocol import build_packet, parse_packet
-from .camera_service.transport import read_packet, validate_timeout
+from .common_queries import send_common_query as _request, read_common_reply as _reply
+from .profiles import list_profiles
+from .camera_service.transport import validate_timeout
 
 FIRMWARE_SOURCE = "duml:00/4f:firmware@formal"
 _ROUTES = ((0x0A, 1, 0x08, 2), (0x0A, 1, 0x08, 1),
@@ -57,8 +58,10 @@ def parse_firmware_block(data, *, expected_model=None):
     if len(data) > _MAX_BYTES:
         raise ValueError("Firmware configuration exceeds the read limit")
     models = {item.decode("ascii").upper() for item in _MODEL.findall(data)}
-    if expected_model is not None and models and models != {expected_model.upper()}:
-        raise ValueError("Firmware configuration reports a different or ambiguous aircraft model")
+    if expected_model and models and models != {expected_model.upper()}:
+        profile = next((p for p in list_profiles() if p.matches_model(expected_model.upper())), None)
+        if len(models) != 1 or profile is None or not profile.matches_model(next(iter(models))):
+            raise ValueError("Firmware configuration reports a different or ambiguous aircraft model")
     versions = {item.decode("ascii") for item in _FORMAL.findall(data)}
     if len(versions) > 1:
         raise ValueError("Firmware configuration reports conflicting package versions")
@@ -105,35 +108,6 @@ class _Fragments:
                 yield bytes(run)
         if self.plain:
             yield bytes(self.plain)
-
-
-def _request(transport, route, command, sequence, payload):
-    sender, sender_index, receiver, receiver_index = route
-    frame = build_packet(sender=sender, sender_index=sender_index,
-                         receiver=receiver, receiver_index=receiver_index,
-                         cmd_set=0, cmd_id=command, seq=sequence,
-                         flags=0x40, payload=payload)
-    written = transport.write(frame)
-    if written is not None and written != len(frame):
-        raise OSError("Incomplete firmware-version query write")
-
-
-def _reply(transport, route, command, sequence, deadline):
-    sender, sender_index, receiver, receiver_index = route
-    while time.monotonic() < deadline:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            break
-        try:
-            decoded = parse_packet(read_packet(transport, timeout=min(.15, remaining)))
-        except (ValueError, TimeoutError):
-            continue
-        if ((decoded["cmd_set"], decoded["cmd_id"], decoded["seq"]) != (0, command, sequence)
-                or (decoded["sender"], decoded["sender_index"]) != (receiver, receiver_index)
-                or (decoded["receiver"], decoded["receiver_index"]) != (sender, sender_index)):
-            continue
-        return decoded["payload"]
-    return None
 
 
 def read_firmware_identity(transport, *, expected_model=None, usb_pid=None, timeout=1.2):

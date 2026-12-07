@@ -4,6 +4,8 @@ from __future__ import annotations
 import time
 import platform
 from html import escape
+from drone_service.ui_progress import OperationProgress
+
 from PySide6.QtCore import QAbstractListModel, QModelIndex, QPointF, QSignalBlocker, QThread, QTimer, QUrl, Signal, Qt
 from PySide6.QtGui import QColor, QDesktopServices, QFontDatabase, QPainter, QPen
 from PySide6.QtWidgets import (QComboBox, QCompleter, QDialog, QFileDialog, QFormLayout, QHBoxLayout,
@@ -145,6 +147,8 @@ class DiagnosticsDialog(QDialog):
         self.update_status.setWordWrap(True)
         self.update_status.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.update_status)
+        self.check_progress = OperationProgress()
+        layout.addWidget(self.check_progress)
         footer = QHBoxLayout()
         author = QLabel('<a href="https://github.com/aytacengin/OSDSS" style="color:#0f766e;text-decoration:none;">coder: aytacengin</a>')
         author.setOpenExternalLinks(True)
@@ -195,6 +199,7 @@ class DiagnosticsDialog(QDialog):
         self.check_button.setEnabled(False)
         self.open_update.setEnabled(False)
         self.update_status.setText(self.words["updates_checking"])
+        self.check_progress.waiting()
         worker = DiagnosticTask(lambda: check_updates(self.journal.source_commit, self.journal.root / "update-cache.json"), self)
         self.worker = worker
         worker.completed.connect(self._checked)
@@ -214,6 +219,7 @@ class DiagnosticsDialog(QDialog):
 
     def _finished(self):
         self.worker = None
+        self.check_progress.hide()
         self.check_button.setEnabled(True)
 
     def reject(self):

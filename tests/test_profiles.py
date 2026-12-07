@@ -20,13 +20,12 @@ class ProfileTests(unittest.TestCase):
             for key, module in MODULES.items():
                 self.assertEqual(set(profile.capabilities[key]), {op.id for op in module.operations})
 
-    def test_initial_profiles_do_not_claim_hardware_verification(self):
-        # Executable experimental code is distinct from reviewed hardware evidence.
-        for profile in list_profiles():
-            for operations in profile.capabilities.values():
-                for capability in operations.values():
-                    self.assertIn(capability.status, {"planned", "experimental", "unsupported"})
-                    self.assertFalse(capability.verified_for("01.00.0000"))
+    def test_hardware_verification_is_scoped_to_the_measured_operation_and_firmware(self):
+        records = {(p.id, module, action, version)
+                   for p in list_profiles() for module, operations in p.capabilities.items()
+                   for action, cap in operations.items() if cap.status == "verified"
+                   for version in cap.firmware_versions}
+        self.assertEqual(records, {("spark", "gimbal_calibration", "calibrate", "01.00.1000")})
 
     def test_read_and_write_are_separate(self):
         self.data["modules"]["parameters"]["read"].update(
@@ -160,11 +159,12 @@ class ProfileTests(unittest.TestCase):
                 self.assertEqual(cap.firmware_versions, ())
                 self.assertFalse(cap.verified_for("any-firmware"))
             center = profile.capability("gimbal_calibration", "center")
-            self.assertEqual(center.status == "experimental", profile.model_code == "WM162")
+            self.assertEqual(center.status, "experimental")
             self.assertFalse(center.verified_for("any-firmware"))
             for operation in ("calibrate", "observe_progress"):
                 advanced = profile.capability("advanced_gimbal_calibration", operation)
-                self.assertEqual(advanced.status == "experimental", profile.model_code in focus)
+                from drone_service.advanced_gimbal_service import RECOGNIZED_MODEL_CODES
+                self.assertEqual(advanced.status == "experimental", profile.model_code in RECOGNIZED_MODEL_CODES)
                 self.assertEqual(advanced.firmware_versions, ())
                 self.assertFalse(advanced.verified_for("any-firmware"))
             self.assertEqual(profile.capability("advanced_gimbal_calibration", "cancel").status, "planned")

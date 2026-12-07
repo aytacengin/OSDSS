@@ -6,6 +6,10 @@
 
 </div>
 
+Android referansının tanıdığı 23 drone profili aynı konum rehberini kullanır. Cihaz dik konum istediğinde animasyon drone’un burnunu yukarı kaldırma hareketini gösterir. Sağdaki çizim tutulacak konumdur. Yaklaşık ilerleme, cihazın bildirdiği aşamalardan hesaplanır. Görsel, konum isteğinin yeniden oynatılmasıyla alınmıştır.
+
+![Gelişmiş kalibrasyon konum rehberi](images/calibration/advanced-gimbal-tr.png)
+
 `advanced_gimbal_service`, Android referansındaki ortak kalibrasyon akışını çağrılabilir bir Python motoruna aktarır. `gimbal_service.center_gimbal` işleminden ayrıdır ve **deneyseldir; OSDSS içinde hiçbir cihaz veya firmware üzerinde doğrulanmamıştır**. 10016 onarımı gerçekleştirmez. [Model kayıtları](model-matrix.tr.md), kaynakta tanınmayı uygulama ve test kanıtından ayırır.
 
 ## Bağlantının çalıştığı ortam

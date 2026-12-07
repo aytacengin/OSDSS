@@ -6,6 +6,10 @@
 
 </div>
 
+![Classic calibration progress](images/calibration/gimbal-classic-en.png)
+
+On a physical DJI Spark (WM100A) running firmware `01.00.1000`, OSDSS read the aircraft serial number and package version over COM. The gimbal confirmed Joint Coarse in 13 seconds and Linear Hall in 27 seconds. The calibration window shows the current step, elapsed time and reply count.
+
 The library now contains real serial/COM and LibUSB backends, model reading, indexed parameter operations and a narrowly scoped gimbal-centering implementation. These are callable code paths; offline tests do not establish hardware compatibility for a particular model/firmware. These normal services do not provide complete 10016 repair. The separate advanced relay workflow is described below.
 
 ## Install and select a device

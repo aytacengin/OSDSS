@@ -10,6 +10,8 @@ from pathlib import Path
 import threading
 from urllib.parse import urlsplit
 
+from drone_service.ui_progress import OperationProgress
+
 from PySide6.QtCore import QObject, QSignalBlocker, QThread, QTimer, Qt, Signal, Slot
 from PySide6.QtGui import QPixmap, QPainter
 from PySide6.QtSvgWidgets import QGraphicsSvgItem
@@ -438,6 +440,8 @@ class BatteryPanel(QWidget):
         self.status.setWordWrap(True)
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.status)
+        self.progress = OperationProgress()
+        layout.addWidget(self.progress)
         try:
             for record in read_pinout_catalog(self.pinout_root):
                 self.pinout_picker.addItem(record["model_label"], record)
@@ -583,6 +587,7 @@ class BatteryPanel(QWidget):
         self._clear_result()
         self._cancel.clear()
         self._action, self.busy = action, True
+        self.progress.waiting()
         self.status.setText(self.words["battery_resetting"] if action == "reset" else (
             self.words["battery_discovering"] if action == "discover" else self.words["battery_reading"].format(done=0, total="…")))
         self._refresh_controls()
@@ -602,10 +607,12 @@ class BatteryPanel(QWidget):
 
     @Slot(int, int, str)
     def _progress(self, done, total, field):
+        self.progress.counted(done, total)
         self.status.setText(self.words["battery_reading"].format(done=done, total=total))
 
     @Slot(object)
     def _completed(self, result):
+        self.progress.hide()
         if self._action == "discover":
             self.adapter_picker.clear()
             self.adapter_picker.addItem(self.words["battery_select_adapter"], None)
@@ -624,6 +631,7 @@ class BatteryPanel(QWidget):
 
     @Slot(object)
     def _failed(self, error):
+        self.progress.hide()
         self._last_error = str(error)
         if self._action == "reset":
             self.reset_result = {"operation": "battery-reset", "status": "unknown", "request_sent": None}

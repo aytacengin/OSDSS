@@ -9,10 +9,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from drone_service.ui_progress import OperationProgress
+
 from PySide6.QtCore import QObject, QStandardPaths, QThread, Qt, Signal, Slot
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFormLayout,
-    QHBoxLayout, QHeaderView, QLabel, QPlainTextEdit, QProgressBar, QPushButton,
+    QHBoxLayout, QHeaderView, QLabel, QPlainTextEdit, QPushButton,
     QSpinBox, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -160,7 +162,7 @@ class FlashDialog(QDialog):
         self.status = QLabel(self.words["fw_ready"])
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
-        self.progress = QProgressBar()
+        self.progress = OperationProgress()
         self.progress.setRange(0, 100)
         self.progress.setValue(0)
         layout.addWidget(self.progress)
@@ -269,7 +271,10 @@ class FlashDialog(QDialog):
         self.inputs.setEnabled(not busy)
         self.close_button.setEnabled(not busy)
         if busy:
+            self.progress.waiting()
             self.status.setText(self.words["fw_busy"])
+        elif self._operation == "discover":
+            self.progress.hide()
         self._enabled()
 
     def discover(self):
@@ -307,7 +312,7 @@ class FlashDialog(QDialog):
         self.last_result = self.last_error = None
         self.log_view.clear()
         self._operation = "flash"
-        self.progress.setRange(0, 0)
+        self.progress.waiting()
         journal = getattr(self.parent().window(), "journal", None) if self.parent() else None
         context = self._remote_context
         def execute(progress, log):
@@ -338,8 +343,7 @@ class FlashDialog(QDialog):
 
     @Slot(int, str)
     def _progress(self, percent, message):
-        self.progress.setRange(0, 100)
-        self.progress.setValue(max(0, min(100, percent)))
+        self.progress.counted(percent, 100, percent=True)
         self.status.setText(message)
 
     @Slot(object)
@@ -354,7 +358,9 @@ class FlashDialog(QDialog):
         ok = bool(isinstance(result, dict) and isinstance(result.get("result"), dict)
                   and result["result"].get("ok"))
         if ok:
-            self.progress.setValue(100)
+            self.progress.counted(100, 100, percent=True)
+        else:
+            self.progress.hide()
         self.status.setText(self.words["fw_complete" if ok else "fw_failed"])
         self.log_view.appendPlainText(json.dumps(result, ensure_ascii=False, indent=2, default=json_value))
         self.confirm.setChecked(False)
@@ -362,7 +368,7 @@ class FlashDialog(QDialog):
     @Slot(str, object)
     def _failed(self, message, evidence):
         self.last_error, self.last_result = message, evidence
-        self.progress.setRange(0, 100)
+        self.progress.hide()
         self.status.setText(self.words["fw_failed"])
         self.log_view.appendPlainText(message)
         if evidence is not None:
@@ -422,6 +428,8 @@ class FirmwarePanel(QWidget):
         self.status = QLabel(self.words["fw_ready"])
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
+        self.catalog_progress = OperationProgress()
+        layout.addWidget(self.catalog_progress)
         _footer(layout)
         self.runner = _Runner(self)
         self.runner.busy_changed.connect(self._busy)
@@ -448,7 +456,10 @@ class FirmwarePanel(QWidget):
         self.arb_picker.setEnabled(not busy)
         self.tree.setEnabled(not busy)
         if busy:
+            self.catalog_progress.waiting()
             self.status.setText(self.words["fw_busy"])
+        else:
+            self.catalog_progress.hide()
         self.busy_changed.emit(busy)
 
     def _arb_options(self):

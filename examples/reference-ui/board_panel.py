@@ -11,6 +11,8 @@ import math
 from pathlib import Path, PurePosixPath
 import re
 
+from drone_service.ui_progress import OperationProgress
+
 from PySide6.QtCore import Qt, Signal, QTimer
 from PySide6.QtGui import QImage, QPixmap
 from PySide6.QtWidgets import (QComboBox, QFileDialog, QHBoxLayout, QLabel,
@@ -265,6 +267,8 @@ class BoardPanel(QWidget):
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         layout.addWidget(self.status)
+        self.progress = OperationProgress()
+        layout.addWidget(self.progress)
         error = None
         try:
             self.records = read_library(self.library_root)
@@ -392,6 +396,11 @@ class BoardPanel(QWidget):
 
     def _set_busy(self, busy):
         self._busy = busy
+        if busy:
+            self.progress.waiting()
+            self.progress.repaint()
+        else:
+            self.progress.hide()
         for control in (self.open_button, self.filter_picker, self.kind_tabs, self.file_list,
                         self.page_picker, self.files_toggle, self.expand_button):
             control.setEnabled(not busy)
@@ -429,6 +438,8 @@ class BoardPanel(QWidget):
                 record = next((item for item in self.records
                                if library_path(self.library_root, item["path"]) == target), None)
             path = verify_library_file(self.library_root, record) if record is not None else Path(path).resolve()
+            self.progress.counted(1, 3)
+            self.progress.repaint()
             if path.suffix.lower() == ".pcb":
                 from drone_service.board_widget import BoardWidget
                 candidate = BoardWidget(language=self._language)
@@ -449,6 +460,8 @@ class BoardPanel(QWidget):
                 self.controls_note.hide()
             else:
                 raise ValueError("Only PCB and PDF files can be opened")
+            self.progress.counted(2, 3)
+            self.progress.repaint()
             self.current_path = path
             for index in range(self.file_list.count()):
                 item = self.file_list.item(index)

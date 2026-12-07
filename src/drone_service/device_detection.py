@@ -7,7 +7,7 @@ started here. A caller must pause detection during every active device operation
 """
 from __future__ import annotations
 
-from .identity import detect_aircraft_identity
+from .identity import detect_aircraft_identity, read_aircraft_serial
 from .camera_service.transport import validate_timeout
 from .live_transport import LegacyTransportAdapter, LibUSBBackend, SerialBackend
 from .profiles import list_profiles
@@ -15,7 +15,7 @@ from .firmware_identity import read_firmware_identity, unavailable_firmware, end
 
 
 def detect_device(*, port_enumerator=None, usb_backend=None, serial_backend=None,
-                  query=detect_aircraft_identity, firmware_query=read_firmware_identity, timeout=1.2):
+                  query=detect_aircraft_identity, firmware_query=read_firmware_identity, serial_query=read_aircraft_serial, timeout=1.2):
     timeout = validate_timeout(timeout)
     if port_enumerator is None:
         from serial.tools.list_ports import comports
@@ -66,12 +66,19 @@ def detect_device(*, port_enumerator=None, usb_backend=None, serial_backend=None
                     firmware = firmware_query(
                         LegacyTransportAdapter(connection, timeout=min(timeout, .1)),
                         expected_model=identity.model_code, usb_pid=endpoint_usb_pid(endpoint),
-                        timeout=min(timeout, 1.2))
+                        timeout=min(5.0, timeout * 4))
                 except Exception as error:
                     firmware = unavailable_firmware(error=error)
+                try:
+                    serial_number = serial_query(LegacyTransportAdapter(connection, timeout=min(timeout, .08)),
+                                                 timeout=min(3.0, timeout * 2.5))
+                except Exception as error:
+                    errors.append(str(error))
+                    serial_number = None
             profile = known.get(identity.model_code)
             return {'status': 'detected' if profile else 'unknown', 'model_code': identity.model_code,
                     'profile_id': profile.id if profile else None, 'endpoint': endpoint,
+                    **({'serial_number': serial_number} if serial_number else {}),
                     'baudrate': getattr(backend, 'baudrate', 115200), 'errors': errors, **firmware}
         except Exception as error:
             errors.append(str(error))

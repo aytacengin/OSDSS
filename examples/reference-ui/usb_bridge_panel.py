@@ -8,6 +8,8 @@ import re
 import sys
 import time
 
+from drone_service.ui_progress import OperationProgress
+
 from PySide6.QtCore import Qt, QThread, QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
@@ -129,6 +131,7 @@ class UsbBridgePanel(QWidget):
                 self._package_feedback_key = "customer_package_unavailable"
         self.setObjectName("usbBridge")
         self.setStyleSheet(STYLE)
+        self.progress = OperationProgress(self)
         self._build()
         self.timer = QTimer(self)
         self.timer.setInterval(2000)
@@ -179,6 +182,7 @@ class UsbBridgePanel(QWidget):
         self.status_label = self._label("idle", "bridgeStatus")
         self.status_label.setMinimumHeight(38)
         outer.addWidget(self.status_label)
+        outer.addWidget(self.progress)
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -398,6 +402,7 @@ class UsbBridgePanel(QWidget):
         self.pages.addWidget(page)
 
         outer.addWidget(self.status_label)
+        outer.addWidget(self.progress)
         controls = QHBoxLayout()
         self.back_button = self._button("wizard_back", self._wizard_back)
         controls.addWidget(self.back_button)
@@ -555,6 +560,10 @@ class UsbBridgePanel(QWidget):
 
     def _set_status(self, key):
         self._status_key = key
+        if key in {"working", "wizard_setup_wait", "connecting", "pair_waiting", "wizard_wait_request", "retrying"}:
+            self.progress.waiting()
+        else:
+            self.progress.hide()
         self.status_label.setText("" if self.role == "customer" and key == "idle" else self.text(key))
         if self.role == "technician":
             if key == "restart_required":

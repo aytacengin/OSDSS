@@ -59,6 +59,17 @@ a = Analysis(
     excludes=["tkinter", "PyQt5", "PyQt6", "PySide2", "Crypto.SelfTest", "pytest"],
     noarchive=False,
 )
+# PyUSB discovers the optional legacy DLL through the build host's PATH.
+# A 32-bit system copy cannot load into this x64 one-file application.
+# The pinned native libusb-1.0 backend is bundled and audited independently.
+import pefile
+def compatible_usb_dll(entry):
+    if Path(entry[0]).name.lower() != "libusb0.dll":
+        return True
+    with pefile.PE(entry[1], fast_load=True) as library:
+        return library.FILE_HEADER.Machine == 0x8664
+
+a.binaries = [entry for entry in a.binaries if compatible_usb_dll(entry)]
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz, a.scripts, a.binaries, a.datas, [], exclude_binaries=False, name="OSDSS-Service-Test",

@@ -8,10 +8,13 @@ Sources (unchanged source hashes, not hardware verification):
   SHA256 272623796ea81c5d61ecc673aadc44c1f0093d1e62b6996110e4dbecefcd4a20.
 
 The source's elapsed-time/packet-count criterion advances the selected steps;
-it does NOT prove successful calibration. This port always reports
+it does NOT prove successful calibration. Except for Spark, this port reports
 completion_verified=False and ok=False: no terminal-result decoder for this
 classic protocol is established by these sources. A completed observation has
 status='unverified', not a calibration-success status.
+
+Spark uses its model-specific JointCoarse/LinearHall commands and two-byte
+terminal reports documented in o-gs/dji-firmware-tools, comm_og_service_tool.py.
 
 Ordinary service packet fields and phase selection are preserved. Adaptations:
 profile-based step selection, finite monotonic deadlines, mandatory fresh input,
@@ -34,7 +37,7 @@ __all__ = ["CLASSIC_MODEL_STEPS", "classic_steps_for", "calibrate_classic_gimbal
 # (Joint, Linear) action values. These are reference routing contexts, not a
 # model/firmware support claim. The explicit source USB-product rule is below.
 CLASSIC_MODEL_STEPS = MappingProxyType({
-    profile.model_code: (1, 2) if profile.model_code in {"WA140", "WA150"} else (0, 1)
+    profile.model_code: (1, 2) if profile.model_code in {"WM100", "WA140", "WA150"} else (0, 1)
     for profile in list_profiles() if profile.device_kind == "aircraft"
     and profile.capability("gimbal_calibration", "calibrate").status in {"experimental", "verified"}
 })
@@ -42,7 +45,7 @@ _SEQUENCES = count(1)
 _GIMBAL = 4
 
 
-def check_gimbal_presence(transport):
+def check_gimbal_presence(transport, *, expected_model=None):
     """Use the desktop reference's health telemetry or read-only identity reply before motion."""
     def observe(command, duration):
         deadline = time.monotonic() + duration
@@ -61,6 +64,16 @@ def check_gimbal_presence(transport):
         return False
 
     transport.drain_input()
+    if expected_model == "WM100":
+        # Spark responds to a direct gimbal GetVersion even when no 04/05
+        # telemetry is broadcast and its 04/1D identity request is unsupported.
+        from .common_queries import send_common_query, read_common_reply
+        route = (Dev.PC, 0, _GIMBAL, 0)
+        sequence = next(_SEQUENCES) & 0xFFFF
+        send_common_query(transport, route, 1, sequence, b"")
+        version = read_common_reply(transport, route, 1, sequence, time.monotonic() + 1.0)
+        if version and len(version) >= 29 and version[0] == 0:
+            return
     if observe(5, 3):
         return
     request = build_packet(Dev.PC, _GIMBAL, 4, 0x1D, b"\x43", seq=1, flags=0x40)
@@ -105,6 +118,7 @@ def calibrate_classic_gimbal(
     linear_duration: float = 30.0,
     on_progress: Callable[[int, str], None] | None = None,
     log: Callable[[str], None] | None = None,
+    on_observation: Callable[[dict], None] | None = None,
     cancel_requested: Callable[[], bool] | None = None,
 ) -> dict:
     """Run selected classic steps on a caller-owned exclusive connection.
@@ -126,10 +140,11 @@ def calibrate_classic_gimbal(
     when its observation window has finished. No firmware support is verified.
     """
     selected = classic_steps_for(expected_model, selection=selection, usb_pid=usb_pid)
+    spark = expected_model.upper() == "WM100"
     timeout, initial_timeout = validate_timeout(timeout), validate_timeout(initial_timeout)
     durations = {"joint": max(12.0, validate_timeout(joint_duration)),
                  "linear": max(12.0, validate_timeout(linear_duration))}
-    for callback in (on_progress, log, cancel_requested):
+    for callback in (on_progress, on_observation, log, cancel_requested):
         if callback is not None and not callable(callback):
             raise TypeError("Progress, log and cancellation callbacks must be callable")
     for method in ("read", "write"):
@@ -200,17 +215,25 @@ def calibrate_classic_gimbal(
             step["command_sent"] = True
             check()
             callback(log, f"Classic {step['phase']} command sent; observing reference traffic.")
-            duration = step["observation_duration_seconds"]
+            duration = step["observation_duration_seconds"] * (1.5 if spark else 1.0)
             last_progress = -1
+            next_update = 0.0
 
             while True:
                 check()
                 now = time.monotonic()
                 elapsed = now - step_started
+                if on_observation and now >= next_update:
+                    callback(on_observation, {"phase": step["phase"], "index": index, "total": len(steps),
+                                              "elapsed": elapsed, "reports": step["response_packets"],
+                                              "completed": index})
+                    next_update = now + .25
                 traffic = step["stream_packets"] > 0 or step["response_packets"] > 0
                 if not traffic and elapsed >= initial_timeout:
                     raise _StopObservation("no_stream")
                 if elapsed >= duration:
+                    if spark:
+                        raise _StopObservation("missing_completion_report")
                     if step["response_packets"] >= 1 or step["stream_packets"] >= 20:
                         step["reference_heuristic_met"] = True
                         step["reason"] = "reference_observation_complete"
@@ -255,10 +278,22 @@ def calibrate_classic_gimbal(
                 elif frame.get("cmd_id") == 8:
                     step["response_packets"] += 1
                     step["response_observed"] = True
+                    if spark:
+                        terminal = b"\x10\x01" if step["phase"] == "joint" else b"\x28\x01"
+                        if frame["payload"] == terminal:
+                            step.update(completion_verified=True, reason="device_completed",
+                                        elapsed_seconds=round(elapsed, 3))
+                            callback(on_progress, int(100 * (index + 1) / len(steps)), step["phase"])
+                            break
 
+            callback(on_observation, {"phase": step["phase"], "index": index, "total": len(steps),
+                                      "elapsed": step["elapsed_seconds"], "reports": step["response_packets"],
+                                      "completed": index + 1})
         check()
-        result["status"] = "unverified"
-        result["reason"] = "reference_observation_complete"
+        if all(step["completion_verified"] for step in steps):
+            result.update(ok=True, status="completed", reason="device_completed", completion_verified=True)
+        else:
+            result.update(status="unverified", reason="reference_observation_complete")
     except _StopObservation as exc:
         result["status"] = "cancelled" if exc.reason == "cancelled" else "failed"
         result["reason"] = exc.reason
@@ -275,5 +310,5 @@ def calibrate_classic_gimbal(
                       "telemetry_observed", "response_observed"):
             result[field] = any(step[field] for step in steps)
         result["reference_heuristic_met"] = all(step["reference_heuristic_met"] for step in steps)
-        result["calibration_may_continue"] = result["command_may_have_been_sent"]
+        result["calibration_may_continue"] = result["command_may_have_been_sent"] and not result["completion_verified"]
     return result

@@ -73,10 +73,27 @@ class ClassicGimbalTests(unittest.TestCase):
         with patch("drone_service.classic_gimbal_service.time.monotonic", side_effect=Clock()):
             return calibrate_classic_gimbal(transport, **defaults)
 
+    def test_spark_requires_specific_completion_for_each_phase(self):
+        updates = []
+        transport = FakeTransport([[reply(payload=b"\x10\x07"), reply(payload=b"\x10\x01")],
+                                   [reply(payload=b"\x28\x0d"), reply(payload=b"\x28\x01")]])
+        result = self.run_service(transport, expected_model="WM100", selection="both",
+                                  on_observation=updates.append)
+        self.assertTrue(result["completion_verified"])
+        self.assertTrue(result["ok"])
+        self.assertEqual([parse_packet(p)["payload"] for p in transport.writes], [b"\x01", b"\x02"])
+        self.assertEqual([u["completed"] for u in updates if u["completed"] > u["index"]], [1, 2])
+        wrong = FakeTransport([[reply(payload=b"\x28\x01")]])
+        result = self.run_service(wrong, expected_model="WM100", selection="both")
+        self.assertFalse(result["ok"])
+        self.assertFalse(result["completion_verified"])
+        self.assertEqual(len(wrong.writes), 1)
+
     def test_explicit_model_mapping_and_source_pid_override(self):
-        for model in ("WM231", "WM232", "WM162", "WM100", "WM260"):
+        for model in ("WM231", "WM232", "WM162", "WM260"):
             self.assertEqual(classic_steps_for(model), (("joint", 0), ("linear", 1)))
             self.assertEqual(classic_steps_for(model, usb_pid=0x0020), (("joint", 1), ("linear", 2)))
+        self.assertEqual(classic_steps_for("WM100"), (("joint", 1), ("linear", 2)))
         self.assertEqual(classic_steps_for("WA140"), (("joint", 1), ("linear", 2)))
         self.assertEqual(classic_steps_for("WA150"), (("joint", 1), ("linear", 2)))
         self.assertEqual(classic_steps_for("wm162", selection="linear"), (("linear", 1),))
@@ -103,8 +120,9 @@ class ClassicGimbalTests(unittest.TestCase):
             self.run_service(transport)
         self.assertEqual(transport.writes, [])
 
-    def test_joint_linear_and_both_emit_only_selected_reference_steps(self):
-        for model in CLASSIC_MODEL_STEPS:
+    def test_reference_observation_models_emit_only_selected_steps(self):
+        # Spark has its own terminal-report tests above.
+        for model in CLASSIC_MODEL_STEPS.keys() - {"WM100"}:
             for selection in ("joint", "linear", "both"):
                 with self.subTest(model=model, selection=selection):
                     selected = classic_steps_for(model, selection=selection)

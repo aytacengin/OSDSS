@@ -147,21 +147,48 @@ class ServicePanelTests(unittest.TestCase):
         self.assertEqual(self.calls[-1].kind, "libusb")
         self.assertIsNone(dialog.endpoint_picker.currentData())
 
-    def test_classic_selection_requires_new_motion_consent(self):
+    def test_classic_selection_waits_for_start_button(self):
         dialog = self.make_dialog("gimbal-classic")
         self.select_endpoint(dialog)
-        self.assertFalse(dialog.run_button.isEnabled())
-        dialog.confirm_motion.setChecked(True)
         self.assertTrue(dialog.run_button.isEnabled())
         dialog.calibration_selection.setCurrentIndex(dialog.calibration_selection.findData("linear"))
-        self.assertFalse(dialog.confirm_motion.isChecked())
-        self.assertFalse(dialog.run_button.isEnabled())
-        dialog.confirm_motion.setChecked(True)
+        self.assertTrue(dialog.run_button.isEnabled())
+        self.assertEqual(len(self.calls), 1)
         dialog.run_button.click()
         self.wait_idle(dialog)
         self.assertEqual(self.calls[-1].service_action, "gimbal-classic")
         self.assertEqual(self.calls[-1].selection, "linear")
         self.assertTrue(self.calls[-1].confirm_motion)
+
+    def test_spark_progress_uses_worker_reports_and_marks_confirmed_steps(self):
+        dialog = self.make_dialog("gimbal-classic", profile="spark")
+        dialog.use_detected_endpoint(Endpoint("serial", "COM5", "fixture"))
+        self.assertFalse(dialog.result_view.isVisible())
+        self.assertFalse(dialog.progress_bar.isVisible())
+        dialog._pending_action = "gimbal-classic"
+        dialog.progress_bar.show()
+        dialog._progress({"phase": "linear", "index": 1, "total": 2, "elapsed": 7,
+                          "completed": 1, "reports": 73})
+        self.assertIn("73", dialog.status.text())
+        self.assertEqual(dialog.progress_bar.value(), 1)
+        dialog._completed({"result": {"completion_verified": True, "steps": [
+            {"phase": "joint", "completion_verified": True}, {"phase": "linear", "completion_verified": True}]}}, 0)
+        self.assertEqual(dialog.progress_bar.value(), 2)
+        self.assertEqual(dialog.status.text().count("✓"), 2)
+
+    def test_orientation_guide_is_bound_to_device_state(self):
+        from drone_service.advanced_gimbal_service import AdvancedGimbalEvent
+        dialog = self.make_dialog("advanced-gimbal", profile="mini-3-pro")
+        self.assertFalse(dialog.orientation.isVisible())
+        dialog._progress(AdvancedGimbalEvent("vertical_required", "upright", 2, 2, 7))
+        self.assertTrue(dialog.orientation.isVisible())
+        self.assertTrue(dialog.orientation.timer.isActive())
+        self.assertEqual(dialog.progress_bar.value(), 7)
+        dialog._progress(AdvancedGimbalEvent("running", "keep still", 3, 129, 10))
+        self.assertFalse(dialog.orientation.isVisible())
+        self.assertFalse(dialog.orientation.timer.isActive())
+        dialog._progress(AdvancedGimbalEvent("completed", "complete", 4, 0, 100))
+        self.assertEqual(dialog.progress_bar.value(), 100)
 
     def test_classic_observation_displays_unverified_separately_from_error(self):
         dialog = self.make_dialog("gimbal-classic")
@@ -206,21 +233,19 @@ class ServicePanelTests(unittest.TestCase):
         self.assertEqual(dialog.expected.text(), "")
         self.assertFalse(dialog.confirm_write.isChecked())
 
-    def test_centering_requires_explicit_motion_confirmation(self):
+    def test_centering_starts_on_click(self):
         for profile in ("mavic-air-2", "air-2s", "mini-4-pro"):
             with self.subTest(profile=profile):
                 self.assertIn("gimbal-center", panel.available_actions(profile))
         dialog = self.make_dialog("gimbal-center")
         self.select_endpoint(dialog)
-        dialog.run_operation()
         self.assertEqual(len(self.calls), 1)
-        dialog.confirm_motion.setChecked(True)
         dialog.run_button.click()
         self.wait_idle(dialog)
         self.assertEqual(self.calls[-1].service_action, "gimbal-center")
         self.assertTrue(self.calls[-1].confirm_motion)
 
-    def test_bound_calibration_hides_manual_settings_and_runs_only_after_confirmation(self):
+    def test_bound_calibration_hides_manual_settings_and_waits_for_click(self):
         for profile, action in (("spark", "gimbal-classic"), ("mini-3-pro", "advanced-gimbal")):
             dialog = self.make_dialog(action, profile=profile)
             dialog.use_detected_endpoint(Endpoint("serial", "COM5", "fixture"))
@@ -228,8 +253,8 @@ class ServicePanelTests(unittest.TestCase):
             self.assertFalse(dialog.timeout.isVisible())
             self.assertFalse(dialog.baudrate.isVisible())
             self.assertFalse(dialog.discover_button.isVisible())
-            self.assertFalse(dialog.run_button.isEnabled())
-            dialog.confirm_motion.setChecked(True)
+            self.assertTrue(dialog.run_button.isEnabled())
+            self.assertFalse(hasattr(dialog, "confirm_motion"))
             dialog.run_operation()
             self.wait_idle(dialog)
             self.assertEqual(self.calls[-1].service_action, action)
@@ -303,7 +328,6 @@ class ServicePanelTests(unittest.TestCase):
             return {"result": {"ok": False, "calibration_completed": True, "reason": "stop_failed"}}, 3
         dialog = self.make_dialog("gimbal-center", dispatcher=failure_result)
         self.select_endpoint(dialog)
-        dialog.confirm_motion.setChecked(True)
         dialog.run_button.click()
         self.wait_idle(dialog)
         self.assertEqual(dialog.last_exit_code, 3)
