@@ -19,7 +19,16 @@ import re
 import tempfile
 from urllib.parse import quote, unquote, urlsplit
 
-from .profiles import load_profile
+from .profiles import list_profiles, load_profile
+
+DRIVE_SERVICE = "https://djiservicetool.com/api/firmware-drive.php"
+DRIVE_MODELS = frozenset(p.model_code for p in list_profiles() if p.device_kind == "aircraft")
+_DRIVE_MEDIA = re.compile(re.escape(DRIVE_SERVICE) + r"\?model=([A-Z0-9]+)&file=([A-Za-z0-9_-]{10,128})")
+
+
+def drive_media_model(url):
+    match = _DRIVE_MEDIA.fullmatch(url) if isinstance(url, str) else None
+    return match[1] if match and match[1] in DRIVE_MODELS else None
 
 GIT_FILE_LIMIT = 100 * 1024 * 1024
 ASSET_PREFIX = PurePosixPath("assets/gimbal-calibration-firmware")
@@ -65,11 +74,13 @@ def _profile(profile_id):
 
 
 def validate_download_url(url: str, *, filename: str | None = None, release_only=False) -> str:
-    """Accept HTTPS downloads only from the project's raw assets or releases.
+    """Accept the configured model-specific Drive service and project assets.
 
     This validates the address, not the existence or current content of a remote
     asset. Registration does not contact GitHub or publish/upload any file.
     """
+    if not release_only and drive_media_model(url):
+        return url
     if not isinstance(url, str) or not url or any(ord(char) <= 32 for char in url):
         raise FirmwareCatalogError("A project HTTPS download URL is required")
     try:
@@ -156,6 +167,9 @@ def _record(value):
     if value.get("model_arb_basis", "user_declared") != "user_declared" or value.get("vendor_signature_verified", False) is not False:
         raise FirmwareCatalogError("This catalog records user declarations, not vendor signature verification")
     validate_download_url(value["download_url"], filename=filename)
+    drive_model = drive_media_model(value["download_url"])
+    if drive_model and drive_model != profile.model_code:
+        raise FirmwareCatalogError("Drive file and aircraft model differ")
     return FirmwareRecord(**{**value, "sha256": value["sha256"].lower()})
 
 
@@ -169,6 +183,8 @@ def _sort_key(record):
 
 
 def _download_identity(url):
+    if drive_media_model(url):
+        return url
     parsed = urlsplit(url)
     parts = unquote(parsed.path).strip("/").split("/")
     if parsed.hostname == "raw.githubusercontent.com":

@@ -84,7 +84,7 @@ python examples/reference-ui/main.py --screenshot reference-ui-zh.png --language
 
 [coder: aytacengin](https://github.com/aytacengin/OSDSS)
 
-校准固件目录初始为空，因此尚无可下载或刷写的包记录。刷新目录及下载均需用户主动操作。下载验证精确大小和 SHA-256；刷写还要求明确选择设备并确认机型/ARB 匹配。不会自动读取 ARB。 [校准固件目录](../../assets/gimbal-calibration-firmware/README.zh.md).
+打开固件页面或点击刷新时，应用会读取 Google 云端硬盘中与当前飞行器型号对应的文件夹。文件先按 ARB 数值排序，再按版本排序。点击刷写后，应用会下载所选固件包，核对 SHA-256 以及包内的机型、版本和 ARB，然后在支持的设备上开始更新。下载、传输和安装进度均以百分比显示。 [校准固件目录](../../assets/gimbal-calibration-firmware/README.zh.md).
 
 传输前，运行引擎读取并检查实际无人机型号。仅传输完成不算成功：传输、安装及版本验证证据保持独立。在 `--demo` 下，Firmware 显示本地操作元数据而不打开此面板，也不执行网络/设备操作。
 

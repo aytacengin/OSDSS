@@ -9,7 +9,7 @@ import tarfile
 import zipfile
 from pathlib import Path
 
-from .calibration_firmware import validate_catalog
+from .calibration_firmware import drive_media_model, validate_catalog
 from .camera_service.transport import validate_timeout
 from .firmware_service import FirmwareFlasher, inspect_firmware_package
 from .profiles import load_profile
@@ -77,6 +77,7 @@ def flash_catalog_firmware(record, path, *, backend, endpoint, confirm_model_arb
     """
     timeout = validate_timeout(timeout)
     local = isinstance(record, LocalFirmware)
+    drive = not local and bool(drive_media_model(record.download_url))
     if not local:
         record, = validate_catalog({"schema_version": 1, "firmware": [record.to_dict()]})
     if confirm_model_arb is not True:
@@ -89,7 +90,11 @@ def flash_catalog_firmware(record, path, *, backend, endpoint, confirm_model_arb
     with path.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != record.sha256:
             raise ValueError("Firmware file SHA256 differs from the catalog")
-    declarations = None if local else {str(path): {"model_code": record.model_code, "sha256": record.sha256}}
+    if drive:
+        package = inspect_local_firmware(path, record.profile_id)
+        if (package.arb, package.version, package.sha256) != (record.arb, record.version, record.sha256):
+            raise ValueError("Firmware package version, ARB or content differs from the Drive listing")
+    declarations = None if local or drive else {str(path): {"model_code": record.model_code, "sha256": record.sha256}}
     # Validate package structure and model binding before opening the device.
     planner = flasher_factory(None, record.model_code)
     plan = planner.flash([str(path)], dry_run=True, raw_model_declarations=declarations)
@@ -114,7 +119,7 @@ def flash_catalog_firmware(record, path, *, backend, endpoint, confirm_model_arb
             return legacy
 
         transport = open_checked(selected)
-        check_arb = local or require_arb_check
+        check_arb = local or drive or require_arb_check
         if context_callback is not None or check_arb:
             from .firmware_identity import read_firmware_identity, unavailable_firmware, endpoint_usb_pid
             try:
@@ -158,6 +163,6 @@ def flash_catalog_firmware(record, path, *, backend, endpoint, confirm_model_arb
             result = flasher.flash([str(path)], raw_model_declarations=declarations)
         except Exception as error:
             raise FirmwareUpdateError(str(error), flasher.last_result) from error
-        source = "local" if local else "catalog"
+        source = "local" if local else "drive" if drive else "catalog"
         return {"profile": record.profile_id, "catalog_arb": record.arb, "package_source": source,
                 "arb_confirmation": "device_checked" if check_arb else "user_confirmed", "result": result}

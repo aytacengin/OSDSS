@@ -84,7 +84,7 @@ Advanced calibration uses the separate controller relay at `127.0.0.1:40007`. Ph
 
 [coder: aytacengin](https://github.com/aytacengin/OSDSS)
 
-The calibration-firmware catalog is initially empty, so there are no package rows to download or flash yet. Refreshing the catalog and downloading files are explicit actions. Downloads verify exact size and SHA-256; Flash also requires explicit device selection and confirmation that the model and ARB match. ARB is not read automatically. [Calibration firmware catalog](../../assets/gimbal-calibration-firmware/README.md).
+Opening Firmware or selecting Refresh reads the connected aircraft’s model folder in Google Drive. Files are sorted by numeric ARB level, then version. Flash downloads the selected package, checks its SHA-256, embedded model, version and ARB, and starts the supported update. The progress window shows percentages through download, transfer and installation. [Calibration firmware catalog](../../assets/gimbal-calibration-firmware/README.md).
 
 Before transfer, the runtime reads and checks the actual aircraft model. Transfer completion alone is not success: transfer, installation and version-verification evidence remain separate. In `--demo`, Firmware shows local operation metadata instead of this panel and performs no network/device action.
 

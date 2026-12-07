@@ -366,6 +366,7 @@ class ReferenceWindow(QMainWindow):
             from diagnostics_panel import UploadController
             self.uploader = UploadController(journal, self, registration)
         self.demo_only = bool(demo_only)
+        self.live_catalog_enabled = auto_detect and not self.demo_only
         self.firmware_busy = False
         self.firmware_panel = None
         self._local_firmware_records = {}
@@ -781,6 +782,8 @@ class ReferenceWindow(QMainWindow):
                     local_records=self._local_firmware_records)
                 self.firmware_panel.busy_changed.connect(self.set_firmware_busy)
                 firmware_box.addWidget(self.firmware_panel)
+                if self.live_catalog_enabled and self.firmware_panel.supports_drive:
+                    QTimer.singleShot(0, self.firmware_panel, self.firmware_panel.refresh)
             else:
                 firmware_box.addWidget(label(self.text("auto_waiting"), "heading", wrap=True))
             middle.addWidget(firmware_card)
@@ -1676,6 +1679,7 @@ def main():
     if production:
         if not window.first_registration():
             return 0
+        window.live_catalog_enabled = True
         window.detection_timer.start()
         QTimer.singleShot(250, window.start_detection)
     selected_module = "board_schematics" if options.board and not options.demo else options.module

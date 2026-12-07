@@ -10,9 +10,15 @@ Firmware Flasher accepts a complete local package or a download from the model c
 
 Local and catalog packages appear in the Firmware list. Click Flash beside the package to start installation on the connected aircraft. The progress window shows a percentage and closes when you select Done.
 
-The initial catalog is empty: no calibration firmware has been added here. This catalog keeps each aircraft profile separate and orders records by numeric ARB level, then natural version order.
+Opening Firmware or selecting Refresh reads the connected aircraft’s model folder in Google Drive. Files are sorted by numeric ARB level, then version. Flash downloads the selected package, checks its SHA-256, embedded model, version and ARB, and starts the supported update. The progress window shows percentages through download, transfer and installation.
 
-The maintainer supplies the model and ARB declarations; the software does not read ARB from the device or infer it from filenames. SHA-256 and exact size verify file identity, not manufacturer signatures or hardware compatibility.
+Keep one folder per model under the shared Drive root. Use the exact model name or aircraft code. For example, put Mini 3 packages in `Mini3` and Mini 3 Pro packages in `Mini 3 Pro`. For profiles with the same product name, use the aircraft code. Use complete `.bin` packages whose names start with the version and include a single ARB level, such as `V20.00.0400_Calibration-wm2605_ARB1.bin`. Changes appear on the next refresh.
+
+## Hosting your own catalog
+
+To build against your own catalog, enable Google Drive API v3 in your Google Cloud project and create your own API key restricted to the Drive API. Give the catalog folder and its files public read access. Install PHP with cURL and upload `server/firmware/firmware-drive.php` to `public_html/api/`. Store your key on the server in `OSDSS_DRIVE_API_KEY` or in `~/osdss-drive-key.txt` outside the web root with permissions `0600`. Set `DRIVE_ROOT` to your Drive folder ID and `MEDIA_ENDPOINT` to your HTTPS endpoint in PHP. Set `DRIVE_SERVICE` in `src/drone_service/calibration_firmware.py` to the same endpoint before building. Keep keys out of Git and the executable.
+
+## Registering a static package
 
 The root catalog uses `schema_version: 1` and a `firmware` array. Each record contains:
 
@@ -36,8 +42,6 @@ python tools/register_calibration_firmware.py --file FILE --profile PROFILE --ar
 ```
 
 Files smaller than 100 MiB are copied unchanged under `PROFILE/arb-N/VERSION/FILENAME`. Files of 100 MiB or more require `--download-url EXISTING_RELEASE_URL` and are not copied into Git. Registration neither uploads nor executes the file. Downloads are limited to this project’s raw assets/releases and checked against exact size and SHA-256.
-
-The calibration-firmware catalog is initially empty, so there are no package rows to download or flash yet. Refreshing the catalog and downloading files are explicit actions. Downloads verify exact size and SHA-256; Flash also requires explicit device selection and confirmation that the model and ARB match. ARB is not read automatically.
 
 Before transfer, the runtime reads and checks the actual aircraft model. Transfer completion alone is not success: transfer, installation and version-verification evidence remain separate. In `--demo`, Firmware shows local operation metadata instead of this panel and performs no network/device action.
 

@@ -10,9 +10,15 @@ Firmware Flasher, bilgisayardaki tam paketi veya model kataloğundan indirilen d
 
 Bilgisayardan seçilen paketler ve katalogdakiler Firmware sayfasında listelenir. Bağlı drone’a yüklemeyi başlatmak için ilgili satırdaki Flash düğmesine basın. Pencere ilerlemeyi yüzde olarak gösterir. İşlem tamamlandığında Bitti ile kapatabilirsiniz.
 
-Başlangıç kataloğu boştur: buraya henüz kalibrasyon firmware’i eklenmedi. Katalog her drone profilini ayrı tutar; kayıtları sayısal ARB seviyesine, ardından doğal sürüm sırasına göre sıralar.
+Firmware sayfası açıldığında veya Yenile’ye basıldığında bağlı drone’un Google Drive klasörü okunur. Dosyalar önce sayısal ARB seviyesine, sonra sürüme göre sıralanır. Flash, seçilen paketi indirir, SHA-256 değerini ve paketin içindeki model, sürüm ve ARB bilgisini kontrol eder. Desteklenen cihazda yüklemeyi başlatır. İndirme, aktarım ve kurulum ilerlemesi yüzde olarak görünür.
 
-Model ve ARB bilgilerini bakımcı beyan eder; yazılım cihazdan ARB okumaz veya dosya adından tahmin etmez. SHA-256 ve tam boyut kontrolü dosyanın kimliğini doğrular; üretici imzasını veya cihaz uyumluluğunu doğrulamaz.
+Drive ana klasöründe her model için ayrı bir klasör tutun. Klasör adı olarak tam model adını veya cihaz kodunu kullanın. Örneğin Mini 3 paketlerini `Mini3`, Mini 3 Pro paketlerini `Mini 3 Pro` klasörüne koyun. Aynı ürün adını taşıyan farklı profillerde cihaz kodunu kullanın. Tam `.bin` paketinin adı sürümle başlamalı ve tek bir ARB seviyesi içermelidir. Örnek dosya adı `V20.00.0400_Calibration-wm2605_ARB1.bin`. Değişiklikler liste yenilendiğinde görünür.
+
+## Kendi kataloğunuzla derleme
+
+Kendi kataloğunuzu kullanmak için Google Cloud projenizde Google Drive API v3’ü etkinleştirin ve bu API ile sınırlı kendi anahtarınızı oluşturun. Katalog klasörünü ve içindeki dosyaları okumaya açık paylaşın. PHP cURL uzantısını etkinleştirin ve `server/firmware/firmware-drive.php` dosyasını `public_html/api/` altına yükleyin. Anahtarınızı sunucuda `OSDSS_DRIVE_API_KEY` ortam değişkeninde veya web kökü dışında `0600` izinli `~/osdss-drive-key.txt` dosyasında saklayın. PHP dosyasında `DRIVE_ROOT` için kendi Drive klasör kimliğinizi, `MEDIA_ENDPOINT` için kendi HTTPS servis adresinizi girin. Derlemeden önce `src/drone_service/calibration_firmware.py` içindeki `DRIVE_SERVICE` değerini aynı adrese ayarlayın. Anahtarı Git’e veya EXE’ye eklemeyin.
+
+## Sabit kataloğa paket kaydı
 
 Kök katalog `schema_version: 1` ve `firmware` dizisini kullanır. Her kayıt şunları içerir:
 
@@ -36,8 +42,6 @@ python tools/register_calibration_firmware.py --file FILE --profile PROFILE --ar
 ```
 
 100 MiB altındaki dosyalar `PROFILE/arb-N/VERSION/FILENAME` altına değiştirilmeden kopyalanır. 100 MiB ve üzerindeki dosyalar `--download-url EXISTING_RELEASE_URL` gerektirir ve Git’e kopyalanmaz. Kayıt işlemi dosyayı yüklemez veya çalıştırmaz. İndirmeler bu projenin raw dosyaları/sürümleriyle sınırlıdır; tam boyut ve SHA-256 kontrol edilir.
-
-Kalibrasyon firmware kataloğu başlangıçta boştur; henüz indirilecek veya yüklenecek paket satırı yoktur. Kataloğu yenileme ve dosya indirme kullanıcı işlemiyle yapılır. İndirme tam boyutu ve SHA-256’yı doğrular; firmware yükleme ayrıca açık cihaz seçimi ve model/ARB eşleşmesi onayı gerektirir. ARB otomatik okunmaz.
 
 Aktarım öncesinde çalışma motoru gerçek drone modelini okuyup kontrol eder. Yalnız aktarımın bitmesi başarı sayılmaz: aktarım, kurulum ve sürüm doğrulama kanıtları ayrı tutulur. `--demo` modunda Firmware bu panel yerine yerel işlem bilgilerini gösterir; ağ veya cihaz işlemi yapmaz.
 

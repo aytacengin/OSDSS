@@ -19,6 +19,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from .calibration_firmware import (
     FirmwareCatalogError, FirmwareRecord, _unique_keys, validate_catalog,
     validate_download_url,
+    DRIVE_SERVICE, DRIVE_MODELS, drive_media_model,
 )
 
 REMOTE_CATALOG_URL = "https://raw.githubusercontent.com/aytacengin/OSDSS/main/assets/gimbal-calibration-firmware/catalog.json"
@@ -60,23 +61,30 @@ def _redirect_url(url):
 
 
 def _open_response(url, *, timeout, opener):
-    validate_download_url(url)
+    drive = drive_media_model(url) or url in {f"{DRIVE_SERVICE}?model={model}" for model in DRIVE_MODELS}
+    if not drive:
+        validate_download_url(url)
     network = build_opener(_NoRedirect()) if opener is None else opener
     open_request = getattr(network, "open", network)
     if not callable(open_request):
         raise TypeError("opener must be callable or provide open()")
     current = url
     for hop in range(MAX_REDIRECTS + 1):
-        _redirect_url(current)
+        if not drive:
+            _redirect_url(current)
         try:
             response = open_request(Request(current, headers={"User-Agent": "OSDSS-firmware-catalog/1"}), timeout=timeout)
         except HTTPError as error:
-            if error.code not in {301, 302, 303, 307, 308}:
+            if drive or error.code not in {301, 302, 303, 307, 308}:
                 error.close()
-                raise FirmwareDownloadError(f"GitHub download returned HTTP {error.code}") from error
+                raise FirmwareDownloadError(f"Firmware service returned HTTP {error.code}") from error
             response = error
         try:
             actual_url = response.geturl() if callable(getattr(response, "geturl", None)) else current
+            if drive:
+                if actual_url != url or response.getcode() != 200:
+                    raise FirmwareDownloadError("Unexpected Drive service response")
+                return response
             _redirect_url(actual_url)
             code = response.getcode()
             if code in {301, 302, 303, 307, 308}:
@@ -110,10 +118,13 @@ def _content_length(response):
     return length
 
 
-def fetch_catalog(*, timeout: float = 15.0, opener=None) -> tuple[FirmwareRecord, ...]:
-    """Fetch the fixed project catalog only when the caller explicitly asks."""
+def fetch_catalog(*, model=None, timeout: float = 15.0, opener=None) -> tuple[FirmwareRecord, ...]:
+    """Read the live Drive list for one aircraft, or the original project catalog."""
     timeout = _timeout(timeout)
-    response = _open_response(REMOTE_CATALOG_URL, timeout=timeout, opener=opener)
+    if model is not None and model not in DRIVE_MODELS:
+        raise FirmwareCatalogError("Unknown Drive catalog model")
+    url = f"{DRIVE_SERVICE}?model={model}" if model else REMOTE_CATALOG_URL
+    response = _open_response(url, timeout=timeout, opener=opener)
     try:
         advertised = _content_length(response)
         if advertised is not None and advertised > MAX_CATALOG_BYTES:
@@ -126,7 +137,10 @@ def fetch_catalog(*, timeout: float = 15.0, opener=None) -> tuple[FirmwareRecord
         if advertised is not None and len(data) != advertised:
             raise FirmwareDownloadError("Remote catalog length differs from Content-Length")
         try:
-            return validate_catalog(json.loads(data.decode("utf-8"), object_pairs_hook=_unique_keys))
+            records = validate_catalog(json.loads(data.decode("utf-8"), object_pairs_hook=_unique_keys))
+            if model and any(r.model_code != model or drive_media_model(r.download_url) != model for r in records):
+                raise FirmwareCatalogError("Unexpected aircraft or file source in Drive catalog")
+            return records
         except (UnicodeDecodeError, ValueError) as error:
             raise FirmwareCatalogError(f"Invalid remote firmware catalog: {error}") from error
     finally:
@@ -144,7 +158,7 @@ def _matches(path, record):
 
 
 def download_firmware(record: FirmwareRecord, destination: str | Path, *,
-                      timeout: float = 15.0, opener=None) -> Path:
+                      timeout: float = 15.0, opener=None, progress=None) -> Path:
     """Download to an explicit new path, verifying exact size and SHA256.
 
     An existing matching cache file is reused without network access; an invalid
@@ -162,6 +176,8 @@ def download_firmware(record: FirmwareRecord, destination: str | Path, *,
         raise FirmwareDownloadError("Download destination must not be a symbolic link")
     if target.exists():
         if _matches(target, record):
+            if progress:
+                progress(100)
             return target
         raise FileExistsError("Existing destination does not match the selected firmware; choose another path")
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -176,12 +192,17 @@ def download_firmware(record: FirmwareRecord, destination: str | Path, *,
             if advertised is not None and advertised != record.size_bytes:
                 raise FirmwareDownloadError("Download Content-Length differs from the catalog size")
             digest, count = hashlib.sha256(), 0
+            last_percent = -1
             while chunk := response.read(min(CHUNK_SIZE, record.size_bytes - count + 1)):
                 count += len(chunk)
                 if count > record.size_bytes:
                     raise FirmwareDownloadError("Downloaded file exceeds the catalog size")
                 digest.update(chunk)
                 output.write(chunk)
+                percent = min(99, count * 100 // record.size_bytes)
+                if progress and percent != last_percent:
+                    progress(percent)
+                    last_percent = percent
             if count != record.size_bytes:
                 raise FirmwareDownloadError("Downloaded file is shorter than the catalog size")
             if digest.hexdigest() != record.sha256:
@@ -193,6 +214,8 @@ def download_firmware(record: FirmwareRecord, destination: str | Path, *,
         except FileExistsError:
             if target.is_symlink() or not _matches(target, record):
                 raise FileExistsError("Destination changed during download; it was not overwritten")
+        if progress:
+            progress(100)
         return target
     finally:
         try:

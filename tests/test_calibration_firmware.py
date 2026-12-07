@@ -11,7 +11,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 from drone_service.calibration_firmware import (
-    FirmwareCatalogError, firmware_for_profile, load_catalog, register_firmware,
+    DRIVE_SERVICE, FirmwareCatalogError, firmware_for_profile, load_catalog, register_firmware,
     validate_catalog, validate_download_url,
 )
 from drone_service.firmware_downloads import (
@@ -292,6 +292,32 @@ class FakeOpener:
 
 
 class FirmwareDownloadTests(unittest.TestCase):
+    def test_drive_listing_reloads_and_is_bound_to_requested_model(self):
+        first = record(arb=10)
+        first["download_url"] = DRIVE_SERVICE + "?model=WM162&file=drivefile001"
+        second = record(arb=2)
+        second["download_url"] = DRIVE_SERVICE + "?model=WM162&file=drivefile002"
+        network = FakeOpener(*(FakeResponse(json.dumps(catalog(*rows)).encode())
+                               for rows in ([first, second], [second], [first])))
+        self.assertEqual([r.arb for r in fetch_catalog(model="WM162", opener=network)], [2, 10])
+        self.assertEqual([r.arb for r in fetch_catalog(model="WM162", opener=network)], [2])
+        with self.assertRaises(FirmwareCatalogError):
+            fetch_catalog(model="WM163", opener=network)
+
+    def test_drive_download_reports_verified_completion_and_rejects_redirects(self):
+        row = record(content=self.content)
+        url = DRIVE_SERVICE + "?model=WM162&file=drivefile001"
+        row["download_url"] = url
+        selected, = validate_catalog(catalog(row))
+        steps = []
+        with self.assertRaises(FirmwareDownloadError):
+            download_firmware(selected, self.target, progress=steps.append,
+                              opener=FakeOpener(FakeResponse(code=302, headers={"Location":"https://example.com/"})))
+        self.assertFalse(self.target.exists())
+        download_firmware(selected, self.target, progress=steps.append, opener=FakeOpener(FakeResponse(self.content)))
+        self.assertEqual(steps, [99, 100])
+        self.assertEqual(self.target.read_bytes(), self.content)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

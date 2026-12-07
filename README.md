@@ -6,6 +6,8 @@
 
 </div>
 
+Opening Firmware or selecting Refresh reads the connected aircraft’s model folder in Google Drive. Files are sorted by numeric ARB level, then version. Flash downloads the selected package, checks its SHA-256, embedded model, version and ARB, and starts the supported update. The progress window shows percentages through download, transfer and installation.
+
 Firmware Flasher accepts a complete local package or a download from the model catalog. Local files are checked against their embedded model, version and ARB data before transfer. Mini 2 SE and Mini 3 use the legacy Mini update protocol. Mavic 3 Classic has a separate update profile. The three added routes have been exercised with simulated devices. Installation on those three aircraft has not been tested in this release.
 
 Local and catalog packages appear in the Firmware list. Click Flash beside the package to start installation on the connected aircraft. The progress window shows a percentage and closes when you select Done.
@@ -127,7 +129,7 @@ Implemented operations are marked `experimental` within their declared scope; ot
 | `nfz_altitude` | Inspect and configure documented geozone/altitude settings | Research definition |
 | `fcc` | Inspect and configure documented radio-region settings | Research definition |
 | `vision_tof` | Vision calibration; ToF calibration | Definition only |
-| `firmware` | Read version; supported original firmware update workflows | WM231, WM232, WM162, WA140, WM1615, WM163, WM2605 |
+| `firmware` | Read version; supported original firmware update workflows | WM231, WM232, WM162, WA140, WM1615, WM163, WM2605, WM1605, WM260, WM261 |
 | `board_schematics` | Find schematics, board images and PCB references by model/board revision | Local XZZ PCB reading, search, PDF text, PCB SVG and PDF PNG export; verified model mappings pending |
 | `battery` | Read-only CP2112/SBS measurements, cell profiles, JSON/CSV reports, pinout gallery and conditional BMS restart | Experimental TI bq40z50-R2 restart; firmware unavailable in generic SBS readings; no hardware compatibility claim |
 

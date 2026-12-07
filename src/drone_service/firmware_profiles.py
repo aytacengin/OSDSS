@@ -16,6 +16,9 @@ _MODELS = {
     "WM1615": ("DJI Mini 2 SE", "legacy-mini", 0x01),
     "WM163": ("DJI Mini 3", "legacy-mini", 0x01),
     "WM2605": ("DJI Mavic 3 Classic", "modern", 0x4F),
+    "WM260": ("DJI Mavic 3", "modern", 0x4F),
+    "WM261": ("DJI Mavic 3 Pro", "modern", 0x4F),
+    "WM1605": ("DJI Mini SE", "legacy-mini", 0x01),
 }
 FIRMWARE_MODELS = tuple(_MODELS)
 
@@ -46,6 +49,8 @@ def firmware_profile_for(expected_model: str):
         profile.update(initial_seq=12322, pending_install_reply=b"\xf7")
     if model == "WM2605":
         profile.update(enter_retries=10)
+    if model == "WM1605":
+        profile.update(include_cfg_sig=True)
     if model == "WM162":
         profile.update(enter_retries=10, transfer_bytes_per_second=4 * 1024 * 1024,
                        include_cfg_sig=True, manifest_transfer_order=True,

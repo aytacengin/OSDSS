@@ -1,8 +1,8 @@
 """Embedded model/ARB firmware catalog with explicit download and update actions.
 
-Construction reads only the supplied local catalog. Refresh, downloads, endpoint
-search and firmware execution require separate user actions. GUI worker threads
-are never terminated; the host must honor busy_changed and is_busy before closing.
+Production loads the connected profile's current Drive folder on page entry.
+Flash downloads the selected package before starting the device update.
+The host must honor busy_changed and is_busy before closing.
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
     QSpinBox, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from drone_service.calibration_firmware import load_catalog, firmware_for_profile
+from drone_service.calibration_firmware import DRIVE_MODELS, drive_media_model, load_catalog, firmware_for_profile
 from drone_service.firmware_downloads import fetch_catalog, download_firmware
 from drone_service.firmware_runtime import LocalFirmware, flash_catalog_firmware, inspect_local_firmware
 from drone_service.firmware_profiles import FIRMWARE_MODELS
@@ -117,7 +117,7 @@ def _cache_path(record):
     if not location:
         raise OSError("No writable application cache location is available")
     base = Path(location).resolve() / "firmware"
-    target = base / record.model_code / f"arb-{record.arb}" / record.version / record.filename
+    target = base / record.model_code / record.sha256 / record.filename
     if not target.resolve().is_relative_to(base.resolve()):
         raise ValueError("Firmware cache path leaves the application cache")
     return target
@@ -128,6 +128,7 @@ class FlashDialog(QDialog):
     def __init__(self, record, words, parent=None):
         super().__init__(parent)
         self.record = record
+        self._drive_download = bool(drive_media_model(getattr(record, "download_url", None)))
         self.words = {**DEFAULT_WORDS, **words}
         self.last_result = self.last_error = None
         self._operation = None
@@ -352,6 +353,11 @@ class FlashDialog(QDialog):
                 if isinstance(record, LocalFirmware):
                     target = record.path
                     log(str(target))
+                elif self._drive_download:
+                    progress(0, "drive-download")
+                    target = download_firmware(record, _cache_path(record),
+                                               progress=lambda pct: progress(pct, "drive-download"))
+                    log(self.words["fw_downloaded"] + ": " + str(target))
                 else:
                     target = download_firmware(record, _cache_path(record))
                     log(self.words["fw_downloaded"] + ": " + str(target))
@@ -376,8 +382,13 @@ class FlashDialog(QDialog):
 
     @Slot(int, str)
     def _progress(self, percent, message):
-        self.progress.counted(min(99, percent), 100)
-        self.status.setText(self.words["fw_transfer_phase" if percent < 80 else "fw_install_phase"])
+        if message == "drive-download":
+            self.progress.counted(30 * percent // 100, 100)
+            self.status.setText(f"{self.words['fw_download']} · {percent}%")
+        else:
+            overall = 30 + 70 * percent // 100 if self._drive_download else percent
+            self.progress.counted(min(99, overall), 100)
+            self.status.setText(self.words["fw_transfer_phase" if percent < 80 else "fw_install_phase"])
 
     @Slot(object)
     def _completed(self, result):
@@ -431,9 +442,11 @@ class FirmwarePanel(QWidget):
         super().__init__(parent)
         self.profile = load_profile(profile_id)
         self.profile_id = self.profile.id
+        self.supports_drive = self.profile.model_code in DRIVE_MODELS
         self.words = {**DEFAULT_WORDS, **words}
         self.catalog_path = Path(catalog_path)
         self.records = ()
+        self.drive_records = ()
         self._modal_active = False
         self.local_records = {} if local_records is None else local_records
         self._operation = None
@@ -475,6 +488,7 @@ class FirmwarePanel(QWidget):
         self.runner.busy_changed.connect(self._busy)
         self.runner.completed.connect(self._completed)
         self.runner.failed.connect(self._failed)
+        self.runner.progress.connect(self._download_progress)
         self.refresh_button.clicked.connect(self.refresh)
         self.local_button.clicked.connect(self.choose_local)
         self.arb_picker.currentIndexChanged.connect(self._render)
@@ -505,7 +519,7 @@ class FirmwarePanel(QWidget):
         self.busy_changed.emit(busy)
 
     def _packages(self, arb=None):
-        packages = [record for record in self.records
+        packages = [record for record in (*self.records, *self.drive_records)
                     if (record.profile_id, record.sha256) not in self.local_records]
         packages.extend(self.local_records.values())
         return firmware_for_profile(packages, self.profile_id, arb=arb)
@@ -557,7 +571,15 @@ class FirmwarePanel(QWidget):
             return
         self._operation = "refresh"
         self.journal = getattr(self.window(), "journal", None)
-        self.runner.start(lambda _progress, _log: self._logged("firmware-catalog-refresh", fetch_catalog))
+        model = self.profile.model_code
+        self.runner.start(lambda _progress, _log: self._logged(
+            "firmware-catalog-refresh",
+            (lambda: fetch_catalog(model=model)) if model in DRIVE_MODELS else fetch_catalog))
+
+    @Slot(int, str)
+    def _download_progress(self, percent, _message):
+        self.catalog_progress.counted(percent, 100)
+        self.status.setText(f"{self.words['fw_download']} · {percent}%")
 
     def download(self, record):
         if self.is_busy or record.profile_id != self.profile_id:
@@ -567,7 +589,10 @@ class FirmwarePanel(QWidget):
             return
         self._operation = "download"
         self.journal = getattr(self.window(), "journal", None)
-        self.runner.start(lambda _progress, _log: self._logged("firmware-download", lambda: download_firmware(record, path)))
+        def execute(progress, _log):
+            options = {"progress": lambda pct: progress(pct, "")} if drive_media_model(record.download_url) else {}
+            return self._logged("firmware-download", lambda: download_firmware(record, path, **options))
+        self.runner.start(execute)
 
     def _logged(self, name, function):
         journal = self.journal
@@ -609,13 +634,19 @@ class FirmwarePanel(QWidget):
             if self.arb_picker.currentData() not in (None, result.arb):
                 self.arb_picker.setCurrentIndex(self.arb_picker.findData(result.arb))
         elif self._operation == "refresh":
-            self.records = result
+            if self.profile.model_code in DRIVE_MODELS:
+                self.drive_records = result
+            else:
+                self.records = result
             self._arb_options()
         else:
             self.status.setText(self.words["fw_downloaded"] + ": " + str(result))
 
     @Slot(str, object)
     def _failed(self, message, _evidence):
+        if self._operation == "refresh":
+            self.drive_records = ()
+            self._arb_options()
         self.last_error = message
         self.status.setText(self.words["fw_failed"] + ": " + message)
 

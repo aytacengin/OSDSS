@@ -131,8 +131,12 @@ class FirmwareServiceTests(unittest.TestCase):
             self.assertFalse(firmware_profile_for(code)["hardware_verified"])
         with self.assertRaises(ValueError):
             firmware_profile_for("DJI Mini 4 Pro")
+        for code in ("WM260", "WM261"):
+            self.assertEqual(firmware_profile_for(code)["receiver_wire"], 0x4f)
+            self.assertEqual(firmware_profile_for(code)["protocol"], "modern")
+        self.assertTrue(firmware_profile_for("WM1605")["include_cfg_sig"])
         with self.assertRaises(ValueError):
-            firmware_profile_for("WM260")
+            firmware_profile_for("WM2609")
         with self.assertRaises(TypeError):
             firmware_profile_for("WM162")["strict_cfg_checksum"] = False
 

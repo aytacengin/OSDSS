@@ -239,9 +239,40 @@ class FirmwarePanelTests(unittest.TestCase):
         self.fetch.return_value = (self.record(), self.record(profile="air-2s", model="WM232"))
         widget.refresh_button.click()
         self.wait_idle(widget)
-        self.fetch.assert_called_once_with()
+        self.fetch.assert_called_once_with(model="WA140")
         self.assertEqual(widget.tree.topLevelItemCount(), 1)
         self.assertEqual(widget.row_buttons[0][0].model_code, "WA140")
+
+    def test_drive_flash_download_then_upload_share_one_progress_bar(self):
+        from dataclasses import replace
+        from drone_service.calibration_firmware import DRIVE_SERVICE
+        host = QWidget()
+        self.addCleanup(host.deleteLater)
+        endpoint, = self.backend.discover.return_value
+        host.detected = {"profile_id": "mini-4-pro", "endpoint": endpoint}
+        record = replace(self.record(), download_url=DRIVE_SERVICE + "?model=WA140&file=drivefile001")
+        dialog = panel.FlashDialog(record, {}, host)
+        self.widgets.append(dialog)
+        dialog.show()
+        def download(_record, target, *, progress):
+            for percent in (0, 50, 100):
+                progress(percent)
+            return target
+        def install(*args, **kwargs):
+            for percent in (0, 80, 99, 100):
+                kwargs["progress"](percent, "aircraft")
+            return {"result": {"ok": True, "installation_completed": True}}
+        self.download.side_effect = download
+        self.flash.side_effect = install
+        values = []
+        dialog.progress.valueChanged.connect(values.append)
+        dialog.flash_button.click()
+        self.wait_idle(dialog)
+        self.assertEqual(sorted(values), values)
+        self.assertIn(15, values)
+        self.assertIn(86, values)
+        self.assertEqual(values[-1], 100)
+        self.assertEqual(dialog.close_button.text(), "Done")
 
     def test_download_click_passes_selected_record_and_explicit_destination(self):
         record = self.record()
@@ -258,7 +289,7 @@ class FirmwarePanelTests(unittest.TestCase):
         widget = self.make_panel()
         states = []
         widget.busy_changed.connect(states.append)
-        self.fetch.side_effect = lambda: self.release.wait(3) and ()
+        self.fetch.side_effect = lambda **_: self.release.wait(3) and ()
         widget.refresh_button.click()
         self.app.processEvents()
         self.assertTrue(widget.is_busy)
@@ -425,7 +456,7 @@ class FirmwarePanelTests(unittest.TestCase):
             self.app.processEvents()
             widget = window.firmware_panel
             import firmware_panel as embedded
-            with patch.object(embedded, "fetch_catalog", side_effect=lambda: self.release.wait(3) and ()):
+            with patch.object(embedded, "fetch_catalog", side_effect=lambda **_: self.release.wait(3) and ()):
                 widget.refresh_button.click()
                 self.app.processEvents()
                 self.assertTrue(window.firmware_busy)
