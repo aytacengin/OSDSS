@@ -239,7 +239,7 @@ class FirmwarePanelTests(unittest.TestCase):
         self.fetch.return_value = (self.record(), self.record(profile="air-2s", model="WM232"))
         widget.refresh_button.click()
         self.wait_idle(widget)
-        self.fetch.assert_called_once_with(model="WA140")
+        self.fetch.assert_called_once_with(model="WA140", timeout=60)
         self.assertEqual(widget.tree.topLevelItemCount(), 1)
         self.assertEqual(widget.row_buttons[0][0].model_code, "WA140")
 

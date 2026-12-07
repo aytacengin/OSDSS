@@ -591,7 +591,7 @@ class FirmwarePanel(QWidget):
         model = self.profile.model_code
         self.runner.start(lambda _progress, _log: self._logged(
             "firmware-catalog-refresh",
-            (lambda: fetch_catalog(model=model)) if model in DRIVE_MODELS else fetch_catalog))
+            (lambda: fetch_catalog(model=model, timeout=60)) if model in DRIVE_MODELS else fetch_catalog))
 
     @Slot(int, str)
     def _download_progress(self, percent, _message):

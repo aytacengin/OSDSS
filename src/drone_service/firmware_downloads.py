@@ -118,7 +118,7 @@ def _content_length(response):
     return length
 
 
-def fetch_catalog(*, model=None, timeout: float = 60.0, opener=None) -> tuple[FirmwareRecord, ...]:
+def fetch_catalog(*, model=None, timeout: float = 15.0, opener=None) -> tuple[FirmwareRecord, ...]:
     """Read the live Drive list for one aircraft, or the original project catalog."""
     timeout = _timeout(timeout)
     if model is not None and model not in DRIVE_MODELS:
