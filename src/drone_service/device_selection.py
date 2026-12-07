@@ -96,7 +96,7 @@ def _validate_endpoint(endpoint):
         raise SelectionError("Select an exact COM or LibUSB endpoint")
 
 
-def endpoint_present(endpoint, *, serial_backend=None, usb_backend=None):
+def endpoint_present(endpoint, *, serial_backend=None, usb_backend=None, raise_errors=False):
     """Recheck exact endpoint metadata, not just a recycled COM/USB address."""
     _validate_endpoint(endpoint)
     backend = ((serial_backend or SerialBackend()) if endpoint.kind == "serial"
@@ -104,6 +104,8 @@ def endpoint_present(endpoint, *, serial_backend=None, usb_backend=None):
     try:
         return sum(item == endpoint for item in backend.discover()) == 1
     except Exception:
+        if raise_errors:
+            raise
         return False
 
 

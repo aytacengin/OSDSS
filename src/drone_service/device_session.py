@@ -65,7 +65,7 @@ class DeviceSession:
     """
 
     def __init__(self, profile: DeviceProfile, identity: DeviceIdentity):
-        if profile.model_code != identity.model_code:
+        if not profile.matches_model(identity.model_code):
             raise SessionError("Identity does not match the selected model profile")
         self.profile = profile
         self.identity = identity

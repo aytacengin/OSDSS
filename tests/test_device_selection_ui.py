@@ -1,4 +1,4 @@
-"""Explicit endpoint selection and modal target lifetime; no real device I/O."""
+"""Automatic aircraft selection and modal target lifetime; no real device I/O."""
 import importlib.util
 import os
 from pathlib import Path
@@ -34,7 +34,7 @@ class DeviceSelectionTests(unittest.TestCase):
         self.remote = Endpoint("libusb", "usb:2ca3:1234:1:3:1:0:1:129", "usb-port:2:1")
         self.discovery = self.enterContext(patch("drone_service.device_selection.discover_device_endpoints", return_value=()))
         self.detect = self.enterContext(patch("drone_service.device_selection.detect_selected_device"))
-        self.generic = self.enterContext(patch("drone_service.device_detection.detect_device", side_effect=AssertionError("Generic fallback")))
+        self.generic = self.enterContext(patch("drone_service.device_detection.detect_device", return_value={"status":"waiting","errors":[]}))
 
     def tearDown(self):
         self.release.set()
@@ -55,98 +55,60 @@ class DeviceSelectionTests(unittest.TestCase):
         self.assertIsNone(self.window._detection_thread)
         self.assertIsNone(self.window._discovery_thread)
 
-    def choice(self, endpoint, label="Connection"):
-        return SimpleNamespace(endpoint=endpoint, label=label, vendor_id=0x2CA3, product_id=0x1234, can_connect=endpoint is not None)
-
-    def populate(self, endpoints=None):
-        endpoints = endpoints if endpoints is not None else (self.local, self.remote)
-        self.window._accept_endpoint_choices({"choices": tuple(self.choice(item) for item in endpoints)}, self.window._detection_generation)
-
-    def select(self, endpoint):
-        self.window.endpoint_picker.setCurrentIndex(self.window.endpoint_picker.findData(endpoint))
-
     def result(self, endpoint):
         return {"status": "detected", "endpoint": endpoint, "model_code": "WA140", "profile_id": "mini-4-pro",
                 "firmware_version": "01.02.03.04", "baudrate": 115200, "errors": []}
 
-    def test_refresh_lists_all_connections_without_query_or_automatic_selection(self):
-        self.discovery.return_value = (self.choice(self.local, "COM7 — local"), self.choice(self.remote, "USB — imported"),
-                                       self.choice(None, "USB — no bulk interface"))
-        self.window.refresh_endpoint_choices()
-        self.wait_idle()
-        self.assertEqual(self.window.endpoint_picker.count(), 4)
-        self.assertIsNone(self.window._selected_endpoint)
-        self.assertIsNone(self.window.endpoint_picker.currentData())
-        self.assertFalse(self.window.endpoint_picker.model().item(3).isEnabled())
-        self.assertFalse(self.window.model_picker.isEnabled())
-        self.detect.assert_not_called()
-        self.generic.assert_not_called()
-
-    def test_only_explicit_connect_queries_exact_selected_connection(self):
-        self.populate()
-        self.select(self.remote)
-        self.detect.assert_not_called()
-        self.detect.return_value = self.result(self.remote)
-        self.window.model_picker.click()
-        self.wait_idle()
-        self.detect.assert_called_once_with(self.remote, baudrate=115200)
-        self.assertEqual(self.window.detected["endpoint"], self.remote)
-        self.generic.assert_not_called()
-
-    def test_selection_change_ignores_late_result_and_cancels_open_dialog_context(self):
-        self.populate()
-        self.select(self.local)
-        entered = threading.Event()
-        def pending(endpoint, **_kwargs):
-            entered.set()
-            self.release.wait(3)
-            return self.result(endpoint)
-        self.detect.side_effect = pending
+    def test_auto_detects_local_aircraft_without_a_port_picker(self):
+        self.generic.return_value = self.result(self.local)
         self.window.start_detection()
-        deadline = time.monotonic() + 2
-        while not entered.is_set() and time.monotonic() < deadline:
-            self.app.processEvents()
-            time.sleep(.005)
-        self.assertTrue(entered.is_set())
-        self.select(self.remote)
-        self.release.set()
         self.wait_idle()
-        self.assertIsNone(self.window.detected)
-        self.assertEqual(self.window._selected_endpoint, self.remote)
-        self.assertEqual(self.detect.call_count, 1)
-        self.generic.assert_not_called()
-
-    def test_disappearing_selection_clears_target_without_choosing_remaining_local_port(self):
-        self.populate()
-        self.select(self.remote)
-        self.window._accept_detection(self.result(self.remote), self.window._detection_generation, False)
-        context = self.window.remote_operation_context()
-        self.assertTrue(context["active"]())
-        self.populate((self.local,))
-        self.assertIsNone(self.window._selected_endpoint)
-        self.assertIsNone(self.window.detected)
-        self.assertFalse(context["active"]())
-        self.window.start_detection()
+        self.assertFalse(hasattr(self.window, "endpoint_picker"))
+        self.assertEqual(self.window.detected["endpoint"], self.local)
+        self.assertTrue(self.window.brand_bar.isAncestorOf(self.window.connection_status))
+        self.assertIn("COM7", self.window.connection_status.text())
         self.detect.assert_not_called()
 
-    def test_manual_selection_remains_available_in_remote_session_without_pnp_proof(self):
+    def test_remote_pending_does_not_probe_local_aircraft(self):
         self.window.begin_remote_session()
-        self.populate()
-        self.select(self.remote)
-        self.detect.return_value = self.result(self.remote)
         self.window.start_detection()
         self.wait_idle()
+        self.generic.assert_not_called()
+        self.detect.assert_not_called()
+
+    def test_remote_requires_resolved_imported_endpoint(self):
+        self.window.begin_remote_session()
+        self.detect.return_value = self.result(self.remote)
+        with patch("drone_service.usb_bridge_binding.resolve_imported_endpoint",
+                   return_value=SimpleNamespace(status="resolved", endpoint=self.remote, baudrate=115200)):
+            self.window.bind_remote_attachment({"device":"fixture"})
+            self.wait_idle()
         self.assertEqual(self.window.detected["endpoint"], self.remote)
-        context = self.window.remote_operation_context()
-        self.window.lose_remote_attachment()
-        self.assertFalse(context["active"]())
+        self.generic.assert_not_called()
+
+    def test_battery_and_pcb_have_no_drone_selection(self):
+        for module in ("battery", "board_schematics"):
+            self.window.select_module(module)
+            self.assertFalse(hasattr(self.window, "endpoint_picker"))
+            self.assertFalse(self.window.model_picker.isVisible())
+            self.window.start_detection()
+        self.generic.assert_not_called()
+
+    def test_poll_preserves_detected_drone_and_controls_until_unplugged(self):
+        result = self.result(self.local)
+        self.window._accept_detection(result, self.window._detection_generation, False)
+        with patch("drone_service.device_selection.endpoint_present", side_effect=[True, OSError(), False]):
+            for _ in range(2):
+                self.window.check_connection()
+                self.wait_idle()
+                self.assertIs(self.window.detected, result)
+                self.assertTrue(self.window.model_picker.isEnabled())
+            self.window.check_connection()
+            self.wait_idle()
         self.assertIsNone(self.window.detected)
-        self.window.start_detection()
-        self.assertEqual(self.detect.call_count, 1)
+        self.generic.assert_not_called()
 
     def test_guard_rechecks_exact_endpoint_and_fresh_identity_before_operation(self):
-        self.populate()
-        self.select(self.remote)
         result = self.result(self.remote)
         self.window._accept_detection(result, self.window._detection_generation, False)
         context = self.window.remote_operation_context()
@@ -161,8 +123,6 @@ class DeviceSelectionTests(unittest.TestCase):
                 context["guard"]()
 
     def test_session_generation_change_rejects_old_detection_and_guard(self):
-        self.populate()
-        self.select(self.local)
         generation = self.window._detection_generation
         self.window._accept_detection(self.result(self.local), generation, False)
         context = self.window.remote_operation_context()
@@ -183,8 +143,6 @@ class DeviceSelectionTests(unittest.TestCase):
 
     def test_session_loss_invalidates_modal_without_destroying_busy_dialog_parent(self):
         self.window.begin_remote_session()
-        self.populate()
-        self.select(self.remote)
         self.window._accept_detection(self.result(self.remote), self.window._detection_generation, True)
         context = self.window.remote_operation_context()
         self.window._service_active = True
@@ -198,8 +156,6 @@ class DeviceSelectionTests(unittest.TestCase):
             rebuild.assert_called_once_with()
 
     def test_guard_rejects_session_change_during_identity_read(self):
-        self.populate()
-        self.select(self.local)
         result = self.result(self.local)
         self.window._accept_detection(result, self.window._detection_generation, False)
         context = self.window.remote_operation_context()

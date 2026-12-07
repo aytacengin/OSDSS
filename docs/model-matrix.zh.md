@@ -6,7 +6,9 @@
 
 </div>
 
-59 条无人机代码记录，不等于 59 款已验证产品；遥控器不在范围。Android 与桌面方法分别列出。Android 的“已识别；共享流程”表示识别后进入共同路径，未知但响应的设备也能继续；它不是独立实机成功。“未列出”不等于不支持。桌面“启用”是注册规则，不是每款测试成功；“禁用”仅限 DevTool。“无映射”没有准确来源记录。实验性高级校准现使用从 Android 来源迁移的引擎及遥控器上已有的 `127.0.0.1:40007` relay。CLI 试用配置为 WM231、WM232、WM162、WA140，不代表实机支持声明。姿态提示通过事件传递。取消只停止监测，不确认设备停止；设备端 `cancel` 仍为计划状态。OSDSS 尚无机型/固件组合经过实机验证。[高级校准指南](advanced-gimbal.zh.md)。
+全部 59 个无人机配置均可使用常规云台校准。执行所选的 Joint 或 Linear 步骤前，软件会检查无人机身份和云台连接。Spark 可能报告 WM100A。每种机型和固件的实际完成情况需要实机测试。 零点居中会等待云台确认进入后才启动；拒绝或超时会显示在界面中。
+
+Android 参考程序识别的 23 个机型代码可使用高级校准。启动位于 `127.0.0.1:40007` 的已授权本地遥控器中继，然后打开高级云台校准并按提示摆放无人机。该 Android 列表中没有 Spark。各机型与固件仍需实机验证。 [高级校准指南](advanced-gimbal.zh.md)。
 
 来源报告 WM265E 在 2026-09-03 Joint Coarse 维修成功，但缺准确固件/已审原始日志；WA151 在 2026-09-04 yaw 未居中，试验失败。此结果不自动适用于 Android 或其他固件。
 
@@ -70,6 +72,6 @@
 | [DJI Phantom 4 Professional](../src/drone_service/profiles/phantom-4-professional.json) | `WM331` | 未列出 | 启用：DevMode | 来源启用 | USB 路径禁用 |
 | [DJI Phantom 4 RTK](../src/drone_service/profiles/phantom-4-rtk.json) | `WM334` | 未列出 | 启用：DevMode | 来源启用 | USB 路径禁用 |
 | [DJI Phantom 4 Standard](../src/drone_service/profiles/phantom-4-standard.json) | `WM330` | 未列出 | 启用：DevMode | 来源启用 | USB 路径禁用 |
-| [DJI Spark](../src/drone_service/profiles/spark.json) | `WM100` | 未列出 | 禁用：DevTool | 来源禁用 | 路径已定义 |
+| [DJI Spark](../src/drone_service/profiles/spark.json) | `WM100` / `WM100A` | 未列出 | 禁用：DevTool | 来源禁用 | 路径已定义 |
 
 Air 2/WM231、Air 2S/WM232、Mini 3 Pro/WM162：桌面禁用，Android 已识别且共享流程。Mini 4K 的 WA1617/WM1617 不自动合并。Lito 1/WA152 仅 Android 注册。Mavic 3 Cine 仅家族集合，无独立配置。工厂/固件栏是来源状态；USB 禁用不等于所有更新方式不可用。路径、hash 与定位见[参考目录](../src/drone_service/reference_catalog.json)和[校准说明](advanced-gimbal.zh.md)。

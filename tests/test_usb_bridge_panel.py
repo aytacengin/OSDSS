@@ -489,6 +489,22 @@ class UsbBridgePanelTests(unittest.TestCase):
             self.assertFalse(panel.setup_button.isEnabled())
             self.assertEqual("ready", panel._status_key)
 
+    def test_request_requires_a_complete_code_and_a_ready_driver(self):
+        panel, client = self.panel(role="technician")
+        self.assertFalse(panel.setup_button.isEnabled())
+        for locale in module.LANGUAGES:
+            panel.set_language(locale)
+            self.assertIn("USB Bridge Driver", panel.status_label.text())
+        for value, enabled in (("", False), ("ABC", False), ("acde2345", True), (" ", False)):
+            panel.code_edit.setText(value)
+            self.assertEqual(enabled, panel.code_button.isEnabled())
+        panel.code_edit.setText("ACDE2345")
+        client.readiness.side_effect = UsbBridgeError("service_unavailable", "fixture")
+        panel.refresh()
+        self.wait_for(lambda: not panel.busy)
+        self.assertTrue(panel.setup_button.isEnabled())
+        self.assertFalse(panel.code_button.isEnabled())
+
     def test_technician_setup_click_explains_pending_restart_and_refresh_recovers(self):
         panel, client = self.panel(role="technician")
         self.assertFalse(panel.setup_button.isEnabled())
@@ -563,7 +579,7 @@ class UsbBridgePanelTests(unittest.TestCase):
         self.assertEqual("setup_required", panel._status_key)
         self.assertFalse(panel.active)
         self.assertTrue(panel.setup_button.isEnabled())
-        self.assertTrue(panel.code_button.isEnabled())
+        self.assertFalse(panel.code_button.isEnabled())
         self.assertFalse(panel.timer.isActive())
         self.assertEqual("fixture-connection-code", panel.code_edit.text())
         self.assertEqual(["started", "ended"], sessions)
@@ -577,7 +593,7 @@ class UsbBridgePanelTests(unittest.TestCase):
         for failure_point in ("tunnel", "pairing"):
             with self.subTest(failure_point=failure_point):
                 panel, client = self.panel(role="technician")
-                panel.code_edit.setText("fixture-connection-code")
+                panel.code_edit.setText("ACDE2345")
                 ended, records = [], []
                 panel.session_ended.connect(lambda: ended.append(True))
                 panel.action_recorded.connect(lambda action, outcome: records.append((action, outcome)))
@@ -597,7 +613,7 @@ class UsbBridgePanelTests(unittest.TestCase):
                 self.assertFalse(panel.timer.isActive())
                 self.assertFalse(panel.setup_button.isEnabled())
                 self.assertTrue(panel.code_button.isEnabled())
-                self.assertEqual("fixture-connection-code", panel.code_edit.text())
+                self.assertEqual("ACDE2345", panel.code_edit.text())
                 self.assertEqual("connection_lost", panel._status_key)
                 self.assertEqual([True], ended)
                 self.assertEqual([("usb_bridge_request_pairing", "error.unreachable")], records)
@@ -606,6 +622,7 @@ class UsbBridgePanelTests(unittest.TestCase):
 
     def test_failed_connection_cleanup_keeps_stop_available(self):
         panel, client = self.panel(role="technician")
+        panel.code_edit.setText("ACDE2345")
         ended = []
         panel.session_ended.connect(lambda: ended.append(True))
         with patch("drone_service.usb_bridge_tunnel.TechnicianTunnel") as tunnel_type:
@@ -627,6 +644,7 @@ class UsbBridgePanelTests(unittest.TestCase):
 
     def test_stop_during_failed_connection_owns_final_cleanup(self):
         panel, client = self.panel(role="technician")
+        panel.code_edit.setText("ACDE2345")
         entered = threading.Event()
         def pending_readiness(role):
             entered.set()

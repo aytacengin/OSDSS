@@ -14,7 +14,7 @@ classic protocol is established by these sources. A completed observation has
 status='unverified', not a calibration-success status.
 
 Ordinary service packet fields and phase selection are preserved. Adaptations:
-four explicit trial contexts, finite monotonic deadlines, mandatory fresh input,
+profile-based step selection, finite monotonic deadlines, mandatory fresh input,
 endpoint filtering, checked writes and cooperative cancellation. A failed or
 partial write is never retried because device execution may already have begun.
 No factory/boot workflow, firmware operation or device-stop command is included.
@@ -27,21 +27,50 @@ from typing import Callable
 
 from .camera_service.protocol import Dev, build_packet, parse_packet
 from .camera_service.transport import CameraReadTransport, read_packet, validate_timeout
+from .profiles import list_profiles
 
 __all__ = ["CLASSIC_MODEL_STEPS", "classic_steps_for", "calibrate_classic_gimbal"]
 
 # (Joint, Linear) action values. These are reference routing contexts, not a
 # model/firmware support claim. The explicit source USB-product rule is below.
 CLASSIC_MODEL_STEPS = MappingProxyType({
-    "WM231": (0, 1), "WM232": (0, 1), "WM162": (0, 1), "WA140": (1, 2),
+    profile.model_code: (1, 2) if profile.model_code in {"WA140", "WA150"} else (0, 1)
+    for profile in list_profiles() if profile.device_kind == "aircraft"
+    and profile.capability("gimbal_calibration", "calibrate").status in {"experimental", "verified"}
 })
 _SEQUENCES = count(1)
 _GIMBAL = 4
 
 
+def check_gimbal_presence(transport):
+    """Use the desktop reference's health telemetry or read-only identity reply before motion."""
+    def observe(command, duration):
+        deadline = time.monotonic() + duration
+        while (remaining := deadline - time.monotonic()) > 0:
+            try:
+                data = parse_packet(read_packet(transport, timeout=min(remaining, 0.55)))
+            except (ValueError, TimeoutError):
+                continue
+            if (data["sender"], data["cmd_set"], data["cmd_id"]) != (_GIMBAL, 4, command):
+                continue
+            payload = data["payload"]
+            if command == 5 and len(payload) > 2 and not (payload[2] & 1):
+                return True
+            if command == 0x1D and data["receiver"] == Dev.PC and payload:
+                return True
+        return False
+
+    transport.drain_input()
+    if observe(5, 3):
+        return
+    request = build_packet(Dev.PC, _GIMBAL, 4, 0x1D, b"\x43", seq=1, flags=0x40)
+    if transport.write(request) != len(request) or not observe(0x1D, 2.5):
+        raise ValueError("Gimbal did not answer its presence check")
+
+
 def classic_steps_for(expected_model: str, *, selection: str = "both",
                       usb_pid: int | None = None) -> tuple[tuple[str, int], ...]:
-    """Select reference steps only for the four explicit experimental contexts.
+    """Select the reference Joint/Linear steps for a catalogued aircraft.
 
     A known USB product ID of 0x0020 selects the source's newer two-step table.
     Other product IDs do not override the model table. The caller must supply
@@ -49,7 +78,7 @@ def classic_steps_for(expected_model: str, *, selection: str = "both",
     verify that its aircraft identity matches expected_model before execution.
     """
     if not isinstance(expected_model, str) or expected_model.upper() not in CLASSIC_MODEL_STEPS:
-        raise ValueError("Classic calibration requires WM231, WM232, WM162 or WA140")
+        raise ValueError("Classic calibration requires an enabled aircraft profile")
     if selection not in {"joint", "linear", "both"}:
         raise ValueError("Select joint, linear or both")
     if usb_pid is not None and (type(usb_pid) is not int or not 0 <= usb_pid <= 0xFFFF):

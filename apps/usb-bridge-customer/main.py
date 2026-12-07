@@ -103,8 +103,7 @@ def main(argv=None):
                 if "coder: aytacengin" not in window.panel.footer.text():
                     raise RuntimeError("Customer author footer is missing")
             if FROZEN:
-                from drone_service.usb_bridge_runtime import runtime_file, verify_support_payload
-                runtime_file("cloudflared")
+                from drone_service.usb_bridge_runtime import verify_support_payload
                 payload = verify_support_payload()
                 metadata = packaged_metadata()
                 report.update(source_commit=metadata["source_commit"], version=metadata["version"],
@@ -118,6 +117,8 @@ def main(argv=None):
         return 0 if report["ok"] else 1
     if offline:
         window.panel.show_preview(step=options.preview_step)
+    else:
+        window.panel.prepare_customer_code()
     window.show()
     if options.screenshot:
         def capture():

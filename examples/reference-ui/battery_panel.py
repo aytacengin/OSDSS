@@ -24,7 +24,7 @@ DEFAULT_WORDS = {
     "battery_select_adapter": "Select an adapter", "battery_profile": "Battery profile",
     "battery_profile_sbs": "Standard SBS",
     "battery_profile_bq40z50": "TI bq40z50 (chip profile)",
-    "battery_profile_reference": "Battery Killer reference (experimental)",
+    "battery_profile_reference": "Extended SMBus (experimental)",
     "battery_read": "Read battery", "battery_cancel": "Cancel reading",
     "battery_export": "Save JSON report", "battery_measurements": "Measurements",
     "battery_pinouts": "Battery connections", "battery_select_pinout": "Select a battery model",

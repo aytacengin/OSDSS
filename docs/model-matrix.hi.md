@@ -6,7 +6,9 @@
 
 </div>
 
-59 aircraft-code records हैं, 59 verified products नहीं; controllers बाहर हैं। Android और desktop अलग columns हैं। “पहचान; साझा प्रक्रिया” का अर्थ common path है, अज्ञात लेकिन responding model भी जारी रह सकता है; यह hardware success नहीं। “सूची में नहीं” unsupported नहीं है। Desktop enabled registry rule है, प्रत्येक model का passed test नहीं; disabled केवल DevTool पर है। Mapping नहीं होने का अर्थ exact evidence नहीं। Experimental advanced calibration अब Android स्रोत से आए engine और controller पर मौजूद `127.0.0.1:40007` relay का उपयोग करता है। CLI trial profiles WM231, WM232, WM162 और WA140 हैं; यह hardware support का दावा नहीं। भौतिक स्थिति के निर्देश events से आते हैं। Cancel केवल निगरानी रोकता है, device stop की पुष्टि नहीं; device-side `cancel` planned है। OSDSS में किसी model/firmware combination का hardware verification नहीं हुआ। [उन्नत कैलिब्रेशन गाइड](advanced-gimbal.hi.md)।
+सभी 59 ड्रोन प्रोफ़ाइलों में क्लासिक गिम्बल कैलिब्रेशन उपलब्ध है। चुना गया Joint या Linear चरण शुरू करने से पहले ड्रोन की पहचान और गिम्बल का कनेक्शन जाँचा जाता है। Spark का कोड WM100A भी हो सकता है। हर मॉडल और फ़र्मवेयर पर पूरा होने की पुष्टि वास्तविक उपकरण से करनी होती है। ज़ीरो-पॉइंट सेंटरिंग गिम्बल की स्वीकृति मिलने पर ही शुरू होती है। अस्वीकृति या समय समाप्त होने की सूचना दिखाई जाती है।
+
+Android ऐप द्वारा पहचाने गए 23 ड्रोन कोड के लिए उन्नत कैलिब्रेशन उपलब्ध है। `127.0.0.1:40007` पर अधिकृत स्थानीय कंट्रोलर रिले चालू करें और उन्नत गिम्बल कैलिब्रेशन में स्थिति संबंधी निर्देशों का पालन करें। Android की सूची में Spark नहीं है। मॉडल और फ़र्मवेयर की पुष्टि वास्तविक उपकरण पर होनी बाकी है। [उन्नत कैलिब्रेशन गाइड](advanced-gimbal.hi.md)।
 
 स्रोत WM265E पर 2026-09-03 Joint Coarse सफलता बताता है, पर exact firmware/reviewed log यहाँ नहीं। WA151 का 2026-09-04 प्रयास yaw center न होने से विफल है। ये Android या सभी firmware के निष्कर्ष नहीं।
 
@@ -70,6 +72,6 @@
 | [DJI Phantom 4 Professional](../src/drone_service/profiles/phantom-4-professional.json) | `WM331` | सूची में नहीं | सक्रिय: DevMode | स्रोत में सक्रिय | USB मार्ग बंद |
 | [DJI Phantom 4 RTK](../src/drone_service/profiles/phantom-4-rtk.json) | `WM334` | सूची में नहीं | सक्रिय: DevMode | स्रोत में सक्रिय | USB मार्ग बंद |
 | [DJI Phantom 4 Standard](../src/drone_service/profiles/phantom-4-standard.json) | `WM330` | सूची में नहीं | सक्रिय: DevMode | स्रोत में सक्रिय | USB मार्ग बंद |
-| [DJI Spark](../src/drone_service/profiles/spark.json) | `WM100` | सूची में नहीं | बंद: DevTool | स्रोत में बंद | मार्ग परिभाषित |
+| [DJI Spark](../src/drone_service/profiles/spark.json) | `WM100` / `WM100A` | सूची में नहीं | बंद: DevTool | स्रोत में बंद | मार्ग परिभाषित |
 
 Air 2/WM231, Air 2S/WM232, Mini 3 Pro/WM162: desktop बंद, Android पहचान/common flow। Mini 4K WA1617/WM1617 स्वतः merge नहीं। Lito 1/WA152 केवल Android record। Mavic 3 Cine केवल family set में है, अलग profile नहीं। Factory/firmware columns source state हैं; USB बंद का अर्थ सभी update विधियाँ बंद नहीं। Paths/hashes/locations [catalog](../src/drone_service/reference_catalog.json) और [calibration guide](advanced-gimbal.hi.md) में हैं।

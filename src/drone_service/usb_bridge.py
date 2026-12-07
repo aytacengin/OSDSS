@@ -242,7 +242,8 @@ class UsbBridgeClient:
         self._require_ready("client")
         response = self._object(self._call("request_pairing", address=address))
         request_id = _request_id(response.get("id"))
-        self._owned_pair_requests.add(request_id)
+        if response.get("state") not in ("failed", "accepted"):
+            self._owned_pair_requests.add(request_id)
         return response
 
     def pairing_progress(self, request_id: int) -> dict:

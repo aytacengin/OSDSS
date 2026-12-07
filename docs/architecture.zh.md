@@ -18,6 +18,6 @@ Schema 2 区分参考声明与 OSDSS 实现。主要来源 57 个代码加 Andro
 
 `board_reader` 解码，`board_model` 索引 pin/net 与层，选配 `board_widget.BoardWidget` 提供 Qt 视图。宿主拥有窗口和事件循环，EXE 是未来工作。位置变化是校准阶段，不是额外已验证能力；STOP 不证明设备中止。云台错误、参数、Vision/ToF、固件、无线电、板图和电池分别成模块。电池需独立控制器身份，板图需准确修订匹配。[PCB](pcb-widget.zh.md)、[配置](device-profiles.zh.md)、[机型](model-matrix.zh.md)、[云台](advanced-gimbal.zh.md)、[连接](transport-and-modes.zh.md)。
 
-实验性高级校准现使用从 Android 来源迁移的引擎及遥控器上已有的 `127.0.0.1:40007` relay。CLI 试用配置为 WM231、WM232、WM162、WA140，不代表实机支持声明。姿态提示通过事件传递。取消只停止监测，不确认设备停止；设备端 `cancel` 仍为计划状态。OSDSS 尚无机型/固件组合经过实机验证。[高级校准指南](advanced-gimbal.zh.md)。
+Android 参考程序识别的 23 个机型代码可使用高级校准。启动位于 `127.0.0.1:40007` 的已授权本地遥控器中继，然后打开高级云台校准并按提示摆放无人机。该 Android 列表中没有 Spark。各机型与固件仍需实机验证。 [高级校准指南](advanced-gimbal.zh.md)。
 
 此本地遥控器 relay 与 PC 串口/COM、LibUSB 是不同传输方式。没有新增遥控器服务配置，也未迁移 Android USB-host/权限层。`controller_relay.open_controller_relay` 使用标准库，不安装或转发 relay。

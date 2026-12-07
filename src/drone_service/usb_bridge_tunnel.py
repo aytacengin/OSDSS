@@ -334,13 +334,29 @@ class TechnicianTunnel(_Background):
     def __init__(self):
         super().__init__()
         self.forwarder = None
+        self.host = None
 
     def start(self, text):
-        from .usb_bridge_codes import resolve
+        from .usb_bridge_codes import Rendezvous, decode_route
         value = text.strip() if isinstance(text, str) else ""
-        code = resolve(value) if len(value) == 8 else ConnectionCode.parse(value)
         if self.active:
             raise TunnelError("already_active")
+        if len(value) == 8:
+            entry = Rendezvous(value)
+            record = entry.read()
+            if record.get("mode") == "reverse":
+                from .usb_bridge_reverse import TechnicianHost
+                from .usb_bridge_runtime import runtime_file
+                expiry = record.get("expires")
+                if type(expiry) is not int or not time.time() < expiry <= time.time() + LIFETIME + 120:
+                    raise TunnelError("code_expired")
+                self.host = TechnicianHost(entry, expiry, runtime_file("cloudflared"))
+                endpoint = self.host.start()
+                self.active = True
+                return endpoint
+            code = decode_route(entry.key, record)
+        else:
+            code = ConnectionCode.parse(value)
         async def start():
             self.forwarder = _LocalForwarder(code)
             endpoint = await self.forwarder.start()
@@ -352,6 +368,12 @@ class TechnicianTunnel(_Background):
         except Exception:
             self.close()
             raise TunnelError("tunnel_failed") from None
+
+    def close(self):
+        if self.host:
+            self.host.close()
+            self.host = None
+        super().close()
 
     async def _stop(self):
         self.active = False

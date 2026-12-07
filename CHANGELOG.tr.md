@@ -6,6 +6,14 @@
 
 </div>
 
+OSDSS, DJI drone’u COM veya LibUSB üzerinden otomatik tanır. Model ve port sabit üst çubukta görünür. Bağlı kaldığı sürece portu yeniden açmadan varlığını kontrol eder. USB cihaz listesi müşterinin USB Bridge ekranındadır.
+
+Müşteri uygulaması açılışta sekiz karakterli kodu alır. Teknisyen kodu girince internet tünelini teknisyenin bilgisayarı açar ve müşteri buraya bağlanır. Seçilen USB cihazını paylaşmadan önce iki ekrandaki eşleştirme kodunu karşılaştırın.
+
+Klasik gimbal kalibrasyonu 59 drone profilinde kullanılabilir. Servis, seçilen Joint veya Linear adımını başlatmadan önce drone kimliğini ve gimbalın bağlantısını kontrol eder. Spark, WM100A kodunu bildirebilir. Kalibrasyonun tamamlandığı, ilgili cihaz ve firmware üzerinde sınanmalıdır. Sıfır noktası merkezleme, gimbal giriş isteğini kabul edince başlar. Ret veya zaman aşımı ekranda gösterilir.
+
+Android uygulamasının tanıdığı 23 drone kodunda gelişmiş kalibrasyon akışı kullanılabilir. `127.0.0.1:40007` adresindeki yetkili yerel kumanda bağlantısı açıkken Gelişmiş gimbal kalibrasyonu bölümünü açın ve konum yönergelerini izleyin. Spark, Android’in bu listesinde yer almıyor. Model ve firmware bazında fiziksel doğrulama bekliyor.
+
 Alpha.8 — Ana Windows derlemesi artık uygulama DLL’lerini, PCB/PDF dosyalarını, kaynakları, lisans bildirimlerini ve derleme bilgilerini içeren tek `OSDSS-Service-Test.exe` üretir. Müşteri ayrı `customer.exe` bağlantı sihirbazını kullanır. Tek dosyalı paketler, Windows USB sürücüsü/hizmeti kurulumunu ortadan kaldırmaz; yönetici onayı veya yeniden başlatma yine gerekebilir.
 
 Alpha.8 — USB Bridge hazırlık hatasının oturum durumu düzeltildi: durdurulan eşleştirme denemesi artık yanlış biçimde aktif kalıp kurulum ve yeniden denemeyi engellemez. Girilen kod ve hata mesajı korunur. İki bilgisayarda da role uygun USB desteği gerektiği ve müşterinin bekleme ekranının tünel bağlantısını kanıtlamadığı açıklandı; müşteri onayı ve cihazı açıkça seçip bağlama adımları korunur.

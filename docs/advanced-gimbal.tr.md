@@ -22,7 +22,7 @@ Yalnız yukarıda açıklanan mevcut kumanda relay ortamında çalıştırın. B
 python -m drone_service service advanced-gimbal --profile mini-3-pro --confirm-motion --confirm-controller-relay --timeout 180
 ```
 
-CLI yalnız `mavic-air-2` (`WM231`), `air-2s` (`WM232`), `mini-3-pro` (`WM162`) ve `mini-4-pro` (`WA140`) profillerine açıktır. Gerçek drone'un profilini seçin. Bu dört deneysel kayıt uyumluluk garantisi değildir. `calibrate` ve akış içindeki `observe_progress` deneyseldir; cihazın durdurulduğu kanıtlanmadığı için cihaz tarafı `cancel` hâlâ `planned` durumundadır.
+Android uygulamasının tanıdığı 23 drone kodunda gelişmiş kalibrasyon akışı kullanılabilir. `127.0.0.1:40007` adresindeki yetkili yerel kumanda bağlantısı açıkken Gelişmiş gimbal kalibrasyonu bölümünü açın ve konum yönergelerini izleyin. Spark, Android’in bu listesinde yer almıyor. Model ve firmware bazında fiziksel doğrulama bekliyor.
 
 `--confirm-motion` fiziksel hareketi, `--confirm-controller-relay` gereken yerel relay ortamını onaylar. `--timeout` saniye cinsinden pozitif ve sonlu toplam süredir; varsayılanı 180'dir. Olaylar anlık JSON satırları olarak stderr'e, son sonuç tek JSON nesnesi olarak stdout'a yazılır. Çıkış kodu başarıda 0, başarısız işlemde 3, iptalde 130'dur. Ctrl+C yalnız izlemeyi bırakır.
 

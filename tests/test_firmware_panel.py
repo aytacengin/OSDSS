@@ -364,9 +364,7 @@ class FirmwarePanelTests(unittest.TestCase):
         window = main.ReferenceWindow("en", auto_detect=False)
         from drone_service.device_selection import EndpointChoice
         endpoint = Endpoint("serial", "TEST-COM", "serial-location:synthetic")
-        window._accept_endpoint_choices({"choices": (EndpointChoice(endpoint, "Test connection"),)},
-                                        window._detection_generation)
-        window.endpoint_picker.setCurrentIndex(1)
+        window._selected_endpoint = endpoint
         window.apply_detection({"status": "detected", "profile_id": "mini-4-pro", "model_code": "WA140",
                                 "endpoint": endpoint,
                                 "baudrate": 115200, "errors": []})

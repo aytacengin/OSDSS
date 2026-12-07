@@ -206,12 +206,10 @@ class ServicePanelTests(unittest.TestCase):
         self.assertEqual(dialog.expected.text(), "")
         self.assertFalse(dialog.confirm_write.isChecked())
 
-    def test_centering_is_wm162_only_and_requires_explicit_motion_confirmation(self):
+    def test_centering_requires_explicit_motion_confirmation(self):
         for profile in ("mavic-air-2", "air-2s", "mini-4-pro"):
             with self.subTest(profile=profile):
-                self.assertNotIn("gimbal-center", panel.available_actions(profile))
-                with self.assertRaises(ValueError):
-                    panel.ServiceDialog(profile, "gimbal-center", {}, dispatcher=self.dispatcher)
+                self.assertIn("gimbal-center", panel.available_actions(profile))
         dialog = self.make_dialog("gimbal-center")
         self.select_endpoint(dialog)
         dialog.run_operation()
@@ -222,6 +220,22 @@ class ServicePanelTests(unittest.TestCase):
         self.assertEqual(self.calls[-1].service_action, "gimbal-center")
         self.assertTrue(self.calls[-1].confirm_motion)
 
+    def test_bound_calibration_hides_manual_settings_and_runs_only_after_confirmation(self):
+        for profile, action in (("spark", "gimbal-classic"), ("mini-3-pro", "advanced-gimbal")):
+            dialog = self.make_dialog(action, profile=profile)
+            dialog.use_detected_endpoint(Endpoint("serial", "COM5", "fixture"))
+            self.assertFalse(dialog.kind_picker.isVisible())
+            self.assertFalse(dialog.timeout.isVisible())
+            self.assertFalse(dialog.baudrate.isVisible())
+            self.assertFalse(dialog.discover_button.isVisible())
+            self.assertFalse(dialog.run_button.isEnabled())
+            dialog.confirm_motion.setChecked(True)
+            dialog.run_operation()
+            self.wait_idle(dialog)
+            self.assertEqual(self.calls[-1].service_action, action)
+            self.assertEqual(self.calls[-1].profile, profile)
+            self.assertTrue(self.calls[-1].confirm_motion)
+
     def test_actions_do_not_expand_camera_or_parameter_profile_scope(self):
         for profile in ("mavic-air-2", "air-2s"):
             self.assertIn("camera-serial", panel.available_actions(profile))
@@ -229,7 +243,7 @@ class ServicePanelTests(unittest.TestCase):
             self.assertNotIn("camera-serial", panel.available_actions(profile))
         for profile in ("mavic-air-2", "air-2s", "mini-3-pro", "mini-4-pro"):
             self.assertIn("parameters-write", panel.available_actions(profile))
-        self.assertEqual(panel.available_actions("mini-2"), ("info",))
+        self.assertEqual(panel.available_actions("mini-2"), ("info", "gimbal-center", "gimbal-classic"))
 
     def test_backup_refuses_existing_file_and_passes_an_explicit_output_and_limit(self):
         dialog = self.make_dialog("parameters-backup")

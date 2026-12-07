@@ -1,7 +1,7 @@
 """OSDSS interface with explicit normal-service and local PCB controls.
 
-Connections are listed without sending device commands. An explicit selection
-and Connect action query only that endpoint. --demo remains offline.
+The service workspace identifies DJI aircraft automatically. A remote session
+uses its imported endpoint. --demo remains offline.
 The window and screenshots use the same widgets. Install board-ui and transport
 optional dependencies when running from a checkout.
 """
@@ -347,7 +347,6 @@ class ReferenceWindow(QMainWindow):
         self.detection_status = "waiting"
         self._detection_thread = None
         self._discovery_thread = None
-        self._endpoint_choices = ()
         self._selected_endpoint = None
         self._selection_baudrate = 115200
         self._detection_generation = 0
@@ -374,10 +373,10 @@ class ReferenceWindow(QMainWindow):
         self.registration_card_timer.start()
         self.detection_timer = QTimer(self)
         self.detection_timer.setInterval(3000)
-        self.detection_timer.timeout.connect(self.refresh_endpoint_choices)
+        self.detection_timer.timeout.connect(self.check_connection)
         if auto_detect and not self.demo_only and self.registration_ready:
             self.detection_timer.start()
-            QTimer.singleShot(250, self.refresh_endpoint_choices)
+            QTimer.singleShot(250, self.start_detection)
 
     def text(self, key):
         return self.words[key]
@@ -433,6 +432,11 @@ class ReferenceWindow(QMainWindow):
         brand.addWidget(self.brand_full_name)
         bar.addLayout(brand)
         bar.addStretch()
+        state_key = ("demo_connected" if self.demo else "disconnected") if self.demo_only else (
+            "disconnected" if self.detection_status == "waiting" else "auto_" + self.detection_status)
+        self.connection_status = label(self._connection_caption(state_key), "accent", wrap=True)
+        bar.addWidget(self.connection_status)
+        bar.addSpacing(12)
         preview_badge = label(self.text("preview" if self.demo_only else "test_build"), "badge")
         preview_badge.setFixedHeight(32)
         bar.addWidget(preview_badge)
@@ -529,33 +533,11 @@ class ReferenceWindow(QMainWindow):
         demo_btn = QPushButton(self.text(action_caption))
         self.service_button = demo_btn
         demo_btn.setObjectName("primary")
-        demo_btn.clicked.connect(self.toggle_demo if self.demo_only else
-                                 lambda: self.open_service("info") if self.detected else self.start_detection())
+        demo_btn.setVisible(self.demo_only)
+        if self.demo_only:
+            demo_btn.clicked.connect(self.toggle_demo)
         head.addWidget(demo_btn, 0, Qt.AlignmentFlag.AlignVCenter)
         content.addWidget(self.workspace_header)
-        if not self.demo_only:
-            selection_card, selection_box = box(margins=10, spacing=5)
-            selection_row = QHBoxLayout()
-            selection_row.addWidget(label(self.text("service_endpoint"), "eyebrow"))
-            self.endpoint_picker = QComboBox()
-            self.endpoint_picker.setMinimumWidth(0)
-            self.endpoint_picker.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-            self.endpoint_picker.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-            self.endpoint_picker.setMinimumContentsLength(25)
-            self.endpoint_picker.setAccessibleName(self.text("service_endpoint"))
-            self.endpoint_picker.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
-            selection_row.addWidget(self.endpoint_picker, 1)
-            self.endpoint_refresh_button = QPushButton(self.text("device_refresh"))
-            self.endpoint_refresh_button.clicked.connect(self.refresh_endpoint_choices)
-            selection_row.addWidget(self.endpoint_refresh_button)
-            self.model_picker = QPushButton(self.text("device_connect"))
-            self.model_picker.setObjectName("primary")
-            self.model_picker.clicked.connect(self.start_detection)
-            selection_row.addWidget(self.model_picker)
-            selection_box.addLayout(selection_row)
-            self._fill_endpoint_picker()
-            self.endpoint_picker.currentIndexChanged.connect(self.select_endpoint)
-            content.addWidget(selection_card)
         overview = QHBoxLayout()
         overview.setSpacing(12)
         hero, hero_box = box("hero", 16, 6)
@@ -577,6 +559,10 @@ class ReferenceWindow(QMainWindow):
             self.model_picker.setCurrentIndex(MODEL_IDS.index(self.model_id))
             self.model_picker.currentIndexChanged.connect(self.change_model)
             aircraft.addWidget(self.model_picker)
+        else:
+            self.model_picker = QPushButton(self.text("device_refresh"))
+            self.model_picker.clicked.connect(self.start_detection)
+            aircraft.addWidget(self.model_picker)
         hero_row.addLayout(aircraft, 1)
         hero_row.addWidget(AircraftDrawing(), 1)
         hero_box.addLayout(hero_row)
@@ -585,10 +571,6 @@ class ReferenceWindow(QMainWindow):
         connection.setMinimumWidth(250)
         connection.setFixedHeight(166)
         connection_box.addWidget(label(self.text("connection"), "eyebrow"))
-        state_key = ("demo_connected" if self.demo else "disconnected") if self.demo_only else (
-            "disconnected" if self.detection_status == "waiting" else "auto_" + self.detection_status)
-        self.connection_status = label("●  " + self.text(state_key), "accent" if self.detected or self.demo else "", wrap=True)
-        connection_box.addWidget(self.connection_status)
         self.connection_detail = label(self.text("demo_hint" if self.demo else "connection_hint") if self.demo_only else self.text("auto_device"), "muted", wrap=True)
         connection_box.addWidget(self.connection_detail)
         connection_box.addWidget(line())
@@ -694,7 +676,6 @@ class ReferenceWindow(QMainWindow):
                     self.board_panel.restore_browsing_selection(self._board_browsing_selection)
                 self.board_panel.expanded_view_changed.connect(self.set_board_expanded)
                 firmware_box.addWidget(self.board_panel)
-                selection_card.hide()
                 self.service_button.hide()
                 hero.hide()
                 connection.hide()
@@ -841,7 +822,7 @@ class ReferenceWindow(QMainWindow):
     def record_bridge_action(self, action, outcome):
         if self.journal is not None:
             self.journal.record("usb_bridge_activity", operation=action,
-                                status="failed" if outcome.startswith("error.") else "info",
+                                status="failed" if outcome.startswith("error.") or outcome == "failed" else "info",
                                 summary={"stage": action, "status": outcome})
 
     def _bridge_shutdown_finished(self, success):
@@ -1012,12 +993,9 @@ class ReferenceWindow(QMainWindow):
         super().closeEvent(event)
 
     def _update_detection_controls(self):
-        probing = self._detection_thread is not None or self._discovery_thread is not None
+        probing = self._detection_thread is not None
         idle = not probing and not self.firmware_busy and not self._service_active
-        self.model_picker.setEnabled(idle and (self.demo_only or self._selected_endpoint is not None))
-        if not self.demo_only:
-            self.endpoint_picker.setEnabled(idle)
-            self.endpoint_refresh_button.setEnabled(idle)
+        self.model_picker.setEnabled(idle)
         self.service_button.setEnabled(idle and bool(self.detected))
         self.service_button.setText(self.text("service_title"))
         if self.firmware_panel is not None:
@@ -1025,89 +1003,17 @@ class ReferenceWindow(QMainWindow):
         for button in self.operation_buttons:
             button.setEnabled(bool(self.detected) and not probing and not self.firmware_busy)
 
+    def _connection_caption(self, key):
+        if self.detected:
+            endpoint = self.detected["endpoint"]
+            transport = endpoint.locator if endpoint.kind == "serial" else "libusb"
+            return f"●  {self.profile_data['name']} · {transport}"
+        return "●  " + self.text(key)
+
     def _finish_detection_build(self):
         if self._deferred_detection_build and not self._service_active and not self.firmware_busy:
             self._deferred_detection_build = False
             self.build()
-
-    def _fill_endpoint_picker(self):
-        self.endpoint_picker.blockSignals(True)
-        self.endpoint_picker.clear()
-        self.endpoint_picker.addItem(self.text("device_choose"), None)
-        selected_index = 0
-        for choice in self._endpoint_choices:
-            endpoint = choice.endpoint
-            caption = choice.label
-            if (choice.vendor_id is not None and choice.product_id is not None
-                    and f"{choice.vendor_id:04X}:{choice.product_id:04X}" not in caption.upper()):
-                caption += f" · {choice.vendor_id:04X}:{choice.product_id:04X}"
-            verified_remote = (self._remote_binding is not None
-                               and self._remote_binding.endpoint == endpoint)
-            if verified_remote:
-                caption += " · " + self.text("device_remote_verified")
-            self.endpoint_picker.addItem(caption, endpoint if choice.can_connect else None)
-            index = self.endpoint_picker.count() - 1
-            detail = caption + "\n" + self.text("device_remote_verified" if verified_remote else "device_source_unknown")
-            if endpoint is not None:
-                detail += f"\n{endpoint.locator}\n{endpoint.topology}"
-            self.endpoint_picker.setItemData(index, detail, Qt.ItemDataRole.ToolTipRole)
-            if not choice.can_connect:
-                self.endpoint_picker.model().item(index).setEnabled(False)
-            if endpoint is not None and endpoint == self._selected_endpoint:
-                selected_index = index
-        self.endpoint_picker.setCurrentIndex(selected_index)
-        self.endpoint_picker.blockSignals(False)
-
-    def select_endpoint(self, _index):
-        endpoint = self.endpoint_picker.currentData()
-        if endpoint == self._selected_endpoint:
-            return
-        self._selected_endpoint = endpoint
-        self._clear_remote_detection()
-        self._update_detection_controls()
-
-    def refresh_endpoint_choices(self):
-        if (not self.registration_ready or self.demo_only or self._closing or self._discovery_thread is not None
-                or self._detection_thread is not None or self._service_active or self.firmware_busy):
-            return
-        from drone_service.device_selection import discover_device_endpoints
-        generation = self._detection_generation
-        attachment = dict(self._remote_attachment or {})
-        def discover():
-            choices = discover_device_endpoints()
-            binding = None
-            if attachment:
-                from drone_service.usb_bridge_binding import resolve_imported_endpoint
-                resolved = resolve_imported_endpoint(attachment)
-                if resolved.status == "resolved":
-                    binding = resolved
-            return {"choices": choices, "bridge_binding": binding}
-        worker = DetectionWorker(self, detector=discover)
-        self._discovery_thread = worker
-        worker.result_ready.connect(lambda result: self._accept_endpoint_choices(result, generation))
-        worker.finished.connect(lambda: self._discovery_finished(worker))
-        worker.finished.connect(worker.deleteLater)
-        self._update_detection_controls()
-        worker.start()
-
-    def _accept_endpoint_choices(self, result, generation):
-        if self._closing or generation != self._detection_generation:
-            return
-        self._endpoint_choices = tuple(result.get("choices", ()))
-        self._remote_binding = result.get("bridge_binding")
-        present = [choice.endpoint for choice in self._endpoint_choices if choice.can_connect]
-        if self._selected_endpoint is not None and self._selected_endpoint not in present:
-            self._selected_endpoint = None
-            self._clear_remote_detection()
-        self._fill_endpoint_picker()
-
-    def _discovery_finished(self, worker):
-        if self._discovery_thread is not worker:
-            return
-        self._discovery_thread = None
-        self._update_detection_controls()
-        if self._closing:
-            self.close()
 
     def _clear_remote_detection(self):
         self._detection_generation += 1
@@ -1132,7 +1038,7 @@ class ReferenceWindow(QMainWindow):
         self._selected_endpoint = None
         self._clear_remote_detection()
         self._remote_attachment = dict(attachment)
-        self.refresh_endpoint_choices()
+        self.start_detection()
 
     def lose_remote_attachment(self):
         if self._remote_scope:
@@ -1176,36 +1082,72 @@ class ReferenceWindow(QMainWindow):
         return {"endpoint": detected.get("endpoint"), "baudrate": detected.get("baudrate", 115200),
                 "profile_id": detected.get("profile_id"), "guard": guard, "active": active}
 
+    def check_connection(self):
+        """Poll Windows for presence without reopening an identified aircraft."""
+        if self._closing or self.demo_only or not self.registration_ready or self._service_active or self.firmware_busy:
+            return
+        if self._discovery_thread is not None or self._detection_thread is not None:
+            return
+        if not self.detected:
+            self.start_detection()
+            return
+        from drone_service.device_selection import endpoint_present
+        endpoint = self.detected["endpoint"]
+        generation, remote = self._detection_generation, self._remote_scope
+        worker = DetectionWorker(self, detector=lambda: endpoint_present(endpoint, raise_errors=True))
+        self._discovery_thread = worker
+
+        def observed(present):
+            if present is False and self._selected_endpoint == endpoint:
+                self._accept_detection({"status": "waiting", "errors": []}, generation, remote)
+
+        def finished():
+            self._discovery_thread = None
+            if self._closing:
+                self.close()
+
+        worker.result_ready.connect(observed)
+        worker.finished.connect(finished)
+        worker.finished.connect(worker.deleteLater)
+        worker.start()
+
     def start_detection(self):
         if (not self.registration_ready or self.demo_only or self._closing or self._detection_thread is not None
-                or self._discovery_thread is not None or self._service_active or self.firmware_busy
-                or self._selected_endpoint is None):
+                or self._service_active or self.firmware_busy or self.module_id in ("board_schematics", "battery")):
             return
-        from drone_service.device_selection import detect_selected_device
-        endpoint, baudrate = self._selected_endpoint, self._selection_baudrate
-        self._clear_remote_detection()
-        cancelled = self._remote_cancelled
-        def detector():
-            if cancelled.is_set():
-                return {"status": "waiting", "errors": []}
-            return detect_selected_device(endpoint, baudrate=baudrate)
         generation, remote = self._detection_generation, self._remote_scope
+        attachment = dict(self._remote_attachment or {})
+        if remote and not attachment:
+            return
+
+        def detector():
+            if not remote:
+                from drone_service.device_detection import detect_device
+                return detect_device()
+            from drone_service.usb_bridge_binding import resolve_imported_endpoint
+            from drone_service.device_selection import detect_selected_device
+            binding = resolve_imported_endpoint(attachment)
+            if binding.status != "resolved":
+                return {"status": "waiting", "errors": []}
+            result = detect_selected_device(binding.endpoint, baudrate=binding.baudrate)
+            if result.get("endpoint") != binding.endpoint:
+                return {"status": "waiting", "errors": []}
+            return result
         worker = DetectionWorker(self, detector=detector)
         self._detection_thread = worker
         worker.result_ready.connect(lambda result: self._accept_detection(result, generation, remote))
         worker.finished.connect(lambda: self._detection_finished(worker, generation))
         worker.finished.connect(worker.deleteLater)
-        self.connection_status.setText(self.text("auto_detecting"))
         self._update_detection_controls()
         worker.start()
 
     def _accept_detection(self, result, generation, remote):
         if self._closing or generation != self._detection_generation or remote != self._remote_scope:
             return
-        if result.get("status") == "detected" and result.get("endpoint") != self._selected_endpoint:
-            result = {"status": "waiting", "errors": ["Selected endpoint changed"]}
-        if result.get("status") != "detected":
+        endpoint = result.get("endpoint") if result.get("status") == "detected" else None
+        if self._selected_endpoint != endpoint:
             self._invalidate_remote_operations()
+        self._selected_endpoint = endpoint
         self.apply_detection(result, remote=remote)
 
     def apply_detection(self, result, *, remote=False):
@@ -1238,7 +1180,7 @@ class ReferenceWindow(QMainWindow):
                 self._update_detection_controls()
             else:
                 self.build()
-        self.connection_status.setText("●  " + self.text("disconnected" if status == "waiting" else "auto_" + status))
+        self.connection_status.setText(self._connection_caption("disconnected" if status == "waiting" else "auto_" + status))
         if self.detected:
             version = self.detected.get("firmware_version") or self.text("diagnostics_firmware_unknown")
             self.connection_detail.setText(self.detected["endpoint"].locator + " · " + version)
@@ -1269,10 +1211,12 @@ class ReferenceWindow(QMainWindow):
         code = self.profile_data["model_code"]
         if self.module_id == "parameters" and code in {"WM231", "WM232", "WM162", "WA140"}:
             return {"read": "parameters-read", "write": "parameters-write"}.get(operation_id)
-        if self.module_id == "gimbal_calibration" and operation_id == "center" and code == "WM162":
+        if self.module_id == "gimbal_calibration" and operation_id == "center":
             return "gimbal-center"
-        if self.module_id == "gimbal_calibration" and operation_id == "calibrate" and code in {"WM231", "WM232", "WM162", "WA140"}:
+        if self.module_id == "gimbal_calibration" and operation_id == "calibrate":
             return "gimbal-classic"
+        if self.module_id == "advanced_gimbal_calibration" and operation_id == "calibrate" and not self._remote_scope:
+            return "advanced-gimbal"
         return None
 
     def activate_operation(self, operation_id):
@@ -1296,7 +1240,7 @@ class ReferenceWindow(QMainWindow):
         if not self.detected:
             self.start_detection()
             return
-        if self._detection_thread is not None or self._discovery_thread is not None:
+        if self._detection_thread is not None:
             return
         # Loading controls is harmless; only their explicit buttons dispatch I/O.
         from service_panel import ServiceDialog
@@ -1443,6 +1387,8 @@ def main():
             return 0 if report["ok"] else 1
         if offline:
             window.panel.show_preview(step=options.preview_step)
+        else:
+            window.panel.prepare_customer_code()
         window.show()
         if options.screenshot:
             def capture_customer():
@@ -1591,7 +1537,7 @@ def main():
         if not window.first_registration():
             return 0
         window.detection_timer.start()
-        QTimer.singleShot(250, window.refresh_endpoint_choices)
+        QTimer.singleShot(250, window.start_detection)
     selected_module = "board_schematics" if options.board and not options.demo else options.module
     if selected_module != window.module_id:
         window.select_module(selected_module)

@@ -22,7 +22,7 @@ Android 参考使用遥控器上已经存在的本地 relay 服务 **`127.0.0.1:
 python -m drone_service service advanced-gimbal --profile mini-3-pro --confirm-motion --confirm-controller-relay --timeout 180
 ```
 
-CLI 仅开放 `mavic-air-2` (`WM231`)、`air-2s` (`WM232`)、`mini-3-pro` (`WM162`)、`mini-4-pro` (`WA140`) 配置。选择实际飞行器的配置。这四个实验性入口不是兼容性保证。`calibrate` 及流程内的 `observe_progress` 为实验性；由于未证实设备停止，设备端 `cancel` 仍为 `planned`。
+Android 参考程序识别的 23 个机型代码可使用高级校准。启动位于 `127.0.0.1:40007` 的已授权本地遥控器中继，然后打开高级云台校准并按提示摆放无人机。该 Android 列表中没有 Spark。各机型与固件仍需实机验证。
 
 `--confirm-motion` 确认实体运动，`--confirm-controller-relay` 确认所需本地 relay 环境。`--timeout` 为正且有限的总秒数，默认 180。事件实时以 JSON 行写入 stderr，最终结果为 stdout 上的单个 JSON 对象。成功退出码为 0，操作失败为 3，取消为 130。Ctrl+C 只取消监测。
 

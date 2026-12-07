@@ -37,6 +37,8 @@ DEFAULT_WORDS = {
     "service_expected": "Current numeric value (read first)",
     "service_confirm_write": "I confirm writing this parameter",
     "service_confirm_motion": "I confirm gimbal movement",
+    "service_advanced_gimbal": "Advanced gimbal calibration",
+    "advanced_setup": "Start the local controller relay (127.0.0.1:40007), close DJI Fly and stop the motors. Keep the aircraft level and the gimbal free.",
     "service_output": "Backup JSON file",
     "service_browse": "Choose file",
     "service_run": "Run operation",
@@ -78,10 +80,9 @@ def available_actions(profile_id: str) -> tuple[str, ...]:
             actions.extend(("parameters-count", "parameters-read", "parameters-list", "parameters-backup"))
         if profile.capability("parameters", "write").status in enabled:
             actions.append("parameters-write")
-    if profile.model_code == "WM162" and profile.capability("gimbal_calibration", "center").status in enabled:
+    if profile.capability("gimbal_calibration", "center").status in enabled:
         actions.append("gimbal-center")
-    if (profile.model_code in {"WM231", "WM232", "WM162", "WA140"}
-            and profile.capability("gimbal_calibration", "calibrate").status in enabled):
+    if profile.capability("gimbal_calibration", "calibrate").status in enabled:
         actions.append("gimbal-classic")
     return tuple(actions)
 
@@ -110,6 +111,7 @@ def _numeric(text):
 
 
 class _Worker(QObject):
+    progress = Signal(object)
     completed = Signal(object, int)
     failed = Signal(str)
     finished = Signal()
@@ -125,6 +127,8 @@ class _Worker(QObject):
     def run(self):
         operation = None
         try:
+            if self.arguments.service_action == "advanced-gimbal":
+                self.arguments.progress_listener = self.progress.emit
             if self.journal is not None:
                 # A manually selected endpoint may differ from auto-detection.
                 # Until this operation reads identity, its installed firmware is unknown.
@@ -160,6 +164,10 @@ class ServiceDialog(QDialog):
     def __init__(self, profile_id, action, words, parent=None, *, dispatcher=None):
         super().__init__(parent)
         actions = available_actions(profile_id)
+        if action == "advanced-gimbal" and not getattr(parent, "_remote_scope", False):
+            profile = load_profile(profile_id)
+            if profile.capability("advanced_gimbal_calibration", "calibrate").status in {"experimental", "verified"}:
+                actions = (action,)
         if action not in actions:
             raise ValueError(f"Normal service action {action!r} is unavailable for {profile_id}")
         self.profile_id = profile_id
@@ -183,7 +191,7 @@ class ServiceDialog(QDialog):
         layout = QVBoxLayout(self)
         profile = load_profile(profile_id)
         layout.addWidget(QLabel(f"{profile.name} / {profile.model_code}"))
-        notice = QLabel(self.words["service_notice"])
+        notice = QLabel(self.words["advanced_setup" if action == "advanced-gimbal" else "service_notice"])
         notice.setWordWrap(True)
         layout.addWidget(notice)
 
@@ -214,6 +222,10 @@ class ServiceDialog(QDialog):
         endpoints.addWidget(self.endpoint_picker, 1)
         endpoints.addWidget(self.discover_button)
         form.addRow(self.words["service_endpoint"], endpoints)
+        self._connection_rows = (self.kind_picker, self.baudrate, self.timeout, endpoints)
+        if action in ("gimbal-classic", "gimbal-center", "advanced-gimbal"):
+            self.setWindowTitle(self.action_picker.currentText())
+            form.setRowVisible(self.action_picker, False)
 
         self.index = QSpinBox()
         self.index.setRange(0, 65535)
@@ -324,7 +336,7 @@ class ServiceDialog(QDialog):
             for widget in widgets:
                 widget.setVisible(shown[name])
         self.confirm_write.setVisible(action == "parameters-write")
-        self.confirm_motion.setVisible(action in {"gimbal-center", "gimbal-classic"})
+        self.confirm_motion.setVisible(action in {"gimbal-center", "gimbal-classic", "advanced-gimbal"})
         self._selection_changed()
 
     def _validation_error(self):
@@ -346,7 +358,7 @@ class ServiceDialog(QDialog):
                 _numeric(self.expected.text())
             except ValueError as error:
                 return str(error)
-        if self.action in {"gimbal-center", "gimbal-classic"} and not self.confirm_motion.isChecked():
+        if self.action in {"gimbal-center", "gimbal-classic", "advanced-gimbal"} and not self.confirm_motion.isChecked():
             return self.words["service_confirm_motion"]
         if self.action == "parameters-backup":
             if not self.output_path.text().strip():
@@ -382,6 +394,8 @@ class ServiceDialog(QDialog):
         self.endpoint_picker.addItem(endpoint.locator, endpoint.locator)
         self.endpoint_picker.setCurrentIndex(1)
         self.status.setText(endpoint.locator)
+        for field in self._connection_rows:
+            self.inputs.layout().setRowVisible(field, False)
 
     def bind_remote_endpoint(self, *, endpoint, baudrate=115200, guard, active):
         """Lock this dialog to a single remote session; never offer local discovery."""
@@ -414,6 +428,8 @@ class ServiceDialog(QDialog):
         arguments = ["service", self.action, "--kind", self.kind_picker.currentData(),
                      "--locator", self.endpoint_picker.currentData(), "--profile", self.profile_id,
                      "--timeout", str(self.timeout.value()), "--baudrate", str(self.baudrate.value())]
+        if self.action == "advanced-gimbal":
+            arguments = ["service", self.action, "--profile", self.profile_id, "--confirm-controller-relay", "--confirm-motion"]
         if self.action in {"parameters-list", "parameters-backup"}:
             arguments.extend(("--limit", str(self.limit.value())))
         if self.action == "parameters-backup":
@@ -440,8 +456,9 @@ class ServiceDialog(QDialog):
             def preflight():
                 endpoint = context["endpoint"]
                 if (endpoint is None or not context["active"]() or arguments.service_action == "devices"
-                        or arguments.kind != endpoint.kind or arguments.locator != endpoint.locator
-                        or arguments.baudrate != context["baudrate"]):
+                        or (arguments.service_action != "advanced-gimbal" and
+                            (arguments.kind != endpoint.kind or arguments.locator != endpoint.locator
+                             or arguments.baudrate != context["baudrate"]))):
                     raise RuntimeError("Remote USB target is no longer valid")
                 context["guard"]()
         self.busy = True
@@ -457,12 +474,18 @@ class ServiceDialog(QDialog):
         worker.moveToThread(thread)
         thread.started.connect(worker.run)
         worker.completed.connect(self._completed)
+        worker.progress.connect(self._progress)
         worker.failed.connect(self._failed)
         worker.finished.connect(thread.quit)
         worker.finished.connect(worker.deleteLater)
         thread.finished.connect(self._finished)
         thread.finished.connect(thread.deleteLater)
         thread.start()
+
+    @Slot(object)
+    def _progress(self, event):
+        self.status.setText(self.words.get("advanced_" + event.kind, event.message))
+        self.result_view.appendPlainText(self.status.text())
 
     @Slot(object, int)
     def _completed(self, result, exit_code):

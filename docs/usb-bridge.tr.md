@@ -16,7 +16,7 @@ Paketlenmiş USB Nexus 1.1.3 CLI, yerel JSON API'si üzerinden eşleştirilmiş 
 `customer.exe` içinde paketlenen aynı Qt bileşenleriyle oluşturulmuş çevrimdışı müşteri bağlantı sihirbazı önizlemesi.
 <!-- customer-preview:end -->
 
-Teknisyen, EXE içindeki hizmeti ve sürücüyü **USB Bridge Driver** ile kurar. İkisi de hazır olduğunda düğme pasiftir. Windows yönetici onayı veya yeniden başlatma isteyebilir. Başka bir USB paylaşım hizmeti 3241 numaralı TCP bağlantı noktasını kullanıyorsa yeniden denemeden önce o hizmeti durdurun. Müşteri 8 karakterli kodu gönderir, teknisyen kodu girer ve müşteri eşleşen isteği onaylar. Güncel teknisyen uygulaması, eski müşteri uygulamasından gelen geçerli kodları da kabul eder.
+Teknisyen, EXE içindeki hizmeti ve sürücüyü **USB Bridge Driver** ile kurar. İkisi de hazır olduğunda düğme pasiftir. Windows yönetici onayı veya yeniden başlatma isteyebilir. Başka bir USB paylaşım hizmeti 3241 numaralı TCP bağlantı noktasını kullanıyorsa yeniden denemeden önce o hizmeti durdurun. Müşteri 8 karakterli kodu gönderir, teknisyen kodu girer ve müşteri eşleşen isteği onaylar. Güncel teknisyen uygulaması, eski müşteri uygulamasından gelen geçerli kodları da kabul eder. Müşterinin kodunu eksiksiz girdiğinizde **Bağlantı iste** düğmesi etkinleşir. Sürücü ve hizmet hazır olmalıdır.
 
 ## Gereksinimler ve ilk hazırlık
 
@@ -39,23 +39,21 @@ Alpha.8, eşleştirme başlamadan hazırlık başarısız olduğunda kurulum ve 
 
 ## Farklı internet bağlantıları
 
-Müşteri uygulaması dışarıya doğru geçici bir Cloudflare tüneli açar. İki bilgisayar, 8 karakterli özel kodu tünelle eşleştirmek için `djiservicetool.com/api/bridge-code.php` hizmetini kullanır. Sunucu, süresi dolana kadar yalnızca doğrulanabilir yönlendirme kaydını tutar. Kod ve USB tünelinin erişim anahtarı iki bilgisayarda kalır. Müşteri, seçtiği cihazı paylaşmadan önce eşleştirmeyi onaylar. Kodu herkese açık hata bildirimlerine veya günlüklere yazmayın.
+Müşteri uygulaması açılışta sekiz karakterli kodu alır. Teknisyen kodu girince internet tünelini teknisyenin bilgisayarı açar ve müşteri buraya bağlanır. Seçilen USB cihazını paylaşmadan önce iki ekrandaki eşleştirme kodunu karşılaştırın.
 
 ## Bağlanma ve bitirme
 
 1. Müşteri modunda drone'u bağlayıp **Hazırla ve ilerle** seçeneğine basın. Gerekli Windows kurulum onayını tamamlayın.
 2. Listede tek cihaz olsa bile paylaşacağınız cihazı seçin.
-3. Geçici kodu oluşturup teknisyene özel olarak gönderin.
+3. Müşteri uygulamasında görünen sekiz karakterli kodu teknisyene özel olarak gönderin.
 4. Teknisyen, ana OSDSS USB Bridge paneline kodu girip bağlantı ister.
 5. İki ekrandaki doğrulama kodunu karşılaştırın. Müşteri eşleşen isteği onaylayıp yalnız seçtiği drone'a o teknisyen için erişim verir.
 6. Teknisyen uzak listeyi yenileyip paylaşılan cihazı bağlar. Panel bekleme, bağlanma ve bağlı durumlarını ayrı gösterir.
-7. Servis çalışma alanına dönün, COM ve USB/LibUSB listesini yenileyin, ilgili bağlantıyı seçip **Bağlan** deyin. Model ve firmware bilgisi yalnız o bağlantıdan sorgulanır. Yazma veya hareket için mevcut kontroller ve onaylar geçerlidir.
+7. Servis modülüne dönün. OSDSS bağlanan drone’u otomatik tanır. USB kimliği değişirse işleme devam etmeden yeni bağlantıyı kontrol edin.
 
-Varsayılan masaüstü arayüzü kullanılabilir tüm COM ve USB/LibUSB bağlantılarını listeler. Listeleme veya yenileme yalnız keşif yapar; model ya da firmware sorgusu göndermez. Tam bağlantıyı seçip **Bağlan** dediğinizde yalnız o cihazın model ve firmware bilgisi sorgulanır, kimliği 59 profillik katalogla eşleştirilir. Seçili bağlantı koparsa veya bulunamazsa başka cihaza geçilmez. Bir bağlantının listelenmesi cihaz desteğini kanıtlamaz; seçilmesi fiziksel kimliğini veya uzak kaynağını doğrulamaz, yazma ya da hareket izni vermez.
+OSDSS, DJI drone’u COM veya LibUSB üzerinden otomatik tanır. Model ve port sabit üst çubukta görünür. Bağlı kaldığı sürece portu yeniden açmadan varlığını kontrol eder. USB cihaz listesi müşterinin USB Bridge ekranındadır.
 
-Teknisyen bilgisayarında servis çalışma alanının bağlantılarını yenileyin, ilgili COM veya USB/LibUSB bağlantısını seçin ve **Bağlan** deyin. Yalnız seçilen bağlantı sorgulanır. **Doğrulanmış uzak bağlantı** etiketi için kaynağı köprüyle ilişkilendiren kanıt gerekir; elle seçim tek başına yeterli değildir ve doğrulanmamış kaynak **Kaynak doğrulanmadı** olarak gösterilir. Bağlantı koptuğunda hedef başka bir cihaza geçirilmez.
-
-Gelişmiş kalibrasyon, önceden bulunan ayrı `127.0.0.1:40007` kumanda relay'ini gerektirmeye devam eder; COM/LibUSB bağlantısı seçmek veya USB Bridge kullanmak bu relay'i oluşturmaz. Flash veya mod değişimi USB PID'sini, arayüzünü ya da COM bağlantı adresini değiştirebilir. Bu değişikliklerden sonra otomatik devam vaat edilmez: listeyi yenileyin, geri gelen bağlantıyı açıkça seçin ve sonraki işlemden önce kimliğini kontrol edin. Uzak aktarımın kullanılabilir olması her servis modülünün uzaktan çalıştığını veya model/firmware birleşiminin donanımda doğrulandığını göstermez.
+Gelişmiş kalibrasyon `127.0.0.1:40007` adresindeki ayrı kumanda bağlantısını kullanır. Fiziksel servis işlemlerinde ilgili işlem onayı gerekir.
 
 Bağlantıyı bitirmeden önce etkin drone işlemlerini durdurun. Müşteri modunda **Bağlantıyı bitir** veya teknisyen panelinde **Oturumu bitir**, tüneli kapatır ve bu oturumun paylaşımlarıyla bağlantılarını kaldırmayı dener. Güvenilen eş kayıtları korunur. Oturum boyunca müşteri modunu açık tutun; teknisyen USB oturumunu bitirmeden OSDSS modülleri arasında geçebilir. Kodlar bir saat sonra sona erer.
 

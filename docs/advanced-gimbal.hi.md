@@ -22,7 +22,7 @@ Android संदर्भ नियंत्रक पर पहले से �
 python -m drone_service service advanced-gimbal --profile mini-3-pro --confirm-motion --confirm-controller-relay --timeout 180
 ```
 
-CLI केवल `mavic-air-2` (`WM231`), `air-2s` (`WM232`), `mini-3-pro` (`WM162`) और `mini-4-pro` (`WA140`) profiles खोलता है। वास्तविक aircraft का profile चुनें। ये चार experimental entries compatibility guarantee नहीं हैं। `calibrate` और उसके भीतर `observe_progress` experimental हैं; device-side `cancel` अभी `planned` है क्योंकि उपकरण रुकना सिद्ध नहीं हुआ।
+Android ऐप द्वारा पहचाने गए 23 ड्रोन कोड के लिए उन्नत कैलिब्रेशन उपलब्ध है। `127.0.0.1:40007` पर अधिकृत स्थानीय कंट्रोलर रिले चालू करें और उन्नत गिम्बल कैलिब्रेशन में स्थिति संबंधी निर्देशों का पालन करें। Android की सूची में Spark नहीं है। मॉडल और फ़र्मवेयर की पुष्टि वास्तविक उपकरण पर होनी बाकी है।
 
 `--confirm-motion` भौतिक गति और `--confirm-controller-relay` जरूरी स्थानीय relay वातावरण की पुष्टि है। `--timeout` seconds में positive finite कुल अवधि है; default 180। Events तत्काल stderr पर JSON lines और अंतिम परिणाम stdout पर एक JSON object बनकर आते हैं। Exit code सफलता पर 0, असफल operation पर 3 और cancel पर 130 है। Ctrl+C केवल निगरानी रोकता है।
 

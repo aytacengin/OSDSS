@@ -53,7 +53,7 @@ The two supplied BatteryKiller executables were inspected statically without run
 
 [o-gs/dji-firmware-tools](https://github.com/o-gs/dji-firmware-tools) is a useful example of a source-based tool collection with both file-oriented and hardware-oriented tools. It is a related reference, not the primary codebase or a dependency of this foundation.
 
-Experimental advanced calibration now uses the Android-derived engine and the existing controller relay at `127.0.0.1:40007`. CLI trial profiles are WM231, WM232, WM162 and WA140; these are not hardware support claims. Physical-position prompts are delivered as events. Cancellation stops monitoring without confirming device stop; device-side `cancel` remains planned. No OSDSS model/firmware combination is hardware-verified. [Advanced calibration guide](advanced-gimbal.md).
+The Android-derived advanced calibration workflow is available for the 23 aircraft codes recognized by the Android app. Open Advanced gimbal calibration with the authorized local controller relay running at `127.0.0.1:40007`. Follow the position prompts. Spark is absent from that Android table. Physical model and firmware validation is still pending. [Advanced calibration guide](advanced-gimbal.md).
 
 ## Additional static operation review
 

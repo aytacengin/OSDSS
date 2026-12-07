@@ -457,15 +457,14 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         self.assertEqual(events[1]['error']['type'], 'ValueError')
         self.assertIn('Synthetic PCB read failure', events[1]['error']['message'])
 
-    def test_waiting_requires_connection_selection_before_device_query(self):
+    def test_waiting_offers_automatic_detection_before_service_operations(self):
         from PySide6.QtWidgets import QComboBox
         self.use_live_window(detected=False)
         self.assertIsNone(self.window.detected)
         self.assertFalse(self.window.detection_timer.isActive())
         self.assertNotIsInstance(self.window.model_picker, QComboBox)
-        self.assertIsInstance(self.window.endpoint_picker, QComboBox)
-        self.assertIsNone(self.window.endpoint_picker.currentData())
-        self.assertFalse(self.window.model_picker.isEnabled())
+        self.assertFalse(hasattr(self.window, "endpoint_picker"))
+        self.assertTrue(self.window.model_picker.isEnabled())
         self.assertTrue(all(not button.isEnabled() for button in self.window.operation_buttons))
         self.assertEqual(self.window.service_button.text(), self.window.words["service_title"])
         with patch.object(self.window, "start_detection") as detect:
@@ -477,30 +476,14 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         self.assertIsNone(self.window.detected)
         self.assertTrue(all(not button.isEnabled() for button in self.window.operation_buttons))
 
-    def test_live_default_top_button_opens_explicit_service_controls(self):
-        opened = []
+    def test_live_workspace_opens_only_selected_service(self):
+        self.use_live_window()
+        self.apply_detected_model("mini-3-pro")
+        self.assertFalse(self.window.service_button.isVisible())
+        with patch.object(self.window, "open_service") as dispatch:
+            self.window.activate_operation("calibrate")
+            dispatch.assert_called_once_with("gimbal-classic")
 
-        def fake_dialog(profile_id, action, words, parent):
-            opened.append((profile_id, action, words, parent))
-            return QDialog(parent)
-
-        with patch("service_panel.ServiceDialog", fake_dialog), patch.object(QDialog, "exec", lambda dialog: 0):
-            self.use_live_window()
-            self.assertEqual(opened, [], "Injected detection must not open service controls")
-            self.assertFalse(self.window.demo_only)
-            self.assertFalse(self.window.demo)
-            primary = self.window.centralWidget().findChild(QPushButton, "primary")
-            self.assertEqual(primary.text(), self.window.words["service_title"])
-            primary.click()
-            self.assertEqual(opened[-1][:2], ("mini-3-pro", "info"))
-            self.assertIs(opened[-1][2], self.window.words)
-            self.assertIs(opened[-1][3], self.window)
-            self.assertFalse(self.window.demo)
-            for language in reference_ui.LANGUAGES:
-                self.window.language_picker.setCurrentIndex(self.window.language_picker.findData(language))
-                self.flush_events()
-                self.assertIn("●  " + self.window.words["live_note"], self.labels())
-                self.assertNotIn("●  " + self.window.words["preview_note"], self.labels())
 
     def test_live_profile_operations_route_only_implemented_actions(self):
         opened = []
@@ -523,15 +506,8 @@ class ReferenceUIWidgetTests(unittest.TestCase):
                         self.assertEqual(opened[-1], (model_id, "parameters-" + operation_id))
                     self.window.select_module("gimbal_calibration")
                     index = list(self.window.profile_data["modules"]["gimbal_calibration"]).index("center")
-                    if model_id == "mini-3-pro":
-                        self.window.operation_buttons[index].click()
-                        self.assertEqual(opened[-1], (model_id, "gimbal-center"))
-                    else:
-                        before = len(opened)
-                        with patch.object(self.window, "show_details") as details:
-                            self.window.operation_buttons[index].click()
-                        details.assert_called_once_with("center")
-                        self.assertEqual(len(opened), before)
+                    self.window.operation_buttons[index].click()
+                    self.assertEqual(opened[-1], (model_id, "gimbal-center"))
 
     def test_live_pcb_module_embeds_library_without_requiring_a_drone(self):
         from drone_service.board_widget import BoardWidget

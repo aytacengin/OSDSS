@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
 import sys
@@ -15,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from drone_service.usb_bridge import UsbBridgeClient, UsbBridgeError
+from drone_service.usb_bridge_codes import is_short_code
 from drone_service.usb_bridge_setup import SETUP_PORT_BUSY, client_support_ready, support_restart_required
 from drone_service.application_updates import customer_package_url
 
@@ -38,7 +40,7 @@ QPushButton { background:#ffffff; border:1px solid #c5d5da; border-radius:6px; p
 QPushButton:hover { background:#edf6f3; border-color:#7caea5; }
 QPushButton#bridgePrimary { color:white; background:#0f8074; border-color:#0f8074; }
 QPushButton#bridgePrimary:hover { background:#096b61; }
-QPushButton:disabled { color:#95a3a7; background:#f0f3f4; border-color:#e0e7e9; }
+QPushButton:disabled, QPushButton#bridgePrimary:disabled { color:#78878d; background:#f0f3f4; border-color:#e0e7e9; }
 QLineEdit, QComboBox { background:#f9fbfc; border:1px solid #c9d8dc; border-radius:6px; padding:7px; min-height:18px; }
 QLineEdit:focus, QComboBox:focus { border-color:#0f8074; }
 QComboBox::drop-down { width:24px; border:none; }
@@ -109,6 +111,7 @@ class UsbBridgePanel(QWidget):
         self._preparing_install = False
         self._setup_restart_pending = False
         self._driver_ready = False
+        self._code_future = None
         self._support_install = None
         self._support_action = "usb_bridge_setup"
         self._multiple_devices = False
@@ -172,9 +175,6 @@ class UsbBridgePanel(QWidget):
         outer.setContentsMargins(18, 16, 18, 12)
         outer.setSpacing(12)
         outer.addWidget(self._label("customer_title" if self.role == "customer" else "title", "bridgeTitle"))
-        project_name = QLabel("Open Source Drone Service Software")
-        project_name.setObjectName("bridgeMuted")
-        outer.addWidget(project_name)
         outer.addWidget(self._label("customer_intro" if self.role == "customer" else "technician_intro", "bridgeMuted"))
         self.status_label = self._label("idle", "bridgeStatus")
         self.status_label.setMinimumHeight(38)
@@ -219,6 +219,7 @@ class UsbBridgePanel(QWidget):
         self.code_edit.setMaxLength(1024)
         self.code_edit.setReadOnly(self.role == "customer")
         self.code_edit.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        self.code_edit.textChanged.connect(self._enable_actions)
         connection.addWidget(self.code_edit)
         row = QHBoxLayout()
         self.code_button = self._button("create_code" if self.role == "customer" else "connect",
@@ -319,6 +320,12 @@ class UsbBridgePanel(QWidget):
         symbol.setStyleSheet("font-size:26px; font-weight:700; color:#0f8074; padding:14px; background:#e4f2ee; border-radius:12px;")
         layout.addWidget(symbol)
         layout.addWidget(self._label("wizard_title", "bridgeHeading"))
+        self.early_code = QLineEdit()
+        self.early_code.setReadOnly(True)
+        self.early_code.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
+        self.early_code.setAccessibleName(self.text("code"))
+        self.early_code.hide()
+        layout.addWidget(self.early_code)
         layout.addWidget(self._label("wizard_prepare_intro", "bridgeMuted"))
         self.selection_note = self._label("wizard_select", "bridgeMuted")
         layout.addWidget(self.selection_note)
@@ -587,7 +594,11 @@ class UsbBridgePanel(QWidget):
         self.setup_button.setEnabled(enabled and not self.active and not self._driver_ready)
         self.customer_mode_button.setEnabled(enabled and not self.active)
         self.refresh_button.setEnabled(enabled)
-        self.code_button.setEnabled(enabled and not self.active and not self._setup_restart_pending)
+        code = self.code_edit.text().strip()
+        complete_code = is_short_code(code) or re.fullmatch(r"OSDSS1\.[A-Za-z0-9_-]+", code) is not None
+        self.code_button.setEnabled(enabled and not self.active and self._driver_ready
+                                    and not self._setup_restart_pending and complete_code)
+        self.setup_note.setVisible(not self._driver_ready or self._preparing_install)
         self.copy_button.setEnabled(enabled and bool(self.code_edit.text()) and self.active)
         self.code_edit.setEnabled(enabled or self.role == "customer")
         self.request_combo.setEnabled(enabled)
@@ -821,7 +832,10 @@ class UsbBridgePanel(QWidget):
                     self._set_status("pair_accepted")
                 elif pair.get("state") == "failed":
                     self._request_id = None
-                    self._set_status("error")
+                    self.action_recorded.emit("usb_bridge_request_pairing", "error.pair_transport_failed")
+                    self._set_status("pair_transport_failed")
+                    self.shutdown(lambda ok: self._set_status("pair_transport_failed") if ok else None)
+                    return
                 else:
                     self._set_status("pair_waiting")
             current = set()
@@ -878,13 +892,38 @@ class UsbBridgePanel(QWidget):
             self.technician_name.setText(str(data.get("name") or "") if isinstance(data, dict) else "")
         self._enable_actions()
 
+    def prepare_customer_code(self):
+        if self.offline or self.role != "customer" or self._code_future is not None:
+            return
+        from drone_service.usb_bridge_codes import Rendezvous
+        executor = ThreadPoolExecutor(max_workers=1)
+        self._code_future = executor.submit(Rendezvous.reserve)
+        executor.shutdown(wait=False)
+        def display():
+            if self._closing or self._code_future is None:
+                return
+            if not self._code_future.done():
+                QTimer.singleShot(150, self, display)
+                return
+            try:
+                entry = self._code_future.result()
+            except Exception:
+                return
+            self.early_code.setText(entry.short)
+            self.early_code.show()
+            QTimer.singleShot(max(1, int((entry.expires - time.time()) * 1000)), self, self.early_code.hide)
+        display()
+
     def create_code(self):
         def start():
-            from drone_service.usb_bridge_runtime import runtime_file
-            from drone_service.usb_bridge_tunnel import CustomerTunnel
+            from drone_service.usb_bridge_codes import Rendezvous
+            from drone_service.usb_bridge_reverse import CustomerLink
             self._check_support("server")
             self.client.readiness("server")
-            self._tunnel = CustomerTunnel(runtime_file("cloudflared"))
+            entry = self._code_future.result() if self._code_future is not None else None
+            if entry is None or entry.expires <= time.time() + 10:
+                entry = Rendezvous.reserve()
+            self._tunnel = CustomerLink(entry)
             return self._tunnel.start()
         def ready(code):
             self.code_edit.setText(code)
@@ -892,10 +931,14 @@ class UsbBridgePanel(QWidget):
             self.timer.start()
             self._set_status("wizard_wait_request" if self.role == "customer" else "code_ready")
             self._render_wizard()
-        self._run(start, ready, action="usb_bridge_create_session")
+        def failed(error):
+            self._code_future = None
+            self.early_code.hide()
+            self._error(error)
+        self._run(start, ready, action="usb_bridge_create_session", failure=failed)
 
     def connect_code(self):
-        if self.offline or self.busy or self._closing or self.active:
+        if self.offline or self.busy or self._closing or self.active or not self.code_edit.text().strip():
             return
         self._generation += 1
         self.active = True
@@ -910,7 +953,10 @@ class UsbBridgePanel(QWidget):
             self._tunnel = TechnicianTunnel()
             try:
                 endpoint = self._tunnel.start(code)
-                return self.client.request_pairing(endpoint)
+                pair = self.client.request_pairing(endpoint)
+                if pair.get("state") == "failed":
+                    raise UsbBridgeError("pair_transport_failed", "USB Nexus pairing failed")
+                return pair
             except Exception:
                 self._tunnel.close()
                 self._tunnel = None
@@ -1052,6 +1098,9 @@ class UsbBridgePanel(QWidget):
         self.pair_code.setText("— — —")
         self._set_status("cleanup_failed" if errors else "idle")
         if self.role == "customer" and not errors:
+            self._code_future = None
+            self.early_code.clear()
+            self.early_code.hide()
             self._wizard_step = 0
             self._selected_drone = None
             self._approved_fingerprint = None
@@ -1065,7 +1114,7 @@ class UsbBridgePanel(QWidget):
         """Populate inert example widgets; never create a service or tunnel."""
         if not self.offline:
             raise RuntimeError("Preview requires offline mode")
-        self.code_edit.setText("OSDSS1. ••••••••••••••••••••••••••••••••••••••••")
+        self.code_edit.setText("••••••••")
         self._fill_combo(self.request_combo, [{"id": 1, "name": "Service team", "code": "483 921"}],
                          "no_requests", "id", lambda row: row["name"])
         self._fill_combo(self.device_combo, [{"id": "demo", "product": "DJI USB", "busid": "1-2", "present": True}],

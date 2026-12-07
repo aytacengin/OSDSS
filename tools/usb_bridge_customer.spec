@@ -15,7 +15,6 @@ datas = [
     (str(UI / "usb_bridge_strings.json"), "reference-ui"),
     (str(ROOT / "third_party/usb-nexus"), "third_party/usb-nexus"),
     (str(DEFAULT_OUTPUT / support_root), "usb-bridge-runtime/" + support_root),
-    (str(DEFAULT_OUTPUT / "cloudflared.exe"), "usb-bridge-runtime"),
     (str(PREPARED / "customer-package.json"), "."),
     (str(PREPARED / "customer-compliance.zip"), "."),
 ]

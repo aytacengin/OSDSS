@@ -6,6 +6,14 @@
 
 </div>
 
+OSDSS automatically identifies a DJI aircraft over COM or LibUSB and shows its name and port in the fixed header. While it remains connected, OSDSS checks that the endpoint is present without reopening it. The USB device list is on the customer’s USB Bridge screen.
+
+The customer app requests an eight-character code at launch. After the technician enters it, the technician’s PC opens the internet tunnel and the customer connects to it. Compare the pairing code before granting access to the selected USB device.
+
+Classic gimbal calibration is available in all 59 aircraft profiles. The service checks the drone identity and gimbal presence before starting the selected Joint or Linear step. Spark can report WM100A. Completion on individual aircraft and firmware versions requires a device test. Zero-point centering waits for the gimbal to accept entry before starting. A refusal or timeout is reported.
+
+The Android-derived advanced calibration workflow is available for the 23 aircraft codes recognized by the Android app. Open Advanced gimbal calibration with the authorized local controller relay running at `127.0.0.1:40007`. Follow the position prompts. Spark is absent from that Android table. Physical model and firmware validation is still pending.
+
 Alpha.8 — The main Windows build now defaults to one `OSDSS-Service-Test.exe` with application DLLs, PCB/PDF assets, sources, license notices and metadata embedded. The customer keeps the separate `customer.exe` connection wizard. Neither single-file package removes the explicit Windows USB driver/service setup requirement; administrator approval or a restart may still be needed.
 
 Alpha.8 — Fix the USB Bridge preparation failure state: a blocked pairing attempt no longer remains falsely active or disables setup and retry. The entered code and error message remain visible. Clarify that both computers need their respective USB support and that a customer waiting screen is not proof of a connected tunnel; customer approval and explicit device attachment remain required.

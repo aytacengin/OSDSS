@@ -22,7 +22,7 @@ Run only in the existing controller-relay environment described above. This sepa
 python -m drone_service service advanced-gimbal --profile mini-3-pro --confirm-motion --confirm-controller-relay --timeout 180
 ```
 
-The CLI gate permits only `mavic-air-2` (`WM231`), `air-2s` (`WM232`), `mini-3-pro` (`WM162`) and `mini-4-pro` (`WA140`). Choose the actual aircraft's profile. These four experimental entries are not compatibility guarantees. `calibrate` and its in-workflow `observe_progress` are experimental; device-side `cancel` remains `planned` because stopping the device has not been established.
+The Android-derived advanced calibration workflow is available for the 23 aircraft codes recognized by the Android app. Open Advanced gimbal calibration with the authorized local controller relay running at `127.0.0.1:40007`. Follow the position prompts. Spark is absent from that Android table. Physical model and firmware validation is still pending.
 
 `--confirm-motion` acknowledges physical movement; `--confirm-controller-relay` acknowledges the required local relay environment. `--timeout` is a positive finite total time in seconds (default 180). Events are emitted immediately as JSON lines on stderr; the final result is one JSON object on stdout. Exit status is 0 for success, 3 for an unsuccessful operation and 130 for cancellation. Ctrl+C cancels monitoring only.
 

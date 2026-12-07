@@ -79,9 +79,7 @@ def verify_onefile(executable, lock, metadata):
     if hashlib.sha256(compliance).hexdigest() != metadata["compliance_archive"]["sha256"]:
         raise RuntimeError("Embedded source/license archive mismatch")
     support = lock["support_payload"]
-    cloudflared = next(item for item in lock["artifacts"] if item["id"] == "cloudflared")
-    expected = {cloudflared["filename"]: cloudflared}
-    expected.update({support["root"] + "/" + item["path"]: item for item in support["files"]})
+    expected = {support["root"] + "/" + item["path"]: item for item in support["files"]}
     actual = {name.removeprefix("usb-bridge-runtime/") for name in names if name.startswith("usb-bridge-runtime/")}
     if actual != expected.keys():
         raise RuntimeError("Onefile USB runtime is not the exact verified payload")

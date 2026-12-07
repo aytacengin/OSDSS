@@ -22,7 +22,7 @@ Verilen 48 kart belgesi (29 PCB ve 19 PDF), özgün yolları ve dosya baytları 
 
 Verilen iki BatteryKiller EXE, çalıştırılmadan statik olarak incelendi. Normal CP2112/SBS okuması artık bağımsız Python uygulamasıdır. ReadInfo akışından dört hücre kaydı eşleşmesi alındı; ayrı ReadFW ve CellVoltage işleyicileri boştur. Beş özgün yönetilen kaynak PNG’si değiştirilmeden çıkarıldı; sekme/kontrol eşleşmeleri iki sürümde de aynıdır. Referans EXE/DLL’ler batarya çalışma motoru olarak içe aktarılmaz. [Batarya rehberi](battery-service.tr.md). [dji-firmware-tools](https://github.com/o-gs/dji-firmware-tools) ilgili açık kaynak örnektir, ana kaynak veya bağımlılık değildir.
 
-Deneysel gelişmiş kalibrasyon, Android kaynağından aktarılan motoru ve kumandada mevcut `127.0.0.1:40007` relay servisini kullanır. CLI deneme profilleri WM231, WM232, WM162 ve WA140'tır; donanım desteği iddiası değildir. Fiziksel konum yönergeleri olaylarla iletilir. İptal, cihazın durduğunu onaylamadan izlemeyi bırakır; cihaz tarafı `cancel` planlanmış durumdadır. OSDSS içinde hiçbir model/firmware bileşimi donanımda doğrulanmamıştır. [Gelişmiş kalibrasyon rehberi](advanced-gimbal.tr.md).
+Android uygulamasının tanıdığı 23 drone kodunda gelişmiş kalibrasyon akışı kullanılabilir. `127.0.0.1:40007` adresindeki yetkili yerel kumanda bağlantısı açıkken Gelişmiş gimbal kalibrasyonu bölümünü açın ve konum yönergelerini izleyin. Spark, Android’in bu listesinde yer almıyor. Model ve firmware bazında fiziksel doğrulama bekliyor. [Gelişmiş kalibrasyon rehberi](advanced-gimbal.tr.md).
 
 ## Ek statik işlem incelemesi
 

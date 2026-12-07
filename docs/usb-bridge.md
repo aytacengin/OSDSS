@@ -16,7 +16,7 @@ The bundled USB Nexus 1.1.3 CLI supplies the paired USB transport through its lo
 Offline preview of the customer connection wizard, using the same Qt widgets packaged in `customer.exe`.
 <!-- customer-preview:end -->
 
-The technician uses **USB Bridge Driver** to install the bundled service and driver. The button is disabled once both are ready. Windows may request administrator approval or a restart. If another USB sharing service occupies TCP port 3241, stop that service before retrying. The customer sends an 8-character code; the technician enters it and the customer approves the matching request. A current technician app can also accept a still-valid code from an older customer app.
+The technician uses **USB Bridge Driver** to install the bundled service and driver. The button is disabled once both are ready. Windows may request administrator approval or a restart. If another USB sharing service occupies TCP port 3241, stop that service before retrying. The customer sends an 8-character code; the technician enters it and the customer approves the matching request. A current technician app can also accept a still-valid code from an older customer app. Enter the customer’s complete code to enable **Request connection**. The driver and service must be ready.
 
 ## Requirements and first setup
 
@@ -39,23 +39,21 @@ Alpha.8 restores the setup and retry controls when preparation fails before pair
 
 ## Different Internet connections
 
-The customer opens an outbound Cloudflare tunnel. Both computers use `djiservicetool.com/api/bridge-code.php` to match a private 8-character code to the temporary tunnel. The directory stores an authenticated routing record until expiry. The code and the USB tunnel token stay on the two computers. The customer must approve the pairing before sharing the selected device. Keep the code out of public issues and logs.
+The customer app requests an eight-character code at launch. After the technician enters it, the technician’s PC opens the internet tunnel and the customer connects to it. Compare the pairing code before granting access to the selected USB device.
 
 ## Connect and finish
 
 1. In customer mode, connect the drone and choose **Prepare and continue**. Complete any Windows setup approval.
 2. Choose the device to share, even if only one is listed.
-3. Create the temporary code and send it privately to the technician.
+3. Send the eight-character code shown in the customer app privately to the technician.
 4. In the main OSDSS USB Bridge panel, the technician enters the code and requests a connection.
 5. Compare the verification code on both screens. The customer approves the matching request and grants that technician access to the selected drone.
 6. The technician refreshes the remote list and attaches the shared device. The panel distinguishes waiting, connecting and attached states.
-7. Return to the service workspace, refresh the COM and USB/LibUSB list, select the intended endpoint and choose **Connect**. Only that endpoint is queried for model and firmware. Existing checks and confirmations for writes or movement still apply.
+7. Return to the service module. OSDSS identifies the attached aircraft automatically. If the USB identity changes, check the new connection before continuing.
 
-The default desktop interface lists all available COM and USB/LibUSB connections. Listing or refreshing performs discovery only; it does not send model or firmware queries. Select the exact connection and choose **Connect** to query only that device's model and firmware and match its identity against the 59-profile catalog. A disconnected or missing selection does not fall back to another device. Listing a connection does not establish device support; selecting it does not verify its physical identity or remote origin, or authorize writes or movement.
+OSDSS automatically identifies a DJI aircraft over COM or LibUSB and shows its name and port in the fixed header. While it remains connected, OSDSS checks that the endpoint is present without reopening it. The USB device list is on the customer’s USB Bridge screen.
 
-On the technician computer, refresh the service workspace's connections, select the intended COM or USB/LibUSB endpoint and choose **Connect**. Only that selected endpoint is queried. A **Verified remote connection** label requires supporting bridge-origin evidence; manual selection alone is insufficient, and an unverified origin is shown as **Source not verified**. Losing the connection never switches the target to another device.
-
-Advanced calibration still requires the separate existing controller relay at `127.0.0.1:40007`; selecting a COM/LibUSB connection or using USB Bridge does not create that relay. Flashing or a mode change can alter the USB PID, interface or COM locator. Automatic continuation across those changes is not promised: refresh the list, select the returned connection explicitly and check its identity before a further operation. Remote transport availability does not establish that every service module works remotely or that a model/firmware combination is hardware-verified.
+Advanced calibration uses the separate controller relay at `127.0.0.1:40007`. Physical service operations require their usual confirmations.
 
 Stop active drone operations before ending the connection. **End connection** in customer mode or **End session** in the technician panel closes the tunnel and attempts to revoke this session's shares and attachments. Trusted peer records remain. Keep the customer mode open throughout the session; the technician can switch OSDSS modules without ending it. Codes expire after one hour.
 

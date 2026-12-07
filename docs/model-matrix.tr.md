@@ -6,6 +6,8 @@
 
 </div>
 
+Klasik gimbal kalibrasyonu 59 drone profilinde kullanılabilir. Servis, seçilen Joint veya Linear adımını başlatmadan önce drone kimliğini ve gimbalın bağlantısını kontrol eder. Spark, WM100A kodunu bildirebilir. Kalibrasyonun tamamlandığı, ilgili cihaz ve firmware üzerinde sınanmalıdır. Sıfır noktası merkezleme, gimbal giriş isteğini kabul edince başlar. Ret veya zaman aşımı ekranda gösterilir.
+
 [English](model-matrix.tr.md)
 
 **59 drone kod kaydı bulunuyor. Kapsam yalnızca DJI drone'larıdır; kumandalar dahil değildir.** Adlar ve kodlar verdiğiniz kaynaklardan alınmıştır. Eski/alternatif kodlar ve Mini 4K için kaynaklar arasındaki kod farkı ayrı tutulur.
@@ -20,7 +22,7 @@ Tablodaki ifadeler:
 - **Kapalı: DevTool:** masaüstü uygulama bu yöntemi engelliyor. Android yöntemi hakkında karar vermiyor.
 - **Kayıt yok / Eşleştirme yok:** incelenen kaynakta bu koda ait eşleştirme bulunamadı.
 
-Deneysel gelişmiş kalibrasyon, Android kaynağından aktarılan motoru ve kumandada mevcut `127.0.0.1:40007` relay servisini kullanır. CLI deneme profilleri WM231, WM232, WM162 ve WA140'tır; donanım desteği iddiası değildir. Fiziksel konum yönergeleri olaylarla iletilir. İptal, cihazın durduğunu onaylamadan izlemeyi bırakır; cihaz tarafı `cancel` planlanmış durumdadır. OSDSS içinde hiçbir model/firmware bileşimi donanımda doğrulanmamıştır. [Gelişmiş kalibrasyon rehberi](advanced-gimbal.tr.md).
+Android uygulamasının tanıdığı 23 drone kodunda gelişmiş kalibrasyon akışı kullanılabilir. `127.0.0.1:40007` adresindeki yetkili yerel kumanda bağlantısı açıkken Gelişmiş gimbal kalibrasyonu bölümünü açın ve konum yönergelerini izleyin. Spark, Android’in bu listesinde yer almıyor. Model ve firmware bazında fiziksel doğrulama bekliyor. [Gelişmiş kalibrasyon rehberi](advanced-gimbal.tr.md).
 
 ## Kaynakta kayıtlı cihaz denemeleri
 
@@ -93,7 +95,7 @@ Fabrika modu ve firmware sütunları da ana referansın durumudur. “USB yolu k
 | [DJI Phantom 4 Professional](../src/drone_service/profiles/phantom-4-professional.json) | `WM331` | Listede yok | Açık: DevMode | Kaynakta açık | USB yolu kapalı |
 | [DJI Phantom 4 RTK](../src/drone_service/profiles/phantom-4-rtk.json) | `WM334` | Listede yok | Açık: DevMode | Kaynakta açık | USB yolu kapalı |
 | [DJI Phantom 4 Standard](../src/drone_service/profiles/phantom-4-standard.json) | `WM330` | Listede yok | Açık: DevMode | Kaynakta açık | USB yolu kapalı |
-| [DJI Spark](../src/drone_service/profiles/spark.json) | `WM100` | Listede yok | Kapalı: DevTool | Kaynakta kapalı | Yöntem tanımlı |
+| [DJI Spark](../src/drone_service/profiles/spark.json) | `WM100` / `WM100A` | Listede yok | Kapalı: DevTool | Kaynakta kapalı | Yöntem tanımlı |
 
 ## Kaynak farkları ve kanıt
 

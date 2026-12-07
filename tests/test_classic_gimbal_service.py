@@ -74,16 +74,17 @@ class ClassicGimbalTests(unittest.TestCase):
             return calibrate_classic_gimbal(transport, **defaults)
 
     def test_explicit_model_mapping_and_source_pid_override(self):
-        for model in ("WM231", "WM232", "WM162"):
+        for model in ("WM231", "WM232", "WM162", "WM100", "WM260"):
             self.assertEqual(classic_steps_for(model), (("joint", 0), ("linear", 1)))
             self.assertEqual(classic_steps_for(model, usb_pid=0x0020), (("joint", 1), ("linear", 2)))
         self.assertEqual(classic_steps_for("WA140"), (("joint", 1), ("linear", 2)))
+        self.assertEqual(classic_steps_for("WA150"), (("joint", 1), ("linear", 2)))
         self.assertEqual(classic_steps_for("wm162", selection="linear"), (("linear", 1),))
         with self.assertRaises(TypeError):
             CLASSIC_MODEL_STEPS["WM162"] = (1, 2)
 
     def test_invalid_context_and_options_cannot_write(self):
-        invalid = [{"expected_model": value} for value in ("", "WM260", "WA150", "Mini 3 Pro", None)]
+        invalid = [{"expected_model": value} for value in ("", "WM9999", "RC2", "Mini 3 Pro", None)]
         invalid += [{"selection": "automatic"}, {"usb_pid": True}, {"usb_pid": -1},
                     {"usb_pid": 65536}, {"on_progress": 3}]
         for key in ("timeout", "initial_timeout", "joint_duration", "linear_duration"):

@@ -64,7 +64,7 @@ def add_parser(commands):
     writing.add_argument("value", help="JSON number within the device-reported bounds")
     writing.add_argument("--expected", required=True, help="Expected current value as a JSON number")
     writing.add_argument("--confirm-write", action="store_true", required=True)
-    center = operation("gimbal-center", "Experimental WM162 zero-point centering, not advanced calibration")
+    center = operation("gimbal-center", "Request zero-point centering after the gimbal accepts entry")
     center.add_argument("--confirm-motion", action="store_true", required=True)
     classic = operation("gimbal-classic", "Experimental reference Joint/Linear steps; completion remains unverified")
     classic.add_argument("--selection", choices=("joint", "linear", "both"), default="both")
@@ -125,8 +125,6 @@ def _dispatch(args, *, context_callback):
         return _advanced_dispatch(args, profile)
     if args.service_action == "camera-serial" and profile.model_code not in {"WM231", "WM232"}:
         raise ValueError("Camera identity helpers currently cover WM231 and WM232")
-    if args.service_action == "gimbal-center" and profile.model_code != "WM162":
-        raise ValueError("The experimental centering entry point is limited to the WM162 source test context")
     if args.service_action.startswith("parameters-"):
         operation = "write" if args.service_action == "parameters-write" else "read"
         if profile.capability("parameters", operation).status not in {"experimental", "verified"}:
@@ -135,9 +133,7 @@ def _dispatch(args, *, context_callback):
         if profile.capability("gimbal_calibration", "center").status not in {"experimental", "verified"}:
             raise ValueError("Centering is not enabled for this aircraft profile")
     if args.service_action == "gimbal-classic":
-        if (profile.model_code not in {"WM231", "WM232", "WM162", "WA140"}
-                or profile.capability("gimbal_calibration", "calibrate").status
-                not in {"experimental", "verified"}):
+        if profile.capability("gimbal_calibration", "calibrate").status not in {"experimental", "verified"}:
             raise ValueError("Classic calibration is not enabled for this aircraft profile")
         if not args.confirm_motion:
             raise ValueError("Explicit gimbal-motion confirmation is required")
@@ -159,7 +155,13 @@ def _dispatch(args, *, context_callback):
     connection = backend.open(endpoint, timeout=args.timeout)
     with connection:
         legacy = LegacyTransportAdapter(connection, timeout=min(args.timeout, 0.5))
-        identity = read_aircraft_identity(legacy, expected_model=profile.model_code, timeout=args.timeout)
+        if profile.reported_codes:
+            from .identity import detect_aircraft_identity, IdentityError
+            identity = detect_aircraft_identity(legacy, timeout=args.timeout)
+            if not profile.matches_model(identity.model_code):
+                raise IdentityError("Aircraft model differs from the selected profile")
+        else:
+            identity = read_aircraft_identity(legacy, expected_model=profile.model_code, timeout=args.timeout)
         try:
             firmware = read_firmware_identity(
                 LegacyTransportAdapter(connection, timeout=min(args.timeout, .1)),
@@ -179,16 +181,18 @@ def _dispatch(args, *, context_callback):
             camera = air2 if profile.model_code == "WM231" else air2s
             result = {"camera_serial": camera.read_camera_serial(legacy, timeout=args.timeout)}
         elif args.service_action == "gimbal-center":
+            from .classic_gimbal_service import check_gimbal_presence
             from .gimbal_service import center_gimbal
+            check_gimbal_presence(legacy)
             result = center_gimbal(legacy)
             status = 0 if result.get("ok") else 3
         elif args.service_action == "gimbal-classic":
             from .classic_gimbal_service import calibrate_classic_gimbal
-            # Endpoint carries no authenticated PID metadata. The engine's
-            # explicit reference model table is used; no PID is guessed.
+            from .classic_gimbal_service import check_gimbal_presence
+            check_gimbal_presence(legacy)
             result = calibrate_classic_gimbal(
                 legacy, expected_model=profile.model_code, selection=args.selection,
-                usb_pid=None, timeout=args.calibration_timeout)
+                usb_pid=endpoint_usb_pid(endpoint), timeout=args.calibration_timeout)
             status = 0 if result.get("ok") else 3
         else:
             from .parameter_service import ParameterClient
@@ -218,14 +222,18 @@ def _dispatch(args, *, context_callback):
 def _advanced_dispatch(args, profile):
     if not args.confirm_motion or not args.confirm_controller_relay:
         raise ValueError("Explicit motion and existing-controller-relay confirmation are required")
-    if (profile.model_code not in {"WM231", "WM232", "WM162", "WA140"}
-            or profile.capability("advanced_gimbal_calibration", "calibrate").status
-            not in {"experimental", "verified"}):
+    from .advanced_gimbal_service import RECOGNIZED_MODEL_CODES
+    if (profile.model_code not in RECOGNIZED_MODEL_CODES or
+            profile.capability("advanced_gimbal_calibration", "calibrate").status not in {"experimental", "verified"}):
         raise ValueError("The Android-reference workflow is not enabled for this aircraft profile")
     from .controller_relay import open_controller_relay
     from .advanced_gimbal_service import calibrate_advanced_gimbal
 
     def event_callback(event):
+        listener = getattr(args, "progress_listener", None)
+        if listener is not None:
+            listener(event)
+            return
         print(json.dumps({"event": event}, ensure_ascii=False, default=json_value),
               file=sys.stderr, flush=True)
 

@@ -55,7 +55,8 @@ def detect_device(*, port_enumerator=None, usb_backend=None, serial_backend=None
                   [(serial_backend, item) for item in preferred_serial] if preferred_serial else
                   [(usb_backend, item) for item in usb] if usb else
                   [(serial_backend, item) for item in serial])
-    known = {profile.model_code: profile for profile in list_profiles() if profile.device_kind == 'aircraft'}
+    known = {code: profile for profile in list_profiles() if profile.device_kind == 'aircraft'
+             for code in (profile.model_code, *profile.reported_codes)}
     for backend, endpoint in candidates[:8]:
         try:
             with backend.open(endpoint, timeout=min(timeout, .5)) as connection:

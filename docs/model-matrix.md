@@ -6,6 +6,8 @@
 
 </div>
 
+Classic gimbal calibration is available in all 59 aircraft profiles. The service checks the drone identity and gimbal presence before starting the selected Joint or Linear step. Spark can report WM100A. Completion on individual aircraft and firmware versions requires a device test. Zero-point centering waits for the gimbal to accept entry before starting. A refusal or timeout is reported.
+
 [Türkçe liste](model-matrix.md)
 
 **59 aircraft-code records. DJI drones only; controllers are outside the current scope.** Codes and names come from the supplied references, including legacy alternatives and an unresolved Mini 4K code difference.
@@ -20,7 +22,7 @@ How to read the table:
 - **Disabled: DevTool:** the desktop application blocks that method. It says nothing about the separate Android method.
 - **No registry entry / No mapping:** the reviewed source supplies no exact mapping.
 
-Experimental advanced calibration now uses the Android-derived engine and the existing controller relay at `127.0.0.1:40007`. CLI trial profiles are WM231, WM232, WM162 and WA140; these are not hardware support claims. Physical-position prompts are delivered as events. Cancellation stops monitoring without confirming device stop; device-side `cancel` remains planned. No OSDSS model/firmware combination is hardware-verified. [Advanced calibration guide](advanced-gimbal.md).
+The Android-derived advanced calibration workflow is available for the 23 aircraft codes recognized by the Android app. Open Advanced gimbal calibration with the authorized local controller relay running at `127.0.0.1:40007`. Follow the position prompts. Spark is absent from that Android table. Physical model and firmware validation is still pending. [Advanced calibration guide](advanced-gimbal.md).
 
 ## Recorded device-test reports in the source
 
@@ -93,7 +95,7 @@ Factory-mode and firmware columns also describe the primary reference. “USB ro
 | [DJI Phantom 4 Professional](../src/drone_service/profiles/phantom-4-professional.json) | `WM331` | Not listed | Enabled: DevMode | Enabled by registry | USB route disabled |
 | [DJI Phantom 4 RTK](../src/drone_service/profiles/phantom-4-rtk.json) | `WM334` | Not listed | Enabled: DevMode | Enabled by registry | USB route disabled |
 | [DJI Phantom 4 Standard](../src/drone_service/profiles/phantom-4-standard.json) | `WM330` | Not listed | Enabled: DevMode | Enabled by registry | USB route disabled |
-| [DJI Spark](../src/drone_service/profiles/spark.json) | `WM100` | Not listed | Disabled: DevTool | Disabled by registry | Route defined |
+| [DJI Spark](../src/drone_service/profiles/spark.json) | `WM100` / `WM100A` | Not listed | Disabled: DevTool | Disabled by registry | Route defined |
 
 ## Source differences and evidence
 

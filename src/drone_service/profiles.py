@@ -80,6 +80,10 @@ class DeviceProfile:
     device_kind: str
     reference_source_ids: tuple[str, ...]
     transport_hints: tuple[str, ...]
+    reported_codes: tuple[str, ...] = ()
+
+    def matches_model(self, code):
+        return self.model_code == code or code in self.reported_codes
 
     def capability(self, module: str, operation: str) -> Capability:
         try:
@@ -131,7 +135,8 @@ def parse_profile(data: object) -> DeviceProfile:
             parsed[operation_id] = Capability(item["status"], versions, evidence, item["notes"], item["required_mode"], reference)
         capabilities[module_id] = MappingProxyType(parsed)
     return DeviceProfile(data["id"], data["name"], data["model_code"], MappingProxyType(capabilities),
-                         data["manufacturer"], data["device_kind"], source_ids, transport_hints)
+                         data["manufacturer"], data["device_kind"], source_ids, transport_hints,
+                         _strings(data.get("reported_codes", []), "reported_codes"))
 
 
 def _unique_keys(pairs):
@@ -169,6 +174,7 @@ def list_profiles() -> tuple[DeviceProfile, ...]:
         for path in sorted(_profile_files().iterdir(), key=lambda item: item.name)
         if path.name.endswith(".json")
     )
-    if len({profile.model_code for profile in profiles}) != len(profiles):
+    codes = [code for p in profiles for code in (p.model_code, *p.reported_codes)]
+    if len(set(codes)) != len(codes):
         raise ProfileError("Model codes must be unique; variants require explicit records")
     return profiles
