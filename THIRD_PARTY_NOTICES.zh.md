@@ -66,4 +66,7 @@ USB Bridge 适配器使用未修改的 **USB Nexus 1.1.3** 命令行服务的本
 客户侧 VirtualBox 7.2.20 USB 驱动保留上游 **GPL-3.0** 声明；技术人员侧 **usbip-win2** 安装程序保留 **BSD-2-Clause** 许可证。互联网传输使用未修改、采用 **Apache-2.0** 的 **cloudflared 2026.12.0** 及 Python `websockets==17.4` 依赖。Windows 安装载荷还包含采用 Microsoft 自有许可证的未修改 **Microsoft Visual C++ x64 Redistributable 14.52.37029.0**。这些组件记录在 `third_party/usb-nexus/dependency-lock.json` 和生成的支持清单中。重新分发完整软件包时请保留供应商声明。本集成不使用 AirForge 代码或其修改后的服务。
 
 [USB Nexus 源码](https://github.com/inversa-bilisim/usb-nexus/tree/5607c00f30049df88dad6d1fbc92449eb50ff681) · [usbip-win2](https://github.com/vadimgrn/usbip-win2) · [cloudflared](https://github.com/cloudflare/cloudflared/tree/2026.12.0) · [Microsoft 运行时](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)
+单文件 `customer.exe` 内嵌 `customer-compliance.zip`，其中包含 `application-source.zip`、`LICENSES/` 和 USB Nexus 对应源码 ZIP。可选的 `--export-compliance` 命令可导出该归档，不会覆盖现有文件。发布还单独提供对应源码、合规归档与构建清单；运行客户 EXE 不需要这些附加文件。重新分发时请保留这些声明及对应源码。
+
+面向客户的网站地址配置为重定向到 GitHub Release 文件；EXE 与对应源码下载仍由 GitHub 托管。该路由不会替代许可证与源码分发要求。
 <!-- usb-bridge:end -->

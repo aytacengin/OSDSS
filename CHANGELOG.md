@@ -9,9 +9,10 @@
 ## Unreleased
 
 <!-- usb-bridge:start -->
+- Set the customer download/copy address to `https://djiservicetool.com/api/download/customer.exe`, backed by the `customer.exe` asset on GitHub Releases; the prepared website redirect requires deployment and live verification.
 - Changed the main desktop workspace to manual COM/USB/LibUSB selection: discovery does not probe devices, Connect queries only the selected endpoint, a lost connection never falls back to another device, and remote-origin labels require evidence.
 - Increased only the Microsoft Visual C++ setup wait limit from 180 to 600 seconds after its Minimum and Additional components installed successfully in 242 seconds in a clean Windows Sandbox, preventing a premature timeout without changing security checks or terminating the installer.
-- Moved the customer connection wizard into the main OSDSS executable through `--customer`. The technician keeps the integrated USB Bridge workspace. Standalone `customer.exe` distribution is removed; OSDSS manages explicit setup of the bundled USB service, driver and runtime components without opening the USB Nexus desktop or its separate setup interface. Windows approval or a restart may still be required. The private one-hour connection code, matching-code approval and selected-device access remain. [USB Bridge guide](docs/usb-bridge.md)
+- Alpha.4 adds a single-file `customer.exe` for the customer connection wizard and links to that version's EXE from the technician panel. The technician keeps the main OSDSS service package and its USB Bridge workspace. Customer approval, 12 interface languages and the `coder: aytacengin` footer remain. USB support preparation is explicit; Windows approval or a restart may be required. [USB Bridge guide](docs/usb-bridge.md)
 - Fixed USB Bridge shutdown with active connections on Python 3.13: active streams close before waiting for the listener to finish, preventing a shutdown timeout.
 - Software, Sandbox and virtual-device checks are reported separately from real-drone compatibility. No OSDSS model/firmware combination is hardware-verified.
 <!-- usb-bridge:end -->

@@ -6,22 +6,22 @@
 
 </div>
 
-USB Bridge connects the customer's selected USB drone to the technician's OSDSS service workspace. **Both roles use the same OSDSS executable.** Customer mode is a small connection wizard; technician mode is the existing service application. A separate `customer.exe` is not distributed.
+USB Bridge connects the customer's selected USB drone to the technician's OSDSS service workspace. **The customer runs the single `customer.exe` file; the technician uses the main OSDSS application.** Customer approval and access to the selected drone remain required.
 
 The bundled USB Nexus 1.1.3 CLI supplies the paired USB transport through its local JSON API. OSDSS provides the interface, dependency setup and temporary Internet transport. Users do not operate a separate USB Nexus desktop. This is connection infrastructure; it adds no calibration engine or hardware compatibility claim.
 
 <!-- customer-preview:start -->
 ![OSDSS customer connection mode — English](images/usb-bridge/customer-en.png)
 
-Offline preview of the customer mode, rendered with the same Qt widgets used by the main OSDSS executable.
+Offline preview of the customer connection wizard, using the same Qt widgets packaged in `customer.exe`.
 <!-- customer-preview:end -->
 
 ## Requirements and first setup
 
-The technician's USB Bridge panel offers **Download customer package** and **Copy download link**. Both use the GitHub Release ZIP for this OSDSS version, so the customer receives the matching package. Send the copied link to the customer: they download and extract the complete ZIP, then open `OSDSS Customer Mode.cmd`. Keep the main EXE, `_internal`, licenses and accompanying files together. There is no separate `customer.exe`.
+The technician's **Download customer.exe** and **Copy download link** buttons use [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe). The website route is configured to redirect to the `customer.exe` asset in GitHub Release `v0.1.0-alpha.4`; the EXE remains published on GitHub too. Send the website link or downloaded file to the customer, who downloads and opens it. On first use, choose **Prepare and continue** and complete any Windows approval or requested restart. Live website deployment has not yet been verified.
 
-- Use the complete Windows x64 OSDSS package on both computers. Keep the executable, `_internal`, licenses and accompanying files together.
-- The customer opens `OSDSS Customer Mode.cmd`, which starts `OSDSS-Service-Test.exe --customer`. The technician starts `OSDSS-Service-Test.exe` normally and opens USB Bridge.
+- The technician uses the complete Windows x64 OSDSS main package, keeping its EXE, `_internal`, licenses and accompanying files together.
+- The customer downloads and opens `customer.exe` directly. The technician starts `OSDSS-Service-Test.exe` normally and opens USB Bridge.
 - Choose **Prepare** to set up the bundled USB support explicitly. OSDSS manages the necessary USB service, driver and Microsoft runtime components; Windows administrator approval or a restart may be required. Copying the executable alone does not install drivers.
 - Connect the customer's DJI drone by USB. The device list filters DJI USB vendor ID `0x2ca3`; this identifies a candidate, not a verified aircraft model. OSDSS still checks actual model identity before service operations.
 
@@ -61,7 +61,15 @@ Recorded validation for source `d3f3c0674adce2de23f32d22dc60b3e906ad310d` includ
 
 Setup was also exercised with that package. Microsoft's Visual C++ Minimum and Additional components first installed in **242 seconds**; the helper's former 180-second timeout was corrected to 600 seconds. With Visual C++ 14.52 already installed in the same Sandbox guest, the main EXE's server setup helper returned **exit 0 in 4.01 seconds**. The first signed client-driver installation returned 3010 for a normal restart; after restarting without manually changing the restart marker, the client helper returned **exit 0 in 1.90 seconds**, and `usbnexus`, `VBoxUSBMon`, `usbip2_ude` and `usbip2_filter` were Running. No USB Nexus desktop or NSIS setup GUI opened. Because the Sandbox display was unresponsive, setup was invoked through the main EXE's command entry point from the normal Windows login session; the GUI setup-click path was not exercised.
 
-These results belong to the recorded d3f3c067 package and the unchanged setup/tunnel components, not to physical-device validation of the new manual-selection interface. An earlier virtual USB fixture passed five WinUSB transfers totalling 4,450 bytes, but USB Nexus did not list that imported device. Native USB transfer, physical DJI operations and model/firmware compatibility remain unverified. Successful pairing, service setup, USB attachment and a completed drone service operation are distinct results.
+These recorded d3f3c067 results describe the earlier setup and tunnel components; they are not validation of the new single-file customer distribution or its current setup coordinator. Each release records its own frozen-EXE and setup checks separately. An earlier virtual USB fixture passed five WinUSB transfers totalling 4,450 bytes, but USB Nexus did not list that imported device. Native USB transfer, physical DJI operations and model/firmware compatibility remain unverified. Pairing, installation, USB attachment and a completed service operation are distinct results.
+
+## Deploy the customer download route
+
+The prepared files are `server/download/.htaccess` and `server/download/customer.php`. Upload both to `/public_html/api/download/` in cPanel, including the hidden `.htaccess` file. This directory requires Apache `mod_rewrite` with `.htaccess` overrides enabled and PHP 7 or later; the website must provide HTTPS. Keep these rules inside the download directory.
+
+The rule maps only `customer.exe` to `customer.php`. The PHP endpoint accepts GET/HEAD and returns HTTP 302 to the fixed GitHub Release `v0.1.0-alpha.4/customer.exe` asset. Query parameters do not choose the target. Publish that GitHub asset before testing the complete download.
+
+After upload, verify that the HTTPS website URL returns the expected 302 destination, then follow the redirect and compare the downloaded EXE's SHA-256 with the published release checksum. A prepared folder or a successful redirect alone is not proof that the complete download works. **Live deployment is not yet verified in this record.**
 
 ## Run and build from source
 
@@ -75,14 +83,22 @@ python tools/prepare_usb_bridge.py
 python tools/build_windows.py
 ```
 
-Open customer mode directly from the same source entry point:
+Build the customer EXE after preparing the pinned dependencies above. Replace `FULL_COMMIT_SHA` with the exact 40-character source revision. Only the resulting `customer.exe` is needed on the customer computer:
 
 ```powershell
-python examples/reference-ui/main.py --customer --language en
-python examples/reference-ui/main.py --customer --self-check customer-check.json --language en
+python tools/build_usb_bridge_customer.py --offline --source-commit FULL_COMMIT_SHA --version 0.1.0-alpha.4 --output-dir .test-output/usb-bridge-customer
 ```
 
-The main package includes the USB support payload and cloudflared for customer mode, original notices, source archives and a build manifest. Distribute the complete package. Available test packages are listed in [Releases](https://github.com/aytacengin/OSDSS/releases).
+`.test-output/usb-bridge-customer/dist/customer.exe`
+
+Run the customer wizard directly from its source entry point:
+
+```powershell
+python apps/usb-bridge-customer/main.py --language en
+python apps/usb-bridge-customer/main.py --self-check customer-check.json --language en
+```
+
+The technician distribution remains the complete main package; the customer distribution is one `customer.exe`. The customer EXE embeds `customer-package.json` and `customer-compliance.zip`, including application sources, license notices and the required upstream source archive. Optional export: `customer.exe --export-compliance customer-compliance.zip`; an existing file is not overwritten. Companion source, compliance and build-manifest downloads are not required to run the customer application. Available artifacts are listed in [Releases](https://github.com/aytacengin/OSDSS/releases).
 
 ## Source and notices
 

@@ -113,12 +113,15 @@ class UsbBridgePanel(QWidget):
         self._bindings = []
         self._status_key = "idle"
         self._package_feedback_key = None
-        try:
-            self._customer_package_url = customer_package_url(Path(sys.executable).parent
-                                                              if getattr(sys, "frozen", False) else None)
-        except ValueError:
-            self._customer_package_url = None
-            self._package_feedback_key = "customer_package_unavailable"
+        self._customer_package_url = None
+        # Only the technician distributes customer.exe. The standalone customer
+        # embeds its resources and must not require a sidecar build manifest.
+        if self.role == "technician":
+            try:
+                self._customer_package_url = customer_package_url(Path(sys.executable).parent
+                                                                  if getattr(sys, "frozen", False) else None)
+            except ValueError:
+                self._package_feedback_key = "customer_package_unavailable"
         self.setObjectName("usbBridge")
         self.setStyleSheet(STYLE)
         self._build()

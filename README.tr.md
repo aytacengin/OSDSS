@@ -47,7 +47,9 @@ Ana pencerenin kayıt kartı, kayıtlı bilgisayar adını, ülke/şehri ve yere
 <!-- usb-bridge:start -->
 ## USB Bridge
 
-Aynı OSDSS uygulamasında teknisyen çalışma alanı ve sade müşteri bağlantı modu bulunur. Müşteri bilgisayarında `OSDSS Customer Mode.cmd` açılır; bu, aynı EXE'yi `--customer` ile başlatır. Teknisyen ana çalışma alanındaki USB Bridge bölümünü kullanır. Ayrı `customer.exe` veya kullanılacak ayrı bir USB Nexus masaüstü uygulaması yoktur.
+Teknisyen, ana OSDSS servis uygulamasındaki USB Bridge bölümünü kullanır. Müşteri tek dosya olan **`customer.exe`** dosyasını indirip açarak sade bağlantı sihirbazını başlatır. Gerekli uygulama bileşenleri dosyanın içindedir ve 12 arayüz dili desteklenir. USB desteği hazırlığı kullanıcı tarafından başlatılır; Windows yönetici onayı veya yeniden başlatma gerekebilir.
+
+Yapılandırılan müşteri indirme adresi [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe) adresidir. EXE ve karşılık gelen kaynak dosyaları GitHub Releases'te barındırılır. Site kurulumu ve doğrulama için [USB Bridge kılavuzuna](docs/usb-bridge.tr.md) bakın.
 
 Müşteri drone'u bağlar, USB desteğini hazırlar, geçici bağlantı kodunu gönderir ve eşleşen teknisyen isteğini onaylar. Tek DJI USB cihazı otomatik seçilir; birden fazla cihaz varsa seçim gerekir. Yalnız seçilen cihaz, onaylanan teknisyenle paylaşılır.
 

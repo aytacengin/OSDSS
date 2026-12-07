@@ -6,7 +6,9 @@
 
 </div>
 
-The project includes the Python library, a native Qt desktop application and an experimental Windows x64 package. The same desktop executable provides the technician workspace and the USB Bridge customer mode through `--customer`; `OSDSS Customer Mode.cmd` opens that mode. Experimental test packages are distributed through [GitHub Releases](https://github.com/aytacengin/OSDSS/releases); check that page for available packages and their validation notes. These packages are not stable releases or evidence of hardware compatibility. See the [USB Bridge guide](usb-bridge.md) for setup and current verification limits.
+The project includes the Python library, a native Qt technician application and the single-file Windows x64 customer application **`customer.exe`**. The technician uses the main OSDSS package; the customer downloads and opens only `customer.exe`. USB support preparation may require Windows administrator approval or a restart. Experimental artifacts are distributed through [GitHub Releases](https://github.com/aytacengin/OSDSS/releases); check the matching version's assets and validation notes. These are not stable releases or hardware-compatibility evidence. See the [USB Bridge guide](usb-bridge.md).
+
+The configured customer download address is [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe). GitHub Releases hosts the EXE and corresponding source artifacts. See the [USB Bridge guide](usb-bridge.md) for website deployment and validation.
 
 Keep changes under `Unreleased` in CHANGELOG.md while developing. Create a release only when there is a coherent, tested increment. Early `0.x` versions may change APIs; describe changes explicitly.
 

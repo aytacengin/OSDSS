@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 from .usb_bridge_tunnel import TunnelError
 
@@ -179,6 +180,76 @@ def _launch_elevated(executable: Path, arguments: list[str], directory: Path) ->
     return SupportInstallProcess(info.hProcess)
 
 
+def _observe_child(process: subprocess.Popen) -> SupportInstallProcess:
+    """Transfer a Windows process handle; closing it must never kill the child."""
+    # Popen owns a subprocess.Handle on Windows. Detach transfers that handle
+    # rather than closing it. Its destructor must no longer poll the transferred
+    # handle; SupportInstallProcess is now its single owner.
+    handle = process._handle.Detach()
+    process._child_created = False
+    return SupportInstallProcess(handle)
+
+
+def _start_support_coordinator(executable: Path, role: str) -> SupportInstallProcess:
+    """Start a separate onefile instance with its own extracted resources."""
+    environment = dict(os.environ)
+    environment["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    try:
+        process = subprocess.Popen(
+            [str(executable), "--support-install-coordinator", role],
+            env=environment, cwd=str(executable.parent), shell=False,
+            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            close_fds=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        return _observe_child(process)
+    except (OSError, AttributeError, ValueError):
+        # A successfully spawned coordinator owns independent resources. A
+        # failure to observe it is not permission to terminate its installer.
+        raise TunnelError("setup_failed") from None
+
+
+def run_support_install_coordinator(role: str) -> int:
+    """Customer entry-point branch, before Qt: elevate setup and wait for it.
+
+    The GUI starts this process with PYINSTALLER_RESET_ENVIRONMENT=1, so closing
+    the GUI cannot delete this process's extraction. Elevation gets another
+    independent instance: a UAC broker need not preserve the onefile ancestry
+    required by newer PyInstaller bootloaders. Only this dedicated, single-thread
+    coordinator temporarily changes its own environment; the GUI never does.
+    """
+    if (role not in ("server", "client") or sys.platform != "win32"
+            or not getattr(sys, "frozen", False)
+            or not getattr(sys, "_osdss_customer_onefile", False)):
+        return 1
+    observer = None
+    try:
+        support_payload_files()
+        executable = Path(sys.executable).resolve()
+        previous = os.environ.get("PYINSTALLER_RESET_ENVIRONMENT")
+        os.environ["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+        try:
+            observer = _launch_elevated(executable, ["--install-usb-support", role], executable.parent)
+        finally:
+            if previous is None:
+                os.environ.pop("PYINSTALLER_RESET_ENVIRONMENT", None)
+            else:
+                os.environ["PYINSTALLER_RESET_ENVIRONMENT"] = previous
+        # Individual setup stages have their own deadlines. Never impose a
+        # coordinator timeout that might destroy resources of an active helper.
+        while True:
+            code = observer.poll()
+            if code is not None:
+                return code
+            time.sleep(0.2)
+    except Exception:
+        return 1
+    finally:
+        if observer is not None:
+            try:
+                observer.close()  # Releases observation only, never terminates setup.
+            except Exception:
+                pass
+
+
 def install_support(role: str = "server") -> SupportInstallProcess:
     """Start OSDSS's own support setup after an explicit user action.
 
@@ -190,6 +261,8 @@ def install_support(role: str = "server") -> SupportInstallProcess:
     if sys.platform != "win32":
         raise TunnelError("setup_required")
     support_payload_files()
+    if getattr(sys, "frozen", False) and getattr(sys, "_osdss_customer_onefile", False):
+        return _start_support_coordinator(Path(sys.executable).resolve(), role)
     root = package_root()
     args = ["--install-usb-support", role]
     if not getattr(sys, "frozen", False):

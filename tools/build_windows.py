@@ -27,7 +27,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_NAME = "OSDSS-Service-Test"
-DEFAULT_VERSION = "0.1.0-alpha.3"
+DEFAULT_VERSION = "0.1.0-alpha.4"
 SOURCE_EPOCH = 315532800  # 1980-01-01; ZIP's minimum representable timestamp.
 
 
@@ -368,6 +368,8 @@ def main(argv=None):
         "dependencies": versions, "layout": "onedir", "entry_point": APP_NAME + ".exe",
         "customer_mode": {"entry_point": APP_NAME + ".exe", "arguments": ["--customer"],
                           "portable_launcher": "OSDSS Customer Mode.cmd", "separate_executable": False},
+        "customer_distribution": {"entry_point": "customer.exe", "layout": "onefile",
+                                  "download_url": "https://github.com/aytacengin/OSDSS/releases/download/v" + options.version + "/customer.exe"},
         "source_date_epoch": epoch, "native_dependency_audit": native_audit,
         "source_snapshot_files": sources, "files": records,
         "hardware_verified": False, "startup_device_operations": False,

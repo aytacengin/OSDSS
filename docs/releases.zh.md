@@ -6,7 +6,9 @@
 
 </div>
 
-项目包含 Python 库、原生 Qt 桌面应用和实验性 Windows x64 软件包。同一个桌面可执行文件提供技术人员工作区，并通过 `--customer` 提供 USB Bridge 客户模式；`OSDSS Customer Mode.cmd` 用于打开该模式。实验测试包通过 [GitHub Releases](https://github.com/aytacengin/OSDSS/releases) 分发；请在该页面查看可用软件包及验证说明。这些软件包不是稳定版本，也不构成硬件兼容性证据。安装方法与当前验证范围请参阅 [USB Bridge 指南](usb-bridge.zh.md)。
+项目包含 Python 库、原生 Qt 技术人员应用，以及 Windows x64 单文件客户应用 **`customer.exe`**。技术人员使用主 OSDSS 软件包；客户只需下载并打开 `customer.exe`。准备 USB 支持可能需要 Windows 管理员批准或重启。实验文件通过 [GitHub Releases](https://github.com/aytacengin/OSDSS/releases) 分发；请检查匹配版本的文件及验证说明。这些不是稳定版本或硬件兼容性证据。参阅 [USB Bridge 指南](usb-bridge.zh.md)。
+
+配置的客户下载地址是 [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe)。EXE 与对应源码文件由 GitHub Releases 托管。网站部署与验证请参阅 [USB Bridge 指南](usb-bridge.zh.md)。
 
 每次修改和发布前先运行语言检查，同时更新受影响的五种文本。
 

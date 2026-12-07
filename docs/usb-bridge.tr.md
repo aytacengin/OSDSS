@@ -6,22 +6,22 @@
 
 </div>
 
-USB Bridge, müşterinin seçtiği USB drone'u teknisyenin OSDSS servis çalışma alanına bağlar. **İki rol de aynı OSDSS EXE'sini kullanır.** Müşteri modu küçük bir bağlantı sihirbazıdır; teknisyen modu mevcut servis uygulamasıdır. Ayrı `customer.exe` dağıtılmaz.
+USB Bridge, müşterinin seçtiği USB drone'u teknisyenin OSDSS servis çalışma alanına bağlar. **Müşteri tek dosya `customer.exe` uygulamasını, teknisyen ana OSDSS uygulamasını kullanır.** Müşteri onayı ve seçilen drone'a erişim izni gereklidir.
 
 Paketlenmiş USB Nexus 1.1.3 CLI, yerel JSON API'si üzerinden eşleştirilmiş USB aktarımını sağlar. Arayüz, bağımlılık kurulumu ve geçici internet aktarımını OSDSS yönetir. Kullanıcı ayrı bir USB Nexus masaüstünü kullanmaz. Bu, bağlantı altyapısıdır; yeni kalibrasyon motoru veya donanım uyumluluğu iddiası eklemez.
 
 <!-- customer-preview:start -->
 ![OSDSS müşteri bağlantı modu — Türkçe](images/usb-bridge/customer-tr.png)
 
-Ana OSDSS EXE'sinin kullandığı aynı Qt bileşenleriyle oluşturulmuş çevrimdışı müşteri modu önizlemesi.
+`customer.exe` içinde paketlenen aynı Qt bileşenleriyle oluşturulmuş çevrimdışı müşteri bağlantı sihirbazı önizlemesi.
 <!-- customer-preview:end -->
 
 ## Gereksinimler ve ilk hazırlık
 
-Teknisyenin USB Bridge panelinde **Müşteri paketini indir** ve **İndirme bağlantısını kopyala** düğmeleri bulunur. İkisi de bu OSDSS sürümüne sabit GitHub Release ZIP'ini kullanır; müşteri eşleşen paketi alır. Kopyalanan bağlantıyı müşteriye gönderin: ZIP'i indirip tamamını çıkarsın, ardından `OSDSS Customer Mode.cmd` dosyasını açsın. Ana EXE, `_internal`, lisanslar ve yanındaki dosyalar birlikte kalmalıdır. Ayrı `customer.exe` yoktur.
+Teknisyenin **customer.exe indir** ve **İndirme bağlantısını kopyala** düğmeleri [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe) adresini kullanır. Site yolu, GitHub Release `v0.1.0-alpha.4` içindeki `customer.exe` dosyasına yönlendirecek şekilde hazırlanmıştır; EXE GitHub'da da yayımlanır. Site bağlantısını veya indirilen dosyayı müşteriye gönderin; müşteri indirip açsın. İlk kullanımda **Hazırla ve devam et** seçilir; Windows onayı veya istenen yeniden başlatma tamamlanır. Canlı site kurulumu henüz doğrulanmadı.
 
-- İki bilgisayarda da tam Windows x64 OSDSS paketini kullanın. EXE, `_internal`, lisanslar ve yanındaki dosyaları birlikte tutun.
-- Müşteri, `OSDSS-Service-Test.exe --customer` komutunu başlatan `OSDSS Customer Mode.cmd` dosyasını açar. Teknisyen `OSDSS-Service-Test.exe` dosyasını normal başlatıp USB Bridge bölümüne girer.
+- Teknisyen, Windows x64 OSDSS ana paketini EXE, `_internal`, lisanslar ve yanındaki dosyalarla birlikte kullanır.
+- Müşteri `customer.exe` dosyasını indirip doğrudan açar. Teknisyen `OSDSS-Service-Test.exe` dosyasını normal başlatıp USB Bridge bölümüne girer.
 - Paketlenmiş USB desteğini açıkça kurmak için **Hazırla** seçeneğini kullanın. Gerekli USB servisi, sürücü ve Microsoft çalışma zamanı bileşenlerini OSDSS yönetir; Windows yönetici onayı veya yeniden başlatma gerekebilir. Yalnız EXE'yi kopyalamak sürücüleri kurmaz.
 - Müşterinin DJI drone'unu USB ile bağlayın. Liste, DJI USB üretici kimliği `0x2ca3` ile süzülür; bu kimlik doğrulanmış modeli değil bir adayı belirtir. OSDSS, servis işlemlerinden önce gerçek model kimliğini yine denetler.
 
@@ -61,7 +61,15 @@ Otomatik kontroller API işleme, yerel TLS eşleştirmesi, seçili eş erişimi,
 
 Kurulum da o paketle denendi. Microsoft Visual C++ Minimum ve Additional bileşenlerinin ilk kurulumu **242 saniye** sürdü; yardımcının eski 180 saniyelik sınırı 600 saniyeye düzeltildi. Aynı Sandbox'ta Visual C++ 14.52 zaten kuruluyken ana EXE'nin sunucu kurulum yardımcısı **4,01 saniyede çıkış kodu 0** verdi. İlk imzalı istemci sürücüsü kurulumu normal yeniden başlatma için 3010 döndürdü; yeniden başlatma işaretçisini elle değiştirmeden yeniden başlatıldıktan sonra istemci yardımcısı **1,90 saniyede çıkış kodu 0** verdi ve `usbnexus`, `VBoxUSBMon`, `usbip2_ude`, `usbip2_filter` Running durumundaydı. USB Nexus masaüstü veya NSIS kurulum arayüzü açılmadı. Sandbox görüntüsü yanıt vermediğinden kurulum, normal Windows oturumundan ana EXE'nin komut girişiyle başlatıldı; arayüzde kurulum düğmesine tıklama yolu denenmedi.
 
-Bu sonuçlar kaydedilen d3f3c067 paketine ve değişmeyen kurulum/tünel bileşenlerine aittir; yeni elle seçim arayüzünün fiziksel cihaz doğrulaması değildir. Önceki sanal USB denemesi toplam 4.450 baytlık beş WinUSB aktarımını geçti, ancak USB Nexus bu içe aktarılan cihazı listelemedi. Yerel USB aktarımı, fiziksel DJI işlemleri ve model/firmware uyumu doğrulanmış değildir. Başarılı eşleştirme, hizmet kurulumu, USB bağlama ve tamamlanmış drone servis işlemi ayrı sonuçlardır.
+Kayıtlı d3f3c067 sonuçları önceki kurulum ve tünel bileşenlerini anlatır; yeni tek dosyalı müşteri dağıtımını veya güncel kurulum yöneticisini doğrulamaz. Her sürüm kendi paketlenmiş EXE ve kurulum kontrollerini ayrı kaydeder. Önceki sanal USB denemesi toplam 4.450 baytlık beş WinUSB aktarımını geçti, ancak USB Nexus bu içe aktarılan cihazı listelemedi. Yerel USB aktarımı, fiziksel DJI işlemleri ve model/firmware uyumu doğrulanmış değildir. Eşleştirme, kurulum, USB bağlama ve tamamlanmış servis işlemi ayrı sonuçlardır.
+
+## Müşteri indirme yolunu kurma
+
+Hazırlanan dosyalar `server/download/.htaccess` ve `server/download/customer.php` dosyalarıdır. cPanel'de ikisini de gizli `.htaccess` dosyasıyla birlikte `/public_html/api/download/` içine yükleyin. Bu dizinde Apache `mod_rewrite`, `.htaccess` kurallarına izin ve PHP 7 veya sonrası gerekir; site HTTPS sunmalıdır. Kuralları indirme dizininin içinde tutun.
+
+Kural yalnız `customer.exe` yolunu `customer.php` dosyasına bağlar. PHP uç noktası GET/HEAD kabul eder ve sabit GitHub Release `v0.1.0-alpha.4/customer.exe` dosyasına HTTP 302 döndürür. Sorgu parametreleri hedefi seçmez. Tam indirmeyi sınamadan önce GitHub dosyasını yayımlayın.
+
+Yükleme sonrası HTTPS site adresinin beklenen 302 hedefine gittiğini kontrol edin; ardından yönlendirmeyi izleyip indirilen EXE'nin SHA-256 değerini yayımlanmış sürüm sağlama toplamıyla karşılaştırın. Hazır klasör veya yalnız başarılı yönlendirme tam indirmenin çalıştığını kanıtlamaz. **Bu kayıtta canlı kurulum henüz doğrulanmış değildir.**
 
 ## Kaynaktan çalıştırma ve derleme
 
@@ -75,14 +83,22 @@ python tools/prepare_usb_bridge.py
 python tools/build_windows.py
 ```
 
-Müşteri modunu aynı kaynak giriş noktasından doğrudan açın:
+Yukarıdaki sabitlenmiş bağımlıkları hazırladıktan sonra müşteri EXE'sini derleyin. `FULL_COMMIT_SHA` yerine tam 40 karakterli kaynak revizyonunu yazın. Müşteri bilgisayarında yalnız üretilen `customer.exe` gerekir:
 
 ```powershell
-python examples/reference-ui/main.py --customer --language tr
-python examples/reference-ui/main.py --customer --self-check customer-check.json --language tr
+python tools/build_usb_bridge_customer.py --offline --source-commit FULL_COMMIT_SHA --version 0.1.0-alpha.4 --output-dir .test-output/usb-bridge-customer
 ```
 
-Ana paket, müşteri modu için USB destek yükü ve cloudflared ile özgün bildirimleri, kaynak arşivlerini ve derleme manifestini içerir. Tam paketi birlikte dağıtın. Mevcut test paketleri [Releases](https://github.com/aytacengin/OSDSS/releases) bölümündedir.
+`.test-output/usb-bridge-customer/dist/customer.exe`
+
+Müşteri sihirbazını kendi kaynak girişinden doğrudan çalıştırın:
+
+```powershell
+python apps/usb-bridge-customer/main.py --language tr
+python apps/usb-bridge-customer/main.py --self-check customer-check.json --language tr
+```
+
+Teknisyen dağıtımı tam ana paket olarak kalır; müşteri dağıtımı tek `customer.exe` dosyasıdır. Müşteri EXE'si `customer-package.json` ve uygulama kaynaklarını, lisans bildirimlerini, gerekli özgün kaynak arşivini içeren `customer-compliance.zip` dosyasını gömer. İsteğe bağlı dışa aktarma: `customer.exe --export-compliance customer-compliance.zip`; mevcut dosyanın üzerine yazılmaz. Ayrı kaynak, uygunluk ve derleme manifesti indirmeleri müşteri uygulamasını çalıştırmak için gerekmez. Dosyalar [Releases](https://github.com/aytacengin/OSDSS/releases) bölümündedir.
 
 ## Kaynak ve bildirimler
 

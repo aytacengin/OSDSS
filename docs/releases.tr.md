@@ -6,7 +6,9 @@
 
 </div>
 
-Proje Python kütüphanesini, yerel Qt masaüstü uygulamasını ve deneysel Windows x64 paketini içerir. Aynı masaüstü EXE'si teknisyen çalışma alanını ve `--customer` ile USB Bridge müşteri modunu sağlar; `OSDSS Customer Mode.cmd` bu modu açar. Deneysel test paketleri [GitHub Releases](https://github.com/aytacengin/OSDSS/releases) üzerinden dağıtılır; kullanılabilir paketleri ve doğrulama notlarını oradan kontrol edin. Bu paketler kararlı sürüm veya donanım uyumluluğu kanıtı değildir. Kurulum ve mevcut doğrulama sınırları için [USB Bridge kılavuzuna](usb-bridge.tr.md) bakın.
+Proje Python kütüphanesini, yerel Qt teknisyen uygulamasını ve Windows x64 için tek dosyalı müşteri uygulaması **`customer.exe`** dosyasını içerir. Teknisyen ana OSDSS paketini kullanır; müşteri yalnız `customer.exe` indirip açar. USB desteği hazırlığı Windows yönetici onayı veya yeniden başlatma gerektirebilir. Deneysel dosyalar [GitHub Releases](https://github.com/aytacengin/OSDSS/releases) üzerinden dağıtılır; eşleşen sürümün dosyalarını ve doğrulama notlarını kontrol edin. Bunlar kararlı sürüm veya donanım uyumluluğu kanıtı değildir. [USB Bridge kılavuzuna](usb-bridge.tr.md) bakın.
+
+Yapılandırılan müşteri indirme adresi [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe) adresidir. EXE ve karşılık gelen kaynak dosyaları GitHub Releases'te barındırılır. Site kurulumu ve doğrulama için [USB Bridge kılavuzuna](usb-bridge.tr.md) bakın.
 
 Her değişiklik ve sürümden önce dil kontrolünü çalıştır, etkilenen beş metni birlikte güncelle.
 

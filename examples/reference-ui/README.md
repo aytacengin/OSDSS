@@ -13,7 +13,7 @@ The default desktop interface lists all available COM and USB/LibUSB connections
 
 A local Windows x64 alpha test build is available. No stable OSDSS service-application EXE release has been published on GitHub. This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
 
-Use the locally built `OSDSS-Service-Test-0.1.0-alpha.3-windows-x64.zip`: extract the entire folder and open `OSDSS-Service-Test.exe`. Keep `_internal` and every accompanying file together. The package includes DLLs, `LICENSES/`, `application-source.zip` and `build-manifest.json`; `SHA256SUMS.txt` is generated beside the local ZIP. OS device drivers remain separate.
+Use the locally built `OSDSS-Service-Test-0.1.0-alpha.4-windows-x64.zip`: extract the entire folder and open `OSDSS-Service-Test.exe`. Keep `_internal` and every accompanying file together. The package includes DLLs, `LICENSES/`, `application-source.zip` and `build-manifest.json`; `SHA256SUMS.txt` is generated beside the local ZIP. OS device drivers remain separate.
 
 ![Light gray and turquoise reference interface](preview-en.png)
 
@@ -49,7 +49,9 @@ python examples/reference-ui/main.py --screenshot reference-ui-en.png --language
 <!-- usb-bridge:start -->
 ## USB Bridge
 
-The same OSDSS application provides the technician workspace and a compact customer connection mode. Open `OSDSS Customer Mode.cmd` on the customer computer; it starts the same executable with `--customer`. The technician opens USB Bridge in the main workspace. There is no separate `customer.exe` or USB Nexus desktop application to operate.
+The technician uses USB Bridge inside the main OSDSS service application. The customer downloads and opens the single **`customer.exe`** file to start the compact connection wizard. It includes its required application components and supports 12 interface languages. USB support preparation remains an explicit step; Windows administrator approval or a restart may be required.
+
+The configured customer download address is [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe). GitHub Releases hosts the EXE and corresponding source artifacts. See the [USB Bridge guide](../../docs/usb-bridge.md) for website deployment and validation.
 
 The customer connects the drone, prepares USB support, sends the temporary connection code and approves the matching technician request. A single DJI USB device is selected automatically; multiple devices require a choice. Only the selected device is shared with the approved technician.
 
@@ -76,7 +78,7 @@ python -m pip install -r tools/windows-build-requirements.txt
 python tools/build_windows.py
 ```
 
-Output: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.3-windows-x64.zip`. `--prepare-only` prepares metadata/licenses; it does not produce an EXE.
+Output: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.4-windows-x64.zip`. `--prepare-only` prepares metadata/licenses; it does not produce an EXE.
 
 Persistent local operation logs, automatic diagnostic reporting and a GitHub source-revision check are available through Logs and updates. Installed firmware is recorded only when actually read; the central receiver was deployed on 2026-12-06. [Diagnostics and update checks](../../docs/diagnostics.md).
 The production desktop client requires registration and automatic reporting to improve the system and investigate service errors. The first screen explains the computer/location and diagnostic fields sent to djiservicetool.com; completing registration accepts the current notice. You can exit instead. Service tools become available after local acceptance, including offline use while reports wait for a connection. Country and city lists work offline. Türkiye lists only its 81 provinces, without districts or neighbourhoods; other countries retain their existing dataset coverage.

@@ -30,7 +30,7 @@
     "connection_lost": "Connection interrupted. Check both computers and reconnect; the last drone operation may have an unknown result.",
     "invalid_code": "The connection code is invalid.",
     "code_expired": "The connection code has expired. Ask for a new code.",
-    "runtime_missing": "A bundled USB support component is missing or invalid. Use the complete OSDSS package.",
+    "runtime_missing": "A bundled USB support component is missing or invalid. Download this application version again and retry.",
     "tunnel_failed": "The internet connection could not be opened. Check internet access and try again.",
     "error": "The operation could not be completed.",
     "pair_waiting": "Waiting for the customer to approve the matching verification code.",
@@ -75,11 +75,11 @@
     "restart_required": "Restart Windows to finish USB support setup.",
     "customer_mode": "Open customer mode",
     "customer_mode_launch_error": "Customer mode could not be opened.",
-    "customer_package_download": "Download customer package",
+    "customer_package_download": "Download customer.exe",
     "customer_package_copy_link": "Copy download link",
-    "customer_package_note": "Send the customer the same OSDSS ZIP package. After extracting it, they should open OSDSS Customer Mode.cmd.",
-    "customer_package_link_copied": "Customer package link copied.",
-    "customer_package_unavailable": "A customer package link could not be created for this version."
+    "customer_package_note": "Send customer.exe to the customer. Downloading and opening this file starts the connection wizard.",
+    "customer_package_link_copied": "customer.exe download link copied.",
+    "customer_package_unavailable": "The customer.exe download link is unavailable for this version."
   },
   "tr": {
     "title": "USB Bridge",
@@ -112,7 +112,7 @@
     "connection_lost": "Bağlantı kesildi. İki bilgisayarı kontrol edip yeniden bağlanın; son drone işleminin sonucu belirsiz olabilir.",
     "invalid_code": "Bağlantı kodu geçersiz.",
     "code_expired": "Bağlantı kodunun süresi doldu. Yeni kod isteyin.",
-    "runtime_missing": "Paketlenmiş bir USB destek bileşeni eksik veya geçersiz. Tam OSDSS paketini kullanın.",
+    "runtime_missing": "Paketlenmiş USB destek bileşeni eksik veya geçersiz. Uygulamanın bu sürümünü yeniden indirip deneyin.",
     "tunnel_failed": "İnternet bağlantısı açılamadı. İnternet erişimini kontrol edip yeniden deneyin.",
     "error": "İşlem tamamlanamadı.",
     "pair_waiting": "Müşterinin eşleşen doğrulama kodunu onaylaması bekleniyor.",
@@ -157,11 +157,11 @@
     "restart_required": "USB desteği kurulumunu tamamlamak için Windows'u yeniden başlatın.",
     "customer_mode": "Müşteri modunu aç",
     "customer_mode_launch_error": "Müşteri modu açılamadı.",
-    "customer_package_download": "Müşteri paketini indir",
+    "customer_package_download": "customer.exe indir",
     "customer_package_copy_link": "İndirme bağlantısını kopyala",
-    "customer_package_note": "Müşteriye aynı OSDSS ZIP paketini gönderin. Paketi çıkardıktan sonra OSDSS Customer Mode.cmd dosyasını açsın.",
-    "customer_package_link_copied": "Müşteri paketi bağlantısı kopyalandı.",
-    "customer_package_unavailable": "Bu sürüm için müşteri paketi bağlantısı oluşturulamadı."
+    "customer_package_note": "Müşteriye customer.exe dosyasını gönderin. İndirip açınca bağlantı sihirbazı başlar.",
+    "customer_package_link_copied": "customer.exe indirme bağlantısı kopyalandı.",
+    "customer_package_unavailable": "Bu sürüm için customer.exe indirme bağlantısı kullanılamıyor."
   },
   "zh": {
     "title": "USB Bridge",
@@ -194,7 +194,7 @@
     "connection_lost": "连接已中断。请检查两台电脑并重新连接；最后一次无人机操作的结果可能未知。",
     "invalid_code": "连接码无效。",
     "code_expired": "连接码已过期。请索取新代码。",
-    "runtime_missing": "随包 USB 支持组件缺失或无效。请使用完整的 OSDSS 软件包。",
+    "runtime_missing": "内置 USB 支持组件缺失或无效。请重新下载此版本的应用后重试。",
     "tunnel_failed": "无法建立互联网连接。请检查网络访问后重试。",
     "error": "无法完成操作。",
     "pair_waiting": "正在等待客户批准匹配的验证码。",
@@ -239,11 +239,11 @@
     "restart_required": "请重启 Windows 以完成 USB 支持安装。",
     "customer_mode": "打开客户模式",
     "customer_mode_launch_error": "无法打开客户模式。",
-    "customer_package_download": "下载客户软件包",
+    "customer_package_download": "下载 customer.exe",
     "customer_package_copy_link": "复制下载链接",
-    "customer_package_note": "将同一个 OSDSS ZIP 软件包发送给客户。解压后，请客户打开 OSDSS Customer Mode.cmd。",
-    "customer_package_link_copied": "客户软件包链接已复制。",
-    "customer_package_unavailable": "无法为此版本创建客户软件包链接。"
+    "customer_package_note": "将 customer.exe 发送给客户。下载并打开此文件即可启动连接向导。",
+    "customer_package_link_copied": "已复制 customer.exe 下载链接。",
+    "customer_package_unavailable": "此版本的 customer.exe 下载链接不可用。"
   },
   "hi": {
     "title": "USB Bridge",
@@ -276,7 +276,7 @@
     "connection_lost": "कनेक्शन टूट गया। दोनों कंप्यूटर जाँचकर दोबारा जोड़ें; अंतिम ड्रोन कार्य का परिणाम अज्ञात हो सकता है।",
     "invalid_code": "कनेक्शन कोड अमान्य है।",
     "code_expired": "कनेक्शन कोड की समय सीमा समाप्त हो गई। नया कोड माँगें।",
-    "runtime_missing": "पैकेज का USB समर्थन घटक गायब या अमान्य है। पूरा OSDSS पैकेज उपयोग करें।",
+    "runtime_missing": "शामिल USB समर्थन घटक गायब या अमान्य है। अनुप्रयोग का यह संस्करण फिर डाउनलोड करके प्रयास करें।",
     "tunnel_failed": "इंटरनेट कनेक्शन नहीं खुल सका। इंटरनेट पहुँच जाँचकर फिर कोशिश करें।",
     "error": "कार्य पूरा नहीं हो सका।",
     "pair_waiting": "मेल खाते सत्यापन कोड पर ग्राहक की स्वीकृति की प्रतीक्षा है।",
@@ -321,11 +321,11 @@
     "restart_required": "USB समर्थन की स्थापना पूरी करने के लिए Windows पुनः आरंभ करें।",
     "customer_mode": "ग्राहक मोड खोलें",
     "customer_mode_launch_error": "ग्राहक मोड नहीं खुल सका।",
-    "customer_package_download": "ग्राहक पैकेज डाउनलोड करें",
+    "customer_package_download": "customer.exe डाउनलोड करें",
     "customer_package_copy_link": "डाउनलोड लिंक कॉपी करें",
-    "customer_package_note": "ग्राहक को वही OSDSS ZIP पैकेज भेजें। उसे निकालने के बाद वे OSDSS Customer Mode.cmd खोलें।",
-    "customer_package_link_copied": "ग्राहक पैकेज का लिंक कॉपी हुआ।",
-    "customer_package_unavailable": "इस संस्करण के ग्राहक पैकेज का लिंक नहीं बन सका।"
+    "customer_package_note": "ग्राहक को customer.exe भेजें। यह फ़ाइल डाउनलोड करके खोलने पर कनेक्शन सहायक शुरू होता है।",
+    "customer_package_link_copied": "customer.exe का डाउनलोड लिंक कॉपी हुआ।",
+    "customer_package_unavailable": "इस संस्करण के customer.exe का डाउनलोड लिंक उपलब्ध नहीं है।"
   },
   "ar": {
     "title": "USB Bridge",
@@ -358,7 +358,7 @@
     "connection_lost": "انقطع الاتصال. افحص الحاسوبين وأعد الاتصال؛ قد تكون نتيجة آخر عملية للطائرة غير معروفة.",
     "invalid_code": "رمز الاتصال غير صالح.",
     "code_expired": "انتهت صلاحية رمز الاتصال. اطلب رمزاً جديداً.",
-    "runtime_missing": "أحد مكونات دعم USB المرفقة مفقود أو غير صالح. استخدم حزمة OSDSS الكاملة.",
+    "runtime_missing": "أحد مكونات دعم USB المرفقة مفقود أو غير صالح. أعد تنزيل هذا الإصدار من التطبيق وحاول مجددًا.",
     "tunnel_failed": "تعذّر فتح اتصال الإنترنت. تحقّق من الوصول إلى الإنترنت وحاول مجدداً.",
     "error": "تعذّر إكمال العملية.",
     "pair_waiting": "بانتظار موافقة العميل على رمز التحقق المطابق.",
@@ -403,11 +403,11 @@
     "restart_required": "أعد تشغيل Windows لإكمال إعداد دعم USB.",
     "customer_mode": "فتح وضع العميل",
     "customer_mode_launch_error": "تعذّر فتح وضع العميل.",
-    "customer_package_download": "تنزيل حزمة العميل",
+    "customer_package_download": "تنزيل customer.exe",
     "customer_package_copy_link": "نسخ رابط التنزيل",
-    "customer_package_note": "أرسل إلى العميل حزمة OSDSS ZIP نفسها. بعد فك الضغط، يفتح ملف OSDSS Customer Mode.cmd.",
-    "customer_package_link_copied": "نُسخ رابط حزمة العميل.",
-    "customer_package_unavailable": "تعذر إنشاء رابط حزمة العميل لهذا الإصدار."
+    "customer_package_note": "أرسل customer.exe إلى العميل. يبدأ معالج الاتصال عند تنزيل هذا الملف وفتحه.",
+    "customer_package_link_copied": "نُسخ رابط تنزيل customer.exe.",
+    "customer_package_unavailable": "رابط تنزيل customer.exe غير متاح لهذا الإصدار."
   },
   "de": {
     "title": "USB Bridge",
@@ -440,7 +440,7 @@
     "connection_lost": "Verbindung unterbrochen. Beide Computer prüfen und erneut verbinden; das Ergebnis des letzten Drohnenvorgangs kann unbekannt sein.",
     "invalid_code": "Der Verbindungscode ist ungültig.",
     "code_expired": "Der Verbindungscode ist abgelaufen. Einen neuen Code anfordern.",
-    "runtime_missing": "Eine mitgelieferte USB-Komponente fehlt oder ist ungültig. Verwenden Sie das vollständige OSDSS-Paket.",
+    "runtime_missing": "Eine enthaltene USB-Komponente fehlt oder ist ungültig. Laden Sie diese Anwendungsversion erneut herunter und versuchen Sie es noch einmal.",
     "tunnel_failed": "Die Internetverbindung konnte nicht geöffnet werden. Internetzugang prüfen und erneut versuchen.",
     "error": "Der Vorgang konnte nicht abgeschlossen werden.",
     "pair_waiting": "Warten auf die Bestätigung des passenden Prüfcodes durch den Kunden.",
@@ -485,11 +485,11 @@
     "restart_required": "Starten Sie Windows neu, um die USB-Einrichtung abzuschließen.",
     "customer_mode": "Kundenmodus öffnen",
     "customer_mode_launch_error": "Der Kundenmodus konnte nicht geöffnet werden.",
-    "customer_package_download": "Kundenpaket herunterladen",
+    "customer_package_download": "customer.exe herunterladen",
     "customer_package_copy_link": "Downloadlink kopieren",
-    "customer_package_note": "Senden Sie dem Kunden dasselbe OSDSS-ZIP-Paket. Nach dem Entpacken soll er OSDSS Customer Mode.cmd öffnen.",
-    "customer_package_link_copied": "Link zum Kundenpaket kopiert.",
-    "customer_package_unavailable": "Für diese Version konnte kein Link zum Kundenpaket erstellt werden."
+    "customer_package_note": "Senden Sie dem Kunden customer.exe. Nach dem Herunterladen und Öffnen dieser Datei startet der Verbindungsassistent.",
+    "customer_package_link_copied": "Downloadlink für customer.exe kopiert.",
+    "customer_package_unavailable": "Der Downloadlink für customer.exe ist für diese Version nicht verfügbar."
   },
   "fr": {
     "title": "USB Bridge",
@@ -522,7 +522,7 @@
     "connection_lost": "Connexion interrompue. Vérifiez les deux ordinateurs et reconnectez-vous ; le résultat de la dernière opération du drone peut être inconnu.",
     "invalid_code": "Le code de connexion est invalide.",
     "code_expired": "Le code de connexion a expiré. Demandez un nouveau code.",
-    "runtime_missing": "Un composant USB fourni est absent ou invalide. Utilisez le paquet OSDSS complet.",
+    "runtime_missing": "Un composant USB intégré est manquant ou invalide. Téléchargez à nouveau cette version de l’application et réessayez.",
     "tunnel_failed": "Impossible d’ouvrir la connexion Internet. Vérifiez l’accès Internet et réessayez.",
     "error": "L’opération n’a pas pu être terminée.",
     "pair_waiting": "En attente de l’approbation du code de vérification correspondant par le client.",
@@ -567,11 +567,11 @@
     "restart_required": "Redémarrez Windows pour terminer l'installation du support USB.",
     "customer_mode": "Ouvrir le mode client",
     "customer_mode_launch_error": "Impossible d'ouvrir le mode client.",
-    "customer_package_download": "Télécharger le paquet client",
+    "customer_package_download": "Télécharger customer.exe",
     "customer_package_copy_link": "Copier le lien de téléchargement",
-    "customer_package_note": "Envoyez au client le même paquet ZIP OSDSS. Après l’extraction, il doit ouvrir OSDSS Customer Mode.cmd.",
-    "customer_package_link_copied": "Lien du paquet client copié.",
-    "customer_package_unavailable": "Impossible de créer le lien du paquet client pour cette version."
+    "customer_package_note": "Envoyez customer.exe au client. Le téléchargement puis l’ouverture de ce fichier lancent l’assistant de connexion.",
+    "customer_package_link_copied": "Lien de téléchargement de customer.exe copié.",
+    "customer_package_unavailable": "Le lien de téléchargement de customer.exe est indisponible pour cette version."
   },
   "it": {
     "title": "USB Bridge",
@@ -604,7 +604,7 @@
     "connection_lost": "Connessione interrotta. Controlla entrambi i computer e riconnettiti; l’esito dell’ultima operazione sul drone potrebbe essere sconosciuto.",
     "invalid_code": "Il codice di connessione non è valido.",
     "code_expired": "Il codice di connessione è scaduto. Richiedine uno nuovo.",
-    "runtime_missing": "Un componente USB incluso manca o non è valido. Usa il pacchetto OSDSS completo.",
+    "runtime_missing": "Un componente USB incluso è mancante o non valido. Scarica di nuovo questa versione dell’applicazione e riprova.",
     "tunnel_failed": "Impossibile aprire la connessione Internet. Controlla l’accesso e riprova.",
     "error": "Impossibile completare l’operazione.",
     "pair_waiting": "In attesa che il cliente approvi il codice di verifica corrispondente.",
@@ -649,11 +649,11 @@
     "restart_required": "Riavvia Windows per completare la preparazione del supporto USB.",
     "customer_mode": "Apri modalità cliente",
     "customer_mode_launch_error": "Impossibile aprire la modalità cliente.",
-    "customer_package_download": "Scarica il pacchetto cliente",
+    "customer_package_download": "Scarica customer.exe",
     "customer_package_copy_link": "Copia il link di download",
-    "customer_package_note": "Invia al cliente lo stesso pacchetto ZIP OSDSS. Dopo averlo estratto, deve aprire OSDSS Customer Mode.cmd.",
-    "customer_package_link_copied": "Link del pacchetto cliente copiato.",
-    "customer_package_unavailable": "Impossibile creare il link del pacchetto cliente per questa versione."
+    "customer_package_note": "Invia customer.exe al cliente. Dopo aver scaricato e aperto questo file, si avvia la procedura di connessione.",
+    "customer_package_link_copied": "Link di download di customer.exe copiato.",
+    "customer_package_unavailable": "Il link di download di customer.exe non è disponibile per questa versione."
   },
   "ru": {
     "title": "USB Bridge",
@@ -686,7 +686,7 @@
     "connection_lost": "Соединение прервано. Проверьте оба компьютера и подключитесь снова; результат последней операции с дроном может быть неизвестен.",
     "invalid_code": "Недействительный код подключения.",
     "code_expired": "Срок действия кода истёк. Запросите новый код.",
-    "runtime_missing": "Компонент USB из комплекта отсутствует или повреждён. Используйте полный пакет OSDSS.",
+    "runtime_missing": "Встроенный компонент USB отсутствует или повреждён. Скачайте эту версию приложения заново и повторите попытку.",
     "tunnel_failed": "Не удалось открыть интернет-соединение. Проверьте доступ и повторите попытку.",
     "error": "Не удалось завершить операцию.",
     "pair_waiting": "Ожидание подтверждения совпадающего проверочного кода клиентом.",
@@ -731,11 +731,11 @@
     "restart_required": "Перезапустите Windows, чтобы завершить настройку поддержки USB.",
     "customer_mode": "Открыть режим клиента",
     "customer_mode_launch_error": "Не удалось открыть режим клиента.",
-    "customer_package_download": "Скачать пакет для клиента",
+    "customer_package_download": "Скачать customer.exe",
     "customer_package_copy_link": "Копировать ссылку на скачивание",
-    "customer_package_note": "Отправьте клиенту тот же ZIP-пакет OSDSS. После распаковки ему нужно открыть OSDSS Customer Mode.cmd.",
-    "customer_package_link_copied": "Ссылка на пакет для клиента скопирована.",
-    "customer_package_unavailable": "Не удалось создать ссылку на пакет для клиента этой версии."
+    "customer_package_note": "Отправьте клиенту customer.exe. После скачивания и открытия этого файла запустится мастер подключения.",
+    "customer_package_link_copied": "Ссылка на скачивание customer.exe скопирована.",
+    "customer_package_unavailable": "Ссылка на скачивание customer.exe для этой версии недоступна."
   },
   "sw": {
     "title": "USB Bridge",
@@ -768,7 +768,7 @@
     "connection_lost": "Muunganisho umekatika. Kagua kompyuta zote mbili na uunganishe tena; matokeo ya operesheni ya mwisho ya droni yanaweza kutofahamika.",
     "invalid_code": "Msimbo wa muunganisho si halali.",
     "code_expired": "Msimbo wa muunganisho umeisha muda. Omba msimbo mpya.",
-    "runtime_missing": "Kipengele cha USB kilichofungashwa hakipo au si halali. Tumia kifurushi kamili cha OSDSS.",
+    "runtime_missing": "Kipengele cha USB kilichojumuishwa hakipo au si sahihi. Pakua toleo hili la programu tena na ujaribu upya.",
     "tunnel_failed": "Muunganisho wa intaneti haukuweza kufunguliwa. Kagua ufikiaji wa intaneti na ujaribu tena.",
     "error": "Operesheni haikuweza kukamilika.",
     "pair_waiting": "Inasubiri mteja aidhinishe msimbo unaolingana wa uthibitisho.",
@@ -813,11 +813,11 @@
     "restart_required": "Anzisha Windows upya ili kukamilisha usanidi wa usaidizi wa USB.",
     "customer_mode": "Fungua hali ya mteja",
     "customer_mode_launch_error": "Hali ya mteja haikuweza kufunguliwa.",
-    "customer_package_download": "Pakua kifurushi cha mteja",
+    "customer_package_download": "Pakua customer.exe",
     "customer_package_copy_link": "Nakili kiungo cha kupakua",
-    "customer_package_note": "Mtumie mteja kifurushi kilekile cha ZIP cha OSDSS. Baada ya kukifungua, afungue OSDSS Customer Mode.cmd.",
-    "customer_package_link_copied": "Kiungo cha kifurushi cha mteja kimenakiliwa.",
-    "customer_package_unavailable": "Kiungo cha kifurushi cha mteja hakikuweza kuundwa kwa toleo hili."
+    "customer_package_note": "Mtumie mteja customer.exe. Kupakua na kufungua faili hili huanzisha msaidizi wa muunganisho.",
+    "customer_package_link_copied": "Kiungo cha kupakua customer.exe kimenakiliwa.",
+    "customer_package_unavailable": "Kiungo cha kupakua customer.exe hakipatikani kwa toleo hili."
   },
   "th": {
     "title": "USB Bridge",
@@ -850,7 +850,7 @@
     "connection_lost": "การเชื่อมต่อขาด ตรวจสอบทั้งสองเครื่องแล้วเชื่อมต่อใหม่ ผลของงานโดรนล่าสุดอาจไม่ทราบแน่ชัด",
     "invalid_code": "รหัสเชื่อมต่อไม่ถูกต้อง",
     "code_expired": "รหัสเชื่อมต่อหมดอายุแล้ว ขอรหัสใหม่",
-    "runtime_missing": "ส่วนประกอบ USB ในแพ็กเกจหายไปหรือไม่ถูกต้อง โปรดใช้แพ็กเกจ OSDSS ฉบับสมบูรณ์",
+    "runtime_missing": "ส่วนประกอบ USB ที่รวมมาขาดหายหรือไม่ถูกต้อง ดาวน์โหลดแอปเวอร์ชันนี้ใหม่แล้วลองอีกครั้ง",
     "tunnel_failed": "เปิดการเชื่อมต่ออินเทอร์เน็ตไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง",
     "error": "ดำเนินการไม่สำเร็จ",
     "pair_waiting": "กำลังรอลูกค้าอนุมัติรหัสยืนยันที่ตรงกัน",
@@ -895,11 +895,11 @@
     "restart_required": "รีสตาร์ต Windows เพื่อให้การตั้งค่าการรองรับ USB เสร็จสมบูรณ์",
     "customer_mode": "เปิดโหมดลูกค้า",
     "customer_mode_launch_error": "ไม่สามารถเปิดโหมดลูกค้าได้",
-    "customer_package_download": "ดาวน์โหลดแพ็กเกจลูกค้า",
+    "customer_package_download": "ดาวน์โหลด customer.exe",
     "customer_package_copy_link": "คัดลอกลิงก์ดาวน์โหลด",
-    "customer_package_note": "ส่งแพ็กเกจ ZIP ของ OSDSS ชุดเดียวกันให้ลูกค้า หลังแตกไฟล์ ให้เปิด OSDSS Customer Mode.cmd",
-    "customer_package_link_copied": "คัดลอกลิงก์แพ็กเกจลูกค้าแล้ว",
-    "customer_package_unavailable": "ไม่สามารถสร้างลิงก์แพ็กเกจลูกค้าสำหรับเวอร์ชันนี้ได้"
+    "customer_package_note": "ส่ง customer.exe ให้ลูกค้า เมื่อดาวน์โหลดและเปิดไฟล์นี้ ตัวช่วยเชื่อมต่อจะเริ่มทำงาน",
+    "customer_package_link_copied": "คัดลอกลิงก์ดาวน์โหลด customer.exe แล้ว",
+    "customer_package_unavailable": "ไม่มีลิงก์ดาวน์โหลด customer.exe สำหรับเวอร์ชันนี้"
   },
   "zh_tw": {
     "title": "USB Bridge",
@@ -932,7 +932,7 @@
     "connection_lost": "連線已中斷。請檢查兩台電腦並重新連線；最後一次無人機操作的結果可能未知。",
     "invalid_code": "連線碼無效。",
     "code_expired": "連線碼已過期。請索取新代碼。",
-    "runtime_missing": "隨附 USB 支援元件遺失或無效。請使用完整的 OSDSS 套件。",
+    "runtime_missing": "內建 USB 支援元件遺失或無效。請重新下載此版本的應用程式後重試。",
     "tunnel_failed": "無法開啟網際網路連線。請檢查網路存取後重試。",
     "error": "無法完成操作。",
     "pair_waiting": "正在等待客戶核准相符的驗證碼。",
@@ -977,10 +977,10 @@
     "restart_required": "請重新啟動 Windows 以完成 USB 支援安裝。",
     "customer_mode": "開啟客戶模式",
     "customer_mode_launch_error": "無法開啟客戶模式。",
-    "customer_package_download": "下載客戶套件",
+    "customer_package_download": "下載 customer.exe",
     "customer_package_copy_link": "複製下載連結",
-    "customer_package_note": "將同一個 OSDSS ZIP 套件傳送給客戶。解壓縮後，請客戶開啟 OSDSS Customer Mode.cmd。",
-    "customer_package_link_copied": "已複製客戶套件連結。",
-    "customer_package_unavailable": "無法為此版本建立客戶套件連結。"
+    "customer_package_note": "將 customer.exe 傳送給客戶。下載並開啟此檔案即可啟動連線精靈。",
+    "customer_package_link_copied": "已複製 customer.exe 下載連結。",
+    "customer_package_unavailable": "此版本的 customer.exe 下載連結無法使用。"
   }
 }

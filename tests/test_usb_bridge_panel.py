@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 from pathlib import Path
 import sys
+import tempfile
 import threading
 import time
 import unittest
@@ -112,8 +114,7 @@ class UsbBridgePanelTests(unittest.TestCase):
             browser.assert_called_once()
             url = browser.call_args.args[0].toString()
             self.assertEqual(url, module.customer_package_url())
-            self.assertIn('/releases/download/v0.1.0-alpha.3/', url)
-            self.assertTrue(url.endswith('OSDSS-Service-Test-0.1.0-alpha.3-windows-x64.zip'))
+            self.assertEqual(url, 'https://djiservicetool.com/api/download/customer.exe')
             clipboard.setText.assert_not_called()
             panel.customer_package_copy_button.click()
             clipboard.setText.assert_called_once_with(url)
@@ -124,6 +125,27 @@ class UsbBridgePanelTests(unittest.TestCase):
                                  "customer_package_link_copied", "customer_package_unavailable"}.issubset(module.STRINGS[language]))
                 self.assertEqual(panel.customer_package_download_button.text(), panel.text("customer_package_download"))
                 self.assertEqual(panel.customer_package_copy_button.text(), panel.text("customer_package_copy_link"))
+
+    def test_standalone_customer_does_not_read_a_sidecar_manifest(self):
+        with patch.object(module.sys, "frozen", True, create=True), \
+             patch.object(module, "customer_package_url", side_effect=AssertionError("No sidecar manifest")) as url:
+            panel, _ = self.panel(role="customer", offline=True)
+            self.assertIsNone(panel._customer_package_url)
+            self.assertIsNone(panel._package_feedback_key)
+            url.assert_not_called()
+
+    def test_frozen_technician_validates_manifest_and_uses_the_branded_route(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "build-manifest.json").write_text(json.dumps({
+                "application": "OSDSS-Service-Test", "platform": "windows-x64",
+                "source_repository": "https://github.com/aytacengin/OSDSS", "version": "0.2.0-alpha.1",
+            }), encoding="utf-8")
+            with patch.object(module.sys, "frozen", True, create=True), \
+                 patch.object(module.sys, "executable", str(root / "OSDSS-Service-Test.exe")):
+                panel, _ = self.panel(role="technician", offline=True)
+            self.assertEqual(panel._customer_package_url,
+                             "https://djiservicetool.com/api/download/customer.exe")
 
     def test_package_preview_and_invalid_manifest_cannot_open_or_copy(self):
         with patch.object(module.QDesktopServices, "openUrl") as browser, \

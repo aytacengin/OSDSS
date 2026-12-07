@@ -9,9 +9,10 @@
 ## Yayımlanmamış
 
 <!-- usb-bridge:start -->
+- Müşteri indirme/kopyalama adresi `https://djiservicetool.com/api/download/customer.exe` olarak ayarlandı; EXE GitHub Releases'teki `customer.exe` dosyasında barındırılır ve hazırlanan site yönlendirmesi kurulum ile canlı doğrulama gerektirir.
 - Ana masaüstü çalışma alanı elle COM/USB/LibUSB seçimine geçirildi: keşif cihazları sorgulamaz, Bağlan yalnız seçilen bağlantıyı sorgular, bağlantı kopunca başka cihaza geçilmez ve uzak kaynak etiketleri kanıt gerektirir.
 - Temiz Windows Sandbox'ta Microsoft Visual C++ Minimum ve Additional bileşenlerinin kurulumu 242 saniyede başarıyla tamamlandığından, erken zaman aşımı hatasını önlemek için yalnız bu kurulumun bekleme sınırı 180 saniyeden 600 saniyeye çıkarıldı; güvenlik kontrolleri değiştirilmedi ve kurulum işlemi sonlandırılmadı.
-- Müşteri bağlantı sihirbazı, `--customer` seçeneğiyle ana OSDSS EXE'sine taşındı. Teknisyen mevcut gömülü USB Bridge çalışma alanını kullanır. Ayrı `customer.exe` dağıtımı kaldırıldı; OSDSS, USB Nexus masaüstünü veya ayrı kurulum arayüzünü açmadan paketlenmiş USB servisi, sürücüleri ve çalışma zamanı bileşenlerinin açıkça başlatılan kurulumunu yönetir. Windows onayı veya yeniden başlatma yine gerekebilir. Özel bir saatlik bağlantı kodu, eşleşen kodun onayı ve seçilen cihaza erişim korunur. [USB Bridge kılavuzu](docs/usb-bridge.tr.md)
+- Alpha.4 ile müşteri bağlantı sihirbazı tek dosya `customer.exe` olarak sunuldu; teknisyen paneli aynı sürümün EXE dosyasına bağlantı verir. Teknisyenin ana OSDSS servis paketi ve USB Bridge çalışma alanı korunur. Müşteri onayı, 12 arayüz dili ve `coder: aytacengin` alt bilgisi devam eder. USB desteği hazırlığı açıkça başlatılır; Windows onayı veya yeniden başlatma gerekebilir. [USB Bridge kılavuzu](docs/usb-bridge.tr.md)
 - Python 3.13'te etkin bağlantılar varken USB Bridge kapanışı düzeltildi: dinleyicinin kapanması beklenmeden önce etkin veri akışları kapatılarak kapanışta zaman aşımı önlendi.
 - Yazılım, Sandbox ve sanal cihaz kontrolleri gerçek drone uyumluluğundan ayrı raporlanır. Hiçbir OSDSS model/firmware birleşimi donanım üzerinde doğrulanmış değildir.
 <!-- usb-bridge:end -->

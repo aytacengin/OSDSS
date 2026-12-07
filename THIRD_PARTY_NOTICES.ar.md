@@ -74,4 +74,7 @@ SOFTWARE.
 تحتفظ برامج تشغيل VirtualBox 7.2.20 USB في جهة العميل بإشعارات **GPL-3.0** الأصلية، ويحتفظ مثبّت **usbip-win2** في جهة الفني بترخيص **BSD-2-Clause**. يستخدم نقل الإنترنت **cloudflared 2026.12.0** غير المعدّل بترخيص **Apache-2.0** واعتمادية Python `websockets==17.4`. وتتضمن حمولة إعداد Windows أيضًا حزمة **Microsoft Visual C++ x64 Redistributable 14.52.37029.0** غير المعدّلة بموجب ترخيص Microsoft الخاص بها. تُسجل المكونات في `third_party/usb-nexus/dependency-lock.json` وبيان الدعم المولّد. احتفظ بإشعارات الجهات الأصلية عند إعادة توزيع الحزمة الكاملة. لا تُستخدم شيفرة AirForge أو خدمته المعدّلة.
 
 [مصدر USB Nexus](https://github.com/inversa-bilisim/usb-nexus/tree/5607c00f30049df88dad6d1fbc92449eb50ff681) · [usbip-win2](https://github.com/vadimgrn/usbip-win2) · [cloudflared](https://github.com/cloudflare/cloudflared/tree/2026.12.0) · [مكونات تشغيل Microsoft](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)
+يتضمن `customer.exe` أحادي الملف أرشيف `customer-compliance.zip` وفيه `application-source.zip` و`LICENSES/` وأرشيف ZIP للمصدر المقابل لـUSB Nexus. يصدّر الأمر الاختياري `--export-compliance` هذا الأرشيف دون الكتابة فوق ملف موجود. يوفر الإصدار أيضًا ملفات المصدر المقابل والامتثال وبيان البناء بصورة منفصلة؛ ولا يحتاج تشغيل ملف العميل إليها. احتفظ بهذه الإشعارات والمصادر المقابلة عند إعادة التوزيع.
+
+عنوان الموقع المخصص للعميل مضبوط لإعادة التوجيه إلى ملف GitHub Release؛ وتبقى GitHub مضيف الملف التنفيذي وتنزيلات المصدر المقابلة. لا يحل هذا التوجيه محل متطلبات الترخيص وتوزيع المصدر.
 <!-- usb-bridge:end -->

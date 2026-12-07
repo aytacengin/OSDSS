@@ -49,7 +49,9 @@ The main window’s registration card shows the saved computer name, country/cit
 <!-- usb-bridge:start -->
 ## USB Bridge
 
-The same OSDSS application provides the technician workspace and a compact customer connection mode. Open `OSDSS Customer Mode.cmd` on the customer computer; it starts the same executable with `--customer`. The technician opens USB Bridge in the main workspace. There is no separate `customer.exe` or USB Nexus desktop application to operate.
+The technician uses USB Bridge inside the main OSDSS service application. The customer downloads and opens the single **`customer.exe`** file to start the compact connection wizard. It includes its required application components and supports 12 interface languages. USB support preparation remains an explicit step; Windows administrator approval or a restart may be required.
+
+The configured customer download address is [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe). GitHub Releases hosts the EXE and corresponding source artifacts. See the [USB Bridge guide](docs/usb-bridge.md) for website deployment and validation.
 
 The customer connects the drone, prepares USB support, sends the temporary connection code and approves the matching technician request. A single DJI USB device is selected automatically; multiple devices require a choice. Only the selected device is shared with the approved technician.
 

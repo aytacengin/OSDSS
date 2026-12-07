@@ -47,16 +47,17 @@ class ApplicationUpdateTests(unittest.TestCase):
         self.cache.write_text(json.dumps(data))
         return data
 
-    def test_customer_package_link_uses_exact_version_and_fixed_repository(self):
-        expected = REPOSITORY + '/releases/download/v0.1.0-alpha.3/OSDSS-Service-Test-0.1.0-alpha.3-windows-x64.zip'
-        self.assertEqual(customer_package_url(version='0.1.0-alpha.3'), expected)
+    def test_customer_package_link_validates_build_and_uses_fixed_download_domain(self):
+        expected = 'https://djiservicetool.com/api/download/customer.exe'
+        self.assertEqual(customer_package_url(version='0.1.0-alpha.4'), expected)
+        self.assertEqual(customer_package_url(), expected)
         manifest = {'application': 'OSDSS-Service-Test', 'platform': 'windows-x64',
                     'source_repository': REPOSITORY, 'version': '0.2.0-alpha.1',
                     'download_url': 'https://untrusted.invalid/file.exe'}
         (self.root / 'build-manifest.json').write_text(json.dumps(manifest))
         with patch('drone_service.application_updates.build_opener', side_effect=AssertionError('No network')):
             url = customer_package_url(self.root)
-        self.assertEqual(url, REPOSITORY + '/releases/download/v0.2.0-alpha.1/OSDSS-Service-Test-0.2.0-alpha.1-windows-x64.zip')
+        self.assertEqual(url, expected)
         self.assertNotIn('latest', url)
         self.assertNotIn('file.exe', url)
 
@@ -67,7 +68,11 @@ class ApplicationUpdateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             customer_package_url(self.root)
         for manifest in ({'version': '1.2.3'}, [], {'application': 'other', 'platform': 'windows-x64',
-                                                'source_repository': REPOSITORY, 'version': '1.2.3'}):
+                                                'source_repository': REPOSITORY, 'version': '1.2.3'},
+                         {'application': 'OSDSS-Service-Test', 'platform': 'windows-x64',
+                          'source_repository': 'https://untrusted.invalid/OSDSS', 'version': '1.2.3'},
+                         {'application': 'OSDSS-Service-Test', 'platform': 'other-platform',
+                          'source_repository': REPOSITORY, 'version': '1.2.3'}):
             (self.root / 'build-manifest.json').write_text(json.dumps(manifest))
             with self.subTest(manifest=manifest), self.assertRaises(ValueError):
                 customer_package_url(self.root)

@@ -1,4 +1,4 @@
-"""Read-only update checks and version-pinned package links; never run installers."""
+"""Read-only update checks and a validated download link; never run installers."""
 from __future__ import annotations
 
 import json
@@ -13,14 +13,16 @@ from .diagnostics import APP_VERSION, NoRedirect
 REPOSITORY = "https://github.com/aytacengin/OSDSS"
 API = "https://api.github.com/repos/aytacengin/OSDSS"
 WINDOWS_APPLICATION = "OSDSS-Service-Test"
+CUSTOMER_DOWNLOAD_URL = "https://djiservicetool.com/api/download/customer.exe"
 
 
 def customer_package_url(directory=None, *, version=None):
-    """Build an exact release ZIP URL locally; never query GitHub's latest release.
+    """Return the fixed customer download route after validating build identity.
 
     Packaged callers provide the executable directory containing their build
     manifest. Source callers use APP_VERSION. Manifest URLs and filenames are
-    deliberately ignored: only a validated version enters the fixed URL shape.
+    deliberately ignored. The branded route selects its server-pinned release;
+    it does not expose a caller-controlled target or a version query parameter.
     """
     if directory is not None and version is not None:
         raise ValueError("Choose a build directory or an explicit version")
@@ -38,8 +40,7 @@ def customer_package_url(directory=None, *, version=None):
     if (not isinstance(version, str) or len(version) > 64
             or re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?", version) is None):
         raise ValueError("The package version is invalid")
-    filename = f"{WINDOWS_APPLICATION}-{version}-windows-x64.zip"
-    return f"{REPOSITORY}/releases/download/v{version}/{filename}"
+    return CUSTOMER_DOWNLOAD_URL
 
 
 def build_identity(directory):

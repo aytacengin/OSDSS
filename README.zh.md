@@ -49,7 +49,9 @@ PCB 模块提供机型选择器、独立的 PCB/PDF 标签页，以及用于 48 
 <!-- usb-bridge:start -->
 ## USB Bridge
 
-同一个 OSDSS 应用提供技术人员工作区和简洁的客户连接模式。客户电脑打开 `OSDSS Customer Mode.cmd`，它以 `--customer` 启动同一个可执行文件；技术人员使用主工作区中的 USB Bridge。无需单独操作 `customer.exe` 或 USB Nexus 桌面应用。
+技术人员使用主 OSDSS 维修应用中的 USB Bridge。客户下载并打开单个 **`customer.exe`** 文件，启动简洁的连接向导。所需应用组件包含在文件中，并支持 12 种界面语言。USB 支持准备仍由用户明确启动，可能需要 Windows 管理员批准或重启。
+
+配置的客户下载地址是 [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe)。EXE 与对应源码文件由 GitHub Releases 托管。网站部署与验证请参阅 [USB Bridge 指南](docs/usb-bridge.zh.md)。
 
 客户连接无人机、准备 USB 支持、发送临时连接码并批准匹配的技术人员请求。只有一台 DJI USB 设备时自动选择；有多台时需要选择。仅与获准的技术人员共享所选设备。
 

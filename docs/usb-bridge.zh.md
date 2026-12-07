@@ -6,22 +6,22 @@
 
 </div>
 
-USB Bridge 将客户选择的 USB 无人机连接到技术人员的 OSDSS 维修工作区。**两种角色使用同一个 OSDSS 可执行文件。** 客户模式是简洁的连接向导；技术人员模式是现有维修应用。不单独分发 `customer.exe`。
+USB Bridge 将客户选择的 USB 无人机连接到技术人员的 OSDSS 维修工作区。**客户运行单个 `customer.exe` 文件，技术人员使用主 OSDSS 应用。** 仍需客户批准及对所选无人机的访问授权。
 
 随包 USB Nexus 1.1.3 CLI 通过本地 JSON API 提供配对 USB 传输。OSDSS 提供界面、依赖项安装和临时互联网传输。用户无需操作独立 USB Nexus 桌面。这是连接基础设施，不增加校准引擎或硬件兼容性声明。
 
 <!-- customer-preview:start -->
 ![OSDSS 客户连接模式 — 简体中文](images/usb-bridge/customer-zh.png)
 
-使用主 OSDSS 可执行文件相同 Qt 控件渲染的客户模式离线预览。
+客户连接向导的离线预览，使用 `customer.exe` 中打包的同一套 Qt 组件。
 <!-- customer-preview:end -->
 
 ## 要求与首次准备
 
-技术人员的 USB Bridge 面板提供**下载客户软件包**和**复制下载链接**按钮。两者均指向当前 OSDSS 版本对应的 GitHub Release ZIP，使客户获得匹配的软件包。将复制的链接发送给客户：下载并完整解压 ZIP 后，打开 `OSDSS Customer Mode.cmd`。主 EXE、`_internal`、许可证及附带文件必须保留在一起。没有单独的 `customer.exe`。
+技术人员的**下载 customer.exe**和**复制下载链接**按钮使用 [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe)。网站路由已配置为重定向到 GitHub Release `v0.1.0-alpha.4` 中的 `customer.exe`，EXE 仍同时发布在 GitHub。将网站链接或下载的文件发给客户，客户下载后打开。首次使用时选择**准备并继续**，完成 Windows 批准或要求的重启。线上网站部署尚未验证。
 
-- 两台电脑均使用完整的 Windows x64 OSDSS 软件包。请将可执行文件、`_internal`、许可证及附带文件保存在一起。
-- 客户打开 `OSDSS Customer Mode.cmd`，由其启动 `OSDSS-Service-Test.exe --customer`。技术人员正常启动 `OSDSS-Service-Test.exe` 并打开 USB Bridge。
+- 技术人员使用完整的 Windows x64 OSDSS 主软件包，将 EXE、`_internal`、许可证及附带文件保留在一起。
+- 客户下载并直接打开 `customer.exe`。技术人员正常启动 `OSDSS-Service-Test.exe` 并打开 USB Bridge。
 - 选择**准备**，明确启动随包 USB 支持的安装。OSDSS 管理所需 USB 服务、驱动及 Microsoft 运行时组件；可能需要 Windows 管理员批准或重启。单独复制可执行文件不会安装驱动。
 - 将客户的 DJI 无人机通过 USB 连接。设备列表按 DJI USB 厂商 ID `0x2ca3` 筛选；它表示候选设备，并不验证机型。OSDSS 在维修操作前仍检查实际机型身份。
 
@@ -61,7 +61,15 @@ USB Bridge 将客户选择的 USB 无人机连接到技术人员的 OSDSS 维修
 
 该软件包也完成了安装检查。Microsoft Visual C++ 的 Minimum 和 Additional 组件首次安装耗时 **242 秒**；辅助程序原有的 180 秒超时已调整为 600 秒。在同一个 Sandbox 中已有 Visual C++ 14.52 的情况下，主 EXE 的服务器安装辅助入口以**退出码 0、耗时 4.01 秒**完成。首次签名客户端驱动安装返回 3010，要求正常重启；未手动修改重启标记，正常重启后客户端辅助程序以**退出码 0、耗时 1.90 秒**完成，`usbnexus`、`VBoxUSBMon`、`usbip2_ude` 和 `usbip2_filter` 均为 Running。未打开 USB Nexus 桌面或 NSIS 安装界面。由于 Sandbox 显示无响应，通过正常登录的 Windows 会话调用主 EXE 的命令入口启动安装；未测试点击界面安装按钮的路径。
 
-这些结果对应记录中的 d3f3c067 软件包及未更改的安装/隧道组件，不代表新的手动选择界面已通过实体设备验证。先前的虚拟 USB 测试通过了五次 WinUSB 传输，共 4,450 字节，但 USB Nexus 未列出该导入设备。原生 USB 传输、实体 DJI 操作以及机型与固件兼容性仍未验证。配对成功、服务安装、USB 连接和无人机维修操作完成是不同的结果。
+记录中的 d3f3c067 结果描述的是先前安装与隧道组件，并不验证新的单文件客户分发或当前安装协调程序。每个版本分别记录自己的打包 EXE 与安装检查。先前虚拟 USB 测试通过五次 WinUSB 传输，共 4,450 字节，但 USB Nexus 未列出该导入设备。原生 USB 传输、实体 DJI 操作及机型/固件兼容性仍未验证。配对、安装、USB 连接和维修操作完成是不同结果。
+
+## 部署客户下载路由
+
+准备的文件为 `server/download/.htaccess` 和 `server/download/customer.php`。在 cPanel 中将两者上传至 `/public_html/api/download/`，包括隐藏的 `.htaccess` 文件。该目录需要 Apache `mod_rewrite`、允许 `.htaccess` 覆盖以及 PHP 7 或更高版本，网站必须提供 HTTPS。将规则保留在下载目录内。
+
+规则仅把 `customer.exe` 映射到 `customer.php`。PHP 端点接受 GET/HEAD，并返回 HTTP 302 到固定的 GitHub Release `v0.1.0-alpha.4/customer.exe` 文件；查询参数不能选择目标。测试完整下载前应先发布该 GitHub 文件。
+
+上传后验证 HTTPS 网站地址返回预期的 302 目标，再跟随重定向，将下载 EXE 的 SHA-256 与已发布版本的校验值比较。仅准备好目录或重定向成功，并不能证明完整下载可用。**本记录尚未验证线上部署。**
 
 ## 从源码运行与构建
 
@@ -75,14 +83,22 @@ python tools/prepare_usb_bridge.py
 python tools/build_windows.py
 ```
 
-从同一源码入口直接打开客户模式：
+准备好上述固定依赖后，构建客户 EXE。将 `FULL_COMMIT_SHA` 替换为准确的 40 字符源码修订。客户电脑只需生成的 `customer.exe`：
 
 ```powershell
-python examples/reference-ui/main.py --customer --language zh
-python examples/reference-ui/main.py --customer --self-check customer-check.json --language zh
+python tools/build_usb_bridge_customer.py --offline --source-commit FULL_COMMIT_SHA --version 0.1.0-alpha.4 --output-dir .test-output/usb-bridge-customer
 ```
 
-主软件包包含客户模式所需的 USB 支持载荷与 cloudflared，以及原始声明、源码归档和构建清单。请分发完整软件包。可用测试包列于 [Releases](https://github.com/aytacengin/OSDSS/releases)。
+`.test-output/usb-bridge-customer/dist/customer.exe`
+
+从客户向导自己的源码入口直接运行：
+
+```powershell
+python apps/usb-bridge-customer/main.py --language zh
+python apps/usb-bridge-customer/main.py --self-check customer-check.json --language zh
+```
+
+技术人员仍分发完整主软件包；客户分发单个 `customer.exe`。客户 EXE 内嵌 `customer-package.json` 和 `customer-compliance.zip`，后者包含应用源码、许可证声明及所需上游源码归档。可选导出：`customer.exe --export-compliance customer-compliance.zip`；不会覆盖现有文件。单独的源码、合规归档和构建清单不是运行客户应用的必要文件。可用文件列于 [Releases](https://github.com/aytacengin/OSDSS/releases)。
 
 ## 源码与声明
 

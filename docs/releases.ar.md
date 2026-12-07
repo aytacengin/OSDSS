@@ -8,7 +8,9 @@
 
 <div dir="rtl">
 
-يتضمن المشروع مكتبة Python وتطبيق سطح مكتب أصليًا باستخدام Qt وحزمة تجريبية لنظام Windows x64. يوفر الملف التنفيذي نفسه مساحة عمل الفني ووضع عميل USB Bridge باستخدام `--customer`؛ ويُفتح هذا الوضع عبر `OSDSS Customer Mode.cmd`. تُوزَّع حزم الاختبار التجريبية عبر [GitHub Releases](https://github.com/aytacengin/OSDSS/releases)؛ راجع الصفحة للحزم المتاحة وملاحظات التحقق الخاصة بها. هذه الحزم ليست إصدارات مستقرة ولا دليلًا على توافق العتاد. راجع [دليل USB Bridge](usb-bridge.ar.md) للإعداد وحدود التحقق الحالية.
+يتضمن المشروع مكتبة Python وتطبيق الفني الأصلي باستخدام Qt وتطبيق العميل أحادي الملف **`customer.exe`** لنظام Windows x64. يستخدم الفني حزمة OSDSS الرئيسية؛ وينزّل العميل `customer.exe` وحده ويفتحه. قد يتطلب تجهيز دعم USB موافقة مسؤول Windows أو إعادة التشغيل. توزّع الملفات التجريبية عبر [GitHub Releases](https://github.com/aytacengin/OSDSS/releases)؛ راجع ملفات الإصدار المطابق وملاحظات التحقق. ليست هذه إصدارات مستقرة أو دليلًا على توافق العتاد. راجع [دليل USB Bridge](usb-bridge.ar.md).
+
+عنوان تنزيل العميل المضبوط هو [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe). تستضيف GitHub Releases الملف التنفيذي وملفات المصدر المقابلة. راجع [دليل USB Bridge](usb-bridge.ar.md) لنشر مسار الموقع والتحقق منه.
 
 افحص اللغات قبل كل تعديل وإصدار وحدّث النصوص الخمسة المتأثرة معاً.
 
