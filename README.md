@@ -46,6 +46,19 @@ Persistent local operation logs, automatic diagnostic reporting and a GitHub sou
 
 The main window’s registration card shows the saved computer name, country/city and local registration status. Edit reopens the form, and saving refreshes the card. Registration complete means the current notice has been accepted locally; it is not confirmation of server delivery.
 
+<!-- usb-bridge:start -->
+## USB Bridge
+
+The customer app is a compact **Continue / Continue** wizard: connect the drone, copy the code, then approve the matching technician request and share the drone with one button. A single DJI USB device is selected automatically; multiple devices require a choice. The technician controls are embedded in the main OSDSS workspace.
+
+A separate `customer.exe` and the OSDSS technician panel connect a customer’s selected DJI USB device over the Internet. The customer sends a temporary connection code, approves the matching pairing code and shares only the selected device with the approved technician. USB Nexus handles the paired USB connection; Cloudflare supplies the experimental Internet tunnel.
+
+USB Nexus service/driver setup is required on both Windows x64 computers. The customer interface has 12 languages; this guide has five. Connection success does not establish drone-service success or model/firmware compatibility.
+
+[USB Bridge setup and source build](docs/usb-bridge.md) · [Test downloads](https://github.com/aytacengin/OSDSS/releases)
+<!-- usb-bridge:end -->
+
+
 ## Reference interface
 
 The Python/PySide6 interface has **12 UI languages, 59 aircraft-code profiles for identification and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented.
@@ -60,7 +73,7 @@ The embedded Firmware panel lists packages for the selected aircraft and ARB lev
 
 [![Light gray and turquoise reference interface](examples/reference-ui/preview-en.png)](examples/reference-ui/README.md)
 
-[Interface guide](examples/reference-ui/README.md). A local Windows x64 alpha test build is available. No OSDSS application EXE release has been published on GitHub. This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
+[Interface guide](examples/reference-ui/README.md). A local Windows x64 alpha test build is available. No stable OSDSS service-application EXE release has been published on GitHub. This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
 
 ## Where we are today
 

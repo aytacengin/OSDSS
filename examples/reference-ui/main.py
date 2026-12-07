@@ -24,6 +24,7 @@ else:
     sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(HERE))
 STRINGS = json.loads((HERE / "strings.json").read_text(encoding="utf-8"))
+BRIDGE_STRINGS = json.loads((HERE / "usb_bridge_strings.json").read_text(encoding="utf-8"))
 LANGUAGES = {
     "en": "English", "tr": "Türkçe", "zh": "简体中文", "hi": "हिन्दी", "ar": "العربية",
     "de": "Deutsch", "fr": "Français", "it": "Italiano", "ru": "Русский",
@@ -38,7 +39,7 @@ MODULE_IDS = (
 )
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, QTimer, QThread, Signal
-from PySide6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout,
     QLabel, QMainWindow, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTextEdit,
@@ -323,6 +324,9 @@ class ReferenceWindow(QMainWindow):
         self.firmware_panel = None
         self.board_panel = None
         self.battery_panel = None
+        self.usb_bridge_panel = None
+        self._bridge_selected = False
+        self._bridge_offline = self.demo_only
         self._battery_session = None
         self._board_browsing_selection = None
         self._board_expanded = False
@@ -363,6 +367,11 @@ class ReferenceWindow(QMainWindow):
         return self.text("operation_inspect" if operation_id == "inspect" else operation_id)
 
     def build(self):
+        if self.usb_bridge_panel is not None:
+            # A USB session outlives navigation and language changes. Reparent
+            # the same panel before disposing the old page, never recreate it.
+            self.usb_bridge_panel.setParent(None)
+            self.usb_bridge_panel.hide()
         if self.board_panel is not None:
             self._board_browsing_selection = self.board_panel.browsing_selection()
         if self.battery_panel is not None:
@@ -440,7 +449,7 @@ class ReferenceWindow(QMainWindow):
             button.setIcon(icon(i, "#0f766e" if module == self.module_id else "#6b858c"))
             button.setIconSize(QSize(21, 21))
             button.setCheckable(True)
-            button.setChecked(module == self.module_id)
+            button.setChecked(module == self.module_id and not self._bridge_selected)
             button.setToolTip(title)
             button.setAccessibleName(title)
             button.clicked.connect(lambda checked=False, m=module: self.select_module(m))
@@ -454,6 +463,12 @@ class ReferenceWindow(QMainWindow):
         rail.addSpacing(8)
         rail.addWidget(label("OSDSS / 0.1", "accent"))
         rail.addWidget(label(self.text("footer"), "muted", wrap=True))
+        self.usb_bridge_button = QPushButton(BRIDGE_STRINGS[self.language]["title"])
+        self.usb_bridge_button.setObjectName("usbBridgeButton")
+        self.usb_bridge_button.setCheckable(True)
+        self.usb_bridge_button.setChecked(self._bridge_selected)
+        self.usb_bridge_button.clicked.connect(self.open_usb_bridge)
+        rail.addWidget(self.usb_bridge_button)
         self.diagnostics_button = QPushButton(self.text("diagnostics_title"))
         self.diagnostics_button.clicked.connect(self.open_diagnostics)
         self.diagnostics_button.setEnabled(self.journal is not None)
@@ -701,7 +716,20 @@ class ReferenceWindow(QMainWindow):
             page_shell_box.addWidget(self.workspace_scroll, 1)
         foot.setContentsMargins(20, 6, 20, 10)
         page_shell_box.addLayout(foot)
-        body.addWidget(page_shell, 1)
+        if self._bridge_selected:
+            page_shell.setParent(root)
+            page_shell.hide()
+            from usb_bridge_panel import UsbBridgePanel
+            if self.usb_bridge_panel is None:
+                self.usb_bridge_panel = UsbBridgePanel(role="technician", language=self.language,
+                                                       offline=self._bridge_offline)
+                self.usb_bridge_panel.device_attached.connect(self.start_detection)
+                self.usb_bridge_panel.action_recorded.connect(self.record_bridge_action)
+            self.usb_bridge_panel.set_language(self.language)
+            body.addWidget(self.usb_bridge_panel, 1)
+            self.usb_bridge_panel.show()
+        else:
+            body.addWidget(page_shell, 1)
         outer.addLayout(body, 1)
         old = self.takeCentralWidget()
         self.setCentralWidget(root)
@@ -733,6 +761,27 @@ class ReferenceWindow(QMainWindow):
     def clear_log(self):
         self.events.clear()
         self.render_log()
+
+    def open_usb_bridge(self):
+        if self.firmware_busy or not self.registration_ready:
+            return
+        self._bridge_selected = True
+        self.build()
+
+    def record_bridge_action(self, action, outcome):
+        if self.journal is not None:
+            self.journal.record("usb_bridge_activity", operation=action,
+                                status="failed" if outcome.startswith("error.") else "info",
+                                summary={"stage": action, "status": outcome})
+
+    def _bridge_shutdown_finished(self, success):
+        if success:
+            QTimer.singleShot(0, self.close)
+        else:
+            self._closing = False
+            if not self.demo_only and self.registration_ready:
+                self.detection_timer.start()
+            QMessageBox.warning(self, "USB Bridge", BRIDGE_STRINGS[self.language]["cleanup_failed"])
 
     def open_diagnostics(self):
         if self.journal is None or self.firmware_busy or not self.registration_ready:
@@ -838,8 +887,12 @@ class ReferenceWindow(QMainWindow):
         self.build()
 
     def select_module(self, module_id):
+        if module_id == "usb_bridge":
+            self.open_usb_bridge()
+            return
         if self.firmware_busy or not self.registration_ready:
             return
+        self._bridge_selected = False
         self.module_id = module_id
         self.build()
         self.add_log("module_selected", self.catalog["modules"][module_id])
@@ -857,6 +910,18 @@ class ReferenceWindow(QMainWindow):
         if self.firmware_busy:
             event.ignore()
             return
+        if self.usb_bridge_panel is not None:
+            panel = self.usb_bridge_panel
+            if panel.active or panel.busy:
+                if not self._closing:
+                    answer = QMessageBox.question(self, "USB Bridge", BRIDGE_STRINGS[self.language]["end_confirm"],
+                                                  QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+                    if answer == QMessageBox.StandardButton.Yes:
+                        self._closing = True
+                        self.detection_timer.stop()
+                        panel.shutdown(self._bridge_shutdown_finished)
+                event.ignore()
+                return
         if self._detection_thread is not None:
             self._closing = True
             self.detection_timer.stop()
@@ -1059,7 +1124,7 @@ def main():
     parser.add_argument("--language", choices=LANGUAGES, default="tr")
     parser.add_argument("--screenshot", type=Path)
     parser.add_argument("--demo", action="store_true", help="Keep service actions offline and enable the demo session toggle")
-    parser.add_argument("--module", choices=MODULE_IDS, default=MODULE_IDS[0])
+    parser.add_argument("--module", choices=(*MODULE_IDS, "usb_bridge"), default=MODULE_IDS[0])
     parser.add_argument("--self-check", type=Path, help="Write an offline packaging check report; never open a device")
     parser.add_argument("--check-board", type=Path, help="Load a PCB during the offline packaging self-check")
     parser.add_argument("--board", type=Path, help="Open a local PCB/PDF in the board workspace")
@@ -1067,6 +1132,12 @@ def main():
     if options.screenshot and sys.platform != "win32":
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     app = QApplication(sys.argv[:1])
+    if options.screenshot and sys.platform == "win32" and os.environ.get("QT_QPA_PLATFORM") == "offscreen":
+        font_root = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
+        for font_name in ("segoeui.ttf", "segoeuib.ttf", "seguisym.ttf", "consola.ttf", "msyh.ttc", "Nirmala.ttc", "LeelawUI.ttf"):
+            font_path = font_root / font_name
+            if font_path.is_file():
+                QFontDatabase.addApplicationFont(str(font_path))
     app.setOrganizationName("OSDSS")
     app.setApplicationName("OSDSS-Service-Test")
     app.setStyle("Fusion")
@@ -1187,6 +1258,7 @@ def main():
     window = ReferenceWindow(options.language, demo_only=options.demo, auto_detect=False, journal=journal,
                              registration=registration, require_registration=production)
     window.show()
+    window._bridge_offline = bool(options.demo or options.screenshot)
     if production:
         if not window.first_registration():
             return 0

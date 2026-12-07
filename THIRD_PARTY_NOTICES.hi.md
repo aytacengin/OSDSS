@@ -57,3 +57,11 @@ Air helper folder में reference `fastboot.exe` / `libusbex.exe`, legacy `l
 ## वैकल्पिक बैटरी HID निर्भरता
 
 वैकल्पिक `battery` extra [hidapi 0.15.0 / cython-hidapi](https://pypi.org/project/hidapi/0.15.0/) उपयोग करता है। स्थापित `LICENSE.txt` में GPLv3, BSD-शैली या मूल cython-hidapi लाइसेंस के विकल्प हैं। स्थानीय Windows बिल्ड स्थापित वितरण से `LICENSE.txt`, `LICENSE-gpl3.txt`, `LICENSE-bsd.txt` और `LICENSE-orig.txt` रखता है; मूल नोटिस सुरक्षित रहते हैं। BatteryKiller EXE और संदर्भ Silicon Labs DLL, OSDSS बैटरी रनटाइम नहीं हैं।
+
+<!-- usb-bridge:start -->
+## USB Nexus / cloudflared
+
+USB Bridge एडाप्टर अपरिवर्तित **USB Nexus 1.1.3** के स्थानीय API को बुलाता है; स्रोत कमिट `5607c00f30049df88dad6d1fbc92449eb50ff681` और लाइसेंस **GPL-3.0-or-later** है। उसका अपरिवर्तित Windows इंस्टॉलर और पूरा मूल स्रोत आर्काइव `third_party/usb-nexus/dependency-lock.json` में निश्चित हैं; ग्राहक वितरण में स्रोत और मूल नोटिस शामिल हैं। वैकल्पिक इंटरनेट परिवहन **Apache-2.0** के अंतर्गत अपरिवर्तित **cloudflared 2026.12.0** उपयोग करता है। USB Nexus के Windows USB ड्राइवर अपने मूल लाइसेंस रखते हैं। इस एकीकरण में OSDSS न AirForge कोड रखता है और न AirForge सेवा इस्तेमाल करता है।
+
+[USB Nexus](https://github.com/inversa-bilisim/usb-nexus/tree/5607c00f30049df88dad6d1fbc92449eb50ff681) · [cloudflared](https://github.com/cloudflare/cloudflared/tree/2026.12.0)
+<!-- usb-bridge:end -->

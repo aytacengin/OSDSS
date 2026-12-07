@@ -65,3 +65,11 @@ SOFTWARE.
 يستخدم الملحق الاختياري `battery` حزمة [hidapi 0.15.0 / cython-hidapi](https://pypi.org/project/hidapi/0.15.0/). يتيح `LICENSE.txt` المثبت الاختيار بين GPLv3 وترخيص بأسلوب BSD وترخيص cython-hidapi الأصلي. تجمع بنية Windows المحلية ملفات `LICENSE.txt` و`LICENSE-gpl3.txt` و`LICENSE-bsd.txt` و`LICENSE-orig.txt` من التوزيع المثبت مع حفظ الإشعارات الأصلية. ملفات BatteryKiller EXE وSilicon Labs DLL المرجعية ليست محرك البطارية في OSDSS.
 
 </div>
+
+<!-- usb-bridge:start -->
+## USB Nexus / cloudflared
+
+يستدعي محوّل USB Bridge الواجهة المحلية لنسخة **USB Nexus 1.1.3** غير المعدّلة، بمراجعة المصدر `5607c00f30049df88dad6d1fbc92449eb50ff681` وترخيص **GPL-3.0-or-later**. يُثبَّت مثبّت Windows غير المعدّل وأرشيف المصدر الأصلي الكامل في `third_party/usb-nexus/dependency-lock.json`، ويرفق توزيع العميل المصدر والإشعارات الأصلية. يستخدم النقل الاختياري عبر الإنترنت **cloudflared 2026.12.0** غير المعدّل بترخيص **Apache-2.0**. تحتفظ برامج تشغيل Windows USB التي يوزعها USB Nexus بتراخيصها الأصلية. لا يحتوي OSDSS على كود AirForge ولا يستخدم خدمته لهذا التكامل.
+
+[USB Nexus](https://github.com/inversa-bilisim/usb-nexus/tree/5607c00f30049df88dad6d1fbc92449eb50ff681) · [cloudflared](https://github.com/cloudflare/cloudflared/tree/2026.12.0)
+<!-- usb-bridge:end -->

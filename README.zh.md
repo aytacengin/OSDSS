@@ -46,6 +46,19 @@ PCB 模块提供机型选择器、独立的 PCB/PDF 标签页，以及用于 48 
 
 主窗口的登记卡片显示已保存的计算机名称、国家/城市及本地登记状态。“编辑”打开表单，保存后卡片刷新。“登记已完成”表示已在本地接受当前说明，并不确认服务器已收到数据。
 
+<!-- usb-bridge:start -->
+## USB Bridge
+
+客户应用采用紧凑的 **下一步 / 下一步** 向导：连接无人机、复制连接码，然后用一个按钮批准匹配的技术人员请求并共享无人机。单个 DJI USB 设备会自动选中；有多个设备时需要选择。技术人员控件嵌入 OSDSS 主工作区。
+
+独立的 `customer.exe` 与 OSDSS 技术人员面板通过互联网连接客户选定的 DJI USB 设备。客户发送临时连接码，批准匹配的配对码，并仅向获批技术人员共享所选设备。USB Nexus 负责配对后的 USB 连接，Cloudflare 提供实验性互联网隧道。
+
+两台 Windows x64 电脑都需要安装 USB Nexus 服务/驱动。客户界面支持 12 种语言，本指南有五种语言。连接成功不能证明无人机维修成功或型号/固件兼容。
+
+[USB Bridge 设置与源码构建](docs/usb-bridge.zh.md) · [测试下载](https://github.com/aytacengin/OSDSS/releases)
+<!-- usb-bridge:end -->
+
+
 ## 参考界面
 
 Python/PySide6 界面提供 **12 种界面语言、用于识别的 59 个无人机代码配置和 11 个模块组**。它读取本地配置元数据，现在也可打开现有常规服务引擎。模块中的操作尚未全部实现。
@@ -60,7 +73,7 @@ WM231、WM232、WM162 和 WA140 可在运动确认后调用实验性经典 Joint
 
 [![浅灰色与青绿色参考界面](examples/reference-ui/preview-zh.png)](examples/reference-ui/README.zh.md)
 
-[界面指南](examples/reference-ui/README.zh.md). 已有本地 Windows x64 alpha 测试包。GitHub 上未发布 OSDSS 应用 EXE 版本。此 alpha 包含已实现的服务；完整覆盖 11 个模块仍需补充服务引擎及集成。
+[界面指南](examples/reference-ui/README.zh.md). 已有本地 Windows x64 alpha 测试包。GitHub 上尚未发布 OSDSS 维修应用的稳定 EXE 版本。此 alpha 包含已实现的服务；完整覆盖 11 个模块仍需补充服务引擎及集成。
 
 ## 当前进展
 

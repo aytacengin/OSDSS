@@ -27,7 +27,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_NAME = "OSDSS-Service-Test"
-DEFAULT_VERSION = "0.1.0-alpha.2"
+DEFAULT_VERSION = "0.1.0-alpha.3"
 SOURCE_EPOCH = 315532800  # 1980-01-01; ZIP's minimum representable timestamp.
 
 
@@ -124,6 +124,13 @@ def collect_licenses(destination):
     for source in (ROOT / "src/drone_service/location_data").glob("*.txt"):
         shutil.copyfile(source, location_notices / source.name)
     shutil.copyfile(ROOT / "src/drone_service/location_data/provenance.json", location_notices / "provenance.json")
+    from prepare_usb_bridge import prepare, DEFAULT_OUTPUT
+    prepare(DEFAULT_OUTPUT, offline=True)
+    bridge_notices = destination / "usb-bridge"
+    shutil.copytree(ROOT / "third_party/usb-nexus", bridge_notices, dirs_exist_ok=True)
+    bridge_lock = json.loads((bridge_notices / "dependency-lock.json").read_text(encoding="utf-8"))
+    bridge_source = next(item for item in bridge_lock["artifacts"] if item["id"] == "usb_nexus_source")
+    shutil.copyfile(DEFAULT_OUTPUT / bridge_source["filename"], bridge_notices / bridge_source["filename"])
     information = {
         "schema_version": 1,
         "scope": "Installed build-environment license metadata; listing includes build tools and does not assert every listed package is runtime code.",
@@ -158,11 +165,12 @@ def deterministic_zip(path, entries, epoch):
 
 def source_snapshot(path, epoch):
     files = set()
-    for folder in (ROOT / "src", ROOT / "tests", ROOT / "tools", ROOT / "examples/reference-ui"):
+    for folder in (ROOT / "src", ROOT / "tests", ROOT / "tools", ROOT / "examples/reference-ui",
+                   ROOT / "apps", ROOT / "third_party", ROOT / "docs", ROOT / ".github"):
         for source in folder.rglob("*"):
-            if source.is_file() and "__pycache__" not in source.parts and source.suffix.lower() in {".py", ".json", ".spec", ".txt", ".md"}:
+            if source.is_file() and "__pycache__" not in source.parts and source.suffix.lower() in {".py", ".json", ".spec", ".txt", ".md", ".png", ".yml"}:
                 files.add(source)
-    for pattern in ("LICENSE", "pyproject.toml", "README*.md", "THIRD_PARTY_NOTICES*.md"):
+    for pattern in ("LICENSE", "pyproject.toml", "*.md"):
         files.update(ROOT.glob(pattern))
     files.add(ROOT / "assets/gimbal-calibration-firmware/catalog.json")
     files.update(path for path in (ROOT / "assets/battery-pinouts").rglob("*") if path.is_file())
@@ -247,6 +255,15 @@ def verify_bundle(bundle):
     unresolved, native = [], []
     for path in files:
         if path.suffix.lower() not in {".dll", ".pyd", ".exe"}:
+            continue
+        if path.parent == bundle / "_internal/usb-bridge-runtime":
+            # The original NSIS bootstrapper is 32-bit and installs x64 USB
+            # drivers. It is data for explicit setup, not a loaded extension.
+            lock = json.loads((ROOT / "third_party/usb-nexus/dependency-lock.json").read_text(encoding="utf-8"))
+            installer = next(item for item in lock["artifacts"] if item["id"] == "usb_nexus_installer")
+            if path.name != installer["filename"] or sha256(path) != installer["sha256"]:
+                raise RuntimeError("Bundled USB installer does not match its dependency lock")
+            native.append({"path": path.relative_to(bundle).as_posix(), "kind": "verified upstream installer"})
             continue
         pe = pefile.PE(str(path), fast_load=True)
         try:

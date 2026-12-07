@@ -57,3 +57,11 @@ Air 辅助文件夹保留参考 `fastboot.exe` / `libusbex.exe`、旧版 `libusb
 ## 可选电池 HID 依赖
 
 可选 `battery` 扩展使用 [hidapi 0.15.0 / cython-hidapi](https://pypi.org/project/hidapi/0.15.0/)。安装包的 `LICENSE.txt` 提供 GPLv3、BSD 风格或原始 cython-hidapi 许可选项。本地 Windows 构建从已安装发行包收集 `LICENSE.txt`、`LICENSE-gpl3.txt`、`LICENSE-bsd.txt` 与 `LICENSE-orig.txt`，保留原始声明。BatteryKiller EXE 和参考 Silicon Labs DLL 并非 OSDSS 电池运行引擎。
+
+<!-- usb-bridge:start -->
+## USB Nexus / cloudflared
+
+USB Bridge 适配器调用未经修改的 **USB Nexus 1.1.3** 本地 API，源码提交为 `5607c00f30049df88dad6d1fbc92449eb50ff681`，许可证为 **GPL-3.0-or-later**。其未经修改的 Windows 安装程序和完整上游源码归档锁定于 `third_party/usb-nexus/dependency-lock.json`；客户分发包包含源码与原始声明。可选互联网传输使用未经修改、采用 **Apache-2.0** 许可证的 **cloudflared 2026.12.0**。USB Nexus 分发的 Windows USB 驱动保留各自的上游许可证。此集成不包含 AirForge 代码，也不使用 AirForge 服务。
+
+[USB Nexus](https://github.com/inversa-bilisim/usb-nexus/tree/5607c00f30049df88dad6d1fbc92449eb50ff681) · [cloudflared](https://github.com/cloudflare/cloudflared/tree/2026.12.0)
+<!-- usb-bridge:end -->

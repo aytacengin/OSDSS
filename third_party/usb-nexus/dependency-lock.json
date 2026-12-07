@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "upstream": {
+    "name": "USB Nexus",
+    "version": "1.1.3",
+    "commit": "5607c00f30049df88dad6d1fbc92449eb50ff681",
+    "repository": "https://github.com/inversa-bilisim/usb-nexus",
+    "release": "https://github.com/inversa-bilisim/usb-nexus/releases/tag/v1.1.3",
+    "license": "GPL-3.0-or-later",
+    "modified": false
+  },
+  "cloudflared": {
+    "version": "2026.12.0",
+    "source": "https://github.com/cloudflare/cloudflared/tree/2026.12.0",
+    "license": "Apache-2.0",
+    "modified": false
+  },
+  "python_dependency": "websockets==17.4",
+  "artifacts": [
+    {
+      "id": "usb_nexus_installer",
+      "filename": "USB.Nexus_1.1.3_x64-setup.exe",
+      "url": "https://github.com/inversa-bilisim/usb-nexus/releases/download/v1.1.3/USB.Nexus_1.1.3_x64-setup.exe",
+      "sha256": "9be89f649a4c20b24cb3d3eb8a4c26248783ffaf514e781ae7cf94eccf0ddf4c",
+      "size_bytes": 31735286,
+      "digest_source": "https://api.github.com/repos/inversa-bilisim/usb-nexus/releases/assets/817307320"
+    },
+    {
+      "id": "usb_nexus_source",
+      "filename": "usb-nexus-5607c00f30049df88dad6d1fbc92449eb50ff681.zip",
+      "url": "https://codeload.github.com/inversa-bilisim/usb-nexus/zip/5607c00f30049df88dad6d1fbc92449eb50ff681",
+      "sha256": "0c76a64c6bb8f44c152e01b26700adc48378a0a311b7e53c8089dbc586193a8c",
+      "size_bytes": 3327090,
+      "digest_source": "Locally computed from the source archive of the release commit; pinned to detect later changes."
+    },
+    {
+      "id": "cloudflared",
+      "filename": "cloudflared.exe",
+      "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-windows-amd64.exe",
+      "sha256": "d0e5ea55d46d0d28e5b55029f5a960b08751594634eb75e43652aeeb0082bcba",
+      "size_bytes": 55584112,
+      "digest_source": "https://github.com/cloudflare/cloudflared/releases/tag/2026.12.0"
+    }
+  ],
+  "licenses": [
+    {"filename": "LICENSE.txt", "sha256": "e57f1c320b8cf8798a7d2ff83a6f9e06a33a03585f6e065fea97f1d86db84052"},
+    {"filename": "cloudflared-LICENSE.txt", "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"}
+  ]
+}

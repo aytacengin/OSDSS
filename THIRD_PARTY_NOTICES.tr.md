@@ -57,3 +57,11 @@ Veri: [Countries States Cities Database](https://github.com/dr5hn/countries-stat
 ## İsteğe bağlı batarya HID bağımlılığı
 
 İsteğe bağlı `battery` paketi [hidapi 0.15.0 / cython-hidapi](https://pypi.org/project/hidapi/0.15.0/) kullanır. Kurulu `LICENSE.txt`, GPLv3, BSD tarzı veya özgün cython-hidapi lisansı seçeneklerini sunar. Yerel Windows derlemesi kurulu dağıtımdan `LICENSE.txt`, `LICENSE-gpl3.txt`, `LICENSE-bsd.txt` ve `LICENSE-orig.txt` dosyalarını toplar; özgün bildirimler korunur. BatteryKiller EXE’leri ve referans Silicon Labs DLL’leri OSDSS batarya çalışma motoru değildir.
+
+<!-- usb-bridge:start -->
+## USB Nexus / cloudflared
+
+USB Bridge adaptörü, **GPL-3.0-or-later** lisanslı, `5607c00f30049df88dad6d1fbc92449eb50ff681` kaynak revizyonundaki değiştirilmemiş **USB Nexus 1.1.3** yerel API’sini çağırır. Değiştirilmemiş Windows kurucusu ve tam kaynak arşivi `third_party/usb-nexus/dependency-lock.json` içinde sabitlenmiştir; müşteri dağıtımı kaynakları ve özgün bildirimleri taşır. İsteğe bağlı internet taşıması, **Apache-2.0** lisanslı değiştirilmemiş **cloudflared 2026.12.0** kullanır. USB Nexus’un dağıttığı Windows USB sürücüleri kendi kaynak lisanslarını korur. OSDSS bu entegrasyon için AirForge kodu içermez veya AirForge servisi kullanmaz.
+
+[USB Nexus](https://github.com/inversa-bilisim/usb-nexus/tree/5607c00f30049df88dad6d1fbc92449eb50ff681) · [cloudflared](https://github.com/cloudflare/cloudflared/tree/2026.12.0)
+<!-- usb-bridge:end -->

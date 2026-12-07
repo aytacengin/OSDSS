@@ -11,7 +11,7 @@ Python/PySide6 arayüzünde **12 arayüz dili, tanıma için 59 drone kod profil
 Varsayılan arayüz, bağlı DJI uç noktalarını salt okunur kimlik sorgularıyla otomatik araştırıp 59 profillik katalogla eşleştirir. Varsayılan bir drone kabul etmez; birden fazla veya bilinmeyen cihaz varsa durumun çözülmesi gerekir. Algılanan bağlantı noktası servis kontrollerine aktarılır; işlem sırasında tarama duraklar. Algılama yazma izni veya cihaz uyumluluğu kanıtı değildir. `--demo` dört çevrimdışı örnek profil kullanır; görüntü/self-check kiplerinde donanım sorgusu kapalıdır.
 
 
-Yerel Windows x64 alpha test paketi mevcuttur. GitHub’da OSDSS uygulamasının EXE sürümü yayımlanmadı. Bu alpha uygulanmış servisleri içerir; 11 modülün tümünü kapsayan uygulama için ek motorlar ve entegrasyon gereklidir.
+Yerel Windows x64 alpha test paketi mevcuttur. GitHub’da OSDSS servis uygulamasının kararlı EXE sürümü yayımlanmadı. Bu alpha uygulanmış servisleri içerir; 11 modülün tümünü kapsayan uygulama için ek motorlar ve entegrasyon gereklidir.
 
 Yerel derlenen `OSDSS-Service-Test-0.1.0-alpha.2-windows-x64.zip` dosyasını kullanın: klasörün tamamını çıkarıp `OSDSS-Service-Test.exe` dosyasını açın. `_internal` ve yanındaki bütün dosyaları birlikte tutun. Paket DLL’leri, `LICENSES/`, `application-source.zip` ve `build-manifest.json` dosyalarını içerir; `SHA256SUMS.txt` yerel ZIP’in yanında oluşturulur. İşletim sistemi cihaz sürücüleri ayrıdır.
 
@@ -45,6 +45,18 @@ Varsayılan dil `tr` olur. Cihaz servis işlemlerini kapatıp örnek oturumu kul
 ```bash
 python examples/reference-ui/main.py --screenshot reference-ui-tr.png --language tr
 ```
+
+<!-- usb-bridge:start -->
+## USB Bridge
+
+Müşteri uygulaması küçük bir **İleri / İleri** sihirbazıdır: drone’u bağlayın, kodu kopyalayın, ardından eşleşen teknisyen isteğini tek düğmeyle onaylayıp drone’u paylaşın. Tek DJI USB cihazı otomatik seçilir; birden fazla cihaz varsa seçim gerekir. Teknisyen kontrolleri ana OSDSS çalışma alanının içindedir.
+
+Ayrı `customer.exe` ve OSDSS teknisyen paneli, müşterinin seçtiği DJI USB cihazını internet üzerinden bağlar. Müşteri geçici bağlantı kodunu gönderir, eşleşen eşleştirme kodunu onaylar ve yalnız seçtiği cihazı onaylı teknisyenle paylaşır. Eşleştirilmiş USB bağlantısını USB Nexus, deneysel internet tünelini Cloudflare sağlar.
+
+İki Windows x64 bilgisayarda USB Nexus servis/sürücü kurulumu gerekir. Müşteri arayüzü 12, bu rehber beş dildedir. Bağlantı başarısı, drone servisinin başarısını veya model/firmware uyumluluğunu kanıtlamaz.
+
+[USB Bridge kurulumu ve kaynaktan derleme](../../docs/usb-bridge.tr.md) · [Test indirmeleri](https://github.com/aytacengin/OSDSS/releases)
+<!-- usb-bridge:end -->
 
 [coder: aytacengin](https://github.com/aytacengin/OSDSS)
 

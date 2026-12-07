@@ -11,7 +11,7 @@ The Python/PySide6 interface has **12 UI languages, 59 aircraft-code profiles fo
 The default interface automatically probes connected DJI endpoints with read-only identity queries and matches the 59-profile catalog. It starts without an assumed aircraft; multiple or unknown devices need resolution. The detected endpoint is preselected for service controls, and polling pauses during an operation. Detection does not authorize writes or establish hardware compatibility. `--demo` keeps four offline fixtures; screenshots/self-checks disable hardware probing.
 
 
-A local Windows x64 alpha test build is available. No OSDSS application EXE release has been published on GitHub. This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
+A local Windows x64 alpha test build is available. No stable OSDSS service-application EXE release has been published on GitHub. This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
 
 Use the locally built `OSDSS-Service-Test-0.1.0-alpha.2-windows-x64.zip`: extract the entire folder and open `OSDSS-Service-Test.exe`. Keep `_internal` and every accompanying file together. The package includes DLLs, `LICENSES/`, `application-source.zip` and `build-manifest.json`; `SHA256SUMS.txt` is generated beside the local ZIP. OS device drivers remain separate.
 
@@ -45,6 +45,18 @@ Save a preview with the same Qt widgets and code. Fonts, operating system and DP
 ```bash
 python examples/reference-ui/main.py --screenshot reference-ui-en.png --language en
 ```
+
+<!-- usb-bridge:start -->
+## USB Bridge
+
+The customer app is a compact **Continue / Continue** wizard: connect the drone, copy the code, then approve the matching technician request and share the drone with one button. A single DJI USB device is selected automatically; multiple devices require a choice. The technician controls are embedded in the main OSDSS workspace.
+
+A separate `customer.exe` and the OSDSS technician panel connect a customer’s selected DJI USB device over the Internet. The customer sends a temporary connection code, approves the matching pairing code and shares only the selected device with the approved technician. USB Nexus handles the paired USB connection; Cloudflare supplies the experimental Internet tunnel.
+
+USB Nexus service/driver setup is required on both Windows x64 computers. The customer interface has 12 languages; this guide has five. Connection success does not establish drone-service success or model/firmware compatibility.
+
+[USB Bridge setup and source build](../../docs/usb-bridge.md) · [Test downloads](https://github.com/aytacengin/OSDSS/releases)
+<!-- usb-bridge:end -->
 
 [coder: aytacengin](https://github.com/aytacengin/OSDSS)
 

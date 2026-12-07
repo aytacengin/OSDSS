@@ -8,6 +8,11 @@
 
 ## Unreleased
 
+<!-- usb-bridge:start -->
+- Added the USB Nexus 1.1.3 adapter, a customer launcher with 12 UI languages, technician controls and an experimental Cloudflare WSS tunnel. Connections use a private, one-hour code, explicit matching-code approval and selected DJI device access. The build pins dependency hashes and carries original notices/source. Software checks do not establish physical-drone compatibility. [USB Bridge setup and source build](docs/usb-bridge.md)
+<!-- usb-bridge:end -->
+
+
 - Added an experimental normal BMS restart for the explicitly selected TI bq40z50 profile. Fresh identity and firmware observations must match the R2 contract, and service access must already be available. Sealed, unknown or unsupported controllers are not reset. The interface requires confirmation and reports command transmission separately from a verified restart; uncertain requests are not retried automatically. Unseal and PF clearing remain unimplemented. Hardware compatibility is unverified. [Battery services](docs/battery-service.md).
 
 - Audited the supplied June 13/26, 2021 Battery Killer service handlers. Unseal, Clear PF and Reset Chip contain device-write logic; the separate Reset action resets the CP2112 bridge. Documented the missing chip/firmware matching and device-state verification in the inspected handlers. These are static findings, not newly implemented OSDSS services or hardware support. [Reference comparison](docs/battery-service.md#battery-killer-service-review).
@@ -31,7 +36,7 @@ Earlier consent or a skipped registration does not count as acceptance of the ne
 
 Usage registration includes offline searchable lists for 250 countries/territories and 155,262 location records, with country names in all 12 interface languages. Türkiye now offers only its 81 provinces, without districts or neighbourhoods; the other 249 countries/territories are unchanged. 26 countries/territories have no city records; computer name and country are required, plus a city where listed; older values remain available for review.
 
-The Python/PySide6 interface has **12 UI languages, 59 aircraft-code profiles for identification and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented. The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for WM231/WM232/WM162/WA140, and center the WM162 gimbal. These operations are experimental; no model/firmware combination is hardware-verified in OSDSS. The calibration-firmware catalog is initially empty, so there are no package rows to download or flash yet. Refreshing the catalog and downloading files are explicit actions. Downloads verify exact size and SHA-256; Flash also requires explicit device selection and confirmation that the model and ARB match. ARB is not read automatically. A local Windows x64 alpha test build is available. No OSDSS application EXE release has been published on GitHub. This alpha includes implemented services; the complete 11-module application still requires additional backends and integration. [Interface guide](examples/reference-ui/README.md).
+The Python/PySide6 interface has **12 UI languages, 59 aircraft-code profiles for identification and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented. The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for WM231/WM232/WM162/WA140, and center the WM162 gimbal. These operations are experimental; no model/firmware combination is hardware-verified in OSDSS. The calibration-firmware catalog is initially empty, so there are no package rows to download or flash yet. Refreshing the catalog and downloading files are explicit actions. Downloads verify exact size and SHA-256; Flash also requires explicit device selection and confirmation that the model and ARB match. ARB is not read automatically. A local Windows x64 alpha test build is available. No stable OSDSS service-application EXE release has been published on GitHub. This alpha includes implemented services; the complete 11-module application still requires additional backends and integration. [Interface guide](examples/reference-ui/README.md).
 
 The default interface automatically probes connected DJI endpoints with read-only identity queries and matches the 59-profile catalog. It starts without an assumed aircraft; multiple or unknown devices need resolution. The detected endpoint is preselected for service controls, and polling pauses during an operation. Detection does not authorize writes or establish hardware compatibility. `--demo` keeps four offline fixtures; screenshots/self-checks disable hardware probing.
 
@@ -86,7 +91,7 @@ Experimental advanced calibration now uses the Android-derived engine and the ex
 
 - Complete 10016 repair, device-side advanced-calibration abort and factory-mode automation remain unimplemented; normal firmware operations are experimental.
 - No device/firmware combination is marked verified.
-- No stable release or OSDSS application EXE release has been published on GitHub; a local test package is available.
+- No stable OSDSS service-application release has been published on GitHub; a local test package is available.
 
 - The reference interface opens the native PySide6 PCB component with clickable pins/components, logical net links and source-layer switches; the test package is built locally.
 

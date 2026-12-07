@@ -44,6 +44,19 @@ Kalıcı yerel işlem günlükleri, otomatik tanılama raporları ve GitHub kayn
 
 Ana pencerenin kayıt kartı, kayıtlı bilgisayar adını, ülke/şehri ve yerel kayıt durumunu gösterir. Düzenle düğmesi formu açar; kaydedince kart güncellenir. Kayıt tamamlandı, güncel bilgilendirmenin yerelde kabul edildiği anlamına gelir; sunucuya teslim onayı değildir.
 
+<!-- usb-bridge:start -->
+## USB Bridge
+
+Müşteri uygulaması küçük bir **İleri / İleri** sihirbazıdır: drone’u bağlayın, kodu kopyalayın, ardından eşleşen teknisyen isteğini tek düğmeyle onaylayıp drone’u paylaşın. Tek DJI USB cihazı otomatik seçilir; birden fazla cihaz varsa seçim gerekir. Teknisyen kontrolleri ana OSDSS çalışma alanının içindedir.
+
+Ayrı `customer.exe` ve OSDSS teknisyen paneli, müşterinin seçtiği DJI USB cihazını internet üzerinden bağlar. Müşteri geçici bağlantı kodunu gönderir, eşleşen eşleştirme kodunu onaylar ve yalnız seçtiği cihazı onaylı teknisyenle paylaşır. Eşleştirilmiş USB bağlantısını USB Nexus, deneysel internet tünelini Cloudflare sağlar.
+
+İki Windows x64 bilgisayarda USB Nexus servis/sürücü kurulumu gerekir. Müşteri arayüzü 12, bu rehber beş dildedir. Bağlantı başarısı, drone servisinin başarısını veya model/firmware uyumluluğunu kanıtlamaz.
+
+[USB Bridge kurulumu ve kaynaktan derleme](docs/usb-bridge.tr.md) · [Test indirmeleri](https://github.com/aytacengin/OSDSS/releases)
+<!-- usb-bridge:end -->
+
+
 ## Referans arayüz
 
 Python/PySide6 arayüzünde **12 arayüz dili, tanıma için 59 drone kod profili ve 11 modül grubu** vardır. Yerel profil bilgilerini okur ve artık mevcut normal servis motorunu açar. Modüllerdeki bütün işlemler henüz uygulanmış değildir.
@@ -58,7 +71,7 @@ Gömülü Firmware paneli seçilen drone ve ARB seviyesine göre paketleri İndi
 
 [![Açık gri ve turkuaz referans arayüz](examples/reference-ui/preview-tr.png)](examples/reference-ui/README.tr.md)
 
-[Arayüz rehberi](examples/reference-ui/README.tr.md). Yerel Windows x64 alpha test paketi mevcuttur. GitHub’da OSDSS uygulamasının EXE sürümü yayımlanmadı. Bu alpha uygulanmış servisleri içerir; 11 modülün tümünü kapsayan uygulama için ek motorlar ve entegrasyon gereklidir.
+[Arayüz rehberi](examples/reference-ui/README.tr.md). Yerel Windows x64 alpha test paketi mevcuttur. GitHub’da OSDSS servis uygulamasının kararlı EXE sürümü yayımlanmadı. Bu alpha uygulanmış servisleri içerir; 11 modülün tümünü kapsayan uygulama için ek motorlar ve entegrasyon gereklidir.
 
 ## Bugün ne çalışıyor?
 

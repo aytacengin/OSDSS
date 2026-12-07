@@ -21,7 +21,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 import uuid
 import zipfile
 
-APP_VERSION = "0.1.0-alpha.2"
+APP_VERSION = "0.1.0-alpha.3"
 MAX_BYTES = 1024 * 1024
 MAX_EVENT_BYTES = 12 * 1024
 CONTEXT_FIELDS = ("model_name", "model_code", "profile_id", "firmware_version",

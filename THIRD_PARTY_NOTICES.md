@@ -70,3 +70,11 @@ Data by [Countries States Cities Database](https://github.com/dr5hn/countries-st
 ## Optional battery HID dependency
 
 The optional `battery` extra uses [hidapi 0.15.0 / cython-hidapi](https://pypi.org/project/hidapi/0.15.0/). Its installed `LICENSE.txt` offers GPLv3, BSD-style or the original cython-hidapi license. The local Windows build collects `LICENSE.txt`, `LICENSE-gpl3.txt`, `LICENSE-bsd.txt` and `LICENSE-orig.txt` from the installed distribution; original notices are preserved. BatteryKiller EXEs and Silicon Labs reference DLLs are not the OSDSS battery runtime.
+
+<!-- usb-bridge:start -->
+## USB Nexus / cloudflared
+
+The USB Bridge adapter calls the local API of unmodified **USB Nexus 1.1.3**, source commit `5607c00f30049df88dad6d1fbc92449eb50ff681`, under **GPL-3.0-or-later**. Its unchanged Windows installer and complete upstream source archive are pinned in `third_party/usb-nexus/dependency-lock.json`; the customer distribution carries the source and original notices. The optional Internet transport uses unmodified **cloudflared 2026.12.0**, under **Apache-2.0**. Windows USB drivers distributed by USB Nexus retain their respective upstream licenses. OSDSS does not contain AirForge code or use an AirForge service for this integration.
+
+[USB Nexus](https://github.com/inversa-bilisim/usb-nexus/tree/5607c00f30049df88dad6d1fbc92449eb50ff681) · [cloudflared](https://github.com/cloudflare/cloudflared/tree/2026.12.0)
+<!-- usb-bridge:end -->
