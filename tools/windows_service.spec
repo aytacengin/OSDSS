@@ -22,6 +22,7 @@ datas = collect_data_files("drone_service", includes=["profiles/*.json", "locale
     "location_data/*.json", "location_data/*.txt", "location_data/cities/*.json.gz"])
 datas += collect_data_files("pypdfium2") + collect_data_files("pypdfium2_raw")
 datas += [
+    (str(ROOT / "assets/branding"), "assets/branding"),
     (str(UI / "strings.json"), "reference-ui"),
     (str(UI / "usb_bridge_strings.json"), "reference-ui"),
     (str(ROOT / "third_party/usb-nexus"), "third_party/usb-nexus"),
@@ -58,6 +59,7 @@ exe = EXE(
     pyz, a.scripts, [], exclude_binaries=True, name="OSDSS-Service-Test",
     debug=False, bootloader_ignore_signals=False, strip=False, upx=False,
     console=False, disable_windowed_traceback=False, uac_admin=False,
+    icon=str(ROOT / "assets/branding/osdss.ico"),
     contents_directory="_internal",
 )
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="OSDSS-Service-Test")

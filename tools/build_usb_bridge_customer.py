@@ -22,7 +22,7 @@ from build_windows import (SOURCE_EPOCH, collect_licenses, deterministic_zip,
                            sha256, source_snapshot, verify_environment, write_json)
 from prepare_usb_bridge import DEFAULT_OUTPUT, load_lock, prepare
 
-DEFAULT_VERSION = "0.1.0-alpha.4"
+DEFAULT_VERSION = "0.1.0-alpha.5"
 
 
 def validate_output(path):

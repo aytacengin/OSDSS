@@ -6,6 +6,9 @@
 
 </div>
 
+Alpha.5 adds the shared OSDSS drone icon to both Windows executables, window titles and taskbar entries. The original SVG, PNG and multi-resolution ICO live in `assets/branding`; the application still has 12 UI languages and documentation has five.
+
+
 The Python/PySide6 interface has **12 UI languages, 59 aircraft-code profiles for identification and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented.
 
 The default desktop interface lists all available COM and USB/LibUSB connections. Listing or refreshing performs discovery only; it does not send model or firmware queries. Select the exact connection and choose **Connect** to query only that device's model and firmware and match its identity against the 59-profile catalog. A disconnected or missing selection does not fall back to another device. Listing a connection does not establish device support; selecting it does not verify its physical identity or remote origin, or authorize writes or movement. `--demo` keeps four offline fixtures; screenshot and self-check modes do not probe hardware.
@@ -13,7 +16,7 @@ The default desktop interface lists all available COM and USB/LibUSB connections
 
 A local Windows x64 alpha test build is available. No stable OSDSS service-application EXE release has been published on GitHub. This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
 
-Use the locally built `OSDSS-Service-Test-0.1.0-alpha.4-windows-x64.zip`: extract the entire folder and open `OSDSS-Service-Test.exe`. Keep `_internal` and every accompanying file together. The package includes DLLs, `LICENSES/`, `application-source.zip` and `build-manifest.json`; `SHA256SUMS.txt` is generated beside the local ZIP. OS device drivers remain separate.
+Use the locally built `OSDSS-Service-Test-0.1.0-alpha.5-windows-x64.zip`: extract the entire folder and open `OSDSS-Service-Test.exe`. Keep `_internal` and every accompanying file together. The package includes DLLs, `LICENSES/`, `application-source.zip` and `build-manifest.json`; `SHA256SUMS.txt` is generated beside the local ZIP. OS device drivers remain separate.
 
 ![Light gray and turquoise reference interface](preview-en.png)
 
@@ -78,7 +81,7 @@ python -m pip install -r tools/windows-build-requirements.txt
 python tools/build_windows.py
 ```
 
-Output: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.4-windows-x64.zip`. `--prepare-only` prepares metadata/licenses; it does not produce an EXE.
+Output: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.5-windows-x64.zip`. `--prepare-only` prepares metadata/licenses; it does not produce an EXE.
 
 Persistent local operation logs, automatic diagnostic reporting and a GitHub source-revision check are available through Logs and updates. Installed firmware is recorded only when actually read; the central receiver was deployed on 2026-12-06. [Diagnostics and update checks](../../docs/diagnostics.md).
 The production desktop client requires registration and automatic reporting to improve the system and investigate service errors. The first screen explains the computer/location and diagnostic fields sent to djiservicetool.com; completing registration accepts the current notice. You can exit instead. Service tools become available after local acceptance, including offline use while reports wait for a connection. Country and city lists work offline. Türkiye lists only its 81 provinces, without districts or neighbourhoods; other countries retain their existing dataset coverage.

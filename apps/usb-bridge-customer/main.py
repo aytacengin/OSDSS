@@ -77,6 +77,8 @@ def main(argv=None):
     from PySide6.QtWidgets import QApplication
     from usb_bridge_panel import UsbBridgeWindow, STRINGS
     app = QApplication(sys.argv[:1])
+    from drone_service.ui_branding import configure_application_icon
+    configure_application_icon(app, ROOT, customer=True)
     app.setOrganizationName("OSDSS")
     app.setApplicationName("OSDSS-Customer")
     app.setStyle("Fusion")
@@ -108,7 +110,7 @@ def main(argv=None):
                 report.update(source_commit=metadata["source_commit"], version=metadata["version"],
                               embedded_source_and_licenses=True, verified_support_files=len(payload),
                               layout=metadata["layout"])
-            report.update(ok=True, ui_languages=len(LANGUAGES))
+            report.update(ok=True, ui_languages=len(LANGUAGES), application_icon=not app.windowIcon().isNull())
         except Exception as error:
             report["error"] = f"{type(error).__name__}: {error}"
         options.self_check.parent.mkdir(parents=True, exist_ok=True)

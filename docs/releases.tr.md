@@ -6,6 +6,9 @@
 
 </div>
 
+Alpha.5 ile ortak OSDSS drone simgesi iki Windows EXE dosyasına, pencere başlıklarına ve görev çubuğuna eklendi. Özgün SVG, PNG ve çok çözünürlüklü ICO dosyaları `assets/branding` içindedir. Uygulamanın 12 arayüz dili ve belgelerin beş dili korunur.
+
+
 Proje Python kütüphanesini, yerel Qt teknisyen uygulamasını ve Windows x64 için tek dosyalı müşteri uygulaması **`customer.exe`** dosyasını içerir. Teknisyen ana OSDSS paketini kullanır; müşteri yalnız `customer.exe` indirip açar. USB desteği hazırlığı Windows yönetici onayı veya yeniden başlatma gerektirebilir. Deneysel dosyalar [GitHub Releases](https://github.com/aytacengin/OSDSS/releases) üzerinden dağıtılır; eşleşen sürümün dosyalarını ve doğrulama notlarını kontrol edin. Bunlar kararlı sürüm veya donanım uyumluluğu kanıtı değildir. [USB Bridge kılavuzuna](usb-bridge.tr.md) bakın.
 
 Yapılandırılan müşteri indirme adresi [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe) adresidir. EXE ve karşılık gelen kaynak dosyaları GitHub Releases'te barındırılır. Site kurulumu ve doğrulama için [USB Bridge kılavuzuna](usb-bridge.tr.md) bakın.

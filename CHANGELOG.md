@@ -9,7 +9,8 @@
 ## Unreleased
 
 <!-- usb-bridge:start -->
-- Set the customer download/copy address to `https://djiservicetool.com/api/download/customer.exe`, backed by the `customer.exe` asset on GitHub Releases; the prepared website redirect requires deployment and live verification.
+- Alpha.5 adds the shared OSDSS drone icon to both Windows executables, window titles and taskbar entries. The original SVG, PNG and multi-resolution ICO live in `assets/branding`; the application still has 12 UI languages and documentation has five.
+- The technician download and copy-link buttons use [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe). The EXE is served directly by djiservicetool.com, without a GitHub redirect. Send this link to the customer, who downloads and opens the single file. On first use, choose **Prepare and continue** and complete any Windows approval or requested restart.
 - Changed the main desktop workspace to manual COM/USB/LibUSB selection: discovery does not probe devices, Connect queries only the selected endpoint, a lost connection never falls back to another device, and remote-origin labels require evidence.
 - Increased only the Microsoft Visual C++ setup wait limit from 180 to 600 seconds after its Minimum and Additional components installed successfully in 242 seconds in a clean Windows Sandbox, preventing a premature timeout without changing security checks or terminating the installer.
 - Alpha.4 adds a single-file `customer.exe` for the customer connection wizard and links to that version's EXE from the technician panel. The technician keeps the main OSDSS service package and its USB Bridge workspace. Customer approval, 12 interface languages and the `coder: aytacengin` footer remain. USB support preparation is explicit; Windows approval or a restart may be required. [USB Bridge guide](docs/usb-bridge.md)

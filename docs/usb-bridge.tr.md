@@ -18,7 +18,7 @@ Paketlenmiş USB Nexus 1.1.3 CLI, yerel JSON API'si üzerinden eşleştirilmiş 
 
 ## Gereksinimler ve ilk hazırlık
 
-Teknisyenin **customer.exe indir** ve **İndirme bağlantısını kopyala** düğmeleri [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe) adresini kullanır. Site yolu, GitHub Release `v0.1.0-alpha.4` içindeki `customer.exe` dosyasına yönlendirecek şekilde hazırlanmıştır; EXE GitHub'da da yayımlanır. Site bağlantısını veya indirilen dosyayı müşteriye gönderin; müşteri indirip açsın. İlk kullanımda **Hazırla ve devam et** seçilir; Windows onayı veya istenen yeniden başlatma tamamlanır. Canlı site kurulumu henüz doğrulanmadı.
+Teknisyenin indirme ve bağlantı kopyalama düğmeleri [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe) adresini kullanır. EXE, GitHub yönlendirmesi olmadan doğrudan djiservicetool.com sunucusundan iner. Bu bağlantıyı müşteriye gönderin; müşteri tek dosyayı indirip açsın. İlk kullanımda **Hazırla ve devam et** seçilir; Windows onayı veya istenen yeniden başlatma tamamlanır.
 
 - Teknisyen, Windows x64 OSDSS ana paketini EXE, `_internal`, lisanslar ve yanındaki dosyalarla birlikte kullanır.
 - Müşteri `customer.exe` dosyasını indirip doğrudan açar. Teknisyen `OSDSS-Service-Test.exe` dosyasını normal başlatıp USB Bridge bölümüne girer.
@@ -65,11 +65,11 @@ Kayıtlı d3f3c067 sonuçları önceki kurulum ve tünel bileşenlerini anlatır
 
 ## Müşteri indirme yolunu kurma
 
-Hazırlanan dosyalar `server/download/.htaccess` ve `server/download/customer.php` dosyalarıdır. cPanel'de ikisini de gizli `.htaccess` dosyasıyla birlikte `/public_html/api/download/` içine yükleyin. Bu dizinde Apache `mod_rewrite`, `.htaccess` kurallarına izin ve PHP 7 veya sonrası gerekir; site HTTPS sunmalıdır. Kuralları indirme dizininin içinde tutun.
+Aynı derlemenin doğrulanmış `customer.exe` ve `customer-build-manifest.json` dosyalarını GitHub Releases ile `/public_html/api/download/` klasörüne yükleyin. `server/download/.htaccess` dosyasını da bu klasöre koyun. Site gerçek EXE dosyasını HTTPS üzerinden sunar; PHP gerekmez. Geçiş sırasında eski `customer.php` yönlendirmesini kaldırın.
 
-Kural yalnız `customer.exe` yolunu `customer.php` dosyasına bağlar. PHP uç noktası GET/HEAD kabul eder ve sabit GitHub Release `v0.1.0-alpha.4/customer.exe` dosyasına HTTP 302 döndürür. Sorgu parametreleri hedefi seçmez. Tam indirmeyi sınamadan önce GitHub dosyasını yayımlayın.
+Her sürümde iki kopyayı aynı yayınlama çalışmasında yükleyin. Yeni sunucu EXE dosyasını önce geçici adla yükleyin, yükleme tamamlanınca `customer.exe` olarak yeniden adlandırın; yarım yükleme mevcut indirmeyi değiştirmesin. Otomatik GitHub-cPanel eşitlemesi yoktur: iki yükleme ve doğrulamaları birlikte tamamlanmalıdır.
 
-Yükleme sonrası HTTPS site adresinin beklenen 302 hedefine gittiğini kontrol edin; ardından yönlendirmeyi izleyip indirilen EXE'nin SHA-256 değerini yayımlanmış sürüm sağlama toplamıyla karşılaştırın. Hazır klasör veya yalnız başarılı yönlendirme tam indirmenin çalıştığını kanıtlamaz. **Bu kayıtta canlı kurulum henüz doğrulanmış değildir.**
+Site yanıtının Location başlığı olmadan HTTP 200 verdiğini doğrulayın; dosyanın tamamını indirip boyut ve SHA-256 değerini derleme manifestiyle ve GitHub dosyasıyla karşılaştırın. İkisi eşleşmeden yayını tamamlandı saymayın. Sitenin mevcut hotlink/User-Agent kuralları geçerlidir; normal tarayıcı veya OSDSS-Digitech yayın doğrulama istemcisi kullanın.
 
 ## Kaynaktan çalıştırma ve derleme
 

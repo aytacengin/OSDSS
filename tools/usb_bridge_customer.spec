@@ -11,6 +11,7 @@ from prepare_usb_bridge import prepare, DEFAULT_OUTPUT
 prepared = prepare(DEFAULT_OUTPUT, offline=True)
 support_root = prepared["support_payload"]["root"]
 datas = [
+    (str(ROOT / "assets/branding"), "assets/branding"),
     (str(UI / "usb_bridge_strings.json"), "reference-ui"),
     (str(ROOT / "third_party/usb-nexus"), "third_party/usb-nexus"),
     (str(DEFAULT_OUTPUT / support_root), "usb-bridge-runtime/" + support_root),
@@ -33,4 +34,5 @@ exe = EXE(
     pyz, a.scripts, a.binaries, a.datas, [], name="customer", exclude_binaries=False,
     debug=False, bootloader_ignore_signals=False, strip=False, upx=False,
     console=False, disable_windowed_traceback=False, uac_admin=False,
+    icon=str(ROOT / "assets/branding/osdss.ico"),
 )

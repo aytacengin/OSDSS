@@ -18,7 +18,7 @@ USB Bridge 将客户选择的 USB 无人机连接到技术人员的 OSDSS 维修
 
 ## 要求与首次准备
 
-技术人员的**下载 customer.exe**和**复制下载链接**按钮使用 [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe)。网站路由已配置为重定向到 GitHub Release `v0.1.0-alpha.4` 中的 `customer.exe`，EXE 仍同时发布在 GitHub。将网站链接或下载的文件发给客户，客户下载后打开。首次使用时选择**准备并继续**，完成 Windows 批准或要求的重启。线上网站部署尚未验证。
+技术人员的下载和复制链接按钮使用 [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe)。EXE 直接由 djiservicetool.com 提供，不重定向到 GitHub。将链接发送给客户，由客户下载并打开单个文件。首次使用时选择**准备并继续**，完成 Windows 批准或要求的重启。
 
 - 技术人员使用完整的 Windows x64 OSDSS 主软件包，将 EXE、`_internal`、许可证及附带文件保留在一起。
 - 客户下载并直接打开 `customer.exe`。技术人员正常启动 `OSDSS-Service-Test.exe` 并打开 USB Bridge。
@@ -65,11 +65,11 @@ USB Bridge 将客户选择的 USB 无人机连接到技术人员的 OSDSS 维修
 
 ## 部署客户下载路由
 
-准备的文件为 `server/download/.htaccess` 和 `server/download/customer.php`。在 cPanel 中将两者上传至 `/public_html/api/download/`，包括隐藏的 `.htaccess` 文件。该目录需要 Apache `mod_rewrite`、允许 `.htaccess` 覆盖以及 PHP 7 或更高版本，网站必须提供 HTTPS。将规则保留在下载目录内。
+将同一次构建中已验证的 `customer.exe` 和 `customer-build-manifest.json` 上传至 GitHub Releases 及 `/public_html/api/download/`。同时将 `server/download/.htaccess` 上传至该目录。网站通过 HTTPS 提供实际 EXE 文件，无需 PHP。迁移时删除旧的 `customer.php` 重定向文件。
 
-规则仅把 `customer.exe` 映射到 `customer.php`。PHP 端点接受 GET/HEAD，并返回 HTTP 302 到固定的 GitHub Release `v0.1.0-alpha.4/customer.exe` 文件；查询参数不能选择目标。测试完整下载前应先发布该 GitHub 文件。
+每个版本都应在同一次发布操作中上传两份文件。先用临时文件名上传新的服务器 EXE，完成后再重命名为 `customer.exe`，避免未完成的传输替换当前下载。没有自动 GitHub-cPanel 同步；必须完成两次上传及验证。
 
-上传后验证 HTTPS 网站地址返回预期的 302 目标，再跟随重定向，将下载 EXE 的 SHA-256 与已发布版本的校验值比较。仅准备好目录或重定向成功，并不能证明完整下载可用。**本记录尚未验证线上部署。**
+确认网站返回 HTTP 200 且没有 Location 标头，下载完整文件，并将大小和 SHA-256 与构建清单及 GitHub 文件比较。两者一致后才宣布完成。网站现有的防盗链和 User-Agent 规则仍适用；使用普通浏览器或 OSDSS-Digitech 发布验证客户端。
 
 ## 从源码运行与构建
 

@@ -18,7 +18,7 @@ Offline preview of the customer connection wizard, using the same Qt widgets pac
 
 ## Requirements and first setup
 
-The technician's **Download customer.exe** and **Copy download link** buttons use [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe). The website route is configured to redirect to the `customer.exe` asset in GitHub Release `v0.1.0-alpha.4`; the EXE remains published on GitHub too. Send the website link or downloaded file to the customer, who downloads and opens it. On first use, choose **Prepare and continue** and complete any Windows approval or requested restart. Live website deployment has not yet been verified.
+The technician download and copy-link buttons use [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe). The EXE is served directly by djiservicetool.com, without a GitHub redirect. Send this link to the customer, who downloads and opens the single file. On first use, choose **Prepare and continue** and complete any Windows approval or requested restart.
 
 - The technician uses the complete Windows x64 OSDSS main package, keeping its EXE, `_internal`, licenses and accompanying files together.
 - The customer downloads and opens `customer.exe` directly. The technician starts `OSDSS-Service-Test.exe` normally and opens USB Bridge.
@@ -65,11 +65,11 @@ These recorded d3f3c067 results describe the earlier setup and tunnel components
 
 ## Deploy the customer download route
 
-The prepared files are `server/download/.htaccess` and `server/download/customer.php`. Upload both to `/public_html/api/download/` in cPanel, including the hidden `.htaccess` file. This directory requires Apache `mod_rewrite` with `.htaccess` overrides enabled and PHP 7 or later; the website must provide HTTPS. Keep these rules inside the download directory.
+Upload the verified `customer.exe` and `customer-build-manifest.json` from the same build to GitHub Releases and `/public_html/api/download/`. Upload `server/download/.htaccess` to that directory as well. The site serves the actual EXE over HTTPS; PHP is not required. Remove the obsolete `customer.php` redirect when migrating.
 
-The rule maps only `customer.exe` to `customer.php`. The PHP endpoint accepts GET/HEAD and returns HTTP 302 to the fixed GitHub Release `v0.1.0-alpha.4/customer.exe` asset. Query parameters do not choose the target. Publish that GitHub asset before testing the complete download.
+For each release, upload both copies in the same publication session. Stage the new server EXE under a temporary name, then rename it to `customer.exe` after upload completes so an incomplete transfer does not replace the live download. There is no automatic GitHub-to-cPanel sync: both uploads and their verification are required.
 
-After upload, verify that the HTTPS website URL returns the expected 302 destination, then follow the redirect and compare the downloaded EXE's SHA-256 with the published release checksum. A prepared folder or a successful redirect alone is not proof that the complete download works. **Live deployment is not yet verified in this record.**
+Verify the website returns HTTP 200 without a Location header, download the complete file, and compare its size and SHA-256 against the build manifest and GitHub asset. Do not announce completion until both match. Existing site hotlink/User-Agent rules still apply; use a normal browser or the OSDSS-Digitech release verification client.
 
 ## Run and build from source
 

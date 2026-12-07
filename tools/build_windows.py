@@ -27,7 +27,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_NAME = "OSDSS-Service-Test"
-DEFAULT_VERSION = "0.1.0-alpha.4"
+DEFAULT_VERSION = "0.1.0-alpha.5"
 SOURCE_EPOCH = 315532800  # 1980-01-01; ZIP's minimum representable timestamp.
 
 
@@ -180,6 +180,7 @@ def source_snapshot(path, epoch):
     for pattern in ("LICENSE", "pyproject.toml", "*.md"):
         files.update(ROOT.glob(pattern))
     files.add(ROOT / "assets/gimbal-calibration-firmware/catalog.json")
+    files.update(path for path in (ROOT / "assets/branding").glob("*") if path.is_file())
     files.update(path for path in (ROOT / "assets/battery-pinouts").rglob("*") if path.is_file())
     files.update((ROOT / "src/drone_service/location_data/cities").glob("*.json.gz"))
     files = {

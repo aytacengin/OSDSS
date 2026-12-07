@@ -6,6 +6,9 @@
 
 </div>
 
+Alpha.5 adds the shared OSDSS drone icon to both Windows executables, window titles and taskbar entries. The original SVG, PNG and multi-resolution ICO live in `assets/branding`; the application still has 12 UI languages and documentation has five.
+
+
 <div dir="ltr">
 
 ```text

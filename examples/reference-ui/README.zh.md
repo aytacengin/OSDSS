@@ -6,6 +6,9 @@
 
 </div>
 
+Alpha.5 为两个 Windows EXE、窗口标题和任务栏条目添加统一的 OSDSS 无人机图标。原创 SVG、PNG 和多分辨率 ICO 位于 `assets/branding`。应用继续支持 12 种界面语言，文档支持五种语言。
+
+
 Python/PySide6 界面提供 **12 种界面语言、用于识别的 59 个无人机代码配置和 11 个模块组**。它读取本地配置元数据，现在也可打开现有常规服务引擎。模块中的操作尚未全部实现。
 
 默认桌面界面列出所有可用的 COM 和 USB/LibUSB 连接。列出或刷新仅枚举连接，不发送机型或固件查询。选择确切连接并点击**连接**后，才查询该设备的机型与固件，并将其身份与 59 项配置目录匹配。如果所选连接断开或不存在，不会回退到其他设备。列出连接不代表设备受支持；选择连接不验证实体身份或远程来源，也不授权写入或运动。 `--demo` 保留四个离线样例；截图和自检模式不探测硬件。
@@ -13,7 +16,7 @@ Python/PySide6 界面提供 **12 种界面语言、用于识别的 59 个无人�
 
 已有本地 Windows x64 alpha 测试包。GitHub 上尚未发布 OSDSS 维修应用的稳定 EXE 版本。此 alpha 包含已实现的服务；完整覆盖 11 个模块仍需补充服务引擎及集成。
 
-使用本地构建的 `OSDSS-Service-Test-0.1.0-alpha.4-windows-x64.zip`：完整解压文件夹并打开 `OSDSS-Service-Test.exe`。保留 `_internal` 和所有配套文件在一起。包内包含 DLL、`LICENSES/`、`application-source.zip` 和 `build-manifest.json`；`SHA256SUMS.txt` 生成在本地 ZIP 旁。操作系统设备驱动程序需另行具备。
+使用本地构建的 `OSDSS-Service-Test-0.1.0-alpha.5-windows-x64.zip`：完整解压文件夹并打开 `OSDSS-Service-Test.exe`。保留 `_internal` 和所有配套文件在一起。包内包含 DLL、`LICENSES/`、`application-source.zip` 和 `build-manifest.json`；`SHA256SUMS.txt` 生成在本地 ZIP 旁。操作系统设备驱动程序需另行具备。
 
 ![浅灰色与青绿色参考界面](preview-zh.png)
 
@@ -78,7 +81,7 @@ python -m pip install -r tools/windows-build-requirements.txt
 python tools/build_windows.py
 ```
 
-输出：`.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.4-windows-x64.zip`。`--prepare-only` 仅准备元数据/许可证，不生成 EXE。
+输出：`.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.5-windows-x64.zip`。`--prepare-only` 仅准备元数据/许可证，不生成 EXE。
 
 “日志与更新”提供持久本地操作记录、自动诊断报告及 GitHub 源码修订检查。仅实际读取后才记录已安装固件；中央接收器已于 2026-12-06 部署。 [诊断与更新检查](../../docs/diagnostics.zh.md).
 正式桌面客户端要求登记和自动报告，以改进系统并调查服务错误。首次屏幕说明发送至 djiservicetool.com 的计算机/位置及诊断字段；完成登记即接受当前说明。也可以选择退出。服务工具在本地接受后开放；离线使用时报告等待连接。 国家和城市列表可离线使用。土耳其仅列出 81 个省，不含区县或街区；其他国家保留原有数据范围。

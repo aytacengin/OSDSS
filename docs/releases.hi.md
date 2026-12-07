@@ -6,6 +6,9 @@
 
 </div>
 
+Alpha.5 दोनों Windows EXE, विंडो शीर्षक और टास्कबार में साझा OSDSS ड्रोन आइकन जोड़ता है। मूल SVG, PNG और कई आकारों वाला ICO `assets/branding` में हैं। ऐप की 12 इंटरफ़ेस भाषाएँ और दस्तावेज़ों की पाँच भाषाएँ बनी रहती हैं।
+
+
 प्रोजेक्ट में Python लाइब्रेरी, मूल Qt तकनीशियन अनुप्रयोग और Windows x64 के लिए एक फ़ाइल वाला ग्राहक अनुप्रयोग **`customer.exe`** है। तकनीशियन मुख्य OSDSS पैकेज उपयोग करता है; ग्राहक केवल `customer.exe` डाउनलोड करके खोलता है। USB समर्थन तैयार करने में Windows प्रशासक की अनुमति या पुनः आरंभ आवश्यक हो सकता है। प्रयोगात्मक फ़ाइलें [GitHub Releases](https://github.com/aytacengin/OSDSS/releases) में मिलती हैं; मेल खाते संस्करण की फ़ाइलें और सत्यापन नोट देखें। ये स्थिर रिलीज़ या हार्डवेयर संगतता का प्रमाण नहीं हैं। [USB Bridge मार्गदर्शिका](usb-bridge.hi.md) देखें।
 
 ग्राहक डाउनलोड का निर्धारित पता [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe) है। EXE और संबंधित स्रोत फ़ाइलें GitHub Releases पर रहती हैं। वेबसाइट तैनाती और सत्यापन के लिए [USB Bridge मार्गदर्शिका](usb-bridge.hi.md) देखें।

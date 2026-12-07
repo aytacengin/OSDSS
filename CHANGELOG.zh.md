@@ -9,7 +9,8 @@
 ## 尚未发布
 
 <!-- usb-bridge:start -->
-- 将客户下载/复制地址设为 `https://djiservicetool.com/api/download/customer.exe`，文件由 GitHub Releases 的 `customer.exe` 托管；准备好的网站重定向仍需部署及线上验证。
+- Alpha.5 为两个 Windows EXE、窗口标题和任务栏条目添加统一的 OSDSS 无人机图标。原创 SVG、PNG 和多分辨率 ICO 位于 `assets/branding`。应用继续支持 12 种界面语言，文档支持五种语言。
+- 技术人员的下载和复制链接按钮使用 [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe)。EXE 直接由 djiservicetool.com 提供，不重定向到 GitHub。将链接发送给客户，由客户下载并打开单个文件。首次使用时选择**准备并继续**，完成 Windows 批准或要求的重启。
 - 主桌面工作区改为手动选择 COM/USB/LibUSB：枚举时不查询设备，点击连接后仅查询所选端点，连接丢失不会回退到其他设备，远程来源标签必须有证据支持。
 - 在干净的 Windows Sandbox 中，Microsoft Visual C++ 的 Minimum 和 Additional 组件耗时 242 秒成功安装，因此仅将该安装的等待上限从 180 秒增至 600 秒以避免过早超时，安全检查保持不变，也未终止安装程序。
 - Alpha.4 提供单文件客户连接向导 `customer.exe`，技术人员面板链接到同一版本的 EXE。技术人员继续使用完整 OSDSS 维修软件包及 USB Bridge 工作区。保留客户批准、12 种界面语言及 `coder: aytacengin` 页脚。USB 支持准备由用户明确启动，仍可能需要 Windows 批准或重启。[USB Bridge 指南](docs/usb-bridge.zh.md)

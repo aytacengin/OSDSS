@@ -6,6 +6,9 @@
 
 </div>
 
+Alpha.5 为两个 Windows EXE、窗口标题和任务栏条目添加统一的 OSDSS 无人机图标。原创 SVG、PNG 和多分辨率 ICO 位于 `assets/branding`。应用继续支持 12 种界面语言，文档支持五种语言。
+
+
 <div dir="ltr">
 
 ```text

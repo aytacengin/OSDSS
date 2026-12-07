@@ -1387,6 +1387,8 @@ def main():
     if options.screenshot and sys.platform != "win32":
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     app = QApplication(sys.argv[:1])
+    from drone_service.ui_branding import configure_application_icon
+    configure_application_icon(app, ROOT, customer=options.customer)
     if options.screenshot and sys.platform == "win32" and os.environ.get("QT_QPA_PLATFORM") == "offscreen":
         font_root = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
         for font_name in ("segoeui.ttf", "segoeuib.ttf", "seguisym.ttf", "consola.ttf", "msyh.ttc", "Nirmala.ttc", "LeelawUI.ttf"):

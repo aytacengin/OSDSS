@@ -6,6 +6,9 @@
 
 </div>
 
+Alpha.5 为两个 Windows EXE、窗口标题和任务栏条目添加统一的 OSDSS 无人机图标。原创 SVG、PNG 和多分辨率 ICO 位于 `assets/branding`。应用继续支持 12 种界面语言，文档支持五种语言。
+
+
 项目包含 Python 库、原生 Qt 技术人员应用，以及 Windows x64 单文件客户应用 **`customer.exe`**。技术人员使用主 OSDSS 软件包；客户只需下载并打开 `customer.exe`。准备 USB 支持可能需要 Windows 管理员批准或重启。实验文件通过 [GitHub Releases](https://github.com/aytacengin/OSDSS/releases) 分发；请检查匹配版本的文件及验证说明。这些不是稳定版本或硬件兼容性证据。参阅 [USB Bridge 指南](usb-bridge.zh.md)。
 
 配置的客户下载地址是 [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe)。EXE 与对应源码文件由 GitHub Releases 托管。网站部署与验证请参阅 [USB Bridge 指南](usb-bridge.zh.md)。

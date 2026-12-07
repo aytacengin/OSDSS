@@ -9,7 +9,8 @@
 ## Yayımlanmamış
 
 <!-- usb-bridge:start -->
-- Müşteri indirme/kopyalama adresi `https://djiservicetool.com/api/download/customer.exe` olarak ayarlandı; EXE GitHub Releases'teki `customer.exe` dosyasında barındırılır ve hazırlanan site yönlendirmesi kurulum ile canlı doğrulama gerektirir.
+- Alpha.5 ile ortak OSDSS drone simgesi iki Windows EXE dosyasına, pencere başlıklarına ve görev çubuğuna eklendi. Özgün SVG, PNG ve çok çözünürlüklü ICO dosyaları `assets/branding` içindedir. Uygulamanın 12 arayüz dili ve belgelerin beş dili korunur.
+- Teknisyenin indirme ve bağlantı kopyalama düğmeleri [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe) adresini kullanır. EXE, GitHub yönlendirmesi olmadan doğrudan djiservicetool.com sunucusundan iner. Bu bağlantıyı müşteriye gönderin; müşteri tek dosyayı indirip açsın. İlk kullanımda **Hazırla ve devam et** seçilir; Windows onayı veya istenen yeniden başlatma tamamlanır.
 - Ana masaüstü çalışma alanı elle COM/USB/LibUSB seçimine geçirildi: keşif cihazları sorgulamaz, Bağlan yalnız seçilen bağlantıyı sorgular, bağlantı kopunca başka cihaza geçilmez ve uzak kaynak etiketleri kanıt gerektirir.
 - Temiz Windows Sandbox'ta Microsoft Visual C++ Minimum ve Additional bileşenlerinin kurulumu 242 saniyede başarıyla tamamlandığından, erken zaman aşımı hatasını önlemek için yalnız bu kurulumun bekleme sınırı 180 saniyeden 600 saniyeye çıkarıldı; güvenlik kontrolleri değiştirilmedi ve kurulum işlemi sonlandırılmadı.
 - Alpha.4 ile müşteri bağlantı sihirbazı tek dosya `customer.exe` olarak sunuldu; teknisyen paneli aynı sürümün EXE dosyasına bağlantı verir. Teknisyenin ana OSDSS servis paketi ve USB Bridge çalışma alanı korunur. Müşteri onayı, 12 arayüz dili ve `coder: aytacengin` alt bilgisi devam eder. USB desteği hazırlığı açıkça başlatılır; Windows onayı veya yeniden başlatma gerekebilir. [USB Bridge kılavuzu](docs/usb-bridge.tr.md)
