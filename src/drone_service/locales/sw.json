@@ -1,6 +1,6 @@
 {
   "modules": {
-    "gimbal_calibration": "Urekebishaji wa gimbal",
+    "gimbal_calibration": "Shughuli za gimbali",
     "gimbal_errors": "Hitilafu za gimbal",
     "parameters": "Vigezo",
     "nfz_altitude": "NFZ na urefu wa kuruka",
@@ -10,7 +10,7 @@
     "board_schematics": "Michoro ya saketi na marejeo ya PCB",
     "battery": "Usimamizi wa betri",
     "device_modes": "Hali za kifaa",
-    "advanced_gimbal_calibration": "Urekebishaji wa kina wa gimbal"
+    "advanced_gimbal_calibration": "Shughuli za kina za gimbali"
   },
   "statuses": {
     "planned": "Imepangwa",

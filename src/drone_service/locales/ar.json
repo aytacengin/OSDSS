@@ -1,6 +1,6 @@
 {
   "modules": {
-    "gimbal_calibration": "معايرة الجيمبال",
+    "gimbal_calibration": "عمليات المثبّت",
     "gimbal_errors": "أخطاء الجيمبال",
     "parameters": "المعلمات",
     "nfz_altitude": "مناطق حظر الطيران والارتفاع",
@@ -10,7 +10,7 @@
     "board_schematics": "مخططات اللوحات ومراجع PCB",
     "battery": "إدارة البطارية",
     "device_modes": "أوضاع الجهاز",
-    "advanced_gimbal_calibration": "المعايرة المتقدمة لمثبت الكاميرا"
+    "advanced_gimbal_calibration": "عمليات المثبّت المتقدمة"
   },
   "statuses": {
     "planned": "مخطط له",

@@ -28,22 +28,6 @@
           ],
           "notes": "The desktop classic action uses calib_steps_for for connected aircraft. USB PID 0020 and WA140/WA150 use the newer step table."
         }
-      },
-      "center": {
-        "status": "experimental",
-        "firmware_versions": [],
-        "evidence": [
-          "tests/test_gimbal_service.py (offline only)"
-        ],
-        "notes": "The reference zero-point command is available after a gimbal presence check. The gimbal must acknowledge entry before start. Hardware compatibility depends on the model and installed firmware.",
-        "required_mode": "unknown",
-        "reference": {
-          "state": "declared",
-          "source_ids": [
-            "gimbal-reference"
-          ],
-          "notes": "Normal zero-point routine and its WM162 fake-transport test context were reviewed. The reference has no verified per-model allowlist."
-        }
       }
     },
     "advanced_gimbal_calibration": {

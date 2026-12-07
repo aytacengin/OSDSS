@@ -21,7 +21,7 @@ Advanced calibration uses the separate controller relay at `127.0.0.1:40007`. Ph
 - `transport.py`: shared endpoint/discovery/read/write/close contracts.
 - `live_transport.py`: optional `SerialBackend` and `LibUSBBackend`, exact endpoint selection, bounded reads/writes, short-write/disconnection reporting and close. `LegacyTransportAdapter` connects these backends to the reference service interfaces.
 - `identity.py` and `service_cli.py`: read and compare the aircraft model before the requested operation. Each command owns its connection and closes it afterwards. A model string is not authentication.
-- Normal services: camera identity queries on Air 2/Air 2S; experimental parameter operations on WM231/WM232/WM162/WA140; separate experimental centering on WM162 only. [Commands and Python API](normal-services.md).
+Aircraft identity, camera and parameter operations run over COM or LibUSB. [Commands and Python API](normal-services.md)
 - `device_session.py`: the existing offline identity/reconnect/mode observation model, tested with synthetic observations. It is not integrated proof of physical device continuity across reconnects.
 - `device_modes`: profile definitions for mode query, factory entry and normal return; no device-mode command implementation.
 

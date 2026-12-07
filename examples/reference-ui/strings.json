@@ -51,7 +51,6 @@
     "preview_detail": "The selected operation is not run from this window.",
     "return_workspace": "Back to workspace",
     "selected_operation": "Selected operation",
-    "center": "Zero-point centering",
     "calibrate": "Calibration",
     "read": "Read",
     "write": "Write",
@@ -114,7 +113,6 @@
     "service_parameters_list": "List parameters",
     "service_parameters_backup": "Save parameter backup",
     "service_parameters_write": "Write parameter",
-    "service_gimbal_center": "Center gimbal",
     "live_note": "Automatic DJI detection",
     "service_open": "Open services",
     "board_controls_note": "PCB controls are available in English and Turkish; other interface languages use English controls.",
@@ -356,7 +354,9 @@
     "service_no_gimbal": "The gimbal did not reply to the connection check.",
     "service_no_confirmation": "The gimbal did not confirm completion.",
     "service_done": "Done",
-    "service_empty": "No operations available for this model in this section."
+    "service_empty": "No operations available for this model in this section.",
+    "gimbal_error_40021": "Gimbal IMU data error",
+    "gimbal_error_10016": "Camera calibration error"
   },
   "tr": {
     "workspace": "SERVİS ÇALIŞMA ALANI",
@@ -410,7 +410,6 @@
     "preview_detail": "Seçilen işlem bu pencereden çalıştırılmaz.",
     "return_workspace": "Çalışma alanına dön",
     "selected_operation": "Seçili işlem",
-    "center": "Sıfır noktası merkezleme",
     "calibrate": "Kalibrasyon",
     "read": "Oku",
     "write": "Yaz",
@@ -473,7 +472,6 @@
     "service_parameters_list": "Parametreleri listele",
     "service_parameters_backup": "Parametre yedeğini kaydet",
     "service_parameters_write": "Parametre yaz",
-    "service_gimbal_center": "Gimbalı merkezle",
     "live_note": "Otomatik DJI algılama",
     "service_open": "Servis işlemleri",
     "board_controls_note": "PCB kontrolleri İngilizce ve Türkçedir; diğer arayüz dillerinde İngilizce kontroller kullanılır.",
@@ -715,7 +713,9 @@
     "service_no_gimbal": "Gimbal bağlantı kontrolüne yanıt vermedi.",
     "service_no_confirmation": "Gimbal işlemin tamamlandığını bildirmedi.",
     "service_done": "Bitti",
-    "service_empty": "Bu model için bu bölümde kullanılabilir işlem yok."
+    "service_empty": "Bu model için bu bölümde kullanılabilir işlem yok.",
+    "gimbal_error_40021": "Gimbal IMU veri hatası",
+    "gimbal_error_10016": "Kamera kalibrasyon hatası"
   },
   "zh": {
     "workspace": "维修工作区",
@@ -769,7 +769,6 @@
     "preview_detail": "所选操作不会从此窗口执行。",
     "return_workspace": "返回工作区",
     "selected_operation": "所选操作",
-    "center": "零点归中",
     "calibrate": "校准",
     "read": "读取",
     "write": "写入",
@@ -832,7 +831,6 @@
     "service_parameters_list": "列出参数",
     "service_parameters_backup": "保存参数备份",
     "service_parameters_write": "写入参数",
-    "service_gimbal_center": "云台回中",
     "live_note": "自动识别 DJI 无人机",
     "service_open": "打开服务",
     "board_controls_note": "PCB 控件支持英语和土耳其语；其他界面语言使用英语控件。",
@@ -1074,7 +1072,9 @@
     "service_no_gimbal": "云台未响应连接检查。",
     "service_no_confirmation": "云台未确认完成。",
     "service_done": "完成",
-    "service_empty": "此型号在此处没有可用操作。"
+    "service_empty": "此型号在此处没有可用操作。",
+    "gimbal_error_40021": "云台 IMU 数据错误",
+    "gimbal_error_10016": "相机校准错误"
   },
   "hi": {
     "workspace": "सर्विस कार्यक्षेत्र",
@@ -1128,7 +1128,6 @@
     "preview_detail": "चुनी गई कार्रवाई इस विंडो से नहीं चलती।",
     "return_workspace": "कार्यक्षेत्र पर वापस जाएँ",
     "selected_operation": "चयनित कार्य",
-    "center": "शून्य-बिंदु पर केंद्रण",
     "calibrate": "कैलिब्रेशन",
     "read": "पढ़ें",
     "write": "लिखें",
@@ -1191,7 +1190,6 @@
     "service_parameters_list": "पैरामीटर सूची देखें",
     "service_parameters_backup": "पैरामीटर बैकअप सहेजें",
     "service_parameters_write": "पैरामीटर लिखें",
-    "service_gimbal_center": "गिम्बल केंद्रित करें",
     "live_note": "DJI की स्वचालित पहचान",
     "service_open": "सर्विस खोलें",
     "board_controls_note": "PCB नियंत्रण अंग्रेज़ी और तुर्की में उपलब्ध हैं; अन्य इंटरफ़ेस भाषाएँ अंग्रेज़ी नियंत्रण उपयोग करती हैं।",
@@ -1433,7 +1431,9 @@
     "service_no_gimbal": "गिम्बल ने कनेक्शन जाँच का उत्तर नहीं दिया।",
     "service_no_confirmation": "गिम्बल से पूरा होने की पुष्टि नहीं मिली।",
     "service_done": "पूरा हुआ",
-    "service_empty": "इस मॉडल के लिए इस अनुभाग में कोई कार्रवाई उपलब्ध नहीं है।"
+    "service_empty": "इस मॉडल के लिए इस अनुभाग में कोई कार्रवाई उपलब्ध नहीं है।",
+    "gimbal_error_40021": "गिम्बल IMU डेटा त्रुटि",
+    "gimbal_error_10016": "कैमरा कैलिब्रेशन त्रुटि"
   },
   "ar": {
     "workspace": "مساحة عمل الصيانة",
@@ -1487,7 +1487,6 @@
     "preview_detail": "لا تُنفذ العملية المحددة من هذه النافذة.",
     "return_workspace": "العودة إلى مساحة العمل",
     "selected_operation": "العملية المحددة",
-    "center": "التمركز عند نقطة الصفر",
     "calibrate": "المعايرة",
     "read": "قراءة",
     "write": "كتابة",
@@ -1550,7 +1549,6 @@
     "service_parameters_list": "عرض المعلمات",
     "service_parameters_backup": "حفظ نسخة احتياطية للمعلمات",
     "service_parameters_write": "كتابة معلمة",
-    "service_gimbal_center": "توسيط الجيمبال",
     "live_note": "التعرّف التلقائي على طائرات DJI",
     "service_open": "فتح الصيانة",
     "board_controls_note": "عناصر PCB متاحة بالإنجليزية والتركية؛ تستخدم لغات الواجهة الأخرى عناصر إنجليزية.",
@@ -1792,7 +1790,9 @@
     "service_no_gimbal": "لم يستجب الجيمبال لفحص الاتصال.",
     "service_no_confirmation": "لم يؤكد الجيمبال اكتمال العملية.",
     "service_done": "تم",
-    "service_empty": "لا تتوفر عمليات لهذا الطراز في هذا القسم."
+    "service_empty": "لا تتوفر عمليات لهذا الطراز في هذا القسم.",
+    "gimbal_error_40021": "خطأ في بيانات وحدة القصور الذاتي للمثبّت",
+    "gimbal_error_10016": "خطأ في معايرة الكاميرا"
   },
   "de": {
     "workspace": "SERVICE-ARBEITSBEREICH",
@@ -1846,7 +1846,6 @@
     "preview_detail": "Die ausgewählte Aktion wird nicht in diesem Fenster ausgeführt.",
     "return_workspace": "Zurück zum Arbeitsbereich",
     "selected_operation": "Ausgewählter Vorgang",
-    "center": "Nullpunktzentrierung",
     "calibrate": "Kalibrierung",
     "read": "Lesen",
     "write": "Schreiben",
@@ -1909,7 +1908,6 @@
     "service_parameters_list": "Parameter auflisten",
     "service_parameters_backup": "Parametersicherung speichern",
     "service_parameters_write": "Parameter schreiben",
-    "service_gimbal_center": "Gimbal zentrieren",
     "live_note": "Automatische DJI-Erkennung",
     "service_open": "Service öffnen",
     "board_controls_note": "PCB-Bedienelemente sind auf Englisch und Türkisch verfügbar; andere Oberflächensprachen verwenden Englisch.",
@@ -2151,7 +2149,9 @@
     "service_no_gimbal": "Der Gimbal hat auf die Verbindungsprüfung nicht geantwortet.",
     "service_no_confirmation": "Der Gimbal hat den Abschluss nicht bestätigt.",
     "service_done": "Fertig",
-    "service_empty": "Für dieses Modell sind hier keine Vorgänge verfügbar."
+    "service_empty": "Für dieses Modell sind hier keine Vorgänge verfügbar.",
+    "gimbal_error_40021": "Gimbal-IMU-Datenfehler",
+    "gimbal_error_10016": "Kamerakalibrierungsfehler"
   },
   "fr": {
     "workspace": "ESPACE DE MAINTENANCE",
@@ -2205,7 +2205,6 @@
     "preview_detail": "L’opération sélectionnée ne s’exécute pas depuis cette fenêtre.",
     "return_workspace": "Retour à l’espace de travail",
     "selected_operation": "Opération sélectionnée",
-    "center": "Centrage au point zéro",
     "calibrate": "Étalonnage",
     "read": "Lire",
     "write": "Écrire",
@@ -2268,7 +2267,6 @@
     "service_parameters_list": "Lister les paramètres",
     "service_parameters_backup": "Enregistrer la sauvegarde des paramètres",
     "service_parameters_write": "Écrire un paramètre",
-    "service_gimbal_center": "Centrer la nacelle",
     "live_note": "Détection automatique DJI",
     "service_open": "Ouvrir les services",
     "board_controls_note": "Les commandes PCB sont disponibles en anglais et en turc ; les autres langues utilisent les commandes en anglais.",
@@ -2510,7 +2508,9 @@
     "service_no_gimbal": "La nacelle ne répond pas au contrôle de connexion.",
     "service_no_confirmation": "La nacelle n’a pas confirmé la fin de l’opération.",
     "service_done": "Terminé",
-    "service_empty": "Aucune opération disponible ici pour ce modèle."
+    "service_empty": "Aucune opération disponible ici pour ce modèle.",
+    "gimbal_error_40021": "Erreur de données IMU de la nacelle",
+    "gimbal_error_10016": "Erreur d’étalonnage de la caméra"
   },
   "it": {
     "workspace": "AREA DI ASSISTENZA",
@@ -2564,7 +2564,6 @@
     "preview_detail": "L’operazione selezionata non viene eseguita da questa finestra.",
     "return_workspace": "Torna all’area di lavoro",
     "selected_operation": "Operazione selezionata",
-    "center": "Centraggio sul punto zero",
     "calibrate": "Calibrazione",
     "read": "Leggi",
     "write": "Scrivi",
@@ -2627,7 +2626,6 @@
     "service_parameters_list": "Elenca parametri",
     "service_parameters_backup": "Salva backup dei parametri",
     "service_parameters_write": "Scrivi parametro",
-    "service_gimbal_center": "Centra gimbal",
     "live_note": "Rilevamento DJI automatico",
     "service_open": "Apri servizi",
     "board_controls_note": "I controlli PCB sono disponibili in inglese e turco; le altre lingue dell’interfaccia usano controlli in inglese.",
@@ -2869,7 +2867,9 @@
     "service_no_gimbal": "Il gimbal non ha risposto alla verifica della connessione.",
     "service_no_confirmation": "Il gimbal non ha confermato il completamento.",
     "service_done": "Fine",
-    "service_empty": "Nessuna operazione disponibile qui per questo modello."
+    "service_empty": "Nessuna operazione disponibile qui per questo modello.",
+    "gimbal_error_40021": "Errore dati IMU del gimbal",
+    "gimbal_error_10016": "Errore di calibrazione della fotocamera"
   },
   "ru": {
     "workspace": "РАБОЧАЯ ОБЛАСТЬ СЕРВИСА",
@@ -2923,7 +2923,6 @@
     "preview_detail": "Выбранная операция не выполняется из этого окна.",
     "return_workspace": "Назад в рабочую область",
     "selected_operation": "Выбранная операция",
-    "center": "Центрирование нулевой точки",
     "calibrate": "Калибровка",
     "read": "Прочитать",
     "write": "Записать",
@@ -2986,7 +2985,6 @@
     "service_parameters_list": "Список параметров",
     "service_parameters_backup": "Сохранить резервную копию параметров",
     "service_parameters_write": "Записать параметр",
-    "service_gimbal_center": "Центрировать подвес",
     "live_note": "Автоматическое обнаружение DJI",
     "service_open": "Открыть сервис",
     "board_controls_note": "Элементы управления PCB доступны на английском и турецком; для других языков интерфейса используется английский.",
@@ -3228,7 +3226,9 @@
     "service_no_gimbal": "Подвес не ответил на проверку связи.",
     "service_no_confirmation": "Подвес не подтвердил завершение операции.",
     "service_done": "Готово",
-    "service_empty": "В этом разделе нет операций для данной модели."
+    "service_empty": "В этом разделе нет операций для данной модели.",
+    "gimbal_error_40021": "Ошибка данных IMU подвеса",
+    "gimbal_error_10016": "Ошибка калибровки камеры"
   },
   "sw": {
     "workspace": "ENEO LA HUDUMA",
@@ -3282,7 +3282,6 @@
     "preview_detail": "Operesheni iliyochaguliwa haiendeshwi kutoka dirisha hili.",
     "return_workspace": "Rudi kwenye eneo la kazi",
     "selected_operation": "Shughuli iliyochaguliwa",
-    "center": "Kuweka katikati kwenye sifuri",
     "calibrate": "Ukalibishaji",
     "read": "Soma",
     "write": "Andika",
@@ -3345,7 +3344,6 @@
     "service_parameters_list": "Orodhesha vigezo",
     "service_parameters_backup": "Hifadhi nakala rudufu ya vigezo",
     "service_parameters_write": "Andika kigezo",
-    "service_gimbal_center": "Weka gimbal katikati",
     "live_note": "Utambuzi wa DJI wa moja kwa moja",
     "service_open": "Fungua huduma",
     "board_controls_note": "Vidhibiti vya PCB vinapatikana kwa Kiingereza na Kituruki; lugha nyingine za kiolesura hutumia vidhibiti vya Kiingereza.",
@@ -3587,7 +3585,9 @@
     "service_no_gimbal": "Gimbali haikujibu ukaguzi wa muunganisho.",
     "service_no_confirmation": "Gimbali haikuthibitisha kukamilika kwa kazi.",
     "service_done": "Imekamilika",
-    "service_empty": "Hakuna shughuli zinazopatikana hapa kwa modeli hii."
+    "service_empty": "Hakuna shughuli zinazopatikana hapa kwa modeli hii.",
+    "gimbal_error_40021": "Hitilafu ya data ya IMU ya gimbali",
+    "gimbal_error_10016": "Hitilafu ya urekebishaji wa kamera"
   },
   "th": {
     "workspace": "พื้นที่งานซ่อมบำรุง",
@@ -3641,7 +3641,6 @@
     "preview_detail": "การดำเนินการที่เลือกไม่ทำงานจากหน้าต่างนี้",
     "return_workspace": "กลับสู่พื้นที่ทำงาน",
     "selected_operation": "งานที่เลือก",
-    "center": "จัดศูนย์ที่จุดศูนย์",
     "calibrate": "การปรับเทียบ",
     "read": "อ่าน",
     "write": "เขียน",
@@ -3704,7 +3703,6 @@
     "service_parameters_list": "แสดงรายการพารามิเตอร์",
     "service_parameters_backup": "บันทึกข้อมูลสำรองพารามิเตอร์",
     "service_parameters_write": "เขียนพารามิเตอร์",
-    "service_gimbal_center": "จัดกิมบอลให้อยู่กึ่งกลาง",
     "live_note": "ตรวจหาโดรน DJI อัตโนมัติ",
     "service_open": "เปิดบริการ",
     "board_controls_note": "ส่วนควบคุม PCB มีภาษาอังกฤษและตุรกี ภาษาอื่นของส่วนติดต่อจะใช้ส่วนควบคุมภาษาอังกฤษ",
@@ -3946,7 +3944,9 @@
     "service_no_gimbal": "กิมบอลไม่ตอบสนองต่อการตรวจสอบการเชื่อมต่อ",
     "service_no_confirmation": "กิมบอลไม่ได้ยืนยันว่าเสร็จสมบูรณ์",
     "service_done": "เสร็จสิ้น",
-    "service_empty": "ไม่มีการทำงานสำหรับรุ่นนี้ในส่วนนี้"
+    "service_empty": "ไม่มีการทำงานสำหรับรุ่นนี้ในส่วนนี้",
+    "gimbal_error_40021": "ข้อผิดพลาดของข้อมูล IMU กิมบอล",
+    "gimbal_error_10016": "ข้อผิดพลาดในการปรับเทียบกล้อง"
   },
   "zh_tw": {
     "workspace": "維修工作區",
@@ -4000,7 +4000,6 @@
     "preview_detail": "所選操作不會從此視窗執行。",
     "return_workspace": "返回工作區",
     "selected_operation": "所選操作",
-    "center": "零點歸中",
     "calibrate": "校正",
     "read": "讀取",
     "write": "寫入",
@@ -4063,7 +4062,6 @@
     "service_parameters_list": "列出參數",
     "service_parameters_backup": "儲存參數備份",
     "service_parameters_write": "寫入參數",
-    "service_gimbal_center": "雲台回中",
     "live_note": "自動辨識 DJI 無人機",
     "service_open": "開啟服務",
     "board_controls_note": "PCB 控制項提供英語和土耳其語；其他介面語言使用英語控制項。",
@@ -4305,6 +4303,8 @@
     "service_no_gimbal": "雲台未回應連線檢查。",
     "service_no_confirmation": "雲台未確認操作完成。",
     "service_done": "完成",
-    "service_empty": "此機型在此區段沒有可用操作。"
+    "service_empty": "此機型在此區段沒有可用操作。",
+    "gimbal_error_40021": "雲台 IMU 資料錯誤",
+    "gimbal_error_10016": "相機校準錯誤"
   }
 }

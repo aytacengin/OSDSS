@@ -10,6 +10,6 @@
 
 Önce mevcut kayıtları kontrol et; uygunsa aynı konuşmaya bilgi ekle. Commit/sürüm ve işletim sistemini, ilgiliyse model ile firmware'i belirt. İngilizce, Türkçe, Basitleştirilmiş Çince, Hintçe veya Arapça yazabilirsin; bakımcı ek bilgi isteyebilir. Talep, özelliğin yapılacağı garantisi değildir.
 
-Katalog/belge araçları ve deneysel normal cihaz servisleri mevcuttur: seri/LibUSB bağlantısı, model okuma, indeksli parametreler ve sınırlı gimbal merkezleme. OSDSS içinde hiçbir model/firmware bileşimi cihaz üzerinde doğrulanmış değildir; tam 10016 onarımı ve genel arayüz/EXE uygulanmadı. Sonuç bildirmeden seçili profili ve [normal servis rehberini](docs/normal-services.tr.md) kontrol et. Hassas güvenlik bildirimleri [özel kanalı](SECURITY.tr.md) kullanmalı.
+Katalog/belge araçları ve deneysel normal cihaz servisleri mevcuttur: seri/LibUSB bağlantısı, model okuma, indeksli parametreler. OSDSS içinde hiçbir model/firmware bileşimi cihaz üzerinde doğrulanmış değildir; tam 10016 onarımı ve genel arayüz/EXE uygulanmadı. Sonuç bildirmeden seçili profili ve [normal servis rehberini](docs/normal-services.tr.md) kontrol et. Hassas güvenlik bildirimleri [özel kanalı](SECURITY.tr.md) kullanmalı.
 
 Gelişmiş kalibrasyon kılavuzda listelenen 18 modelde kullanılabilir. `127.0.0.1:40007` adresindeki yerel kumanda bağlantısını açın ve konum yönergelerini izleyin. Spark klasik kalibrasyonu kullanır. [Gelişmiş kalibrasyon rehberi](docs/advanced-gimbal.tr.md)

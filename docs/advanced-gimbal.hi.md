@@ -12,7 +12,7 @@ Mini 4 Pro, Mini 5 Pro, Neo, Neo 2, Flip, Avata 2, Lito X1, Lito 1, Mavic 3, Mav
 
 ![उन्नत कैलिब्रेशन के लिए स्थिति निर्देश](images/calibration/advanced-gimbal-hi.png)
 
-`advanced_gimbal_service` Android संदर्भ के साझा कैलिब्रेशन क्रम को callable Python engine में लाता है। यह `gimbal_service.center_gimbal` से अलग है और **experimental है; OSDSS में किसी वास्तविक उपकरण या firmware पर सत्यापन नहीं हुआ**। यह 10016 repair नहीं करता। [मॉडल रिकॉर्ड](model-matrix.hi.md) स्रोत की पहचान, implementation और परीक्षण प्रमाण अलग रखते हैं।
+ड्रोन की प्रोफ़ाइल के अनुसार गिम्बल संचालन या उन्नत गिम्बल संचालन उपलब्ध होता है। दोनों पृष्ठों पर 40021 और 10016 त्रुटि कोड का अर्थ दिया गया है। [मॉडल रिकॉर्ड](model-matrix.hi.md)
 
 ## कनेक्शन का वातावरण
 

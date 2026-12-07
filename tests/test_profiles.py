@@ -148,7 +148,7 @@ class ProfileTests(unittest.TestCase):
                 parse_profile(data)
 
     def test_standard_and_advanced_calibration_are_independent(self):
-        self.assertEqual({op.id for op in MODULES["gimbal_calibration"].operations}, {"calibrate", "center"})
+        self.assertEqual({op.id for op in MODULES["gimbal_calibration"].operations}, {"calibrate"})
         self.assertEqual({op.id for op in MODULES["advanced_gimbal_calibration"].operations}, {"calibrate", "observe_progress", "cancel"})
 
     def test_experimental_access_does_not_spread_to_unmapped_profiles(self):
@@ -159,9 +159,6 @@ class ProfileTests(unittest.TestCase):
                 self.assertEqual(cap.status == "experimental", profile.model_code in focus)
                 self.assertEqual(cap.firmware_versions, ())
                 self.assertFalse(cap.verified_for("any-firmware"))
-            center = profile.capability("gimbal_calibration", "center")
-            self.assertEqual(center.status, "experimental")
-            self.assertFalse(center.verified_for("any-firmware"))
             for operation in ("calibrate", "observe_progress"):
                 advanced = profile.capability("advanced_gimbal_calibration", operation)
                 from drone_service.advanced_gimbal_service import SUPPORTED_MODEL_CODES

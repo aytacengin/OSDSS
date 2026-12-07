@@ -1,7 +1,6 @@
-"""Separate model-specific calibration and zero-point centering operations."""
+"""Model-specific gimbal operations."""
 from ..module import Module, Operation
 
-MODULE = Module("gimbal_calibration", "Gimbal calibration", (
+MODULE = Module("gimbal_calibration", "Gimbal Operations", (
     Operation("calibrate", "Model-specific gimbal calibration", changes_device=True),
-    Operation("center", "Zero-point gimbal centering; separate from full calibration", changes_device=True),
 ))

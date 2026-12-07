@@ -21,7 +21,7 @@ Gelişmiş kalibrasyon `127.0.0.1:40007` adresindeki ayrı kumanda bağlantısı
 - `transport.py`: ortak uç/keşif/okuma/yazma/kapatma sözleşmeleri.
 - `live_transport.py`: isteğe bağlı `SerialBackend` ve `LibUSBBackend`, tam uç seçimi, süre sınırları olan okuma/yazma, kısmi yazma/kopma bildirimi ve kapatma. `LegacyTransportAdapter` bunları referans servis arayüzlerine bağlar.
 - `identity.py` ve `service_cli.py`: istenen işlemden önce drone modelini okuyup karşılaştırır. Her komut kendi bağlantısına sahip olur ve sonunda kapatır. Model metni kimlik doğrulama değildir.
-- Normal servisler: Air 2/Air 2S kamera kimliği sorguları; WM231/WM232/WM162/WA140 üzerinde deneysel parametre işlemleri; yalnız WM162 için ayrı deneysel merkezleme. [Komutlar ve Python API](normal-services.tr.md).
+Cihaz kimliği, kamera ve parametre işlemleri COM veya LibUSB üzerinden çalışır. [Komutlar ve Python API](normal-services.tr.md)
 - `device_session.py`: sentetik gözlemlerle sınanan çevrimdışı kimlik/yeniden bağlantı/mod modeli. Yeniden bağlantı boyunca aynı fiziksel cihazın kaldığının entegre kanıtı değildir.
 - `device_modes`: mod sorgusu, fabrika giriş ve normal dönüş profil tanımları; cihaz modu komut uygulaması yoktur.
 

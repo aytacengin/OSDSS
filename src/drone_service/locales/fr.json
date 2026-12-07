@@ -1,6 +1,6 @@
 {
   "modules": {
-    "gimbal_calibration": "Étalonnage de la nacelle",
+    "gimbal_calibration": "Opérations de la nacelle",
     "gimbal_errors": "Erreurs de la nacelle",
     "parameters": "Paramètres",
     "nfz_altitude": "NFZ et altitude",
@@ -10,7 +10,7 @@
     "board_schematics": "Schémas de cartes et références PCB",
     "battery": "Gestion des batteries",
     "device_modes": "Modes de l’appareil",
-    "advanced_gimbal_calibration": "Étalonnage avancé de la nacelle"
+    "advanced_gimbal_calibration": "Opérations avancées de la nacelle"
   },
   "statuses": {
     "planned": "Prévu",

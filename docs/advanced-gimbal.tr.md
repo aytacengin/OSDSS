@@ -12,7 +12,7 @@ Cihaz dik konum istediğinde animasyon, burnunu nasıl yukarı kaldıracağını
 
 ![Gelişmiş kalibrasyon konum rehberi](images/calibration/advanced-gimbal-tr.png)
 
-`advanced_gimbal_service`, Android referansındaki ortak kalibrasyon akışını çağrılabilir bir Python motoruna aktarır. `gimbal_service.center_gimbal` işleminden ayrıdır ve **deneyseldir; OSDSS içinde hiçbir cihaz veya firmware üzerinde doğrulanmamıştır**. 10016 onarımı gerçekleştirmez. [Model kayıtları](model-matrix.tr.md), kaynakta tanınmayı uygulama ve test kanıtından ayırır.
+Cihaz profiline göre Gimbal İşlemleri veya Gelişmiş Gimbal İşlemleri açılır. Her iki sayfada da 40021 ve 10016 hata kodlarının açıklamaları yer alır. [Model kayıtları](model-matrix.tr.md)
 
 ## Bağlantının çalıştığı ortam
 

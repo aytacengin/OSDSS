@@ -6,6 +6,12 @@
 
 </div>
 
+## 0.1.0-alpha.13
+
+Üst çubukta drone modeli, bağlantı, firmware ve seri numarası görünür. Menü değiştirirken bağlantı korunur. Cihazı yeniden algılamak için adının yanındaki ⋯ menüsünü açın.
+
+Cihaz profiline göre Gimbal İşlemleri veya Gelişmiş Gimbal İşlemleri açılır. Her iki sayfada da 40021 ve 10016 hata kodlarının açıklamaları yer alır.
+
 34 model görseli en fazla 384 × 192 piksel boyutundadır ve toplam 361 KiB yer kaplar. Kaynak arşivi EXE içinde lisans paketiyle birlikte tek kopya olarak saklanır.
 
 Cihaz kartı, görseli bulunan modellerde bağlı drone’un fotoğrafını gösterir. Gelişmiş kalibrasyon menüsü algılanan modele göre açılır. İlerleme ölçülebilen işlemlerde yüzde gösterilir. Kalibrasyon tamamlandığında Bitti düğmesi pencereyi kapatır.

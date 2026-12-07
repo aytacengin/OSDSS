@@ -15,7 +15,7 @@ After reviewing all five texts, update their source/content hashes using `python
 
 Keep API identifiers, model codes and executable commands stable. Preserve original license notices. Documentation has five languages; catalog labels have twelve; PCB controls currently have two. Do not claim broader runtime translation or hardware support.
 
-Current product scope is DJI aircraft. A native PCB component and experimental normal serial/LibUSB service runtime exist. Selected parameter operations and WM162 gimbal centering are callable; verification is recorded per operation and firmware in each aircraft profile. Complete 10016 repair and full coverage of all service modules remain future work; the Windows package is an experimental alpha. Keep implementation availability separate from hardware compatibility. Do not modify another contributor's work unnecessarily.
+Current product scope is DJI aircraft. A native PCB component and experimental normal serial/LibUSB service runtime exist. Selected parameter operations are callable; verification is recorded per operation and firmware in each aircraft profile. Complete 10016 repair and full coverage of all service modules remain future work; the Windows package is an experimental alpha. Keep implementation availability separate from hardware compatibility. Do not modify another contributor's work unnecessarily.
 
 Advanced calibration is available on the 18 models listed in the guide. Open the local controller relay at `127.0.0.1:40007` and follow the orientation prompts. Spark uses classic calibration. [Advanced calibration guide](docs/advanced-gimbal.md)
 

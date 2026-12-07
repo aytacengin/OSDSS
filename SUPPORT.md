@@ -17,6 +17,6 @@ Check existing issues first and add useful information to the original thread wh
 
 Reports can be written in English, Turkish, Simplified Chinese, Hindi or Arabic. Maintainers may ask for more information. A submitted request is not a guarantee that a feature will be implemented.
 
-Catalog/document tools and experimental normal device services are available, including serial/LibUSB connections, model reading, indexed parameters and narrowly scoped gimbal centering. No model/firmware combination is hardware-verified in OSDSS; full 10016 repair and the general UI/EXE are not implemented. Check the selected profile and the [normal-service guide](docs/normal-services.md) before reporting a result. Sensitive security reports belong in the private route described in [SECURITY.md](SECURITY.md).
+Catalog/document tools and experimental normal device services are available, including serial/LibUSB connections, model reading, indexed parameters. No model/firmware combination is hardware-verified in OSDSS; full 10016 repair and the general UI/EXE are not implemented. Check the selected profile and the [normal-service guide](docs/normal-services.md) before reporting a result. Sensitive security reports belong in the private route described in [SECURITY.md](SECURITY.md).
 
 Advanced calibration is available on the 18 models listed in the guide. Open the local controller relay at `127.0.0.1:40007` and follow the orientation prompts. Spark uses classic calibration. [Advanced calibration guide](docs/advanced-gimbal.md)

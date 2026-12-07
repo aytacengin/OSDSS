@@ -21,7 +21,7 @@ OSDSS COM या LibUSB से DJI ड्रोन को अपने आप �
 - `transport.py`: साझा endpoint/discovery/read/write/close contracts।
 - `live_transport.py`: optional `SerialBackend`, `LibUSBBackend`, सटीक endpoint चयन, समय-सीमित reads/writes, short-write/disconnect reporting और close। `LegacyTransportAdapter` इन्हें reference service interfaces से जोड़ता है।
 - `identity.py` और `service_cli.py`: माँगे operation से पहले aircraft model पढ़कर तुलना करते हैं। हर command अपना connection रखता और अंत में बंद करता है। Model string authentication नहीं है।
-- सामान्य सेवाएँ: Air 2/Air 2S camera identity queries; WM231/WM232/WM162/WA140 में experimental parameter operations; केवल WM162 में अलग experimental centering। [कमांड और Python API](normal-services.hi.md)।
+ड्रोन की पहचान, कैमरा और पैरामीटर से जुड़े कार्य COM या LibUSB से चलते हैं। [कमांड और Python API](normal-services.hi.md)
 - `device_session.py`: synthetic observations से जाँचा offline identity/reconnect/mode model। यह reconnect के बाद उसी physical device के होने का integrated proof नहीं है।
 - `device_modes`: mode query, factory entry और normal return की profile definitions; device-mode commands का implementation नहीं है।
 

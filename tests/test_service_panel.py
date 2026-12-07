@@ -237,17 +237,11 @@ class ServicePanelTests(unittest.TestCase):
         self.assertEqual(dialog.expected.text(), "")
         self.assertFalse(dialog.confirm_write.isChecked())
 
-    def test_centering_starts_on_click(self):
-        for profile in ("mavic-air-2", "air-2s", "mini-4-pro"):
-            with self.subTest(profile=profile):
-                self.assertIn("gimbal-center", panel.available_actions(profile))
-        dialog = self.make_dialog("gimbal-center")
-        self.select_endpoint(dialog)
-        self.assertEqual(len(self.calls), 1)
-        dialog.run_button.click()
-        self.wait_idle(dialog)
-        self.assertEqual(self.calls[-1].service_action, "gimbal-center")
-        self.assertTrue(self.calls[-1].confirm_motion)
+    def test_centering_is_absent_and_classic_picker_matches_the_connected_model(self):
+        for model, classic in (("spark", True), ("air-2s", True), ("mini-4-pro", False)):
+            with self.subTest(model=model):
+                self.assertNotIn("gimbal-center", panel.available_actions(model))
+                self.assertEqual("gimbal-classic" in panel.available_actions(model), classic)
 
     def test_bound_calibration_hides_manual_settings_and_waits_for_click(self):
         for profile, action in (("spark", "gimbal-classic"), ("mini-4-pro", "advanced-gimbal")):
@@ -272,7 +266,7 @@ class ServicePanelTests(unittest.TestCase):
             self.assertNotIn("camera-serial", panel.available_actions(profile))
         for profile in ("mavic-air-2", "air-2s", "mini-3-pro", "mini-4-pro"):
             self.assertIn("parameters-write", panel.available_actions(profile))
-        self.assertEqual(panel.available_actions("mini-2"), ("info", "gimbal-center", "gimbal-classic"))
+        self.assertEqual(panel.available_actions("mini-2"), ("info", "gimbal-classic"))
 
     def test_backup_refuses_existing_file_and_passes_an_explicit_output_and_limit(self):
         dialog = self.make_dialog("parameters-backup")
@@ -330,7 +324,7 @@ class ServicePanelTests(unittest.TestCase):
             if args.service_action == "devices":
                 return self.dispatcher(args)
             return {"result": {"ok": False, "calibration_completed": True, "reason": "stop_failed"}}, 3
-        dialog = self.make_dialog("gimbal-center", dispatcher=failure_result)
+        dialog = self.make_dialog("gimbal-classic", dispatcher=failure_result)
         self.select_endpoint(dialog)
         dialog.run_button.click()
         self.wait_idle(dialog)

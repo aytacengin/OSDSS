@@ -1,6 +1,6 @@
 {
   "modules": {
-    "gimbal_calibration": "Калибровка подвеса",
+    "gimbal_calibration": "Операции с подвесом",
     "gimbal_errors": "Ошибки подвеса",
     "parameters": "Параметры",
     "nfz_altitude": "NFZ и высота",
@@ -10,7 +10,7 @@
     "board_schematics": "Схемы плат и материалы PCB",
     "battery": "Управление батареями",
     "device_modes": "Режимы устройства",
-    "advanced_gimbal_calibration": "Расширенная калибровка подвеса"
+    "advanced_gimbal_calibration": "Расширенные операции с подвесом"
   },
   "statuses": {
     "planned": "Запланировано",

@@ -49,26 +49,13 @@ python -m drone_service service parameters-write INDEX VALUE --expected CURRENT 
 
 असली डिवाइस से पढ़ी definition और current value के आधार पर `INDEX`, `VALUE` और `CURRENT` बदलें। Client अपेक्षित वर्तमान मूल्य, ज्ञात type, डिवाइस की बताई bounds, write acknowledgment और readback जाँचता है। Write codecs में 8/16/32-bit signed/unsigned integers और float32 समर्थित हैं। 64-bit integer, double, string या arbitrary binary लिखना और bulk restore उपलब्ध नहीं है। पैरामीटर CLI operations केवल घोषित `WM231`, `WM232`, `WM162`, `WA140` profiles के लिए हैं; दूसरी profiles को device discovery से पहले रोका जाता है। पैरामीटर प्रोटोकॉल experimental है; किसी सटीक मॉडल/firmware संयोजन का हार्डवेयर सत्यापन घोषित नहीं है।
 
-## गिम्बल सेंटरिंग
-
-`gimbal-center` गिम्बल को हिलाता है और `--confirm-motion` आवश्यक है। CLI केवल संदर्भ परीक्षण के `mini-3-pro` / `WM162` के लिए खुला है और experimental है:
-
-```bash
-python -m drone_service service gimbal-center --confirm-motion --kind serial --locator COM3 --profile mini-3-pro
-```
-
-यह सामान्य zero-point centering है; सामान्य automatic calibration, advanced calibration या 10016 error clearing नहीं। पहले नया active state और उसके बाद terminal completion चाहिए। पुराना completion packet या केवल समय बीतना सफलता नहीं है। Cancel और failure पर entered session को रोकने का प्रयास होता है। परिणाम में `calibration_completed` अंतिम `ok` और `stop` से अलग है। हार्डवेयर सत्यापन अभी बाकी है।
-
-Centering के अलग defaults हैं: action entry के लिए 5 सेकंड, active progress के लिए 180 और stop के लिए 2 सेकंड। CLI का `--timeout` connection/model queries के लिए है, पूरे centering की deadline के लिए नहीं। Python caller `enter_timeout`, `active_timeout` और `stop_timeout` अलग से तय कर सकता है।
-
 ## Python इंटरफ़ेस और सीमाएँ
 
 - `live_transport.SerialBackend` और `LibUSBBackend`: discovery, स्पष्ट चयन/open, समय-सीमित I/O और close। `LegacyTransportAdapter` service code का पहले से खुला connection contract देता है।
 - `identity.read_aircraft_identity`: मॉडल पढ़ता और जाँचता है; physical device authenticate या reconnect/mode transition verify नहीं करता।
 - `parameter_service.ParameterClient`: `count`, `definition`, `read`, `read_all`, `backup_json`, `write`। Read result अपरिवर्तनीय `ParameterRecord` है, जिसमें definition, raw bytes और decoded value हैं; write API अपेक्षित current record उपयोग करती है।
-- `gimbal_service.center_gimbal`: पहले से खुला exclusive transport, finite timeouts, progress/log callbacks और वैकल्पिक `cancel_requested`। Sessions अलग रखने के लिए `drain_input()` या `reset_input_buffer()` आवश्यक है; इनके न होने या विफल होने पर operation रुकता है। Transport की अपनी reads/writes भी समय-सीमित हों।
 
-परीक्षण simulated transports और स्थानीय reference assets का उपयोग करते हैं। Parsing, errors, write prerequisites/readback और centering states बिना ड्रोन चलाए जाँचे जाते हैं। इन सेवाओं में GUI, EXE, factory-mode automation या boot/partition-writing workflow नहीं है। [संरचना](architecture.hi.md), [कनेक्शन](transport-and-modes.hi.md), [परीक्षण](testing.hi.md)।
+परीक्षण simulated transports और स्थानीय reference assets का उपयोग करते हैं। Parsing, errors, write prerequisites/readback बिना ड्रोन चलाए जाँचे जाते हैं। इन सेवाओं में GUI, EXE, factory-mode automation या boot/partition-writing workflow नहीं है। [संरचना](architecture.hi.md), [कनेक्शन](transport-and-modes.hi.md), [परीक्षण](testing.hi.md)।
 
 गाइड में दिए गए 18 मॉडल पर उन्नत कैलिब्रेशन उपलब्ध है। `127.0.0.1:40007` पर स्थानीय कंट्रोलर रिले खोलें और दिशा संबंधी निर्देशों का पालन करें। Spark पर सामान्य कैलिब्रेशन उपलब्ध है। [उन्नत कैलिब्रेशन गाइड](advanced-gimbal.hi.md)।
 

@@ -8,7 +8,7 @@
 
 On a physical DJI Spark (WM100A) running firmware `01.00.1000`, OSDSS read the aircraft serial number and package version over COM. The gimbal confirmed Joint Coarse in 13 seconds and Linear Hall in 27 seconds. The calibration window shows the current step, elapsed time and reply count.
 
-Classic gimbal calibration is available in all 60 aircraft profiles. The service checks the drone identity and gimbal presence before starting the selected Joint or Linear step. Spark can report WM100A. Completion on individual aircraft and firmware versions requires a device test. Zero-point centering waits for the gimbal to accept entry before starting. A refusal or timeout is reported.
+OSDSS enables Gimbal Operations or Advanced Gimbal Operations according to the aircraft profile. Both pages identify error codes 40021 and 10016. The cards explain the codes.
 
 [Türkçe liste](model-matrix.md)
 

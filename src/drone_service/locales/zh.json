@@ -1,6 +1,6 @@
 {
   "modules": {
-    "gimbal_calibration": "云台校准",
+    "gimbal_calibration": "云台操作",
     "gimbal_errors": "云台错误处理",
     "parameters": "参数",
     "nfz_altitude": "禁飞区与高度",
@@ -10,7 +10,7 @@
     "board_schematics": "电路板原理图与 PCB 参考资料",
     "battery": "电池管理",
     "device_modes": "设备模式",
-    "advanced_gimbal_calibration": "高级云台校准"
+    "advanced_gimbal_calibration": "高级云台操作"
   },
   "statuses": {
     "planned": "已规划",

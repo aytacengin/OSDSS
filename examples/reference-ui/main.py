@@ -49,6 +49,7 @@ MODULE_IDS = (
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, QTimer, QThread, Signal
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (
+    QMenu,
     QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout,
     QLabel, QMainWindow, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTextEdit,
     QVBoxLayout, QWidget, QStyle, QStyleOptionButton, QStylePainter, QLayout,
@@ -59,7 +60,7 @@ QWidget { color: #24343b; font-family: 'Segoe UI'; font-size: 12px; }
 QMainWindow, QWidget#root { background: #f0f3f5; }
 QFrame#top { background: #ffffff; border-bottom: 1px solid #dce3e7; }
 QFrame#sidebar { background: #f8fafb; border-right: 1px solid #dce3e7; }
-QFrame#card { background: #ffffff; border: 1px solid #dce3e7; border-radius: 12px; }
+QFrame#card, QFrame#gimbalErrorCard { background: #ffffff; border: 1px solid #dce3e7; border-radius: 12px; }
 QFrame#hero { background: #ffffff; border: 1px solid #d5e5e1; border-radius: 12px; }
 QLabel { background: transparent; }
 QLabel#brand { color: #163b3b; font-size: 23px; font-weight: 800; letter-spacing: 1.5px; }
@@ -241,8 +242,7 @@ class AircraftDrawing(QWidget):
 
     def __init__(self, profile_id=None):
         super().__init__()
-        self.setMinimumSize(230, 130)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.setFixedSize(144, 80)
         path = ROOT / "assets/aircraft-images" / f"{profile_id}.png" if profile_id else None
         self.photo = QPixmap(str(path)) if path and path.is_file() else QPixmap()
         self.has_profile = profile_id is not None
@@ -362,6 +362,7 @@ class ReferenceWindow(QMainWindow):
         self._discovery_thread = None
         self._selected_endpoint = None
         self._selection_baudrate = 115200
+        self._missing_endpoint = None
         self._detection_generation = 0
         self._remote_scope = False
         self._remote_attachment = None
@@ -401,33 +402,7 @@ class ReferenceWindow(QMainWindow):
     def operation_text(self, operation_id):
         return self.text("operation_inspect" if operation_id == "inspect" else operation_id)
 
-    def build(self):
-        if self.usb_bridge_panel is not None:
-            # A USB session outlives navigation and language changes. Reparent
-            # the same panel before disposing the old page, never recreate it.
-            self.usb_bridge_panel.hide()
-            self.usb_bridge_panel.setParent(self)
-        if self.board_panel is not None:
-            self._board_browsing_selection = self.board_panel.browsing_selection()
-        if self.battery_panel is not None:
-            self._battery_session = self.battery_panel.session_state()
-        self.board_panel = None
-        self.battery_panel = None
-        self.words = STRINGS[self.language]
-        self.setWindowTitle("OSDSS · " + self.text("preview") if self.demo_only else "OSDSS")
-        self.catalog = json.loads((ROOT / "src/drone_service/locales" / f"{self.language}.json").read_text(encoding="utf-8"))
-        self.profile_data = json.loads((ROOT / "src/drone_service/profiles" / f"{self.model_id}.json").read_text(encoding="utf-8"))
-        if self.module_id == "advanced_gimbal_calibration" and not self.advanced_menu_enabled():
-            self.module_id = "gimbal_calibration"
-        root = QWidget()
-        root.setObjectName("root")
-        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft if self.language == "ar" else Qt.LayoutDirection.LeftToRight)
-        root.setLayoutDirection(self.layoutDirection())
-        if self.language == "ar":
-            root.setStyleSheet("QPushButton#nav { text-align: right; }")
-        outer = QVBoxLayout(root)
-        outer.setContentsMargins(0, 0, 0, 0)
-        outer.setSpacing(0)
+    def _create_header(self):
         top = QFrame()
         self.brand_bar = top
         top.setObjectName("top")
@@ -447,10 +422,23 @@ class ReferenceWindow(QMainWindow):
         brand.addWidget(self.brand_full_name)
         bar.addLayout(brand)
         bar.addStretch()
-        state_key = ("demo_connected" if self.demo else "disconnected") if self.demo_only else (
-            "disconnected" if self.detection_status == "waiting" else "auto_" + self.detection_status)
-        self.connection_status = label(self._connection_caption(state_key), "accent", wrap=True)
-        bar.addWidget(self.connection_status)
+        connection = QVBoxLayout()
+        connection.setSpacing(1)
+        self.connection_status = label("", "accent")
+        self.header_identity = label("", "muted")
+        connection.addWidget(self.connection_status)
+        connection.addWidget(self.header_identity)
+        bar.addLayout(connection)
+        if not self.demo_only:
+            options = QPushButton("⋯")
+            options.setFixedSize(34, 30)
+            options.setAccessibleName(self.text("connection"))
+            options.setToolTip(self.text("connection"))
+            menu = QMenu(options)
+            self.redetect_action = menu.addAction(self.text("device_refresh"))
+            self.redetect_action.triggered.connect(self.start_detection)
+            options.setMenu(menu)
+            bar.addWidget(options)
         bar.addSpacing(12)
         if self.demo_only:
             bar.addWidget(label(self.text("preview"), "badge"))
@@ -462,7 +450,49 @@ class ReferenceWindow(QMainWindow):
         self.language_picker.setMinimumWidth(133)
         self.language_picker.currentIndexChanged.connect(self.change_language)
         bar.addWidget(self.language_picker)
-        outer.addWidget(top)
+        self.setMenuWidget(top)
+        self._header_language = self.language
+
+    def _update_header(self):
+        key = ("demo_connected" if self.demo else "disconnected") if self.demo_only else (
+            "disconnected" if self.detection_status == "waiting" else "auto_" + self.detection_status)
+        self.connection_status.setText(self._connection_caption(key))
+        device = self.detected or {}
+        details = [f"{self.text(label_key)}: {device[field]}" for label_key, field in
+                   (("firmware", "firmware_version"), ("serial", "serial_number")) if device.get(field)]
+        self.header_identity.setText("   ·   ".join(details))
+        self.header_identity.setVisible(bool(details))
+
+    def build(self):
+        if self.usb_bridge_panel is not None:
+            # A USB session outlives navigation and language changes. Reparent
+            # the same panel before disposing the old page, never recreate it.
+            self.usb_bridge_panel.hide()
+            self.usb_bridge_panel.setParent(self)
+        if self.board_panel is not None:
+            self._board_browsing_selection = self.board_panel.browsing_selection()
+        if self.battery_panel is not None:
+            self._battery_session = self.battery_panel.session_state()
+        self.board_panel = None
+        self.battery_panel = None
+        self.words = STRINGS[self.language]
+        self.setWindowTitle("OSDSS · " + self.text("preview") if self.demo_only else "OSDSS")
+        self.catalog = json.loads((ROOT / "src/drone_service/locales" / f"{self.language}.json").read_text(encoding="utf-8"))
+        self.profile_data = json.loads((ROOT / "src/drone_service/profiles" / f"{self.model_id}.json").read_text(encoding="utf-8"))
+        if self.detected and self.module_id in ("gimbal_calibration", "advanced_gimbal_calibration"):
+            self.module_id = self.gimbal_module_for_profile()
+        root = QWidget()
+        root.setObjectName("root")
+        self.setLayoutDirection(Qt.LayoutDirection.RightToLeft if self.language == "ar" else Qt.LayoutDirection.LeftToRight)
+        root.setLayoutDirection(self.layoutDirection())
+        if self.language == "ar":
+            root.setStyleSheet("QPushButton#nav { text-align: right; }")
+        outer = QVBoxLayout(root)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        if getattr(self, "_header_language", None) != self.language:
+            self._create_header()
+        self._update_header()
         body = QHBoxLayout()
         body.setSpacing(0)
         sidebar = QFrame()
@@ -491,8 +521,8 @@ class ReferenceWindow(QMainWindow):
             button.setCheckable(True)
             button.setChecked(module == self.module_id and not self._bridge_selected)
             button.setToolTip(title)
-            if module == "advanced_gimbal_calibration":
-                button.setEnabled(self.advanced_menu_enabled())
+            if module in ("gimbal_calibration", "advanced_gimbal_calibration"):
+                button.setEnabled(self.gimbal_menu_enabled(module))
             button.setAccessibleName(title)
             button.clicked.connect(lambda checked=False, m=module: self.select_module(m))
             button.setFixedHeight(38)
@@ -575,11 +605,9 @@ class ReferenceWindow(QMainWindow):
             self.model_picker.currentIndexChanged.connect(self.change_model)
             aircraft.addWidget(self.model_picker)
         else:
-            self.model_picker = QPushButton(self.text("device_refresh"))
-            self.model_picker.clicked.connect(self.start_detection)
-            aircraft.addWidget(self.model_picker)
+            self.model_picker = None
         hero_row.addLayout(aircraft, 1)
-        hero_row.addWidget(AircraftDrawing(self.model_id if has_profile else None), 1)
+        hero_row.addWidget(AircraftDrawing(self.model_id if has_profile else None), 0, Qt.AlignmentFlag.AlignVCenter)
         hero_box.addLayout(hero_row)
         overview.addWidget(hero, 2)
         connection, connection_box = box(margins=16, spacing=8)
@@ -636,6 +664,15 @@ class ReferenceWindow(QMainWindow):
             rows_box.addWidget(item)
         if self.detected and not self.operation_buttons:
             rows_box.addWidget(label(self.text("service_empty"), "muted", wrap=True))
+        if self.module_id in ("gimbal_calibration", "advanced_gimbal_calibration"):
+            codes = QHBoxLayout()
+            for code in ("40021", "10016"):
+                card, details = box(margins=10, spacing=3)
+                card.setObjectName("gimbalErrorCard")
+                details.addWidget(label(code, "accent"))
+                details.addWidget(label(self.text("gimbal_error_" + code), "muted", wrap=True))
+                codes.addWidget(card, 1)
+            rows_box.addLayout(codes)
         rows_box.addStretch()
         scroll.setWidget(rows)
         operations_box.addWidget(scroll, 1)
@@ -779,11 +816,12 @@ class ReferenceWindow(QMainWindow):
         if not self.demo_only:
             self._update_detection_controls()
         self.centralWidget().setEnabled(self.registration_ready)
+        self.brand_bar.setEnabled(self.registration_ready)
         self.set_board_expanded(self._board_expanded)
 
     def set_board_expanded(self, expanded):
         self._board_expanded = bool(expanded and self.board_panel is not None)
-        for widget in (self.brand_bar, self.service_sidebar, self.workspace_header):
+        for widget in (self.service_sidebar, self.workspace_header):
             widget.setVisible(not self._board_expanded)
         if self.board_panel is not None:
             self.board_panel.set_expanded_view(self._board_expanded)
@@ -946,11 +984,12 @@ class ReferenceWindow(QMainWindow):
             self.journal.language = self.language
         self.build()
 
-    def advanced_menu_enabled(self):
-        if self.demo_only or not self.detected:
-            return True
-        state = self.profile_data["modules"]["advanced_gimbal_calibration"]["calibrate"]["status"]
-        return not self._remote_scope and state in {"experimental", "verified"}
+    def gimbal_module_for_profile(self):
+        status = self.profile_data["modules"]["advanced_gimbal_calibration"]["calibrate"]["status"]
+        return "advanced_gimbal_calibration" if status in {"experimental", "verified"} else "gimbal_calibration"
+
+    def gimbal_menu_enabled(self, module_id):
+        return self.demo_only or not self.detected or module_id == self.gimbal_module_for_profile()
 
     def select_module(self, module_id):
         if module_id == "usb_bridge":
@@ -958,7 +997,7 @@ class ReferenceWindow(QMainWindow):
             return
         if self.firmware_busy or not self.registration_ready:
             return
-        if module_id == "advanced_gimbal_calibration" and not self.advanced_menu_enabled():
+        if module_id in ("gimbal_calibration", "advanced_gimbal_calibration") and not self.gimbal_menu_enabled(module_id):
             return
         self._bridge_selected = False
         self.module_id = module_id
@@ -969,7 +1008,8 @@ class ReferenceWindow(QMainWindow):
         self.firmware_busy = busy
         for control in (self.model_picker, self.language_picker, self.service_button,
                         *self.nav_buttons.values()):
-            control.setEnabled(not busy)
+            if control is not None:
+                control.setEnabled(not busy)
         if not self.demo_only:
             self._update_detection_controls()
         self.refresh_registration_card()
@@ -1012,10 +1052,14 @@ class ReferenceWindow(QMainWindow):
     def _update_detection_controls(self):
         probing = self._detection_thread is not None
         idle = not probing and not self.firmware_busy and not self._service_active
-        self.model_picker.setEnabled(idle)
+        if self.model_picker is not None:
+            self.model_picker.setEnabled(idle)
+        if not self.demo_only:
+            self.redetect_action.setEnabled(idle and self.registration_ready and self._discovery_thread is None)
         self.service_button.setEnabled(idle and bool(self.detected))
         self.service_button.setText(self.text("service_title"))
-        self.nav_buttons["advanced_gimbal_calibration"].setEnabled(not self.firmware_busy and self.advanced_menu_enabled())
+        for module_id in ("gimbal_calibration", "advanced_gimbal_calibration"):
+            self.nav_buttons[module_id].setEnabled(not self.firmware_busy and self.gimbal_menu_enabled(module_id))
         if self.firmware_panel is not None:
             self.firmware_panel.setEnabled(not probing)
         for button in self.operation_buttons:
@@ -1114,15 +1158,22 @@ class ReferenceWindow(QMainWindow):
         generation, remote = self._detection_generation, self._remote_scope
         worker = DetectionWorker(self, detector=lambda: endpoint_present(endpoint, raise_errors=True))
         self._discovery_thread = worker
+        self.redetect_action.setEnabled(False)
 
         def observed(present):
-            if present is False and self._selected_endpoint == endpoint:
+            if generation != self._detection_generation or endpoint != self._selected_endpoint or remote != self._remote_scope:
+                return
+            if present is False and self._missing_endpoint == endpoint:
                 self._accept_detection({"status": "waiting", "errors": []}, generation, remote)
+            else:
+                self._missing_endpoint = endpoint if present is False else None
 
         def finished():
             self._discovery_thread = None
             if self._closing:
                 self.close()
+            else:
+                self._update_detection_controls()
 
         worker.result_ready.connect(observed)
         worker.finished.connect(finished)
@@ -1131,7 +1182,7 @@ class ReferenceWindow(QMainWindow):
 
     def start_detection(self):
         if (not self.registration_ready or self.demo_only or self._closing or self._detection_thread is not None
-                or self._service_active or self.firmware_busy or self.module_id in ("board_schematics", "battery")):
+                or self._service_active or self.firmware_busy or self._discovery_thread is not None):
             return
         generation, remote = self._detection_generation, self._remote_scope
         attachment = dict(self._remote_attachment or {})
@@ -1178,6 +1229,7 @@ class ReferenceWindow(QMainWindow):
             return
         status = result.get("status", "waiting")
         previous = self._displayed_identity()
+        self._missing_endpoint = None
         self.detection_status = status
         self.detected = result if status == "detected" else None
         if self.journal is not None:
@@ -1203,7 +1255,7 @@ class ReferenceWindow(QMainWindow):
                 self._update_detection_controls()
             else:
                 self.build()
-        self.connection_status.setText(self._connection_caption("disconnected" if status == "waiting" else "auto_" + status))
+        self._update_header()
         if self.detected:
             version = self.detected.get("firmware_version") or self.text("diagnostics_firmware_unknown")
             self.connection_detail.setText(self.detected["endpoint"].locator + " · " + version)
@@ -1234,11 +1286,9 @@ class ReferenceWindow(QMainWindow):
         code = self.profile_data["model_code"]
         if self.module_id == "parameters" and code in {"WM231", "WM232", "WM162", "WA140"}:
             return {"read": "parameters-read", "write": "parameters-write"}.get(operation_id)
-        if self.module_id == "gimbal_calibration" and operation_id == "center":
-            return "gimbal-center"
         if self.module_id == "gimbal_calibration" and operation_id == "calibrate":
             return "gimbal-classic"
-        if self.module_id == "advanced_gimbal_calibration" and operation_id == "calibrate" and self.advanced_menu_enabled():
+        if self.module_id == "advanced_gimbal_calibration" and operation_id == "calibrate" and not self._remote_scope and self.gimbal_menu_enabled(self.module_id):
             return "advanced-gimbal"
         return None
 

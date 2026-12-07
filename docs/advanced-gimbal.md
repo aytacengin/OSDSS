@@ -12,7 +12,7 @@ When the aircraft requests the upright position, the animation shows how to rais
 
 ![Advanced calibration orientation guide](images/calibration/advanced-gimbal-en.png)
 
-`advanced_gimbal_service` ports the Android reference's shared calibration workflow into a callable Python engine. It is separate from `gimbal_service.center_gimbal` and is **experimental, with no OSDSS hardware or firmware verification**. It does not implement 10016 repair. [Model records](model-matrix.md) distinguish reference recognition from implementation and test evidence.
+OSDSS enables Gimbal Operations or Advanced Gimbal Operations according to the aircraft profile. Both pages identify error codes 40021 and 10016. The cards explain the codes. [Model records](model-matrix.md)
 
 ## The connection environment matters
 

@@ -14,7 +14,7 @@ Mini 4 Pro, Mini 5 Pro, Neo, Neo 2, Flip, Avata 2, Lito X1, Lito 1, Mavic 3, Mav
 
 <div dir="rtl">
 
-ينقل `advanced_gimbal_service` مسار المعايرة المشترك في مرجع Android إلى محرك Python قابل للاستدعاء. وهو منفصل عن `gimbal_service.center_gimbal` و**تجريبي، دون أي تحقق على جهاز أو firmware داخل OSDSS**. لا ينفذ إصلاح 10016. تميز [سجلات الطرازات](model-matrix.ar.md) بين التعرف في المصدر والتنفيذ وأدلة الاختبار.
+يتيح البرنامج عمليات المثبّت أو عمليات المثبّت المتقدمة بحسب طراز الطائرة. تشرح البطاقات في كلتا الصفحتين رمزي الخطأ 40021 و10016. [سجلات الطرازات](model-matrix.ar.md)
 
 ## بيئة الاتصال
 

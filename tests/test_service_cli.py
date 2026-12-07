@@ -55,8 +55,6 @@ class ServiceCliTests(unittest.TestCase):
         self.client = Mock()
         self.client_factory = self.stack.enter_context(patch(
             "drone_service.parameter_service.ParameterClient", return_value=self.client))
-        self.center = self.stack.enter_context(patch(
-            "drone_service.gimbal_service.center_gimbal", return_value={"ok": True}))
         self.gimbal_presence = self.stack.enter_context(patch("drone_service.classic_gimbal_service.check_gimbal_presence"))
         self.classic = self.stack.enter_context(patch(
             "drone_service.classic_gimbal_service.calibrate_classic_gimbal",
@@ -171,17 +169,9 @@ class ServiceCliTests(unittest.TestCase):
         self.rejects(self.args("info"))
         self.backend.open.assert_not_called()
 
-    def test_failed_centering_returns_nonzero_even_after_completion(self):
-        self.center.return_value = {"ok": False, "calibration_completed": True, "reason": "stop_failed"}
-        status, data = self.invoke(self.args("gimbal-center", "--confirm-motion", profile="mini-3-pro"))
-        self.assertEqual(status, 3)
-        self.assertEqual(data["result"]["reason"], "stop_failed")
-        self.assertTrue(self.connection.closed)
-
-    def test_centering_cannot_be_transferred_to_another_model(self):
-        self.identity.side_effect = IdentityError("Wrong model")
-        self.rejects(self.args("gimbal-center", "--confirm-motion", profile="mini-4-pro"))
-        self.center.assert_not_called()
+    def test_removed_centering_command_is_rejected_before_connecting(self):
+        self.rejects(self.args("gimbal-center", "--confirm-motion", profile="mini-3-pro"))
+        self.backend.open.assert_not_called()
 
     def test_classic_preserves_unverified_result_and_closes_connection(self):
         status, data = self.invoke(self.args("gimbal-classic", "--selection", "linear", "--confirm-motion"))

@@ -1,6 +1,6 @@
 {
   "modules": {
-    "gimbal_calibration": "Gimbal-Kalibrierung",
+    "gimbal_calibration": "Gimbal-Funktionen",
     "gimbal_errors": "Gimbal-Fehler",
     "parameters": "Parameter",
     "nfz_altitude": "NFZ und Flughöhe",
@@ -10,7 +10,7 @@
     "board_schematics": "Schaltpläne und PCB-Referenzen",
     "battery": "Batterieverwaltung",
     "device_modes": "Gerätemodi",
-    "advanced_gimbal_calibration": "Erweiterte Gimbal-Kalibrierung"
+    "advanced_gimbal_calibration": "Erweiterte Gimbal-Funktionen"
   },
   "statuses": {
     "planned": "Geplant",

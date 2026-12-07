@@ -32,22 +32,6 @@
           ],
           "notes": "Spark uses its dedicated calibration table from dji-firmware-tools. Joint Coarse and Linear Hall each return a distinct terminal report."
         }
-      },
-      "center": {
-        "status": "experimental",
-        "firmware_versions": [],
-        "evidence": [
-          "tests/test_gimbal_service.py (offline only)"
-        ],
-        "notes": "The reference zero-point command is available after a gimbal presence check. The gimbal must acknowledge entry before start. Hardware compatibility depends on the model and installed firmware.",
-        "required_mode": "unknown",
-        "reference": {
-          "state": "unmapped",
-          "source_ids": [
-            "gimbal-reference"
-          ],
-          "notes": "Normal zero-point routine and its WM162 fake-transport test context were reviewed. The reference has no verified per-model allowlist."
-        }
       }
     },
     "advanced_gimbal_calibration": {

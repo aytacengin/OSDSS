@@ -21,7 +21,7 @@ OSDSS 通过 COM 或 LibUSB 自动识别 DJI 无人机，并在固定顶栏显�
 - `transport.py`：公共端点/发现/读取/写入/关闭契约。
 - `live_transport.py`：可选的 `SerialBackend`、`LibUSBBackend`，准确端点选择、限时读写、部分写入/断线报告及关闭。`LegacyTransportAdapter` 将后端接入参考服务接口。
 - `identity.py` 和 `service_cli.py`：在所选操作前读取并比较机型；每条命令独占连接，结束后关闭。机型字符串不是身份认证。
-- 常规服务：Air 2/Air 2S 摄像头标识查询；WM231/WM232/WM162/WA140 的实验性参数操作；仅 WM162 的独立实验性回中。[命令与 Python API](normal-services.zh.md)。
+可以通过 COM 或 LibUSB 读取设备标识、查询相机和操作参数。 [命令与 Python API](normal-services.zh.md)
 - `device_session.py`：使用合成观察测试的离线身份/重连/模式模型，不是对重连后物理设备连续性的集成证明。
 - `device_modes`：模式查询、工厂进入和正常返回的配置定义，尚无设备模式命令实现。
 

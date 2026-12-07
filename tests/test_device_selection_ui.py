@@ -69,12 +69,34 @@ class DeviceSelectionTests(unittest.TestCase):
         self.assertIn("COM7", self.window.connection_status.text())
         self.detect.assert_not_called()
 
+    def test_module_navigation_keeps_header_and_never_reprobes_aircraft(self):
+        result = self.result(self.local)
+        self.window._accept_detection(result, self.window._detection_generation, False)
+        header = self.window.brand_bar
+        for module in ("parameters", "board_schematics", "battery", "advanced_gimbal_calibration"):
+            self.window.select_module(module)
+            self.assertIs(self.window.brand_bar, header)
+            self.assertIs(self.window.detected, result)
+            self.assertIn("COM7", self.window.connection_status.text())
+            self.assertIn(result["firmware_version"], self.window.header_identity.text())
+        self.generic.assert_not_called()
+        self.detect.assert_not_called()
+
     def test_remote_pending_does_not_probe_local_aircraft(self):
         self.window.begin_remote_session()
         self.window.start_detection()
         self.wait_idle()
         self.generic.assert_not_called()
         self.detect.assert_not_called()
+
+    def test_header_can_explicitly_redetect_from_board_page(self):
+        self.window.select_module("board_schematics")
+        self.generic.return_value = self.result(self.local)
+        self.window.redetect_action.trigger()
+        self.wait_idle()
+        self.generic.assert_called_once_with()
+        self.assertIn("COM7", self.window.connection_status.text())
+        self.assertEqual(self.window.module_id, "board_schematics")
 
     def test_remote_requires_resolved_imported_endpoint(self):
         self.window.begin_remote_session()
@@ -90,19 +112,27 @@ class DeviceSelectionTests(unittest.TestCase):
         for module in ("battery", "board_schematics"):
             self.window.select_module(module)
             self.assertFalse(hasattr(self.window, "endpoint_picker"))
-            self.assertFalse(self.window.model_picker.isVisible())
-            self.window.start_detection()
+            self.assertIsNone(self.window.model_picker)
         self.generic.assert_not_called()
+
+    def test_new_aircraft_is_detected_while_browsing_battery(self):
+        self.window.select_module("battery")
+        panel = self.window.battery_panel
+        self.generic.return_value = self.result(self.local)
+        self.window.check_connection()
+        self.wait_idle()
+        self.assertIs(self.window.battery_panel, panel)
+        self.assertIn("COM7", self.window.connection_status.text())
 
     def test_poll_preserves_detected_drone_and_controls_until_unplugged(self):
         result = self.result(self.local)
         self.window._accept_detection(result, self.window._detection_generation, False)
-        with patch("drone_service.device_selection.endpoint_present", side_effect=[True, OSError(), False]):
-            for _ in range(2):
+        with patch("drone_service.device_selection.endpoint_present", side_effect=[False, True, False, OSError(), False, False]):
+            for _ in range(5):
                 self.window.check_connection()
                 self.wait_idle()
                 self.assertIs(self.window.detected, result)
-                self.assertTrue(self.window.model_picker.isEnabled())
+                self.assertTrue(self.window.connection_status.isVisible())
             self.window.check_connection()
             self.wait_idle()
         self.assertIsNone(self.window.detected)

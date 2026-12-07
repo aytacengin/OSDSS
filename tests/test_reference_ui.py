@@ -85,7 +85,7 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         self.app.processEvents()
 
     def labels(self, parent=None):
-        parent = self.window.centralWidget() if parent is None else parent
+        parent = self.window if parent is None else parent
         return [item.text() for item in parent.findChildren(QLabel)]
 
     def test_frozen_customer_window_has_independent_extraction(self):
@@ -272,7 +272,13 @@ class ReferenceUIWidgetTests(unittest.TestCase):
                 self.assertIsNotNone(drawing)
                 self.assertFalse(drawing.photo.isNull())
                 self.assertTrue(drawing.has_profile)
+                self.assertLessEqual(drawing.width(), 144)
+                self.assertLessEqual(drawing.height(), 80)
                 self.assertEqual(self.window.nav_buttons["advanced_gimbal_calibration"].isEnabled(), supported)
+                self.assertEqual(self.window.nav_buttons["gimbal_calibration"].isEnabled(), not supported)
+                self.assertIn("40021", self.labels())
+                self.assertIn("10016", self.labels())
+                self.assertNotIn("center", self.labels())
                 self.window.select_module("advanced_gimbal_calibration")
                 self.assertEqual(self.window.module_id == "advanced_gimbal_calibration", supported)
         self.assertEqual(self.window.module_id, "gimbal_calibration")
@@ -475,7 +481,7 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         self.assertFalse(self.window.detection_timer.isActive())
         self.assertNotIsInstance(self.window.model_picker, QComboBox)
         self.assertFalse(hasattr(self.window, "endpoint_picker"))
-        self.assertTrue(self.window.model_picker.isEnabled())
+        self.assertIsNone(self.window.model_picker)
         self.assertTrue(all(not button.isEnabled() for button in self.window.operation_buttons))
         self.assertEqual(self.window.service_button.text(), self.window.words["service_title"])
         with patch.object(self.window, "start_detection") as detect:
@@ -516,9 +522,11 @@ class ReferenceUIWidgetTests(unittest.TestCase):
                         button.click()
                         self.assertEqual(opened[-1], (model_id, "parameters-" + operation_id))
                     self.window.select_module("gimbal_calibration")
-                    index = list(self.window.profile_data["modules"]["gimbal_calibration"]).index("center")
-                    self.window.operation_buttons[index].click()
-                    self.assertEqual(opened[-1], (model_id, "gimbal-center"))
+                    expected = "advanced-gimbal" if model_id == "mini-4-pro" else "gimbal-classic"
+                    self.window.select_module("advanced_gimbal_calibration" if model_id == "mini-4-pro" else "gimbal_calibration")
+                    self.assertEqual(len(self.window.operation_buttons), 1)
+                    self.window.operation_buttons[0].click()
+                    self.assertEqual(opened[-1], (model_id, expected))
 
     def test_live_pcb_module_embeds_library_without_requiring_a_drone(self):
         from drone_service.board_widget import BoardWidget
@@ -550,7 +558,7 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         profile_id = self.window.model_id
         panel.expand_button.click()
         self.flush_events()
-        self.assertTrue(self.window.brand_bar.isHidden())
+        self.assertTrue(self.window.brand_bar.isVisible())
         self.assertTrue(self.window.service_sidebar.isHidden())
         self.assertTrue(self.window.workspace_header.isHidden())
         self.assertGreater(panel.width(), old_size.width())

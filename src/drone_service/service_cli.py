@@ -64,8 +64,6 @@ def add_parser(commands):
     writing.add_argument("value", help="JSON number within the device-reported bounds")
     writing.add_argument("--expected", required=True, help="Expected current value as a JSON number")
     writing.add_argument("--confirm-write", action="store_true", required=True)
-    center = operation("gimbal-center", "Request zero-point centering after the gimbal accepts entry")
-    center.add_argument("--confirm-motion", action="store_true", required=True)
     classic = operation("gimbal-classic", "Experimental reference Joint/Linear steps; completion remains unverified")
     classic.add_argument("--selection", choices=("joint", "linear", "both"), default="both")
     classic.add_argument("--calibration-timeout", type=float, default=80.0,
@@ -129,9 +127,6 @@ def _dispatch(args, *, context_callback):
         operation = "write" if args.service_action == "parameters-write" else "read"
         if profile.capability("parameters", operation).status not in {"experimental", "verified"}:
             raise ValueError("Parameter operation is not enabled for this aircraft profile")
-    if args.service_action == "gimbal-center":
-        if profile.capability("gimbal_calibration", "center").status not in {"experimental", "verified"}:
-            raise ValueError("Centering is not enabled for this aircraft profile")
     if args.service_action == "gimbal-classic":
         if profile.capability("gimbal_calibration", "calibrate").status not in {"experimental", "verified"}:
             raise ValueError("Classic calibration is not enabled for this aircraft profile")
@@ -180,12 +175,6 @@ def _dispatch(args, *, context_callback):
             from .camera_service import air2, air2s
             camera = air2 if profile.model_code == "WM231" else air2s
             result = {"camera_serial": camera.read_camera_serial(legacy, timeout=args.timeout)}
-        elif args.service_action == "gimbal-center":
-            from .classic_gimbal_service import check_gimbal_presence
-            from .gimbal_service import center_gimbal
-            check_gimbal_presence(legacy, expected_model=profile.model_code)
-            result = center_gimbal(legacy)
-            status = 0 if result.get("ok") else 3
         elif args.service_action == "gimbal-classic":
             from .classic_gimbal_service import calibrate_classic_gimbal
             from .classic_gimbal_service import check_gimbal_presence

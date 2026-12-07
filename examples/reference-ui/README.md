@@ -6,9 +6,11 @@
 
 </div>
 
+The top bar keeps the detected aircraft, connection, firmware and serial number visible as you move between modules. To identify the aircraft again, open the ⋯ menu beside its name.
+
 On a physical DJI Spark (WM100A) running firmware `01.00.1000`, OSDSS read the aircraft serial number and package version over COM. The gimbal confirmed Joint Coarse in 13 seconds and Linear Hall in 27 seconds. The calibration window shows the current step, elapsed time and reply count.
 
-Classic gimbal calibration is available in all 60 aircraft profiles. The service checks the drone identity and gimbal presence before starting the selected Joint or Linear step. Spark can report WM100A. Completion on individual aircraft and firmware versions requires a device test. Zero-point centering waits for the gimbal to accept entry before starting. A refusal or timeout is reported.
+OSDSS enables Gimbal Operations or Advanced Gimbal Operations according to the aircraft profile. Both pages identify error codes 40021 and 10016. The cards explain the codes.
 
 The PCB/PDF workspace hides the aircraft connection selector, connection refresh/connect buttons and Service operations button. Files can be inspected without a connected drone. The model filter, PCB/PDF tabs, expand/restore controls and coder footer remain available; switching back to a service module preserves the selected aircraft connection.
 
@@ -30,9 +32,8 @@ Alpha.8 builds the main service application as one **`OSDSS-Service-Test.exe`**.
 
 The computer name and location in the registration card are fictional example data.
 
-The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for WM231/WM232/WM162/WA140, and center the WM162 gimbal. These operations are experimental; verification is recorded per operation and firmware in each aircraft profile.
+The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for WM231/WM232/WM162/WA140. These operations are experimental; verification is recorded per operation and firmware in each aircraft profile.
 
-Classic gimbal calibration is available in all 60 aircraft profiles. The service checks the drone identity and gimbal presence before starting the selected Joint or Linear step. Spark can report WM100A. Completion on individual aircraft and firmware versions requires a device test. Zero-point centering waits for the gimbal to accept entry before starting. A refusal or timeout is reported.
 
 The embedded Firmware panel lists packages for the selected aircraft and ARB level, with Download and Flash actions. The normal transfer engine supports four experimental trial profiles (WM231/WM232/WM162/WA140) and reports transfer, installation and version verification separately. Offline tests do not establish hardware compatibility.
 

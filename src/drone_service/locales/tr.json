@@ -1,6 +1,6 @@
 {
   "modules": {
-    "gimbal_calibration": "Gimbal kalibrasyonu",
+    "gimbal_calibration": "Gimbal İşlemleri",
     "gimbal_errors": "Gimbal hata işlemleri",
     "parameters": "Parametreler",
     "nfz_altitude": "NFZ ve irtifa",
@@ -10,7 +10,7 @@
     "board_schematics": "Anakart şemaları ve PCB referansları",
     "battery": "Batarya yönetimi",
     "device_modes": "Cihaz modları",
-    "advanced_gimbal_calibration": "Gelişmiş gimbal kalibrasyonu"
+    "advanced_gimbal_calibration": "Gelişmiş Gimbal İşlemleri"
   },
   "statuses": {
     "planned": "Planlandı",

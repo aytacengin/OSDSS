@@ -12,7 +12,7 @@ Mini 4 Pro, Mini 5 Pro, Neo, Neo 2, Flip, Avata 2, Lito X1, Lito 1, Mavic 3, Mav
 
 ![高级校准姿态指引](images/calibration/advanced-gimbal-zh.png)
 
-`advanced_gimbal_service` 将 Android 参考中的共享校准流程迁移为可调用的 Python 引擎。它独立于 `gimbal_service.center_gimbal`，处于**实验阶段，OSDSS 尚未进行任何实机或固件验证**。它不实现 10016 修复。[机型记录](model-matrix.zh.md) 区分来源识别、实现状态与测试证据。
+OSDSS 根据机型启用“云台操作”或“高级云台操作”。两个页面都提供 40021 和 10016 错误代码的说明。 [机型记录](model-matrix.zh.md)
 
 ## 连接所在的环境
 

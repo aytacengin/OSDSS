@@ -378,7 +378,7 @@ class FirmwarePanelTests(unittest.TestCase):
                 widget.refresh_button.click()
                 self.app.processEvents()
                 self.assertTrue(window.firmware_busy)
-                self.assertFalse(window.model_picker.isEnabled())
+                self.assertIsNone(window.model_picker)
                 self.assertFalse(window.language_picker.isEnabled())
                 self.assertFalse(window.service_button.isEnabled())
                 state = (window.model_id, window.language, window.module_id)
@@ -391,7 +391,7 @@ class FirmwarePanelTests(unittest.TestCase):
                 self.release.set()
                 self.wait_idle(widget)
                 self.assertFalse(window.firmware_busy)
-                self.assertTrue(window.model_picker.isEnabled())
+                self.assertTrue(window.language_picker.isEnabled())
         finally:
             self.release.set()
             if window.firmware_panel is not None:

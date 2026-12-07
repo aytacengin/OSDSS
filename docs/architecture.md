@@ -13,7 +13,7 @@ flowchart TD
     API[Python API / CLI] --> Profiles[Exact aircraft profiles]
     API --> Runtime[service_cli: explicit endpoint and model check]
     Profiles --> Runtime
-    Runtime --> Normal[Identity / camera / parameters / centering]
+    Runtime --> Normal[Identity / camera / parameters]
     Normal --> Legacy[LegacyTransportAdapter]
     Legacy --> Contract[transport: common I/O contract]
     Contract --> USB[live_transport: LibUSBBackend]
@@ -32,7 +32,7 @@ flowchart TD
 - The inventory contains 57 aircraft codes from the primary registry plus two additional Android recognition codes: 59 reference records, including alternative legacy codes. It is not 59 verified aircraft products.
 - Eleven service modules separate standard and advanced gimbal calibration and device-mode management.
 - `transport.py` defines `Endpoint`, `Transport` and `TransportBackend` contracts. `live_transport.py` implements optional serial/COM and LibUSB backends with explicit endpoint selection and bounded I/O.
-- `service_cli.py` owns one connection per command, reads the aircraft model, applies the declared profile scope and closes the connection after the operation. Normal camera queries, indexed parameter operations and separate experimental WM162 centering have executable code. [Service guide](normal-services.md).
+- `service_cli.py` owns one connection per command, reads the aircraft model, applies the declared profile scope and closes the connection after the operation. Normal camera queries, indexed parameter operations have executable code. [Service guide](normal-services.md).
 - `device_session.py` implements an offline identity/reconnect state model. Tests use synthetic observations and perform no device communication.
 - Local document tools, translated catalog labels and CLI inspection work without hardware.
 
@@ -54,7 +54,7 @@ Future mode-changing execution must check implementation availability, exact mod
 
 ## Module boundaries
 
-- Normal zero-point centering has a separate experimental WM162 entry point; general automatic calibration remains planned, while advanced calibration has its own experimental relay engine. Standard and advanced gimbal calibration are separate. Position changes are procedure stages, not additional verified capabilities.
+Standard and advanced gimbal calibration are separate. Position changes are procedure stages, not additional verified capabilities.
 - Advanced progress is delivered through engine callbacks. Cancellation stops monitoring; no device-side abort command is implemented.
 - Gimbal errors, parameters, Vision/ToF, firmware, radio settings, board documents and battery diagnostics remain separate modules.
 - Batteries require battery/controller identity and boards require explicit board/revision matching. Aircraft identity alone is insufficient.

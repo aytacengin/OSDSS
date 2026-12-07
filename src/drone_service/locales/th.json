@@ -1,6 +1,6 @@
 {
   "modules": {
-    "gimbal_calibration": "การปรับเทียบกิมบอล",
+    "gimbal_calibration": "การทำงานของกิมบอล",
     "gimbal_errors": "ข้อผิดพลาดของกิมบอล",
     "parameters": "พารามิเตอร์",
     "nfz_altitude": "เขตห้ามบินและระดับความสูง",
@@ -10,7 +10,7 @@
     "board_schematics": "แผนผังวงจรและข้อมูลอ้างอิง PCB",
     "battery": "การจัดการแบตเตอรี่",
     "device_modes": "โหมดอุปกรณ์",
-    "advanced_gimbal_calibration": "การปรับเทียบกิมบอลขั้นสูง"
+    "advanced_gimbal_calibration": "การทำงานขั้นสูงของกิมบอล"
   },
   "statuses": {
     "planned": "วางแผนแล้ว",

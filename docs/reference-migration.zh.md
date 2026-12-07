@@ -8,7 +8,7 @@
 
 主要来源 DJI Service Tool 包含连接/协议、型号注册、云台及参数编辑。最初的 OSDSS 基础使用名称/代码元数据和架构经验；现在已把选定正常服务实现迁移为独立库组件。不会整体导入或运行原应用。Python AST 常量提取选定声明：主要 57 个代码、Android 额外 2 个，排除遥控器。hash、差异和板文件名提示见[目录](../src/drone_service/reference_catalog.json)，未确认映射保持 `unmapped`。这不是所有历史备份、二进制或分析文件夹的全面审计。
 
-**已迁移的可执行组件和文件：**`live_transport` 提供明确串口/COM、LibUSB 端点选择和有界 I/O；`identity` 读取飞行器型号。`camera_service.air2` 与 `camera_service.air2s` 迁移正常相机身份读取及只读本地图像检查。`parameter_service` 迁移索引计数/定义/值/列表/备份，并在解析类型和边界、核对确认响应及回读后写入单个数值。参数 CLI 试用配置为 WM231、WM232、WM162 和 WA140。`gimbal_service` 仅迁移 WM162 参考测试范围内的正常零点回中，与普通及高级校准分开。模块记录源文件和适配，运行限制见[正常服务指南](normal-services.zh.md)。
+**已迁移的可执行组件和文件：**`live_transport` 提供明确串口/COM、LibUSB 端点选择和有界 I/O；`identity` 读取飞行器型号。`camera_service.air2` 与 `camera_service.air2s` 迁移正常相机身份读取及只读本地图像检查。`parameter_service` 迁移索引计数/定义/值/列表/备份，并在解析类型和边界、核对确认响应及回读后写入单个数值。参数 CLI 试用配置为 WM231、WM232、WM162 和 WA140。模块记录源文件和适配，运行限制见[正常服务指南](normal-services.zh.md)。
 
 实际参考镜像归档位于 `assets/camera-service/`：Air 2 / WM231 对应 `factory.img`，Air 2S / WM232 对应 `cali.img`。归档保持所提供镜像的内容，并附文件大小/hash 清单。[Air 相机文件](air-camera-files.zh.md)链接各归档并说明型号区别。提供这些文件不等于实现完整 10016 修复。
 

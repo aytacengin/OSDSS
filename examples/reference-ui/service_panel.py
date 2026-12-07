@@ -65,7 +65,6 @@ DEFAULT_WORDS = {
     "service_parameters_list": "List parameters",
     "service_parameters_backup": "Save parameter backup",
     "service_parameters_write": "Write parameter",
-    "service_gimbal_center": "Center gimbal",
     "service_gimbal_classic": "Classic gimbal calibration",
     "service_calibration_selection": "Calibration steps",
     "service_joint": "Joint",
@@ -87,9 +86,8 @@ def available_actions(profile_id: str) -> tuple[str, ...]:
             actions.extend(("parameters-count", "parameters-read", "parameters-list", "parameters-backup"))
         if profile.capability("parameters", "write").status in enabled:
             actions.append("parameters-write")
-    if profile.capability("gimbal_calibration", "center").status in enabled:
-        actions.append("gimbal-center")
-    if profile.capability("gimbal_calibration", "calibrate").status in enabled:
+    if (profile.capability("gimbal_calibration", "calibrate").status in enabled
+            and profile.capability("advanced_gimbal_calibration", "calibrate").status not in enabled):
         actions.append("gimbal-classic")
     return tuple(actions)
 
@@ -190,7 +188,7 @@ class ServiceDialog(QDialog):
         self._pending_action = None
         self._remote_context = None
         self.setWindowTitle(self.words["service_title"])
-        self.compact = action in {"gimbal-classic", "gimbal-center", "advanced-gimbal"}
+        self.compact = action in {"gimbal-classic", "advanced-gimbal"}
         if self.compact:
             self.resize(510, 260)
         else:
@@ -240,7 +238,7 @@ class ServiceDialog(QDialog):
         endpoints.addWidget(self.discover_button)
         form.addRow(self.words["service_endpoint"], endpoints)
         self._connection_rows = (self.kind_picker, self.baudrate, self.timeout, endpoints)
-        if action in ("gimbal-classic", "gimbal-center", "advanced-gimbal"):
+        if action in ("gimbal-classic", "advanced-gimbal"):
             self.setWindowTitle(self.action_picker.currentText())
             form.setRowVisible(self.action_picker, False)
 
@@ -459,10 +457,8 @@ class ServiceDialog(QDialog):
             arguments.extend(("--expected=" + self.expected.text(), "--confirm-write", "--", str(self.index.value()), self.value.text()))
         elif self.action == "parameters-read":
             arguments.append(str(self.index.value()))
-        elif self.action in {"gimbal-center", "gimbal-classic"}:
-            arguments.append("--confirm-motion")
-            if self.action == "gimbal-classic":
-                arguments.extend(("--selection", self.calibration_selection.currentData()))
+        elif self.action == "gimbal-classic":
+            arguments.extend(("--confirm-motion", "--selection", self.calibration_selection.currentData()))
         try:
             parsed = _parse(arguments)
         except ValueError as error:
@@ -560,7 +556,7 @@ class ServiceDialog(QDialog):
                             self.words["service_" + step["phase"]] + " ✓" for step in steps]))
                     elif key == "service_failure":
                         self.result_view.setPlainText(detail.get("error") or self.words.get(
-                            "service_" + str(detail.get("reason")), self.words["service_no_confirmation"]))
+                            "service_" + str(detail.get("reason")), str(detail.get("reason") or self.words["service_no_confirmation"])))
                         self.result_view.show()
                 else:
                     self.status.setText(self.words[key])

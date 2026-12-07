@@ -6,6 +6,12 @@
 
 </div>
 
+## 0.1.0-alpha.13
+
+The top bar keeps the detected aircraft, connection, firmware and serial number visible as you move between modules. To identify the aircraft again, open the ⋯ menu beside its name.
+
+OSDSS enables Gimbal Operations or Advanced Gimbal Operations according to the aircraft profile. Both pages identify error codes 40021 and 10016. The cards explain the codes.
+
 The 34 model photos are at most 384 × 192 pixels and total 361 KiB. The EXE carries one copy of the source archive inside the license package.
 
 The aircraft card shows the connected model’s photo when available. The advanced calibration menu follows the detected model. Operation bars show percentages when progress can be measured. On completion, Done closes the calibration window.
