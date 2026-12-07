@@ -70,7 +70,7 @@ class EmbeddedBridgeTests(unittest.TestCase):
         self.assertFalse(panel.isWindow())
         self.assertTrue(all(parent is not None and not top_level and owner is self.window
                             for parent, top_level, owner in reparented_states))
-        self.assertEqual(len(self.window.nav_buttons), 10)
+        self.assertEqual(len(self.window.nav_buttons), 9)
 
     def test_declining_shutdown_keeps_application_usable(self):
         self.window.open_usb_bridge()

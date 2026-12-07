@@ -8,6 +8,10 @@
 
 ## Unreleased
 
+## 0.1.0-alpha.18
+
+The connection panel reads the firmware version and ARB level from Spark even when the values arrive on the third page of its reply. Device Modes has been removed from the sidebar. Supported models still have their factory mode controls in the header.
+
 ## 0.1.0-alpha.17
 
 Select Standard Gimbal Calibration once to run both stages. The window shows progress as a percentage. When the aircraft confirms completion, select Done to close the window.

@@ -148,7 +148,8 @@ def read_firmware_identity(transport, *, expected_model=None, usb_pid=None, time
     The OSD GetVersion primer is not interpreted as aggregate firmware. Route
     replies require address/command/sequence correlation and valid checksums.
     At most eight source-defined 256-byte offsets are requested per route.
-    The first complete firmware@formal field ends the query promptly.
+    Spark returns a single length-prefixed page per requested offset. Other
+    aircraft can stream several chunks in response to one request.
     """
     timeout = validate_timeout(timeout)
     if expected_model is not None and (not isinstance(expected_model, str) or not expected_model.strip()):
@@ -190,11 +191,19 @@ def read_firmware_identity(transport, *, expected_model=None, usb_pid=None, time
                     if len(payload) <= 16:
                         continue  # ACK/status bytes contain no version evidence.
                     received = True
-                    fragments.add(payload)
+                    spark_page = (expected_model and expected_model.upper() in ("WM100", "WM100A")
+                                  and len(payload) <= 265 and payload[0] == 0
+                                  and int.from_bytes(payload[1:5], "little") == len(payload) - 9)
+                    # On Spark the nine-byte envelope gives the page size and
+                    # bytes remaining. XML may begin only on the third page.
+                    fragments.add(payload[9:] if spark_page else payload)
                     version, arb, complete = _package_fields(fragments, expected_model)
                     if version and arb is None and not complete:
                         route_deadline = deadline
                     if complete or (version and arb is not None):
+                        break
+                    if spark_page:
+                        route_deadline = deadline
                         break
                 if not received or complete or (version and arb is not None):
                     break

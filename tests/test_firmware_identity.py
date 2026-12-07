@@ -51,6 +51,23 @@ def document(version='01.07.0200', model='WA140'):
 
 
 class FirmwareIdentityTests(unittest.TestCase):
+    def test_spark_single_reply_pages_contain_identity_after_binary_preamble(self):
+        xml = (b'<device id="wm100"><firmware formal="01.00.1000">'
+               b'<release version="01.00.1000" antirollback="1" antirollback_ext="cn:3"/>')
+        data = bytes(480) + xml + bytes(256)
+        def response(request):
+            if request["cmd_id"] != 0x4f or request["receiver_index"] != 2:
+                return b""
+            offset = int.from_bytes(request["payload"][1:5], "little")
+            page = data[offset:offset + 256]
+            header = b"\x00" + len(page).to_bytes(4, "little") + (len(data)-offset-len(page)).to_bytes(4, "little")
+            return reply(request, header + page)
+        t = Transport(self.clock, response)
+        result = read_firmware_identity(t, expected_model="WM100A", timeout=1.2)
+        self.assertEqual((result["firmware_version"], result["arb_version"]), ("01.00.1000", 1))
+        self.assertEqual([r["payload"][1:5] for r in t.writes if r["cmd_id"] == 0x4f],
+                         [offset.to_bytes(4, "little") for offset in (0, 256, 512)])
+
     def test_release_arb_after_version_and_zero_are_preserved(self):
         for attr, expected in ((b'antirollback="0"', 0), (b'antirollback_ext="cn:3"', 3)):
             def response(request):

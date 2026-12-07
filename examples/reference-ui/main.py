@@ -531,7 +531,7 @@ class ReferenceWindow(QMainWindow):
         nav_layout.setSpacing(4)
         self.nav_buttons = {}
         for i, module in enumerate(MODULE_IDS):
-            if module == "gimbal_errors":
+            if module in ("gimbal_errors", "device_modes"):
                 continue
             title = self.catalog["modules"][module]
             button = NavigationButton(self.text("boards_short") if module == "board_schematics" else title)

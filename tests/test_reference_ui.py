@@ -169,9 +169,9 @@ class ReferenceUIWidgetTests(unittest.TestCase):
                 self.assert_profile_operations(self.window.profile_data, "board_schematics")
 
     def test_all_menus_show_profile_operations_and_open_the_selected_details(self):
-        self.assertEqual(len(self.window.nav_buttons), 10)
+        self.assertEqual(len(self.window.nav_buttons), 9)
         self.assertIn("gimbal_errors", self.window.profile_data["modules"])
-        self.assertEqual(set(self.window.nav_buttons), set(self.window.profile_data["modules"]) - {"gimbal_errors"})
+        self.assertEqual(set(self.window.nav_buttons), set(self.window.profile_data["modules"]) - {"gimbal_errors", "device_modes"})
         captured = []
 
         def inspect_dialog(dialog):
@@ -515,7 +515,8 @@ class ReferenceUIWidgetTests(unittest.TestCase):
 
     def test_service_navigation_tracks_profile_and_unplug(self):
         self.use_live_window(detected=False)
-        for module in ("advanced_gimbal_calibration", "parameters", "device_modes"):
+        self.assertNotIn("device_modes", self.window.nav_buttons)
+        for module in ("advanced_gimbal_calibration", "parameters"):
             self.window.select_module(module)
             self.assertEqual(self.window.module_id, module)
             self.assertTrue(self.window.operation_buttons)
@@ -530,7 +531,7 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         self.assertTrue(self.window.nav_buttons["board_schematics"].isEnabled())
         self.apply_detected_model("mini-4-pro")
         self.assertTrue(self.window.nav_buttons["parameters"].isEnabled())
-        self.assertFalse(self.window.nav_buttons["device_modes"].isEnabled())
+        self.assertNotIn("device_modes", self.window.nav_buttons)
         self.assertFalse(self.window.nav_buttons["gimbal_calibration"].isEnabled())
         self.window.apply_detection({"status":"waiting"})
         self.assertTrue(all(b.isEnabled() for b in self.window.nav_buttons.values()))

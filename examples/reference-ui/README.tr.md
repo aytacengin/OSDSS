@@ -6,6 +6,8 @@
 
 </div>
 
+Bağlantı paneli, sürüm bilgileri cihaz yanıtının üçüncü bölümünde geldiğinde de Spark’ın firmware sürümünü ve ARB seviyesini okur. Cihaz Modları sol menüden kaldırıldı. Fabrika modu düğmeleri desteklenen modellerde üst çubukta yer alır.
+
 Cihaz bağlı değilken servis kartları görünür. Bir karta tıklamak ancak desteklenen drone bağlandıktan sonra cihaz işlemi başlatabilir. Kullanılabilir menüleri bağlı cihazın profili belirler.
 
 Modüller arasında geçerken üst çubuk bağlı drone ve bağlantı bilgilerini korur. Cihazı tekrar algılamak için dairesel oka tıklayın. Fabrika moduna giriş ve çıkış düğmeleri yalnızca bağlanan drone bu modu destekliyorsa görünür. Bu sürümde mod değiştirilemez. Vision ve ToF sensörlerinin kalibrasyon işlemleri hazırlanıyor.
