@@ -33,7 +33,7 @@ class AdvancedServiceCliTests(unittest.TestCase):
         self.identity = self.stack.enter_context(patch("drone_service.identity.read_aircraft_identity"))
         self.connection = self.open.return_value.__enter__.return_value
 
-    def args(self, profile="mini-3-pro"):
+    def args(self, profile="mini-4-pro"):
         return ["service", "advanced-gimbal", "--profile", profile,
                 "--confirm-motion", "--confirm-controller-relay"]
 
@@ -66,7 +66,7 @@ class AdvancedServiceCliTests(unittest.TestCase):
             code = main(self.args() + ["--timeout", "120"])
         self.assertEqual(code, 0)
         self.assertEqual(self.engine.call_args.args, (self.connection,))
-        self.assertEqual(self.engine.call_args.kwargs["expected_model"], "WM162")
+        self.assertEqual(self.engine.call_args.kwargs["expected_model"], "WA140")
         self.assertEqual(self.engine.call_args.kwargs["timeout"], 120)
         self.assertEqual(json.loads(stderr.getvalue())["event"]["kind"], "orientation")
         self.assertFalse(json.loads(stdout.getvalue())["hardware_verified_in_osdss"])
@@ -80,9 +80,20 @@ class AdvancedServiceCliTests(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(main(self.args()), expected_code)
 
-    def test_all_four_explicit_profiles_use_their_own_model(self):
-        for profile, model in (("mavic-air-2", "WM231"), ("air-2s", "WM232"),
-                               ("mini-3-pro", "WM162"), ("mini-4-pro", "WA140")):
+    def test_supported_profiles_use_their_own_model(self):
+        from drone_service.profiles import list_profiles
+        expected = {
+            "mini-4-pro", "mini-5-pro", "neo", "neo-2", "flip", "avata-2", "lito-x1", "lito-1",
+            "mavic-3", "mavic-3-classic", "mavic-3-pro", "mavic-3-enterprise", "mavic-3-thermal",
+            "mavic-3-multispectral", "mavic-4-pro", "air-3", "air-3s", "matrice-4t",
+        }
+        self.assertTrue(expected <= {p.id for p in list_profiles()})
+        for entry in list_profiles():
+            self.open.reset_mock()
+            profile, model = entry.id, entry.model_code
+            if profile not in expected:
+                self.reject(self.args(profile))
+                continue
             with self.subTest(profile=profile), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(main(self.args(profile)), 0)
                 self.assertEqual(self.engine.call_args.kwargs["expected_model"], model)

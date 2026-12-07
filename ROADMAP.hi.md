@@ -8,7 +8,7 @@
 
 यह क्रम है, delivery date का वादा नहीं। समर्थन reviewed evidence और योगदानकर्ताओं की उपलब्धता पर बढ़ेगा।
 
-**पूरा आधार:** सार्वजनिक repository/GPLv3, 11 module definitions, controllers रहित 59 aircraft code profiles, offline CLI/validation/tests, पाँच-भाषा docs/forms और पहले चलने वाली language check, ASCII पहचान, निजी files बाँटे बिना local PDF/PCB index, 12 catalog languages। [पहला test run](https://github.com/aytacengin/OSDSS/actions/runs/47543513334) सफल; shared transport contracts और synthetic identity/reconnect model मौजूद हैं।
+**पूरा आधार:** सार्वजनिक repository/GPLv3, 11 module definitions, controllers रहित 60 aircraft code profiles, offline CLI/validation/tests, पाँच-भाषा docs/forms और पहले चलने वाली language check, ASCII पहचान, निजी files बाँटे बिना local PDF/PCB index, 12 catalog languages। [पहला test run](https://github.com/aytacengin/OSDSS/actions/runs/47543513334) सफल; shared transport contracts और synthetic identity/reconnect model मौजूद हैं।
 
 **प्रयोगात्मक integration उपलब्ध:** चुने हुए DJI Service Tool घटक source/dependency records सहित स्थानांतरित हुए। Serial/COM और LibUSB में explicit endpoint selection, bounded I/O और model query हैं; simulated drivers से परीक्षण होता है। Air 2/Air 2S camera identity read-only है; WM231 `factory.img` और WM232 `cali.img` अलग reference archives में हैं। Indexed parameter count/read/list/backup तथा metadata, acknowledgment और readback जाँच सहित एक numeric value लिखना लागू है; CLI trial profiles WM231, WM232, WM162 और WA140 हैं। WM162 reference test context में सामान्य zero-point gimbal centering लागू है, general/advanced calibration से अलग। API, selection, timeout और disconnect behavior के दस्तावेज़ तथा reproducible offline tests मौजूद हैं। [सामान्य सेवाएँ](docs/normal-services.hi.md), [Air reference files](docs/air-camera-files.hi.md)।
 
@@ -24,4 +24,4 @@
 
 PCB clicks, exact net highlights, logical links, layers, search/pan/zoom पूरे हैं। Side/mirroring और अतिरिक्त formats का सत्यापन बाकी है।
 
-Android ऐप द्वारा पहचाने गए 23 ड्रोन कोड के लिए उन्नत कैलिब्रेशन उपलब्ध है। `127.0.0.1:40007` पर अधिकृत स्थानीय कंट्रोलर रिले चालू करें और उन्नत गिम्बल कैलिब्रेशन में स्थिति संबंधी निर्देशों का पालन करें। Android की सूची में Spark नहीं है। मॉडल और फ़र्मवेयर की पुष्टि वास्तविक उपकरण पर होनी बाकी है। [उन्नत कैलिब्रेशन गाइड](docs/advanced-gimbal.hi.md)
+गाइड में दिए गए 18 मॉडल पर उन्नत कैलिब्रेशन उपलब्ध है। `127.0.0.1:40007` पर स्थानीय कंट्रोलर रिले खोलें और दिशा संबंधी निर्देशों का पालन करें। Spark पर सामान्य कैलिब्रेशन उपलब्ध है। [उन्नत कैलिब्रेशन गाइड](docs/advanced-gimbal.hi.md)

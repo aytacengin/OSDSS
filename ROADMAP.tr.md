@@ -8,7 +8,7 @@
 
 Bu sıra teslim tarihi vaadi değildir; destek kanıt incelemesine ve katkıcıların uygunluğuna bağlıdır.
 
-**Tamamlanan temel:** açık depo/GPLv3; 11 servis modülü tanımı; kumandalar hariç 59 drone kod profili; çevrimdışı CLI, profil kontrolü ve testler; beş dilde belgeler, formlar ve önce çalışan dil kontrolü; ASCII kimlik; özel dosyaları dağıtmadan yerel PDF/PCB indeksleme; 12 dilde katalog etiketleri. [İlk test çalışması](https://github.com/aytacengin/OSDSS/actions/runs/47543513334) geçti. Ortak taşıma sözleşmeleri ve sentetik kimlik/yeniden bağlantı modeli hazır.
+**Tamamlanan temel:** açık depo/GPLv3; 11 servis modülü tanımı; kumandalar hariç 60 drone kod profili; çevrimdışı CLI, profil kontrolü ve testler; beş dilde belgeler, formlar ve önce çalışan dil kontrolü; ASCII kimlik; özel dosyaları dağıtmadan yerel PDF/PCB indeksleme; 12 dilde katalog etiketleri. [İlk test çalışması](https://github.com/aytacengin/OSDSS/actions/runs/47543513334) geçti. Ortak taşıma sözleşmeleri ve sentetik kimlik/yeniden bağlantı modeli hazır.
 
 **Deneysel entegrasyon hazır:** Seçili DJI Service Tool bileşenleri kaynak ve bağımlılık bilgileriyle aktarıldı. Seri/COM ve LibUSB bağlantıları açık uç nokta seçimi, sınırlı I/O ve model sorgusu sağlar; simüle sürücülerle test edilir. Air 2/Air 2S kamera kimliği salt okunur; WM231 `factory.img` ve WM232 `cali.img` ayrı referans arşivlerindedir. İndeksli parametre sayma/okuma/listeleme/yedekleme ve metadata, kabul yanıtı, geri okuma denetimli tek sayısal değer yazma uygulanmıştır; CLI deneme profilleri WM231, WM232, WM162 ve WA140'tır. WM162 kaynak test bağlamında normal sıfır-noktası gimbal merkezleme vardır; genel/gelişmiş kalibrasyondan ayrıdır. API, seçim, zaman aşımı ve bağlantı kopması belgelenmiş; tekrarlanabilir çevrimdışı testler eklenmiştir. [Normal servisler](docs/normal-services.tr.md), [Air referans dosyaları](docs/air-camera-files.tr.md).
 
@@ -24,4 +24,4 @@ Bu sıra teslim tarihi vaadi değildir; destek kanıt incelemesine ve katkıcıl
 
 PCB'de tıklama, tam net vurgusu, mantıksal çizgiler, kaynak katmanları, arama/kaydırma/yakınlaştırma hazır. Yüz/aynalama yorumu ve daha fazla format doğrulanmayı bekliyor.
 
-Android uygulamasının tanıdığı 23 drone kodunda gelişmiş kalibrasyon akışı kullanılabilir. `127.0.0.1:40007` adresindeki yetkili yerel kumanda bağlantısı açıkken Gelişmiş gimbal kalibrasyonu bölümünü açın ve konum yönergelerini izleyin. Spark, Android’in bu listesinde yer almıyor. Model ve firmware bazında fiziksel doğrulama bekliyor. [Gelişmiş kalibrasyon rehberi](docs/advanced-gimbal.tr.md)
+Gelişmiş kalibrasyon kılavuzda listelenen 18 modelde kullanılabilir. `127.0.0.1:40007` adresindeki yerel kumanda bağlantısını açın ve konum yönergelerini izleyin. Spark klasik kalibrasyonu kullanır. [Gelişmiş kalibrasyon rehberi](docs/advanced-gimbal.tr.md)

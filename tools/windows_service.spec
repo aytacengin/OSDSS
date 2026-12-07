@@ -28,6 +28,7 @@ datas += [
     (str(PREPARED / "application-source.zip"), "."),
     (str(PREPARED / "application-compliance.zip"), "."),
     (str(ROOT / "assets/branding"), "assets/branding"),
+    (str(ROOT / "assets/aircraft-images"), "assets/aircraft-images"),
     (str(UI / "strings.json"), "reference-ui"),
     (str(UI / "usb_bridge_strings.json"), "reference-ui"),
     (str(ROOT / "third_party/usb-nexus"), "third_party/usb-nexus"),

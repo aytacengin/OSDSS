@@ -12,4 +12,4 @@
 
 Katalog/belge araçları ve deneysel normal cihaz servisleri mevcuttur: seri/LibUSB bağlantısı, model okuma, indeksli parametreler ve sınırlı gimbal merkezleme. OSDSS içinde hiçbir model/firmware bileşimi cihaz üzerinde doğrulanmış değildir; tam 10016 onarımı ve genel arayüz/EXE uygulanmadı. Sonuç bildirmeden seçili profili ve [normal servis rehberini](docs/normal-services.tr.md) kontrol et. Hassas güvenlik bildirimleri [özel kanalı](SECURITY.tr.md) kullanmalı.
 
-Android uygulamasının tanıdığı 23 drone kodunda gelişmiş kalibrasyon akışı kullanılabilir. `127.0.0.1:40007` adresindeki yetkili yerel kumanda bağlantısı açıkken Gelişmiş gimbal kalibrasyonu bölümünü açın ve konum yönergelerini izleyin. Spark, Android’in bu listesinde yer almıyor. Model ve firmware bazında fiziksel doğrulama bekliyor. [Gelişmiş kalibrasyon rehberi](docs/advanced-gimbal.tr.md)
+Gelişmiş kalibrasyon kılavuzda listelenen 18 modelde kullanılabilir. `127.0.0.1:40007` adresindeki yerel kumanda bağlantısını açın ve konum yönergelerini izleyin. Spark klasik kalibrasyonu kullanır. [Gelişmiş kalibrasyon rehberi](docs/advanced-gimbal.tr.md)

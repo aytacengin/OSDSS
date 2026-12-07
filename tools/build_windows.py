@@ -182,6 +182,7 @@ def source_snapshot(path, epoch):
         files.update(ROOT.glob(pattern))
     files.add(ROOT / "assets/gimbal-calibration-firmware/catalog.json")
     files.update(path for path in (ROOT / "assets/branding").glob("*") if path.is_file())
+    files.update((ROOT / "assets/aircraft-images").glob("*.png"))
     files.update(path for path in (ROOT / "assets/battery-pinouts").rglob("*") if path.is_file())
     files.update((ROOT / "src/drone_service/location_data/cities").glob("*.json.gz"))
     files = {

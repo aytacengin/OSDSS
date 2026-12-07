@@ -8,7 +8,7 @@
 
 范围为 DJI 无人机；遥控器和其他品牌需另行决定。Python API/CLI 选择准确配置。`service_cli` 对常规操作打开明确选中的端点、检查机型，并在操作结束后关闭连接。本地板图/文档工具独立于设备。
 
-Schema 2 区分参考声明与 OSDSS 实现。主要来源 57 个代码加 Android 2 个，共 59 条记录，不代表 59 款已验证产品。11 个模块分别处理普通/高级云台校准和设备模式。`transport.py` 提供公共契约，`live_transport.py` 提供可选串口/COM 与 LibUSB 后端。`device_session.py` 仍是用合成观察测试的离线身份/重连模型。
+Schema 2 区分参考声明与 OSDSS 实现。主要来源 57 个代码加 Android 2 个，共 60 条记录，不代表 60 款已验证产品。11 个模块分别处理普通/高级云台校准和设备模式。`transport.py` 提供公共契约，`live_transport.py` 提供可选串口/COM 与 LibUSB 后端。`device_session.py` 仍是用合成观察测试的离线身份/重连模型。
 
 传输层负责字节、部分写入、超时和断线，不解释云台操作或决定模式。常规服务使用 `camera_service.protocol` 成帧与 `LegacyTransportAdapter`。每个 CLI 命令独占一条连接；Python API 调用方也必须串行访问。已有摄像头查询、四个声明配置的参数操作，以及仅 WM162 的独立实验性零点回中代码。通用自动校准及切换模式后的完整重连运行时尚未实现；高级校准已有独立实验性 relay 引擎。机型检查不认证硬件，也不证明固件兼容。[常规服务](normal-services.zh.md)。
 
@@ -18,6 +18,6 @@ Schema 2 区分参考声明与 OSDSS 实现。主要来源 57 个代码加 Andro
 
 `board_reader` 解码，`board_model` 索引 pin/net 与层，选配 `board_widget.BoardWidget` 提供 Qt 视图。宿主拥有窗口和事件循环，EXE 是未来工作。位置变化是校准阶段，不是额外已验证能力；STOP 不证明设备中止。云台错误、参数、Vision/ToF、固件、无线电、板图和电池分别成模块。电池需独立控制器身份，板图需准确修订匹配。[PCB](pcb-widget.zh.md)、[配置](device-profiles.zh.md)、[机型](model-matrix.zh.md)、[云台](advanced-gimbal.zh.md)、[连接](transport-and-modes.zh.md)。
 
-Android 参考程序识别的 23 个机型代码可使用高级校准。启动位于 `127.0.0.1:40007` 的已授权本地遥控器中继，然后打开高级云台校准并按提示摆放无人机。该 Android 列表中没有 Spark。各机型与固件仍需实机验证。 [高级校准指南](advanced-gimbal.zh.md)。
+指南列出的 18 款机型可使用高级校准。启动本地遥控器中继 `127.0.0.1:40007`，然后按照姿态提示操作。Spark 使用常规校准。 [高级校准指南](advanced-gimbal.zh.md)。
 
 此本地遥控器 relay 与 PC 串口/COM、LibUSB 是不同传输方式。没有新增遥控器服务配置，也未迁移 Android USB-host/权限层。`controller_relay.open_controller_relay` 使用标准库，不安装或转发 relay。

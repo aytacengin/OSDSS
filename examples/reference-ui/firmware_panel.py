@@ -343,7 +343,7 @@ class FlashDialog(QDialog):
 
     @Slot(int, str)
     def _progress(self, percent, message):
-        self.progress.counted(percent, 100, percent=True)
+        self.progress.counted(percent, 100)
         self.status.setText(message)
 
     @Slot(object)
@@ -358,7 +358,7 @@ class FlashDialog(QDialog):
         ok = bool(isinstance(result, dict) and isinstance(result.get("result"), dict)
                   and result["result"].get("ok"))
         if ok:
-            self.progress.counted(100, 100, percent=True)
+            self.progress.counted(100, 100)
         else:
             self.progress.hide()
         self.status.setText(self.words["fw_complete" if ok else "fw_failed"])

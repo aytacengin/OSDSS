@@ -708,8 +708,7 @@ class BatteryPanelTests(unittest.TestCase):
             with self.subTest(language=language):
                 self.assertTrue(set(panel.DEFAULT_WORDS) <= words.keys(), sorted(set(panel.DEFAULT_WORDS) - words.keys()))
                 self.assertTrue(all(isinstance(words[key], str) and words[key].strip() for key in panel.DEFAULT_WORDS))
-                self.assertIn("{done}", words["battery_reading"])
-                self.assertIn("{total}", words["battery_reading"])
+                self.assertIn("{percent}", words["battery_reading"])
                 self.assertIn("{valid}", words["battery_cell_count"])
                 self.assertIn("{total}", words["battery_cell_count"])
 

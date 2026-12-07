@@ -170,15 +170,19 @@ class ServicePanelTests(unittest.TestCase):
         dialog._progress({"phase": "linear", "index": 1, "total": 2, "elapsed": 7,
                           "completed": 1, "reports": 73})
         self.assertIn("73", dialog.status.text())
-        self.assertEqual(dialog.progress_bar.value(), 1)
+        self.assertEqual(dialog.progress_bar.text(), "50%")
         dialog._completed({"result": {"completion_verified": True, "steps": [
             {"phase": "joint", "completion_verified": True}, {"phase": "linear", "completion_verified": True}]}}, 0)
-        self.assertEqual(dialog.progress_bar.value(), 2)
+        self.assertEqual(dialog.progress_bar.text(), "100%")
+        dialog._finished()
+        self.assertEqual(dialog.close_button.text(), "Done")
+        dialog.close_button.click()
+        self.assertFalse(dialog.isVisible())
         self.assertEqual(dialog.status.text().count("✓"), 2)
 
     def test_orientation_guide_is_bound_to_device_state(self):
         from drone_service.advanced_gimbal_service import AdvancedGimbalEvent
-        dialog = self.make_dialog("advanced-gimbal", profile="mini-3-pro")
+        dialog = self.make_dialog("advanced-gimbal", profile="mini-4-pro")
         self.assertFalse(dialog.orientation.isVisible())
         dialog._progress(AdvancedGimbalEvent("vertical_required", "upright", 2, 2, 7))
         self.assertTrue(dialog.orientation.isVisible())
@@ -246,7 +250,7 @@ class ServicePanelTests(unittest.TestCase):
         self.assertTrue(self.calls[-1].confirm_motion)
 
     def test_bound_calibration_hides_manual_settings_and_waits_for_click(self):
-        for profile, action in (("spark", "gimbal-classic"), ("mini-3-pro", "advanced-gimbal")):
+        for profile, action in (("spark", "gimbal-classic"), ("mini-4-pro", "advanced-gimbal")):
             dialog = self.make_dialog(action, profile=profile)
             dialog.use_detected_endpoint(Endpoint("serial", "COM5", "fixture"))
             self.assertFalse(dialog.kind_picker.isVisible())

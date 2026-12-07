@@ -26,7 +26,7 @@ from typing import Callable
 from .camera_service.protocol import build_packet, crc8, parse_packet
 from .camera_service.transport import CameraReadTransport, validate_timeout
 
-__all__ = ["AdvancedGimbalEvent", "AdvancedGimbalResult", "RECOGNIZED_MODEL_CODES",
+__all__ = ["AdvancedGimbalEvent", "AdvancedGimbalResult", "RECOGNIZED_MODEL_CODES", "SUPPORTED_MODEL_CODES",
            "calibrate_advanced_gimbal"]
 
 # Names intentionally omitted: this is the source's recognition set, not a
@@ -36,6 +36,12 @@ RECOGNIZED_MODEL_CODES = frozenset({
     "WM2605", "WM261", "WM163", "WM1615", "WM1617", "WA233", "WA234",
     "WA140", "WA150", "WA151", "WA152", "WA341", "WA521", "WA141",
     "WA020", "WA530",
+})
+# Maintainer's service list. The Android detection list above has a different purpose.
+SUPPORTED_MODEL_CODES = frozenset({
+    "WA140", "WA150", "WA521", "WA020", "WA141", "WA520", "WA151", "WA152",
+    "WM260", "WM2605", "WM261", "WM265E", "WM265T", "WM265M", "WA341",
+    "WA233", "WA234", "WA345T",
 })
 _MODEL = re.compile(rb"(?<![A-Z0-9])W[AM][0-9]{3,4}[A-Z]?(?![A-Z0-9])", re.I)
 _REASONS = {4: "timed out", 10: "aircraft moved / not static",
@@ -156,8 +162,8 @@ def calibrate_advanced_gimbal(
     if not isinstance(expected_model, str):
         raise ValueError("An explicit source-recognized aircraft model is required.")
     expected_model = expected_model.strip().upper()
-    if expected_model not in RECOGNIZED_MODEL_CODES:
-        raise ValueError("Aircraft model is not in the Android recognition source.")
+    if expected_model not in SUPPORTED_MODEL_CODES:
+        raise ValueError("Advanced calibration is unavailable for this aircraft model.")
     for callback in (on_event, cancelled):
         if callback is not None and not callable(callback):
             raise TypeError("Event and cancellation callbacks must be callable.")

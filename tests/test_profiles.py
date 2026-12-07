@@ -97,6 +97,7 @@ class ProfileTests(unittest.TestCase):
         catalog = reference_catalog()
         expected = set(catalog["primary_registry"]["models"])
         expected.update(item["code"] for item in catalog["android_reference"]["models"])
+        expected.update(catalog["supplemental_models"])
         actual = {profile.model_code for profile in list_profiles()}
         self.assertEqual(actual, expected)
         self.assertTrue({"WA1617", "WM1617", "WA152", "P3X", "WM323"} <= actual)
@@ -163,8 +164,8 @@ class ProfileTests(unittest.TestCase):
             self.assertFalse(center.verified_for("any-firmware"))
             for operation in ("calibrate", "observe_progress"):
                 advanced = profile.capability("advanced_gimbal_calibration", operation)
-                from drone_service.advanced_gimbal_service import RECOGNIZED_MODEL_CODES
-                self.assertEqual(advanced.status == "experimental", profile.model_code in RECOGNIZED_MODEL_CODES)
+                from drone_service.advanced_gimbal_service import SUPPORTED_MODEL_CODES
+                self.assertEqual(advanced.status == "experimental", profile.model_code in SUPPORTED_MODEL_CODES)
                 self.assertEqual(advanced.firmware_versions, ())
                 self.assertFalse(advanced.verified_for("any-firmware"))
             self.assertEqual(profile.capability("advanced_gimbal_calibration", "cancel").status, "planned")

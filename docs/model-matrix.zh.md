@@ -8,9 +8,9 @@
 
 在搭载固件 `01.00.1000` 的 DJI Spark（WM100A）真机上，OSDSS 通过串口读取了飞行器序列号和整机固件版本。云台在 13 秒后确认轴粗校准完成，在 27 秒后确认线性霍尔校准完成。校准窗口显示当前步骤、用时和回复数。
 
-全部 59 个无人机配置均可使用常规云台校准。执行所选的 Joint 或 Linear 步骤前，软件会检查无人机身份和云台连接。Spark 可能报告 WM100A。每种机型和固件的实际完成情况需要实机测试。 零点居中会等待云台确认进入后才启动；拒绝或超时会显示在界面中。
+全部 60 个无人机配置均可使用常规云台校准。执行所选的 Joint 或 Linear 步骤前，软件会检查无人机身份和云台连接。Spark 可能报告 WM100A。每种机型和固件的实际完成情况需要实机测试。 零点居中会等待云台确认进入后才启动；拒绝或超时会显示在界面中。
 
-Android 参考程序识别的 23 个机型代码可使用高级校准。启动位于 `127.0.0.1:40007` 的已授权本地遥控器中继，然后打开高级云台校准并按提示摆放无人机。该 Android 列表中没有 Spark。各机型与固件仍需实机验证。 [高级校准指南](advanced-gimbal.zh.md)。
+指南列出的 18 款机型可使用高级校准。启动本地遥控器中继 `127.0.0.1:40007`，然后按照姿态提示操作。Spark 使用常规校准。 [高级校准指南](advanced-gimbal.zh.md)。
 
 来源报告 WM265E 在 2026-09-03 Joint Coarse 维修成功，但缺准确固件/已审原始日志；WA151 在 2026-09-04 yaw 未居中，试验失败。此结果不自动适用于 Android 或其他固件。
 
@@ -35,6 +35,7 @@ Android 参考程序识别的 23 个机型代码可使用高级校准。启动�
 | [DJI Lito X1](../src/drone_service/profiles/lito-x1.json) | `WA151` | 已识别；共享流程 | 启用：DevMode | 来源启用 | 无映射 |
 | [DJI Matrice 100](../src/drone_service/profiles/matrice-100.json) | `MAT100` | 未列出 | 启用：DevMode | 来源启用 | 无映射 |
 | [DJI Matrice 200](../src/drone_service/profiles/matrice-200.json) | `MAT200` | 未列出 | 启用：DevMode | 来源启用 | 无映射 |
+| [DJI Matrice 4T](../src/drone_service/profiles/matrice-4t.json) | `WA345T` | — | — | — | — |
 | [DJI Matrice 600](../src/drone_service/profiles/matrice-600.json) | `MAT600` | 未列出 | 启用：DevMode | 来源启用 | 无映射 |
 | [DJI Mavic 2](../src/drone_service/profiles/mavic-2.json) | `WM240` | 未列出 | 禁用：DevTool | 来源禁用 | 路径已定义 |
 | [DJI Mavic 2 Enterprise](../src/drone_service/profiles/mavic-2-enterprise.json) | `WM245` | 未列出 | 禁用：DevTool | 来源禁用 | 路径已定义 |

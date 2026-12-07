@@ -33,6 +33,6 @@ Yeniden başlatma USB adresi, PID, arayüz, uç ve COM adını değiştirebilir;
 
 `required_mode` işlemin ön koşulunu kaydeder; `unknown` çözümlenmemiştir. Ayrı 40021 onarımı, gelişmiş kalibrasyonun fabrika modu gerektirdiğini kanıtlamaz. Normal servis kaynak kodu ve çevrimdışı testler, donanım/firmware uyumluluğunu kanıtlamaz. [Mimari](architecture.tr.md), [testler](testing.tr.md).
 
-Android uygulamasının tanıdığı 23 drone kodunda gelişmiş kalibrasyon akışı kullanılabilir. `127.0.0.1:40007` adresindeki yetkili yerel kumanda bağlantısı açıkken Gelişmiş gimbal kalibrasyonu bölümünü açın ve konum yönergelerini izleyin. Spark, Android’in bu listesinde yer almıyor. Model ve firmware bazında fiziksel doğrulama bekliyor. [Gelişmiş kalibrasyon rehberi](advanced-gimbal.tr.md).
+Gelişmiş kalibrasyon kılavuzda listelenen 18 modelde kullanılabilir. `127.0.0.1:40007` adresindeki yerel kumanda bağlantısını açın ve konum yönergelerini izleyin. Spark klasik kalibrasyonu kullanır. [Gelişmiş kalibrasyon rehberi](advanced-gimbal.tr.md).
 
 Bu yerel kumanda relay bağlantısı, PC seri/COM ve LibUSB taşımalarından ayrıdır. Kumanda servis profili eklenmez; Android USB-host/izin katmanı aktarılmadı. `controller_relay.open_controller_relay` standart kütüphaneyi kullanır; relay kurmaz veya yönlendirme açmaz.

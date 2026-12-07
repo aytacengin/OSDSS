@@ -33,6 +33,6 @@ Reboot USB address/PID/interfaces/endpoints/COM बदल सकता है; �
 
 `required_mode` operation का prerequisite है; `unknown` अनिर्धारित है। अलग 40021 repair से advanced calibration की factory-mode आवश्यकता सिद्ध नहीं होती। सामान्य service source और offline tests हार्डवेयर/firmware compatibility सिद्ध नहीं करते। [संरचना](architecture.hi.md), [परीक्षण](testing.hi.md)।
 
-Android ऐप द्वारा पहचाने गए 23 ड्रोन कोड के लिए उन्नत कैलिब्रेशन उपलब्ध है। `127.0.0.1:40007` पर अधिकृत स्थानीय कंट्रोलर रिले चालू करें और उन्नत गिम्बल कैलिब्रेशन में स्थिति संबंधी निर्देशों का पालन करें। Android की सूची में Spark नहीं है। मॉडल और फ़र्मवेयर की पुष्टि वास्तविक उपकरण पर होनी बाकी है। [उन्नत कैलिब्रेशन गाइड](advanced-gimbal.hi.md)।
+गाइड में दिए गए 18 मॉडल पर उन्नत कैलिब्रेशन उपलब्ध है। `127.0.0.1:40007` पर स्थानीय कंट्रोलर रिले खोलें और दिशा संबंधी निर्देशों का पालन करें। Spark पर सामान्य कैलिब्रेशन उपलब्ध है। [उन्नत कैलिब्रेशन गाइड](advanced-gimbal.hi.md)।
 
 यह स्थानीय controller relay PC serial/COM और LibUSB से अलग transport है। Controller service profile नहीं जोड़ा गया और Android USB-host/permission layer port नहीं हुई। `controller_relay.open_controller_relay` standard library उपयोग करता है; relay स्थापित या forward नहीं करता।

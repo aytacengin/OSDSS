@@ -63,6 +63,19 @@ class FirmwareIdentityTests(unittest.TestCase):
             self.assertEqual(result["arb_version"], expected)
             self.assertEqual(result["firmware_version"], "01.02.0001")
 
+    def test_split_release_tag_reads_only_a_complete_matching_arb_attribute(self):
+        for tag, level in ((b'<release version="01.02.0001" antirollback="1" ', 1),
+                           (b'<release version="01.02.0001" antirollback="1', None),
+                           (b'<release version="01.02.9999" antirollback="1" ', None),
+                           (b'<release version="01.02.0001" antirollback_ext="cn:3" ', None)):
+            def response(request):
+                if request["cmd_id"] != 0x4f:
+                    return b""
+                return reply(request, b'<device id="WA140"><firmware formal="01.02.0001">' + tag)
+            with self.subTest(tag=tag):
+                result, _ = self.run_query(response)
+                self.assertEqual(result.get("arb_version"), level)
+
     def test_spark_xml_and_detected_model_use_the_same_profile(self):
         self.assertEqual(parse_firmware_block(document("01.00.1000", "wm100"), expected_model="WM100A"), "01.00.1000")
         with self.assertRaises(ValueError):

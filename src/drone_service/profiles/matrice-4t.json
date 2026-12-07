@@ -1,0 +1,396 @@
+{
+  "schema_version": 2,
+  "id": "matrice-4t",
+  "name": "DJI Matrice 4T",
+  "model_code": "WA345T",
+  "manufacturer": "DJI",
+  "device_kind": "aircraft",
+  "reference_source_ids": [
+    "maintainer-calibration-list"
+  ],
+  "transport_hints": [],
+  "modules": {
+    "gimbal_calibration": {
+      "calibrate": {
+        "status": "experimental",
+        "firmware_versions": [],
+        "evidence": [
+          "tests/test_classic_gimbal_service.py (offline only)"
+        ],
+        "notes": "The desktop reference provides Joint and Linear calibration after a gimbal presence check. Device completion must be confirmed independently.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "declared",
+          "source_ids": [
+            "gimbal-reference"
+          ],
+          "notes": "The desktop classic action uses calib_steps_for for connected aircraft. USB PID 0020 and WA140/WA150 use the newer step table."
+        }
+      },
+      "center": {
+        "status": "experimental",
+        "firmware_versions": [],
+        "evidence": [
+          "tests/test_gimbal_service.py (offline only)"
+        ],
+        "notes": "The reference zero-point command is available after a gimbal presence check. The gimbal must acknowledge entry before start. Hardware compatibility depends on the model and installed firmware.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [
+            "gimbal-reference"
+          ],
+          "notes": "Normal zero-point routine and its WM162 fake-transport test context were reviewed. The reference has no verified per-model allowlist."
+        }
+      }
+    },
+    "advanced_gimbal_calibration": {
+      "calibrate": {
+        "status": "experimental",
+        "firmware_versions": [],
+        "evidence": [
+          "tests/test_advanced_gimbal_service.py (offline)"
+        ],
+        "notes": "Available through the controller relay for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "observe_progress": {
+        "status": "experimental",
+        "firmware_versions": [],
+        "evidence": [
+          "tests/test_advanced_gimbal_service.py (offline)"
+        ],
+        "notes": "Available through the controller relay for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "cancel": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      }
+    },
+    "gimbal_errors": {
+      "read": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "clear_after_repair": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      }
+    },
+    "parameters": {
+      "read": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "write": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      }
+    },
+    "nfz_altitude": {
+      "inspect": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "configure": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      }
+    },
+    "fcc": {
+      "inspect": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "configure": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      }
+    },
+    "vision_tof": {
+      "calibrate_vision": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "calibrate_tof": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      }
+    },
+    "firmware": {
+      "read_version": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "update": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      }
+    },
+    "board_schematics": {
+      "find_documents": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "inspect_metadata": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "read_document": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "search_components": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "export_preview": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      }
+    },
+    "battery": {
+      "read_info": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "read_cells": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "read_health": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "export_report": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      }
+    },
+    "device_modes": {
+      "read_mode": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "enter_factory": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      },
+      "exit_factory": {
+        "status": "planned",
+        "firmware_versions": [],
+        "evidence": [],
+        "notes": "No operation declared for this model.",
+        "required_mode": "unknown",
+        "reference": {
+          "state": "unmapped",
+          "source_ids": [],
+          "notes": "No model-specific reference entry."
+        }
+      }
+    }
+  }
+}

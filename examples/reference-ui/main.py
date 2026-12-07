@@ -83,6 +83,7 @@ QPushButton#primary:disabled { color: #728b87; background: #dcebe7; border-color
 QPushButton#nav { text-align: left; border: 1px solid transparent; color: #526770; background: transparent; padding: 7px 8px; font-weight: 500; font-size: 12px; }
 QPushButton#nav:hover { color: #214d4b; background: #edf3f4; }
 QPushButton#nav:checked { color: #0b625b; background: #e0f1ed; border: 1px solid #bfded6; font-weight: 650; }
+QPushButton#nav:disabled { color: #98a4a9; background: transparent; border-color: transparent; }
 QPushButton#plain { color: #0f766e; background: transparent; border: none; padding: 5px; }
 QPushButton#plain:hover { background: #eaf4f1; }
 QPushButton#primary:focus, QPushButton#nav:focus, QPushButton#plain:focus { border: 2px solid #075e56; }
@@ -236,15 +237,27 @@ def icon(index=0, color="#6b858c"):
 
 
 class AircraftDrawing(QWidget):
-    """Original vector illustration; schematic artwork, not a product photograph."""
+    """Show the detected model, or the connection illustration while waiting."""
 
-    def __init__(self):
+    def __init__(self, profile_id=None):
         super().__init__()
         self.setMinimumSize(230, 130)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        path = ROOT / "assets/aircraft-images" / f"{profile_id}.png" if profile_id else None
+        self.photo = QPixmap(str(path)) if path and path.is_file() else QPixmap()
+        self.has_profile = profile_id is not None
 
     def paintEvent(self, event):
         p = QPainter(self)
+        if self.has_profile:
+            if not self.photo.isNull():
+                size = self.photo.size().scaled(self.size(), Qt.AspectRatioMode.KeepAspectRatio)
+                target = QRectF((self.width() - size.width()) / 2, (self.height() - size.height()) / 2,
+                                size.width(), size.height())
+                p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+                p.drawPixmap(target, self.photo, QRectF(self.photo.rect()))
+            p.end()
+            return
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.translate(self.width() / 2, self.height() / 2)
         s = min(self.width() / 340, self.height() / 190)
@@ -401,9 +414,11 @@ class ReferenceWindow(QMainWindow):
         self.board_panel = None
         self.battery_panel = None
         self.words = STRINGS[self.language]
-        self.setWindowTitle("OSDSS · " + self.text("preview" if self.demo_only else "test_build"))
+        self.setWindowTitle("OSDSS · " + self.text("preview") if self.demo_only else "OSDSS")
         self.catalog = json.loads((ROOT / "src/drone_service/locales" / f"{self.language}.json").read_text(encoding="utf-8"))
         self.profile_data = json.loads((ROOT / "src/drone_service/profiles" / f"{self.model_id}.json").read_text(encoding="utf-8"))
+        if self.module_id == "advanced_gimbal_calibration" and not self.advanced_menu_enabled():
+            self.module_id = "gimbal_calibration"
         root = QWidget()
         root.setObjectName("root")
         self.setLayoutDirection(Qt.LayoutDirection.RightToLeft if self.language == "ar" else Qt.LayoutDirection.LeftToRight)
@@ -437,10 +452,8 @@ class ReferenceWindow(QMainWindow):
         self.connection_status = label(self._connection_caption(state_key), "accent", wrap=True)
         bar.addWidget(self.connection_status)
         bar.addSpacing(12)
-        preview_badge = label(self.text("preview" if self.demo_only else "test_build"), "badge")
-        preview_badge.setFixedHeight(32)
-        bar.addWidget(preview_badge)
-        bar.addSpacing(13)
+        if self.demo_only:
+            bar.addWidget(label(self.text("preview"), "badge"))
         self.language_picker = QComboBox()
         self.language_picker.setAccessibleName(self.text("language"))
         for code, name in LANGUAGES.items():
@@ -478,6 +491,8 @@ class ReferenceWindow(QMainWindow):
             button.setCheckable(True)
             button.setChecked(module == self.module_id and not self._bridge_selected)
             button.setToolTip(title)
+            if module == "advanced_gimbal_calibration":
+                button.setEnabled(self.advanced_menu_enabled())
             button.setAccessibleName(title)
             button.clicked.connect(lambda checked=False, m=module: self.select_module(m))
             button.setFixedHeight(38)
@@ -564,7 +579,7 @@ class ReferenceWindow(QMainWindow):
             self.model_picker.clicked.connect(self.start_detection)
             aircraft.addWidget(self.model_picker)
         hero_row.addLayout(aircraft, 1)
-        hero_row.addWidget(AircraftDrawing(), 1)
+        hero_row.addWidget(AircraftDrawing(self.model_id if has_profile else None), 1)
         hero_box.addLayout(hero_row)
         overview.addWidget(hero, 2)
         connection, connection_box = box(margins=16, spacing=8)
@@ -588,9 +603,6 @@ class ReferenceWindow(QMainWindow):
         operations, operations_box = box(margins=16, spacing=8)
         operations_box.setAlignment(Qt.AlignmentFlag.AlignTop)
         operations_box.addWidget(label(self.text("operation_title"), "heading"))
-        if self.demo_only or self.detected:
-            operations_box.addWidget(label(self.text("operation_subtitle"), "muted", wrap=True))
-            operations_box.addWidget(line())
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         rows = QWidget()
@@ -598,7 +610,9 @@ class ReferenceWindow(QMainWindow):
         rows_box.setContentsMargins(0, 0, 2, 0)
         rows_box.setSpacing(6)
         self.operation_buttons = []
-        for operation_id, data in self.profile_data["modules"][self.module_id].items():
+        for operation_id in self.profile_data["modules"][self.module_id]:
+            if not self.demo_only and not self.service_action_for(operation_id):
+                continue
             item = QFrame()
             item.setMinimumHeight(50)
             row = QHBoxLayout(item)
@@ -613,23 +627,15 @@ class ReferenceWindow(QMainWindow):
             names.addWidget(machine_name)
             machine_name.hide()
             row.addLayout(names, 1)
-            live_action = None if self.demo_only else self.service_action_for(operation_id)
-            status = label(self.text(data["status"]), "status")
-            status.setFixedHeight(26)
-            if data["status"] == "experimental":
-                status.setStyleSheet("color: #835c11; background: #fff5df; border-radius: 5px; padding: 4px 8px; font-size: 11px;")
-            row.addWidget(status)
-            if live_action:
-                version = (self.detected or {}).get("firmware_version")
-                status.setVisible(data["status"] == "verified" and version in data.get("firmware_versions", []))
-            row.addSpacing(9)
-            view = QPushButton(self.text("service_open" if live_action else "inspect"))
+            view = QPushButton(self.text("details" if self.demo_only else "service_open"))
             view.clicked.connect(lambda checked=False, op=operation_id: self.activate_operation(op))
             self.operation_buttons.append(view)
             if not self.demo_only and not self.detected:
                 view.setEnabled(False)
             row.addWidget(view)
             rows_box.addWidget(item)
+        if self.detected and not self.operation_buttons:
+            rows_box.addWidget(label(self.text("service_empty"), "muted", wrap=True))
         rows_box.addStretch()
         scroll.setWidget(rows)
         operations_box.addWidget(scroll, 1)
@@ -940,11 +946,19 @@ class ReferenceWindow(QMainWindow):
             self.journal.language = self.language
         self.build()
 
+    def advanced_menu_enabled(self):
+        if self.demo_only or not self.detected:
+            return True
+        state = self.profile_data["modules"]["advanced_gimbal_calibration"]["calibrate"]["status"]
+        return not self._remote_scope and state in {"experimental", "verified"}
+
     def select_module(self, module_id):
         if module_id == "usb_bridge":
             self.open_usb_bridge()
             return
         if self.firmware_busy or not self.registration_ready:
+            return
+        if module_id == "advanced_gimbal_calibration" and not self.advanced_menu_enabled():
             return
         self._bridge_selected = False
         self.module_id = module_id
@@ -1001,6 +1015,7 @@ class ReferenceWindow(QMainWindow):
         self.model_picker.setEnabled(idle)
         self.service_button.setEnabled(idle and bool(self.detected))
         self.service_button.setText(self.text("service_title"))
+        self.nav_buttons["advanced_gimbal_calibration"].setEnabled(not self.firmware_busy and self.advanced_menu_enabled())
         if self.firmware_panel is not None:
             self.firmware_panel.setEnabled(not probing)
         for button in self.operation_buttons:
@@ -1223,7 +1238,7 @@ class ReferenceWindow(QMainWindow):
             return "gimbal-center"
         if self.module_id == "gimbal_calibration" and operation_id == "calibrate":
             return "gimbal-classic"
-        if self.module_id == "advanced_gimbal_calibration" and operation_id == "calibrate" and not self._remote_scope:
+        if self.module_id == "advanced_gimbal_calibration" and operation_id == "calibrate" and self.advanced_menu_enabled():
             return "advanced-gimbal"
         return None
 
@@ -1238,7 +1253,8 @@ class ReferenceWindow(QMainWindow):
             if self.module_id == "board_schematics" and operation_id in {"read_document", "search_components"}:
                 self.open_board()
                 return
-        self.show_details(operation_id)
+        if self.demo_only:
+            self.show_details(operation_id)
 
     def open_service(self, action="info"):
         if not self.registration_ready:

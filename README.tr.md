@@ -6,9 +6,11 @@
 
 </div>
 
+Cihaz kartı, görseli bulunan modellerde bağlı drone’un fotoğrafını gösterir. Gelişmiş kalibrasyon menüsü algılanan modele göre açılır. İlerleme ölçülebilen işlemlerde yüzde gösterilir. Kalibrasyon tamamlandığında Bitti düğmesi pencereyi kapatır.
+
 OSDSS, `01.00.1000` sürümü yüklü DJI Spark’ın (WM100A) seri numarasını ve firmware sürümünü COM üzerinden okudu. Gimbal, Eksen adımını 13 saniyede, Doğrusal adımını 27 saniyede tamamladığını bildirdi. Kalibrasyon penceresinde çalışan adım, geçen süre ve yanıt sayısı görünür.
 
-Klasik gimbal kalibrasyonu 59 drone profilinde kullanılabilir. Servis, seçilen Joint veya Linear adımını başlatmadan önce drone kimliğini ve gimbalın bağlantısını kontrol eder. Spark, WM100A kodunu bildirebilir. Kalibrasyonun tamamlandığı, ilgili cihaz ve firmware üzerinde sınanmalıdır. Sıfır noktası merkezleme, gimbal giriş isteğini kabul edince başlar. Ret veya zaman aşımı ekranda gösterilir.
+Klasik gimbal kalibrasyonu 60 drone profilinde kullanılabilir. Servis, seçilen Joint veya Linear adımını başlatmadan önce drone kimliğini ve gimbalın bağlantısını kontrol eder. Spark, WM100A kodunu bildirebilir. Kalibrasyonun tamamlandığı, ilgili cihaz ve firmware üzerinde sınanmalıdır. Sıfır noktası merkezleme, gimbal giriş isteğini kabul edince başlar. Ret veya zaman aşımı ekranda gösterilir.
 
 Alpha.5 ile ortak OSDSS drone simgesi iki Windows EXE dosyasına, pencere başlıklarına ve görev çubuğuna eklendi. Özgün SVG, PNG ve çok çözünürlüklü ICO dosyaları `assets/branding` içindedir. Uygulamanın 12 arayüz dili ve belgelerin beş dili korunur.
 
@@ -34,7 +36,7 @@ Alpha.5 ile ortak OSDSS drone simgesi iki Windows EXE dosyasına, pencere başl�
 
 | Drone kod profilleri | Bağımsız modüller | Katalog etiketi dilleri |
 | --- | --- | --- |
-| **59** referans kaydı | **11** servis modülü | **12** dil |
+| **60** referans kaydı | **11** servis modülü | **12** dil |
 
 [Tüm drone kayıtları](docs/model-matrix.tr.md) · [Bağlantı ve fabrika modu](docs/transport-and-modes.tr.md) · [Gelişmiş gimbal](docs/advanced-gimbal.tr.md) · [Şema okuyucusu](docs/board-documents.tr.md)
 
@@ -71,13 +73,13 @@ Gelişmiş kalibrasyon `127.0.0.1:40007` adresindeki ayrı kumanda bağlantısı
 
 ## Referans arayüz
 
-Python/PySide6 arayüzünde **12 arayüz dili, tanıma için 59 drone kod profili ve 11 modül grubu** vardır. Yerel profil bilgilerini okur ve artık mevcut normal servis motorunu açar. Modüllerdeki bütün işlemler henüz uygulanmış değildir.
+Python/PySide6 arayüzünde **12 arayüz dili, tanıma için 60 drone kod profili ve 11 modül grubu** vardır. Yerel profil bilgilerini okur ve artık mevcut normal servis motorunu açar. Modüllerdeki bütün işlemler henüz uygulanmış değildir.
 
 OSDSS, DJI drone’u COM veya LibUSB üzerinden otomatik tanır. Model ve port sabit üst çubukta görünür. Bağlı kaldığı sürece portu yeniden açmadan varlığını kontrol eder. USB cihaz listesi müşterinin USB Bridge ekranındadır. `--demo` dört çevrimdışı örnek kullanır; ekran görüntüsü ve öz denetim kipleri donanımı sorgulamaz.
 
 Servis paneli drone modelini, Air 2/Air 2S kamera seri numarasını okuyabilir; WM231/WM232/WM162/WA140 için parametre okuma/sayma/listeleme/yedekleme ve desteklenen sayısal parametre yazma işlemlerini, WM162 için gimbal merkezlemeyi çalıştırabilir. İşlemler deneyseldir; cihaz testleri her profilde işlem ve firmware sürümüne göre kaydedilir.
 
-Klasik gimbal kalibrasyonu 59 drone profilinde kullanılabilir. Servis, seçilen Joint veya Linear adımını başlatmadan önce drone kimliğini ve gimbalın bağlantısını kontrol eder. Spark, WM100A kodunu bildirebilir. Kalibrasyonun tamamlandığı, ilgili cihaz ve firmware üzerinde sınanmalıdır. Sıfır noktası merkezleme, gimbal giriş isteğini kabul edince başlar. Ret veya zaman aşımı ekranda gösterilir.
+Klasik gimbal kalibrasyonu 60 drone profilinde kullanılabilir. Servis, seçilen Joint veya Linear adımını başlatmadan önce drone kimliğini ve gimbalın bağlantısını kontrol eder. Spark, WM100A kodunu bildirebilir. Kalibrasyonun tamamlandığı, ilgili cihaz ve firmware üzerinde sınanmalıdır. Sıfır noktası merkezleme, gimbal giriş isteğini kabul edince başlar. Ret veya zaman aşımı ekranda gösterilir.
 
 Gömülü Firmware paneli seçilen drone ve ARB seviyesine göre paketleri İndir ve Firmware yükle işlemleriyle listeler. Normal aktarım motoru dört deneysel deneme profilini (WM231/WM232/WM162/WA140) kapsar; aktarım, kurulum ve sürüm doğrulama sonuçlarını ayrı bildirir. Çevrimdışı testler cihaz uyumluluğunu doğrulamaz. Çalışma motoru aktarım öncesinde gerçek drone modelini kontrol eder; ARB kullanıcı beyanı olarak kalır ve yalnız aktarım, başarılı kurulum sayılmaz.
 
@@ -91,7 +93,7 @@ Gömülü Firmware paneli seçilen drone ve ARB seviyesine göre paketleri İndi
 
 `transport` ek bağımlılığı artık mevcut PyUSB sistem altyapısından sonra `libusb-package` ile alternatif yerel kütüphane sağlar. Google Platform-Tools 33.0.3 Windows x86 fastboot paketi, yardımcı DLL'leri ve orijinal bildirimleriyle ayrıca sunulur. Bunlar işletim sistemine USB sürücüsü kurmaz veya 10016 onarımını tamamlamaz; `libusbex.exe` dahil Air referans dosyaları ayrı sunulur; OSDSS çalıştırma adaptörü uygulanmadı. [Air yardımcı dosyaları ve ayrıntılar](assets/tools/windows-x86/air-camera-service/README.tr.md). [Fastboot dosyaları](assets/tools/windows-x86/fastboot/README.tr.md) · [Normal servis rehberi](docs/normal-services.tr.md).
 
-Android uygulamasının tanıdığı 23 drone kodunda gelişmiş kalibrasyon akışı kullanılabilir. `127.0.0.1:40007` adresindeki yetkili yerel kumanda bağlantısı açıkken Gelişmiş gimbal kalibrasyonu bölümünü açın ve konum yönergelerini izleyin. Spark, Android’in bu listesinde yer almıyor. Model ve firmware bazında fiziksel doğrulama bekliyor. [Gelişmiş kalibrasyon rehberi](docs/advanced-gimbal.tr.md)
+Gelişmiş kalibrasyon kılavuzda listelenen 18 modelde kullanılabilir. `127.0.0.1:40007` adresindeki yerel kumanda bağlantısını açın ve konum yönergelerini izleyin. Spark klasik kalibrasyonu kullanır. [Gelişmiş kalibrasyon rehberi](docs/advanced-gimbal.tr.md)
 
 **Air 2 / Air 2S dosyaları ve kodu:** modele özel referans imajları indirilebilir; kamera kimliği okumaya yönelik kod da mevcuttur. Air 2 (`WM231`) için `factory.img`, Air 2S (`WM232`) için `cali.img` referansı kullanılır. Bunlar tamamlanmış bir 10016 onarımı değildir. [İndirmeler ve API](docs/air-camera-files.tr.md).
 
@@ -101,7 +103,7 @@ Mini 3 Pro (`WM162`) ve Mini 4 Pro (`WA140`) için ayrıca değiştirilmemiş, b
 
 [DJI Mini 3 Pro (WM162)](assets/camera-service/dji-mini-3-pro/README.tr.md) · [DJI Mini 4 Pro (WA140)](assets/camera-service/dji-mini-4-pro/README.tr.md)
 
-Python paketi ayrıca 59 drone kod profili, 11 modül tanımı, yerel kart araçları ve çevrimdışı testler sunar. Modül adları ve durum etiketleri 12 dilde mevcuttur. Katalog ve kart komutları çevrimdışıdır; açıkça seçilen `service` komutları seçilmiş drone'a bağlanabilir.
+Python paketi ayrıca 60 drone kod profili, 11 modül tanımı, yerel kart araçları ve çevrimdışı testler sunar. Modül adları ve durum etiketleri 12 dilde mevcuttur. Katalog ve kart komutları çevrimdışıdır; açıkça seçilen `service` komutları seçilmiş drone'a bağlanabilir.
 
 Uygulanan işlemler belirtilen kapsamda `experimental`, diğerleri `planned` veya `unsupported` durumundadır. OSDSS içinde hiçbiri donanımda doğrulanmış değildir. Katalogda model bulunması **uyumluluk iddiası değildir**; tam 10016 onarımı henüz uygulanmadı.
 
@@ -131,7 +133,7 @@ NFZ/irtifa ve FCC çalışmaları desteklenen, yetkili arayüzler ve geçerli ku
 
 ## Cihazlar ayrı profillerde
 
-Katalogda ana kaynak ve Android referansından **59 drone kod profili** bulunur. Alternatif/eski kodlar da ayrı kayıttır; bu sayı doğrulanmış 59 ürün desteği anlamına gelmez. [Tüm kayıtlar ve çözülmemiş kod farkları](docs/model-matrix.tr.md). Her profil ayrı JSON dosyasıdır.
+Katalogda özgün kaynaklardan gelen 59 cihaz kodu ile Matrice 4T (WA345T) dahil toplam 60 profil vardır. [Tüm kayıtlar ve çözülmemiş kod farkları](docs/model-matrix.tr.md)
 
 Bir cihazın bir işlemi için dört durum kullanılabilir:
 

@@ -63,4 +63,4 @@ The current package version `0.1.0.dev0` identifies development work. It is not 
 - [x] Native Python component: click selection, exact net highlighting, logical links, source-layer controls, pan/zoom and search.
 - [ ] Verify side/mirroring interpretation and broaden board-format coverage.
 
-The Android-derived advanced calibration workflow is available for the 23 aircraft codes recognized by the Android app. Open Advanced gimbal calibration with the authorized local controller relay running at `127.0.0.1:40007`. Follow the position prompts. Spark is absent from that Android table. Physical model and firmware validation is still pending. [Advanced calibration guide](docs/advanced-gimbal.md)
+Advanced calibration is available on the 18 models listed in the guide. Open the local controller relay at `127.0.0.1:40007` and follow the orientation prompts. Spark uses classic calibration. [Advanced calibration guide](docs/advanced-gimbal.md)

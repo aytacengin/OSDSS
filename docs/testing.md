@@ -47,4 +47,4 @@ Do not repeatedly perform firmware or patch operations just to validate a record
 
 Do not publish raw captures until sensitive data and redistribution rights have been reviewed. Synthetic fixtures must be labeled synthetic and cannot establish hardware compatibility.
 
-The Android-derived advanced calibration workflow is available for the 23 aircraft codes recognized by the Android app. Open Advanced gimbal calibration with the authorized local controller relay running at `127.0.0.1:40007`. Follow the position prompts. Spark is absent from that Android table. Physical model and firmware validation is still pending. [Advanced calibration guide](advanced-gimbal.md).
+Advanced calibration is available on the 18 models listed in the guide. Open the local controller relay at `127.0.0.1:40007` and follow the orientation prompts. Spark uses classic calibration. [Advanced calibration guide](advanced-gimbal.md).

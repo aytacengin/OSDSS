@@ -49,6 +49,7 @@ DEFAULT_WORDS = {
     "service_browse": "Choose file",
     "service_run": "Run operation",
     "service_close": "Close",
+    "service_done": "Done",
     "service_idle": "Select a connection and discover endpoints.",
     "service_busy": "Operation in progress; wait before closing.",
     "service_success": "Completed",
@@ -205,12 +206,11 @@ class ServiceDialog(QDialog):
         profile = load_profile(profile_id)
         layout.addWidget(QLabel(f"{profile.name} / {profile.model_code}"))
         self.setup_note = None
-        if action == "advanced-gimbal" or not self.compact:
-            notice = QLabel(self.words["advanced_setup" if action == "advanced-gimbal" else "service_notice"])
+        if action == "advanced-gimbal":
+            notice = QLabel(self.words["advanced_setup"])
             notice.setWordWrap(True)
             layout.addWidget(notice)
-            if action == "advanced-gimbal":
-                self.setup_note = notice
+            self.setup_note = notice
 
         self.inputs = QWidget()
         form = QFormLayout(self.inputs)
@@ -309,7 +309,7 @@ class ServiceDialog(QDialog):
 
         self.discover_button.clicked.connect(self.discover)
         self.run_button.clicked.connect(self.run_operation)
-        self.close_button.clicked.connect(self.reject)
+        self.close_button.clicked.connect(self._close_result)
         self.action_picker.currentIndexChanged.connect(self._action_changed)
         self.kind_picker.currentIndexChanged.connect(self._clear_endpoints)
         self.baudrate.valueChanged.connect(self._clear_endpoints)
@@ -483,6 +483,8 @@ class ServiceDialog(QDialog):
                     raise RuntimeError("Remote USB target is no longer valid")
                 context["guard"]()
         self.busy = True
+        self.close_button.setText(self.words["service_close"])
+        self.close_button.setEnabled(False)
         self.last_result = self.last_exit_code = self.last_error = None
         self._pending_action = arguments.service_action
         self.inputs.setEnabled(False)
@@ -519,7 +521,7 @@ class ServiceDialog(QDialog):
             self.orientation.guide(event.kind == "vertical_required")
         if event.progress_percent is not None:
             # Android progress is inferred from distinct reported stages.
-            self.progress_bar.counted(event.progress_percent, 100, percent=True)
+            self.progress_bar.counted(event.progress_percent, 100)
             if 0 < event.progress_percent < 100:
                 self.progress_bar.setFormat("≈ %p%")
         self.status.setText(self.words.get("advanced_" + event.kind, event.message))
@@ -530,7 +532,7 @@ class ServiceDialog(QDialog):
         if self.orientation is not None:
             self.orientation.guide(False)
         if exit_code == 0:
-            self.progress_bar.counted(1, 1, percent=True)
+            self.progress_bar.counted(1, 1)
         else:
             self.progress_bar.hide()
         self.last_result = result
@@ -552,18 +554,16 @@ class ServiceDialog(QDialog):
                 key = "service_unverified" if unverified else "service_success" if exit_code == 0 else "service_failure"
                 if self._pending_action == "gimbal-classic" and isinstance(detail, dict):
                     steps = detail.get("steps", [])
-                    self.progress_bar.counted(sum(bool(step.get("completion_verified") or step.get("reference_heuristic_met"))
-                                                  for step in steps), max(1, len(steps)))
                     self.status.setText(self.words[key])
                     if detail.get("completion_verified"):
-                        self.status.setText("  ·  ".join(self.words["service_" + step["phase"]] +
-                                            " ✓" for step in steps))
+                        self.status.setText("  ·  ".join([self.words[key]] + [
+                            self.words["service_" + step["phase"]] + " ✓" for step in steps]))
                     elif key == "service_failure":
                         self.result_view.setPlainText(detail.get("error") or self.words.get(
                             "service_" + str(detail.get("reason")), self.words["service_no_confirmation"]))
                         self.result_view.show()
                 else:
-                    self.status.setText(self.words[key] + f" ({exit_code})")
+                    self.status.setText(self.words[key])
         except Exception as error:
             self._failed(f"{type(error).__name__}: {error}")
 
@@ -585,6 +585,20 @@ class ServiceDialog(QDialog):
         self._thread = self._worker = None
         self.inputs.setEnabled(True)
         self._refresh_enabled()
+        self.close_button.setEnabled(True)
+        if self.last_exit_code == 0 and self._pending_action != "devices":
+            self.close_button.setText(self.words["service_done"])
+            self.close_button.setDefault(True)
+            self.close_button.setFocus()
+            if self.compact:
+                self.run_button.hide()
+                self.inputs.setEnabled(False)
+
+    def _close_result(self):
+        if not self.busy and self.last_exit_code == 0 and self._pending_action != "devices":
+            self.accept()
+        else:
+            self.reject()
 
     def reject(self):
         if self.busy:

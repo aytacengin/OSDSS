@@ -35,7 +35,7 @@ DEFAULT_WORDS = {
     "battery_idle": "Connect a CP2112 adapter, then find adapters to read a battery.",
     "battery_no_adapters": "No CP2112 adapter found.",
     "battery_ready": "Select the connected adapter and the appropriate read profile.",
-    "battery_reading": "Reading battery: {done}/{total}",
+    "battery_reading": "Reading battery: {percent}",
     "battery_discovering": "Looking for CP2112 adapters…",
     "battery_success": "Battery information read.",
     "battery_partial": "Some fields could not be read. Check the results below.",
@@ -589,7 +589,7 @@ class BatteryPanel(QWidget):
         self._action, self.busy = action, True
         self.progress.waiting()
         self.status.setText(self.words["battery_resetting"] if action == "reset" else (
-            self.words["battery_discovering"] if action == "discover" else self.words["battery_reading"].format(done=0, total="…")))
+            self.words["battery_discovering"] if action == "discover" else self.words["battery_reading"].format(percent="…")))
         self._refresh_controls()
         self.busy_changed.emit(True)
         self._thread = QThread(self)
@@ -608,7 +608,7 @@ class BatteryPanel(QWidget):
     @Slot(int, int, str)
     def _progress(self, done, total, field):
         self.progress.counted(done, total)
-        self.status.setText(self.words["battery_reading"].format(done=done, total=total))
+        self.status.setText(self.words["battery_reading"].format(percent=f"{100 * done // total}%" if total else "…"))
 
     @Slot(object)
     def _completed(self, result):

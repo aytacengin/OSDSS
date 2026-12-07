@@ -6,7 +6,9 @@
 
 </div>
 
-Android संदर्भ में पहचाने गए 23 विमान प्रोफ़ाइल एक ही स्थिति निर्देश का उपयोग करते हैं। विमान जब खड़ी स्थिति माँगता है तब एनीमेशन नाक को ऊपर उठाना दिखाता है। दाईं तस्वीर वह स्थिति है जिसमें विमान स्थिर रखना है। प्रगति का अनुमान विमान द्वारा बताए चरणों से मिलता है। यह पूर्वावलोकन उस घटना को दोबारा चलाकर बनाया गया है।
+Mini 4 Pro, Mini 5 Pro, Neo, Neo 2, Flip, Avata 2, Lito X1, Lito 1, Mavic 3, Mavic 3 Classic, Mavic 3 Pro, Mavic 3 Enterprise (3E), Mavic 3 Thermal (3T), Mavic 3 Multispectral (3M), Mavic 4 Pro, Air 3, Air 3S, Matrice 4T.
+
+ड्रोन के सीधा खड़ा करने का संकेत देने पर ऐनिमेशन दिखाता है कि नाक ऊपर कैसे करें। अगले निर्देश तक उसी स्थिति में रखें।
 
 ![उन्नत कैलिब्रेशन के लिए स्थिति निर्देश](images/calibration/advanced-gimbal-hi.png)
 
@@ -23,10 +25,10 @@ Android संदर्भ नियंत्रक पर पहले से �
 केवल ऊपर बताए मौजूद controller-relay वातावरण में चलाएँ। यह अलग command `--kind` या `--locator` नहीं लेती:
 
 ```bash
-python -m drone_service service advanced-gimbal --profile mini-3-pro --confirm-motion --confirm-controller-relay --timeout 180
+python -m drone_service service advanced-gimbal --profile mini-4-pro --confirm-motion --confirm-controller-relay --timeout 180
 ```
 
-Android ऐप द्वारा पहचाने गए 23 ड्रोन कोड के लिए उन्नत कैलिब्रेशन उपलब्ध है। `127.0.0.1:40007` पर अधिकृत स्थानीय कंट्रोलर रिले चालू करें और उन्नत गिम्बल कैलिब्रेशन में स्थिति संबंधी निर्देशों का पालन करें। Android की सूची में Spark नहीं है। मॉडल और फ़र्मवेयर की पुष्टि वास्तविक उपकरण पर होनी बाकी है।
+गाइड में दिए गए 18 मॉडल पर उन्नत कैलिब्रेशन उपलब्ध है। `127.0.0.1:40007` पर स्थानीय कंट्रोलर रिले खोलें और दिशा संबंधी निर्देशों का पालन करें। Spark पर सामान्य कैलिब्रेशन उपलब्ध है।
 
 `--confirm-motion` भौतिक गति और `--confirm-controller-relay` जरूरी स्थानीय relay वातावरण की पुष्टि है। `--timeout` seconds में positive finite कुल अवधि है; default 180। Events तत्काल stderr पर JSON lines और अंतिम परिणाम stdout पर एक JSON object बनकर आते हैं। Exit code सफलता पर 0, असफल operation पर 3 और cancel पर 130 है। Ctrl+C केवल निगरानी रोकता है।
 
@@ -48,7 +50,7 @@ def report(event):
 with open_controller_relay() as transport:
     result = calibrate_advanced_gimbal(
         transport,
-        expected_model="WM162",
+        expected_model="WA140",
         confirm_motion=True,
         on_event=report,
         cancelled=lambda: False,

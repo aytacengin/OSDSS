@@ -6,7 +6,9 @@
 
 </div>
 
-تستخدم ملفات الطائرات الـ23 التي يتعرف عليها مرجع Android دليل الوضع نفسه. عندما تطلب الطائرة الوضع الرأسي، يوضح الرسم المتحرك كيفية رفع مقدمتها. يبين الرسم الأيمن الوضع المطلوب تثبيته. يُقدّر التقدم من المراحل التي تبلغ عنها الطائرة. تعرض هذه المعاينة إعادة تشغيل حدث طلب الوضع.
+Mini 4 Pro, Mini 5 Pro, Neo, Neo 2, Flip, Avata 2, Lito X1, Lito 1, Mavic 3, Mavic 3 Classic, Mavic 3 Pro, Mavic 3 Enterprise (3E), Mavic 3 Thermal (3T), Mavic 3 Multispectral (3M), Mavic 4 Pro, Air 3, Air 3S, Matrice 4T.
+
+عندما تطلب الطائرة الوضع العمودي، توضّح الحركة كيفية رفع مقدمتها. حافظ على الوضع المعروض حتى يظهر التوجيه التالي.
 
 ![دليل الوضع للمعايرة المتقدمة](images/calibration/advanced-gimbal-ar.png)
 
@@ -28,13 +30,13 @@
 <div dir="ltr">
 
 ```bash
-python -m drone_service service advanced-gimbal --profile mini-3-pro --confirm-motion --confirm-controller-relay --timeout 180
+python -m drone_service service advanced-gimbal --profile mini-4-pro --confirm-motion --confirm-controller-relay --timeout 180
 ```
 
 </div>
 <div dir="rtl">
 
-يتوفر مسار المعايرة المتقدمة لرموز الطائرات الـ23 التي يتعرّف عليها تطبيق Android. شغّل مرحّل وحدة التحكم المحلي المصرّح به على `127.0.0.1:40007`، وافتح المعايرة المتقدمة للمثبّت واتبع تعليمات وضعية الطائرة. لا تتضمن قائمة Android طائرة Spark. ما زال التحقق العملي لكل موديل وإصدار برنامج ثابت مطلوبًا.
+تتوفر المعايرة المتقدمة للطرازات الـ18 المدرجة في الدليل. شغّل مرحّل وحدة التحكم المحلي على `127.0.0.1:40007` واتبع تعليمات وضعية الطائرة. يستخدم Spark المعايرة العادية.
 
 يؤكد `--confirm-motion` الحركة الفعلية و`--confirm-controller-relay` بيئة relay المحلية المطلوبة. `--timeout` مدة إجمالية موجبة ومحدودة بالثواني، افتراضياً 180. تُرسل الأحداث فوراً كسطور JSON على stderr والنتيجة النهائية كائن JSON واحد على stdout. رمز الخروج 0 للنجاح و3 لفشل العملية و130 للإلغاء. يوقف Ctrl+C المراقبة فقط.
 
@@ -59,7 +61,7 @@ def report(event):
 with open_controller_relay() as transport:
     result = calibrate_advanced_gimbal(
         transport,
-        expected_model="WM162",
+        expected_model="WA140",
         confirm_motion=True,
         on_event=report,
         cancelled=lambda: False,

@@ -8,11 +8,11 @@
 
 OSDSS, `01.00.1000` sürümü yüklü DJI Spark’ın (WM100A) seri numarasını ve firmware sürümünü COM üzerinden okudu. Gimbal, Eksen adımını 13 saniyede, Doğrusal adımını 27 saniyede tamamladığını bildirdi. Kalibrasyon penceresinde çalışan adım, geçen süre ve yanıt sayısı görünür.
 
-Klasik gimbal kalibrasyonu 59 drone profilinde kullanılabilir. Servis, seçilen Joint veya Linear adımını başlatmadan önce drone kimliğini ve gimbalın bağlantısını kontrol eder. Spark, WM100A kodunu bildirebilir. Kalibrasyonun tamamlandığı, ilgili cihaz ve firmware üzerinde sınanmalıdır. Sıfır noktası merkezleme, gimbal giriş isteğini kabul edince başlar. Ret veya zaman aşımı ekranda gösterilir.
+Klasik gimbal kalibrasyonu 60 drone profilinde kullanılabilir. Servis, seçilen Joint veya Linear adımını başlatmadan önce drone kimliğini ve gimbalın bağlantısını kontrol eder. Spark, WM100A kodunu bildirebilir. Kalibrasyonun tamamlandığı, ilgili cihaz ve firmware üzerinde sınanmalıdır. Sıfır noktası merkezleme, gimbal giriş isteğini kabul edince başlar. Ret veya zaman aşımı ekranda gösterilir.
 
 [English](model-matrix.tr.md)
 
-**59 drone kod kaydı bulunuyor. Kapsam yalnızca DJI drone'larıdır; kumandalar dahil değildir.** Adlar ve kodlar verdiğiniz kaynaklardan alınmıştır. Eski/alternatif kodlar ve Mini 4K için kaynaklar arasındaki kod farkı ayrı tutulur.
+**60 drone kod kaydı bulunuyor. Kapsam yalnızca DJI drone'larıdır; kumandalar dahil değildir.** Adlar ve kodlar verdiğiniz kaynaklardan alınmıştır. Eski/alternatif kodlar ve Mini 4K için kaynaklar arasındaki kod farkı ayrı tutulur.
 
 **Android kalibrasyonu ile masaüstü DevTool yöntemi artık ayrı sütunlarda.** Önceki tek gelişmiş kalibrasyon sütunu yalnızca masaüstü kaydını gösteriyordu; Android yöntemini açıklamıyordu.
 
@@ -24,7 +24,7 @@ Tablodaki ifadeler:
 - **Kapalı: DevTool:** masaüstü uygulama bu yöntemi engelliyor. Android yöntemi hakkında karar vermiyor.
 - **Kayıt yok / Eşleştirme yok:** incelenen kaynakta bu koda ait eşleştirme bulunamadı.
 
-Android uygulamasının tanıdığı 23 drone kodunda gelişmiş kalibrasyon akışı kullanılabilir. `127.0.0.1:40007` adresindeki yetkili yerel kumanda bağlantısı açıkken Gelişmiş gimbal kalibrasyonu bölümünü açın ve konum yönergelerini izleyin. Spark, Android’in bu listesinde yer almıyor. Model ve firmware bazında fiziksel doğrulama bekliyor. [Gelişmiş kalibrasyon rehberi](advanced-gimbal.tr.md).
+Gelişmiş kalibrasyon kılavuzda listelenen 18 modelde kullanılabilir. `127.0.0.1:40007` adresindeki yerel kumanda bağlantısını açın ve konum yönergelerini izleyin. Spark klasik kalibrasyonu kullanır. [Gelişmiş kalibrasyon rehberi](advanced-gimbal.tr.md).
 
 ## Kaynakta kayıtlı cihaz denemeleri
 
@@ -58,6 +58,7 @@ Fabrika modu ve firmware sütunları da ana referansın durumudur. “USB yolu k
 | [DJI Lito X1](../src/drone_service/profiles/lito-x1.json) | `WA151` | Tanınıyor; ortak işlem | Açık: DevMode | Kaynakta açık | Eşleştirme yok |
 | [DJI Matrice 100](../src/drone_service/profiles/matrice-100.json) | `MAT100` | Listede yok | Açık: DevMode | Kaynakta açık | Eşleştirme yok |
 | [DJI Matrice 200](../src/drone_service/profiles/matrice-200.json) | `MAT200` | Listede yok | Açık: DevMode | Kaynakta açık | Eşleştirme yok |
+| [DJI Matrice 4T](../src/drone_service/profiles/matrice-4t.json) | `WA345T` | — | — | — | — |
 | [DJI Matrice 600](../src/drone_service/profiles/matrice-600.json) | `MAT600` | Listede yok | Açık: DevMode | Kaynakta açık | Eşleştirme yok |
 | [DJI Mavic 2](../src/drone_service/profiles/mavic-2.json) | `WM240` | Listede yok | Kapalı: DevTool | Kaynakta kapalı | Yöntem tanımlı |
 | [DJI Mavic 2 Enterprise](../src/drone_service/profiles/mavic-2-enterprise.json) | `WM245` | Listede yok | Kapalı: DevTool | Kaynakta kapalı | Yöntem tanımlı |

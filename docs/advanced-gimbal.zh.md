@@ -6,7 +6,9 @@
 
 </div>
 
-Android 参考程序可识别的 23 个机型配置使用同一姿态指引。飞行器请求竖直姿态时，动画演示如何抬起机头。右图是需要保持的姿态。进度按飞行器报告的阶段估算。此预览通过回放设备事件生成。
+Mini 4 Pro, Mini 5 Pro, Neo, Neo 2, Flip, Avata 2, Lito X1, Lito 1, Mavic 3, Mavic 3 Classic, Mavic 3 Pro, Mavic 3 Enterprise (3E), Mavic 3 Thermal (3T), Mavic 3 Multispectral (3M), Mavic 4 Pro, Air 3, Air 3S, Matrice 4T.
+
+当飞行器请求竖直姿态时，动画会演示如何抬起机头。请保持该姿态，直至出现下一条提示。
 
 ![高级校准姿态指引](images/calibration/advanced-gimbal-zh.png)
 
@@ -23,10 +25,10 @@ Android 参考使用遥控器上已经存在的本地 relay 服务 **`127.0.0.1:
 只在上述已有遥控器 relay 环境中运行。该独立命令不接受 `--kind` 或 `--locator`：
 
 ```bash
-python -m drone_service service advanced-gimbal --profile mini-3-pro --confirm-motion --confirm-controller-relay --timeout 180
+python -m drone_service service advanced-gimbal --profile mini-4-pro --confirm-motion --confirm-controller-relay --timeout 180
 ```
 
-Android 参考程序识别的 23 个机型代码可使用高级校准。启动位于 `127.0.0.1:40007` 的已授权本地遥控器中继，然后打开高级云台校准并按提示摆放无人机。该 Android 列表中没有 Spark。各机型与固件仍需实机验证。
+指南列出的 18 款机型可使用高级校准。启动本地遥控器中继 `127.0.0.1:40007`，然后按照姿态提示操作。Spark 使用常规校准。
 
 `--confirm-motion` 确认实体运动，`--confirm-controller-relay` 确认所需本地 relay 环境。`--timeout` 为正且有限的总秒数，默认 180。事件实时以 JSON 行写入 stderr，最终结果为 stdout 上的单个 JSON 对象。成功退出码为 0，操作失败为 3，取消为 130。Ctrl+C 只取消监测。
 
@@ -48,7 +50,7 @@ def report(event):
 with open_controller_relay() as transport:
     result = calibrate_advanced_gimbal(
         transport,
-        expected_model="WM162",
+        expected_model="WA140",
         confirm_motion=True,
         on_event=report,
         cancelled=lambda: False,

@@ -8,11 +8,11 @@
 
 On a physical DJI Spark (WM100A) running firmware `01.00.1000`, OSDSS read the aircraft serial number and package version over COM. The gimbal confirmed Joint Coarse in 13 seconds and Linear Hall in 27 seconds. The calibration window shows the current step, elapsed time and reply count.
 
-Classic gimbal calibration is available in all 59 aircraft profiles. The service checks the drone identity and gimbal presence before starting the selected Joint or Linear step. Spark can report WM100A. Completion on individual aircraft and firmware versions requires a device test. Zero-point centering waits for the gimbal to accept entry before starting. A refusal or timeout is reported.
+Classic gimbal calibration is available in all 60 aircraft profiles. The service checks the drone identity and gimbal presence before starting the selected Joint or Linear step. Spark can report WM100A. Completion on individual aircraft and firmware versions requires a device test. Zero-point centering waits for the gimbal to accept entry before starting. A refusal or timeout is reported.
 
 [Türkçe liste](model-matrix.md)
 
-**59 aircraft-code records. DJI drones only; controllers are outside the current scope.** Codes and names come from the supplied references, including legacy alternatives and an unresolved Mini 4K code difference.
+**60 aircraft-code records. DJI drones only; controllers are outside the current scope.** Codes and names come from the supplied references, including legacy alternatives and an unresolved Mini 4K code difference.
 
 **The Android calibration and desktop DevTool methods have separate columns.** The earlier single advanced-calibration column showed only the desktop registry rule; it did not describe the Android method.
 
@@ -24,7 +24,7 @@ How to read the table:
 - **Disabled: DevTool:** the desktop application blocks that method. It says nothing about the separate Android method.
 - **No registry entry / No mapping:** the reviewed source supplies no exact mapping.
 
-The Android-derived advanced calibration workflow is available for the 23 aircraft codes recognized by the Android app. Open Advanced gimbal calibration with the authorized local controller relay running at `127.0.0.1:40007`. Follow the position prompts. Spark is absent from that Android table. Physical model and firmware validation is still pending. [Advanced calibration guide](advanced-gimbal.md).
+Advanced calibration is available on the 18 models listed in the guide. Open the local controller relay at `127.0.0.1:40007` and follow the orientation prompts. Spark uses classic calibration. [Advanced calibration guide](advanced-gimbal.md).
 
 ## Recorded device-test reports in the source
 
@@ -58,6 +58,7 @@ Factory-mode and firmware columns also describe the primary reference. “USB ro
 | [DJI Lito X1](../src/drone_service/profiles/lito-x1.json) | `WA151` | Named; shared workflow | Enabled: DevMode | Enabled by registry | No mapping |
 | [DJI Matrice 100](../src/drone_service/profiles/matrice-100.json) | `MAT100` | Not listed | Enabled: DevMode | Enabled by registry | No mapping |
 | [DJI Matrice 200](../src/drone_service/profiles/matrice-200.json) | `MAT200` | Not listed | Enabled: DevMode | Enabled by registry | No mapping |
+| [DJI Matrice 4T](../src/drone_service/profiles/matrice-4t.json) | `WA345T` | — | — | — | — |
 | [DJI Matrice 600](../src/drone_service/profiles/matrice-600.json) | `MAT600` | Not listed | Enabled: DevMode | Enabled by registry | No mapping |
 | [DJI Mavic 2](../src/drone_service/profiles/mavic-2.json) | `WM240` | Not listed | Disabled: DevTool | Disabled by registry | Route defined |
 | [DJI Mavic 2 Enterprise](../src/drone_service/profiles/mavic-2-enterprise.json) | `WM245` | Not listed | Disabled: DevTool | Disabled by registry | Route defined |

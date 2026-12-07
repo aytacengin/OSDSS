@@ -33,6 +33,6 @@ OSDSS 通过 COM 或 LibUSB 自动识别 DJI 无人机，并在固定顶栏显�
 
 `required_mode` 记录操作前提，`unknown` 表示未确定。独立的 40021 修复不证明高级校准需要工厂模式。现有常规服务源码及离线测试不证明硬件/固件兼容。[架构](architecture.zh.md)、[测试](testing.zh.md)。
 
-Android 参考程序识别的 23 个机型代码可使用高级校准。启动位于 `127.0.0.1:40007` 的已授权本地遥控器中继，然后打开高级云台校准并按提示摆放无人机。该 Android 列表中没有 Spark。各机型与固件仍需实机验证。 [高级校准指南](advanced-gimbal.zh.md)。
+指南列出的 18 款机型可使用高级校准。启动本地遥控器中继 `127.0.0.1:40007`，然后按照姿态提示操作。Spark 使用常规校准。 [高级校准指南](advanced-gimbal.zh.md)。
 
 此本地遥控器 relay 与 PC 串口/COM、LibUSB 是不同传输方式。没有新增遥控器服务配置，也未迁移 Android USB-host/权限层。`controller_relay.open_controller_relay` 使用标准库，不安装或转发 relay。

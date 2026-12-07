@@ -224,8 +224,8 @@ def _dispatch(args, *, context_callback):
 def _advanced_dispatch(args, profile):
     if not args.confirm_motion or not args.confirm_controller_relay:
         raise ValueError("Explicit motion and existing-controller-relay confirmation are required")
-    from .advanced_gimbal_service import RECOGNIZED_MODEL_CODES
-    if (profile.model_code not in RECOGNIZED_MODEL_CODES or
+    from .advanced_gimbal_service import SUPPORTED_MODEL_CODES
+    if (profile.model_code not in SUPPORTED_MODEL_CODES or
             profile.capability("advanced_gimbal_calibration", "calibrate").status not in {"experimental", "verified"}):
         raise ValueError("The Android-reference workflow is not enabled for this aircraft profile")
     from .controller_relay import open_controller_relay

@@ -1,5 +1,4 @@
 """Reference-window behaviour with real profile data and offscreen Qt widgets."""
-from collections import Counter
 import copy
 import importlib.util
 import json
@@ -120,9 +119,7 @@ class ReferenceUIWidgetTests(unittest.TestCase):
             self.assertIn(operation_id, captions)
             caption_key = "operation_inspect" if operation_id == "inspect" else operation_id
             self.assertIn(self.window.words[caption_key], captions)
-        rendered = Counter(item.text() for item in self.window.centralWidget().findChildren(QLabel, "status"))
-        expected = Counter(self.window.words[data["status"]] for data in operations.values())
-        self.assertEqual(rendered, expected)
+        self.assertEqual(self.window.centralWidget().findChildren(QLabel, "status"), [])
 
     def test_model_picker_uses_real_profile_states_and_resets_demo(self):
         self.assertEqual(self.window.model_picker.count(), 4)
@@ -265,6 +262,20 @@ class ReferenceUIWidgetTests(unittest.TestCase):
                                      "endpoint": Endpoint("serial", "TEST-COM", "serial-location:synthetic"),
                                      "baudrate": 115200, "errors": []})
         self.flush_events()
+
+    def test_connected_photo_and_advanced_menu_follow_model_changes(self):
+        self.use_live_window(detected=False)
+        for model, supported in (("spark", False), ("mini-4-pro", True), ("matrice-4t", True), ("mini-3-pro", False)):
+            with self.subTest(model=model):
+                self.apply_detected_model(model)
+                drawing = self.window.centralWidget().findChild(reference_ui.AircraftDrawing)
+                self.assertIsNotNone(drawing)
+                self.assertFalse(drawing.photo.isNull())
+                self.assertTrue(drawing.has_profile)
+                self.assertEqual(self.window.nav_buttons["advanced_gimbal_calibration"].isEnabled(), supported)
+                self.window.select_module("advanced_gimbal_calibration")
+                self.assertEqual(self.window.module_id == "advanced_gimbal_calibration", supported)
+        self.assertEqual(self.window.module_id, "gimbal_calibration")
 
     def use_registration_window(self, *, language='en', consented=True, computer_name='SERVICE-TEST-PC',
                                 country='TR', city='Istanbul', prompted=True):

@@ -6,9 +6,11 @@
 
 </div>
 
+The aircraft card shows the connected model’s photo when available. The advanced calibration menu follows the detected model. Operation bars show percentages when progress can be measured. On completion, Done closes the calibration window.
+
 On a physical DJI Spark (WM100A) running firmware `01.00.1000`, OSDSS read the aircraft serial number and package version over COM. The gimbal confirmed Joint Coarse in 13 seconds and Linear Hall in 27 seconds. The calibration window shows the current step, elapsed time and reply count.
 
-Classic gimbal calibration is available in all 59 aircraft profiles. The service checks the drone identity and gimbal presence before starting the selected Joint or Linear step. Spark can report WM100A. Completion on individual aircraft and firmware versions requires a device test. Zero-point centering waits for the gimbal to accept entry before starting. A refusal or timeout is reported.
+Classic gimbal calibration is available in all 60 aircraft profiles. The service checks the drone identity and gimbal presence before starting the selected Joint or Linear step. Spark can report WM100A. Completion on individual aircraft and firmware versions requires a device test. Zero-point centering waits for the gimbal to accept entry before starting. A refusal or timeout is reported.
 
 Alpha.5 adds the shared OSDSS drone icon to both Windows executables, window titles and taskbar entries. The original SVG, PNG and multi-resolution ICO live in `assets/branding`; the application still has 12 UI languages and documentation has five.
 
@@ -34,7 +36,7 @@ Alpha.5 adds the shared OSDSS drone icon to both Windows executables, window tit
 
 | Aircraft code profiles | Independent modules | Catalog-label languages |
 | --- | --- | --- |
-| **59** reference records | **11** service modules | **12** languages |
+| **60** reference records | **11** service modules | **12** languages |
 
 [All model records](docs/model-matrix.md) · [Connection architecture](docs/architecture.md) · [Advanced gimbal reference](docs/advanced-gimbal.md) · [Board reader](docs/board-documents.md)
 
@@ -73,13 +75,13 @@ Advanced calibration uses the separate controller relay at `127.0.0.1:40007`. Ph
 
 ## Reference interface
 
-The Python/PySide6 interface has **12 UI languages, 59 aircraft-code profiles for identification and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented.
+The Python/PySide6 interface has **12 UI languages, 60 aircraft-code profiles for identification and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented.
 
 OSDSS automatically identifies a DJI aircraft over COM or LibUSB and shows its name and port in the fixed header. While it remains connected, OSDSS checks that the endpoint is present without reopening it. The USB device list is on the customer’s USB Bridge screen. `--demo` keeps four offline fixtures; screenshot and self-check modes do not probe hardware.
 
 The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for WM231/WM232/WM162/WA140, and center the WM162 gimbal. These operations are experimental; verification is recorded per operation and firmware in each aircraft profile.
 
-Classic gimbal calibration is available in all 59 aircraft profiles. The service checks the drone identity and gimbal presence before starting the selected Joint or Linear step. Spark can report WM100A. Completion on individual aircraft and firmware versions requires a device test. Zero-point centering waits for the gimbal to accept entry before starting. A refusal or timeout is reported.
+Classic gimbal calibration is available in all 60 aircraft profiles. The service checks the drone identity and gimbal presence before starting the selected Joint or Linear step. Spark can report WM100A. Completion on individual aircraft and firmware versions requires a device test. Zero-point centering waits for the gimbal to accept entry before starting. A refusal or timeout is reported.
 
 The embedded Firmware panel lists packages for the selected aircraft and ARB level, with Download and Flash actions. The normal transfer engine supports four experimental trial profiles (WM231/WM232/WM162/WA140) and reports transfer, installation and version verification separately. Offline tests do not establish hardware compatibility. The runtime checks the actual aircraft model before transfer; ARB remains a user declaration, and transfer alone does not count as successful installation.
 
@@ -93,7 +95,7 @@ The embedded Firmware panel lists packages for the selected aircraft and ARB lev
 
 The `transport` extra now includes `libusb-package` as a fallback after existing PyUSB system backends. A separate Google Platform-Tools 33.0.3 Windows x86 fastboot bundle is available with companion DLLs and original notices. Neither installs OS USB drivers or completes 10016 repair; Air reference files, including `libusbex.exe`, are available separately; an OSDSS execution adapter is not implemented. [Air helper files and details](assets/tools/windows-x86/air-camera-service/README.md). [Fastboot files](assets/tools/windows-x86/fastboot/README.md) · [Normal-service guide](docs/normal-services.md).
 
-The Android-derived advanced calibration workflow is available for the 23 aircraft codes recognized by the Android app. Open Advanced gimbal calibration with the authorized local controller relay running at `127.0.0.1:40007`. Follow the position prompts. Spark is absent from that Android table. Physical model and firmware validation is still pending. [Advanced calibration guide](docs/advanced-gimbal.md)
+Advanced calibration is available on the 18 models listed in the guide. Open the local controller relay at `127.0.0.1:40007` and follow the orientation prompts. Spark uses classic calibration. [Advanced calibration guide](docs/advanced-gimbal.md)
 
 **Air 2 / Air 2S files and code:** model-specific reference image downloads and read-only camera identification helpers are available. Air 2 (`WM231`) uses the `factory.img` reference; Air 2S (`WM232`) uses `cali.img`. These are not a complete 10016 repair. [Downloads and API](docs/air-camera-files.md).
 
@@ -103,7 +105,7 @@ Mini 3 Pro (`WM162`) and Mini 4 Pro (`WA140`) also have separate, unchanged `.si
 
 [DJI Mini 3 Pro (WM162)](assets/camera-service/dji-mini-3-pro/README.md) · [DJI Mini 4 Pro (WA140)](assets/camera-service/dji-mini-4-pro/README.md)
 
-The Python package also provides 59 aircraft-code profiles, 11 module definitions, local board tools and offline tests. Module titles and status labels are available in 12 languages. Catalog and board commands work offline; explicit `service` commands can connect to the selected aircraft.
+The Python package also provides 60 aircraft-code profiles, 11 module definitions, local board tools and offline tests. Module titles and status labels are available in 12 languages. Catalog and board commands work offline; explicit `service` commands can connect to the selected aircraft.
 
 Implemented operations are marked `experimental` within their declared scope; other operations remain `planned` or `unsupported`. None is hardware-verified in OSDSS. A model appearing in the catalog is **not a compatibility claim**, and complete 10016 repair remains unimplemented.
 
@@ -129,7 +131,7 @@ Configuration work concerns supported, authorized interfaces and applicable oper
 
 Each model has its own JSON file. Every module and operation is declared explicitly for that model, with its status, exact verified firmware versions and test evidence.
 
-The catalog contains **59 aircraft code profiles** from the primary and Android references, including legacy alternative codes. These are reference records, not 59 verified supported products. See the [complete model matrix and unresolved code differences](docs/model-matrix.md). Each profile remains separate.
+The catalog has 60 aircraft-code profiles, including the 59 codes from the original sources and Matrice 4T (WA345T). [complete model matrix and unresolved code differences](docs/model-matrix.md)
 
 ```text
 src/drone_service/

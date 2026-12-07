@@ -110,7 +110,7 @@ class _Fragments:
             yield bytes(self.plain)
 
 
-_RELEASE = re.compile(rb"<release\b[^<>]{0,2048}>", re.I)
+_RELEASE = re.compile(rb"<release\b[^<>]{0,2048}(?:>|\Z)", re.I)
 _RELEASE_ATTR = re.compile(rb"""\s(version|antirollback|antirollback_ext)\s*=\s*(["'])([^"'<>]{0,64})\2""", re.I)
 
 
@@ -126,10 +126,14 @@ def _package_fields(fragments, expected_model):
         complete |= bool(_FORMAL.search(part)) and (b"</firmware>" in part or b"</dji>" in part)
         for tag in _RELEASE.findall(part):
             attrs = {key.lower(): value for key, _, value in _RELEASE_ATTR.findall(tag)}
+            # The current release tag can span several USB reports. A complete
+            # quoted value is usable early if its release version already matches.
+            if not tag.endswith(b">") and (not version or attrs.get(b"version") != version.encode()):
+                continue
             if version and attrs.get(b"version", version.encode()) != version.encode():
                 continue
             level = attrs.get(b"antirollback")
-            if level is None:
+            if level is None and tag.endswith(b">"):
                 match = re.fullmatch(rb"(?:[A-Za-z]+:)?([0-9]{1,9})", attrs.get(b"antirollback_ext", b""))
                 level = match[1] if match else None
             if level is not None and re.fullmatch(rb"[0-9]{1,9}", level):
@@ -180,7 +184,7 @@ def read_firmware_identity(transport, *, expected_model=None, usb_pid=None, time
                 received = False
                 while time.monotonic() < route_deadline:
                     payload = _reply(transport, route, 0x4F, sequence,
-                                     min(route_deadline, time.monotonic() + .15))
+                                     min(route_deadline, time.monotonic() + (.4 if received else .15)))
                     if payload is None:
                         break
                     if len(payload) <= 16:
@@ -188,6 +192,8 @@ def read_firmware_identity(transport, *, expected_model=None, usb_pid=None, time
                     received = True
                     fragments.add(payload)
                     version, arb, complete = _package_fields(fragments, expected_model)
+                    if version and arb is None and not complete:
+                        route_deadline = deadline
                     if complete or (version and arb is not None):
                         break
                 if not received or complete or (version and arb is not None):

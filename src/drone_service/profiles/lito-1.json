@@ -50,10 +50,9 @@
         "status": "experimental",
         "firmware_versions": [],
         "evidence": [
-          "tests/test_advanced_gimbal_service.py (offline only)",
-          "docs/advanced-gimbal.md"
+          "tests/test_advanced_gimbal_service.py (offline)"
         ],
-        "notes": "The Android relay workflow recognizes this aircraft code. The service checks relay identity before motion and reports live positioning prompts.",
+        "notes": "Available through the controller relay for this model.",
         "required_mode": "unknown",
         "reference": {
           "state": "unmapped",
@@ -68,10 +67,9 @@
         "status": "experimental",
         "firmware_versions": [],
         "evidence": [
-          "tests/test_advanced_gimbal_service.py (offline only)",
-          "docs/advanced-gimbal.md"
+          "tests/test_advanced_gimbal_service.py (offline)"
         ],
-        "notes": "The Android relay workflow recognizes this aircraft code. The service checks relay identity before motion and reports live positioning prompts.",
+        "notes": "Available through the controller relay for this model.",
         "required_mode": "unknown",
         "reference": {
           "state": "unmapped",

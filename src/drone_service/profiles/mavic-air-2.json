@@ -48,13 +48,10 @@
     },
     "advanced_gimbal_calibration": {
       "calibrate": {
-        "status": "experimental",
+        "status": "unsupported",
         "firmware_versions": [],
-        "evidence": [
-          "tests/test_advanced_gimbal_service.py (offline only)",
-          "docs/advanced-gimbal.md"
-        ],
-        "notes": "The Android relay workflow recognizes this aircraft code. The service checks relay identity before motion and reports live positioning prompts.",
+        "evidence": [],
+        "notes": "Outside the advanced calibration model list.",
         "required_mode": "unknown",
         "reference": {
           "state": "excluded",
@@ -68,13 +65,10 @@
         }
       },
       "observe_progress": {
-        "status": "experimental",
+        "status": "unsupported",
         "firmware_versions": [],
-        "evidence": [
-          "tests/test_advanced_gimbal_service.py (offline only)",
-          "docs/advanced-gimbal.md"
-        ],
-        "notes": "The Android relay workflow recognizes this aircraft code. The service checks relay identity before motion and reports live positioning prompts.",
+        "evidence": [],
+        "notes": "Outside the advanced calibration model list.",
         "required_mode": "unknown",
         "reference": {
           "state": "unmapped",

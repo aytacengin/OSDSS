@@ -6,7 +6,9 @@
 
 </div>
 
-The 23 aircraft profiles recognized by the Android reference share its orientation guide. A vertical-position request from the aircraft starts the nose-up animation. The picture on the right shows the position to hold. The progress estimate uses the stages reported by the aircraft. This preview replays a device event.
+Mini 4 Pro, Mini 5 Pro, Neo, Neo 2, Flip, Avata 2, Lito X1, Lito 1, Mavic 3, Mavic 3 Classic, Mavic 3 Pro, Mavic 3 Enterprise (3E), Mavic 3 Thermal (3T), Mavic 3 Multispectral (3M), Mavic 4 Pro, Air 3, Air 3S, Matrice 4T.
+
+When the aircraft requests the upright position, the animation shows how to raise its nose. Hold the position shown until the next prompt.
 
 ![Advanced calibration orientation guide](images/calibration/advanced-gimbal-en.png)
 
@@ -23,10 +25,10 @@ The controller is a transport intermediary for servicing the aircraft. No contro
 Run only in the existing controller-relay environment described above. This separate command does not take `--kind` or `--locator`:
 
 ```bash
-python -m drone_service service advanced-gimbal --profile mini-3-pro --confirm-motion --confirm-controller-relay --timeout 180
+python -m drone_service service advanced-gimbal --profile mini-4-pro --confirm-motion --confirm-controller-relay --timeout 180
 ```
 
-The Android-derived advanced calibration workflow is available for the 23 aircraft codes recognized by the Android app. Open Advanced gimbal calibration with the authorized local controller relay running at `127.0.0.1:40007`. Follow the position prompts. Spark is absent from that Android table. Physical model and firmware validation is still pending.
+Advanced calibration is available on the 18 models listed in the guide. Open the local controller relay at `127.0.0.1:40007` and follow the orientation prompts. Spark uses classic calibration.
 
 `--confirm-motion` acknowledges physical movement; `--confirm-controller-relay` acknowledges the required local relay environment. `--timeout` is a positive finite total time in seconds (default 180). Events are emitted immediately as JSON lines on stderr; the final result is one JSON object on stdout. Exit status is 0 for success, 3 for an unsuccessful operation and 130 for cancellation. Ctrl+C cancels monitoring only.
 
@@ -48,7 +50,7 @@ def report(event):
 with open_controller_relay() as transport:
     result = calibrate_advanced_gimbal(
         transport,
-        expected_model="WM162",
+        expected_model="WA140",
         confirm_motion=True,
         on_event=report,
         cancelled=lambda: False,

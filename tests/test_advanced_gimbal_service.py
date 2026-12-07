@@ -17,7 +17,7 @@ def state(stage, value, extra=b"", **options):
     return build_packet(**defaults)
 
 
-def identity(payload=b"WM162", *, cmd_id=130):
+def identity(payload=b"WA140", *, cmd_id=130):
     return build_packet(3, 2, 0, cmd_id, payload=payload, flags=0x80)
 
 
@@ -98,7 +98,7 @@ class AdvancedGimbalTests(unittest.TestCase):
         self.addCleanup(self.patcher.stop)
 
     def run_service(self, relay, **options):
-        defaults = dict(expected_model="WM162", confirm_motion=True)
+        defaults = dict(expected_model="WA140", confirm_motion=True)
         defaults.update(options)
         return calibrate_advanced_gimbal(relay, **defaults)
 
@@ -109,7 +109,7 @@ class AdvancedGimbalTests(unittest.TestCase):
         self.assertTrue(result.ok)
         self.assertTrue(result.calibration_completed)
         self.assertTrue(result.ack_received)
-        self.assertEqual(result.model_code, "WM162")
+        self.assertEqual(result.model_code, "WA140")
         self.assertEqual(result.status, "completed")
         self.assertEqual(result.progress_percent, 100)
         self.assertFalse(result.calibration_may_continue)
@@ -151,7 +151,7 @@ class AdvancedGimbalTests(unittest.TestCase):
         self.assertTrue(self.run_service(relay).ok)
 
     def test_exact_model_mismatch_and_ambiguous_codes_never_trigger(self):
-        for response in (identity(b"WM231"), identity(b"WM162 WM231"),
+        for response in (identity(b"WM231"), identity(b"WA140 WM231"),
                          identity() + identity(b"WM232")):
             relay = FakeRelay(self.clock, model_response=response)
             result = self.run_service(relay)
@@ -162,21 +162,21 @@ class AdvancedGimbalTests(unittest.TestCase):
             self.assertTrue(result.identity_frame_hex)
 
     def test_prefix_is_not_an_exact_model_match(self):
-        relay = FakeRelay(self.clock, model_response=identity(b"WM1617"))
-        result = self.run_service(relay, expected_model="WM161")
+        relay = FakeRelay(self.clock, model_response=identity(b"WM2605"))
+        result = self.run_service(relay, expected_model="WM260")
         self.assertEqual(result.status, "model_mismatch")
         self.assertEqual(relay.triggers, [])
 
     def test_no_identity_or_controller_version_never_triggers(self):
-        for response in (b"", identity(b"RC WM162", cmd_id=1), state(1, 1),
-                         identity(b"prefixWM162suffix")):
+        for response in (b"", identity(b"RC WA140", cmd_id=1), state(1, 1),
+                         identity(b"prefixWA140suffix")):
             relay = FakeRelay(self.clock, model_response=response)
             self.assertEqual(self.run_service(relay).status, "identity_timeout")
             self.assertEqual(relay.triggers, [])
 
     def test_alternate_source_identity_response_and_case_are_recognized(self):
-        relay = FakeRelay(self.clock, model_response=identity(b"model=wm162", cmd_id=129))
-        self.assertTrue(self.run_service(relay, expected_model=" wm162 ").ok)
+        relay = FakeRelay(self.clock, model_response=identity(b"model=wa140", cmd_id=129))
+        self.assertTrue(self.run_service(relay, expected_model=" wa140 ").ok)
 
     def test_fragmented_noisy_and_corrupt_packets_resynchronize(self):
         active = state(1, 1)

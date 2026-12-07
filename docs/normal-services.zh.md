@@ -70,6 +70,6 @@ python -m drone_service service gimbal-center --confirm-motion --kind serial --l
 
 测试使用模拟连接和本地参考资产，检查解析、错误处理、写入前提/回读及回中状态转换，不操作无人机。这些服务不包含 GUI、EXE、工厂模式自动化或启动/分区写入流程。[架构](architecture.zh.md)、[连接](transport-and-modes.zh.md)、[测试](testing.zh.md)。
 
-Android 参考程序识别的 23 个机型代码可使用高级校准。启动位于 `127.0.0.1:40007` 的已授权本地遥控器中继，然后打开高级云台校准并按提示摆放无人机。该 Android 列表中没有 Spark。各机型与固件仍需实机验证。 [高级校准指南](advanced-gimbal.zh.md)。
+指南列出的 18 款机型可使用高级校准。启动本地遥控器中继 `127.0.0.1:40007`，然后按照姿态提示操作。Spark 使用常规校准。 [高级校准指南](advanced-gimbal.zh.md)。
 
 `transport` 可选依赖现在会在既有 PyUSB 系统后端之后尝试 `libusb-package`。另提供 Google Platform-Tools 33.0.3 Windows x86 fastboot 工具包，含配套 DLL 和原始声明。二者均不安装操作系统 USB 驱动或完成 10016 修复；包括 `libusbex.exe` 的 Air 参考文件单独提供，OSDSS 执行适配器尚未实现。 [Air 辅助文件与详情](../assets/tools/windows-x86/air-camera-service/README.zh.md). [Fastboot 文件](../assets/tools/windows-x86/fastboot/README.zh.md).

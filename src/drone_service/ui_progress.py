@@ -20,12 +20,12 @@ class OperationProgress(QProgressBar):
         self.setTextVisible(False)
         self.show()
 
-    def counted(self, done, total, *, percent=False):
+    def counted(self, done, total):
         if total <= 0:
             self.waiting()
             return
         self.setRange(0, total)
         self.setValue(max(0, min(done, total)))
-        self.setFormat("%p%" if percent else "%v / %m")
+        self.setFormat("%p%")
         self.setTextVisible(True)
         self.show()

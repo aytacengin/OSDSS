@@ -243,7 +243,7 @@
     "battery_idle": "Connect a CP2112 adapter, then find adapters to read a battery.",
     "battery_no_adapters": "No CP2112 adapter found.",
     "battery_ready": "Select the connected adapter and the appropriate read profile.",
-    "battery_reading": "Reading battery: {done}/{total}",
+    "battery_reading": "Reading battery: {percent}",
     "battery_discovering": "Looking for CP2112 adapters…",
     "battery_success": "Battery information read.",
     "battery_partial": "Some fields could not be read. Check the results below.",
@@ -354,7 +354,9 @@
     "service_start_calibration": "Start calibration",
     "service_live_phase": "{phase} · {seconds} s · {reports} replies",
     "service_no_gimbal": "The gimbal did not reply to the connection check.",
-    "service_no_confirmation": "The gimbal did not confirm completion."
+    "service_no_confirmation": "The gimbal did not confirm completion.",
+    "service_done": "Done",
+    "service_empty": "No operations available for this model in this section."
   },
   "tr": {
     "workspace": "SERVİS ÇALIŞMA ALANI",
@@ -458,7 +460,7 @@
     "service_close": "Kapat",
     "service_idle": "Bağlantı türünü seçip bağlantı noktalarını arayın.",
     "service_busy": "İşlem sürüyor; kapatmadan önce bekleyin.",
-    "service_success": "Tamamlandı",
+    "service_success": "İşlem tamamlandı",
     "service_failure": "İşlem başarısız",
     "service_discovered": "Arama tamamlandı. Doğru bağlantı noktasını seçin.",
     "service_required": "Bağlantı noktasını seçip gerekli alanları doldurun.",
@@ -600,7 +602,7 @@
     "battery_idle": "CP2112 adaptörünü bağlayın, ardından bataryayı okumak için adaptörleri bulun.",
     "battery_no_adapters": "CP2112 adaptörü bulunamadı.",
     "battery_ready": "Bağlı adaptörü ve uygun okuma profilini seçin.",
-    "battery_reading": "Batarya okunuyor: {done}/{total}",
+    "battery_reading": "Batarya okunuyor: {percent}",
     "battery_discovering": "CP2112 adaptörleri aranıyor…",
     "battery_success": "Batarya bilgileri okundu.",
     "battery_partial": "Bazı alanlar okunamadı. Aşağıdaki sonuçları kontrol edin.",
@@ -711,7 +713,9 @@
     "service_start_calibration": "Kalibrasyonu başlat",
     "service_live_phase": "{phase} · {seconds} sn · {reports} yanıt",
     "service_no_gimbal": "Gimbal bağlantı kontrolüne yanıt vermedi.",
-    "service_no_confirmation": "Gimbal işlemin tamamlandığını bildirmedi."
+    "service_no_confirmation": "Gimbal işlemin tamamlandığını bildirmedi.",
+    "service_done": "Bitti",
+    "service_empty": "Bu model için bu bölümde kullanılabilir işlem yok."
   },
   "zh": {
     "workspace": "维修工作区",
@@ -957,7 +961,7 @@
     "battery_idle": "连接 CP2112 适配器，然后查找适配器以读取电池。",
     "battery_no_adapters": "未找到 CP2112 适配器。",
     "battery_ready": "选择已连接的适配器和合适的读取配置。",
-    "battery_reading": "正在读取电池：{done}/{total}",
+    "battery_reading": "正在读取电池：{percent}",
     "battery_discovering": "正在查找 CP2112 适配器…",
     "battery_success": "已读取电池信息。",
     "battery_partial": "部分字段无法读取。请检查下方结果。",
@@ -1068,7 +1072,9 @@
     "service_start_calibration": "开始校准",
     "service_live_phase": "{phase} · {seconds} 秒 · {reports} 条回复",
     "service_no_gimbal": "云台未响应连接检查。",
-    "service_no_confirmation": "云台未确认完成。"
+    "service_no_confirmation": "云台未确认完成。",
+    "service_done": "完成",
+    "service_empty": "此型号在此处没有可用操作。"
   },
   "hi": {
     "workspace": "सर्विस कार्यक्षेत्र",
@@ -1314,7 +1320,7 @@
     "battery_idle": "CP2112 अडैप्टर जोड़ें, फिर बैटरी पढ़ने के लिए अडैप्टर खोजें।",
     "battery_no_adapters": "कोई CP2112 अडैप्टर नहीं मिला।",
     "battery_ready": "जुड़ा अडैप्टर और उपयुक्त रीड प्रोफ़ाइल चुनें।",
-    "battery_reading": "बैटरी पढ़ी जा रही है: {done}/{total}",
+    "battery_reading": "बैटरी पढ़ी जा रही है: {percent}",
     "battery_discovering": "CP2112 अडैप्टर खोजे जा रहे हैं…",
     "battery_success": "बैटरी जानकारी पढ़ी गई।",
     "battery_partial": "कुछ फ़ील्ड नहीं पढ़े जा सके। नीचे के परिणाम देखें।",
@@ -1425,7 +1431,9 @@
     "service_start_calibration": "कैलिब्रेशन शुरू करें",
     "service_live_phase": "{phase} · {seconds} सेकंड · {reports} उत्तर",
     "service_no_gimbal": "गिम्बल ने कनेक्शन जाँच का उत्तर नहीं दिया।",
-    "service_no_confirmation": "गिम्बल से पूरा होने की पुष्टि नहीं मिली।"
+    "service_no_confirmation": "गिम्बल से पूरा होने की पुष्टि नहीं मिली।",
+    "service_done": "पूरा हुआ",
+    "service_empty": "इस मॉडल के लिए इस अनुभाग में कोई कार्रवाई उपलब्ध नहीं है।"
   },
   "ar": {
     "workspace": "مساحة عمل الصيانة",
@@ -1671,7 +1679,7 @@
     "battery_idle": "صِل محوّل CP2112، ثم ابحث عن المحوّلات لقراءة البطارية.",
     "battery_no_adapters": "لم يُعثر على محوّل CP2112.",
     "battery_ready": "اختر المحوّل المتصل وملف القراءة المناسب.",
-    "battery_reading": "جارٍ قراءة البطارية: {done}/{total}",
+    "battery_reading": "جارٍ قراءة البطارية: {percent}",
     "battery_discovering": "جارٍ البحث عن محوّلات CP2112…",
     "battery_success": "تمت قراءة معلومات البطارية.",
     "battery_partial": "تعذّرت قراءة بعض الحقول. راجع النتائج أدناه.",
@@ -1782,7 +1790,9 @@
     "service_start_calibration": "بدء المعايرة",
     "service_live_phase": "{phase} · {seconds} ث · {reports} ردود",
     "service_no_gimbal": "لم يستجب الجيمبال لفحص الاتصال.",
-    "service_no_confirmation": "لم يؤكد الجيمبال اكتمال العملية."
+    "service_no_confirmation": "لم يؤكد الجيمبال اكتمال العملية.",
+    "service_done": "تم",
+    "service_empty": "لا تتوفر عمليات لهذا الطراز في هذا القسم."
   },
   "de": {
     "workspace": "SERVICE-ARBEITSBEREICH",
@@ -2028,7 +2038,7 @@
     "battery_idle": "CP2112-Adapter anschließen und anschließend Adapter suchen, um den Akku auszulesen.",
     "battery_no_adapters": "Kein CP2112-Adapter gefunden.",
     "battery_ready": "Den angeschlossenen Adapter und das passende Leseprofil auswählen.",
-    "battery_reading": "Akku wird gelesen: {done}/{total}",
+    "battery_reading": "Akku wird gelesen: {percent}",
     "battery_discovering": "CP2112-Adapter werden gesucht…",
     "battery_success": "Akkuinformationen gelesen.",
     "battery_partial": "Einige Felder konnten nicht gelesen werden. Ergebnisse unten prüfen.",
@@ -2139,7 +2149,9 @@
     "service_start_calibration": "Kalibrierung starten",
     "service_live_phase": "{phase} · {seconds} s · {reports} Antworten",
     "service_no_gimbal": "Der Gimbal hat auf die Verbindungsprüfung nicht geantwortet.",
-    "service_no_confirmation": "Der Gimbal hat den Abschluss nicht bestätigt."
+    "service_no_confirmation": "Der Gimbal hat den Abschluss nicht bestätigt.",
+    "service_done": "Fertig",
+    "service_empty": "Für dieses Modell sind hier keine Vorgänge verfügbar."
   },
   "fr": {
     "workspace": "ESPACE DE MAINTENANCE",
@@ -2385,7 +2397,7 @@
     "battery_idle": "Branchez un adaptateur CP2112, puis recherchez les adaptateurs pour lire la batterie.",
     "battery_no_adapters": "Aucun adaptateur CP2112 trouvé.",
     "battery_ready": "Choisissez l’adaptateur connecté et le profil de lecture adapté.",
-    "battery_reading": "Lecture de la batterie : {done}/{total}",
+    "battery_reading": "Lecture de la batterie : {percent}",
     "battery_discovering": "Recherche des adaptateurs CP2112…",
     "battery_success": "Informations de batterie lues.",
     "battery_partial": "Certains champs n’ont pas pu être lus. Vérifiez les résultats ci-dessous.",
@@ -2496,7 +2508,9 @@
     "service_start_calibration": "Démarrer l’étalonnage",
     "service_live_phase": "{phase} · {seconds} s · {reports} réponses",
     "service_no_gimbal": "La nacelle ne répond pas au contrôle de connexion.",
-    "service_no_confirmation": "La nacelle n’a pas confirmé la fin de l’opération."
+    "service_no_confirmation": "La nacelle n’a pas confirmé la fin de l’opération.",
+    "service_done": "Terminé",
+    "service_empty": "Aucune opération disponible ici pour ce modèle."
   },
   "it": {
     "workspace": "AREA DI ASSISTENZA",
@@ -2742,7 +2756,7 @@
     "battery_idle": "Collega un adattatore CP2112, poi cerca gli adattatori per leggere la batteria.",
     "battery_no_adapters": "Nessun adattatore CP2112 trovato.",
     "battery_ready": "Seleziona l’adattatore collegato e il profilo di lettura adatto.",
-    "battery_reading": "Lettura batteria: {done}/{total}",
+    "battery_reading": "Lettura batteria: {percent}",
     "battery_discovering": "Ricerca adattatori CP2112…",
     "battery_success": "Informazioni della batteria lette.",
     "battery_partial": "Impossibile leggere alcuni campi. Controlla i risultati qui sotto.",
@@ -2853,7 +2867,9 @@
     "service_start_calibration": "Avvia calibrazione",
     "service_live_phase": "{phase} · {seconds} s · {reports} risposte",
     "service_no_gimbal": "Il gimbal non ha risposto alla verifica della connessione.",
-    "service_no_confirmation": "Il gimbal non ha confermato il completamento."
+    "service_no_confirmation": "Il gimbal non ha confermato il completamento.",
+    "service_done": "Fine",
+    "service_empty": "Nessuna operazione disponibile qui per questo modello."
   },
   "ru": {
     "workspace": "РАБОЧАЯ ОБЛАСТЬ СЕРВИСА",
@@ -3099,7 +3115,7 @@
     "battery_idle": "Подключите адаптер CP2112, затем найдите адаптеры для чтения батареи.",
     "battery_no_adapters": "Адаптер CP2112 не найден.",
     "battery_ready": "Выберите подключённый адаптер и подходящий профиль чтения.",
-    "battery_reading": "Чтение батареи: {done}/{total}",
+    "battery_reading": "Чтение батареи: {percent}",
     "battery_discovering": "Поиск адаптеров CP2112…",
     "battery_success": "Данные батареи прочитаны.",
     "battery_partial": "Некоторые поля не удалось прочитать. Проверьте результаты ниже.",
@@ -3210,7 +3226,9 @@
     "service_start_calibration": "Начать калибровку",
     "service_live_phase": "{phase} · {seconds} с · ответов: {reports}",
     "service_no_gimbal": "Подвес не ответил на проверку связи.",
-    "service_no_confirmation": "Подвес не подтвердил завершение операции."
+    "service_no_confirmation": "Подвес не подтвердил завершение операции.",
+    "service_done": "Готово",
+    "service_empty": "В этом разделе нет операций для данной модели."
   },
   "sw": {
     "workspace": "ENEO LA HUDUMA",
@@ -3456,7 +3474,7 @@
     "battery_idle": "Unganisha adapta ya CP2112, kisha tafuta adapta ili kusoma betri.",
     "battery_no_adapters": "Hakuna adapta ya CP2112 iliyopatikana.",
     "battery_ready": "Chagua adapta iliyounganishwa na wasifu unaofaa wa kusoma.",
-    "battery_reading": "Inasoma betri: {done}/{total}",
+    "battery_reading": "Inasoma betri: {percent}",
     "battery_discovering": "Inatafuta adapta za CP2112…",
     "battery_success": "Taarifa za betri zimesomwa.",
     "battery_partial": "Baadhi ya sehemu hazikusomeka. Angalia matokeo hapa chini.",
@@ -3567,7 +3585,9 @@
     "service_start_calibration": "Anza urekebishaji",
     "service_live_phase": "{phase} · sek {seconds} · majibu {reports}",
     "service_no_gimbal": "Gimbali haikujibu ukaguzi wa muunganisho.",
-    "service_no_confirmation": "Gimbali haikuthibitisha kukamilika kwa kazi."
+    "service_no_confirmation": "Gimbali haikuthibitisha kukamilika kwa kazi.",
+    "service_done": "Imekamilika",
+    "service_empty": "Hakuna shughuli zinazopatikana hapa kwa modeli hii."
   },
   "th": {
     "workspace": "พื้นที่งานซ่อมบำรุง",
@@ -3813,7 +3833,7 @@
     "battery_idle": "เชื่อมต่ออะแดปเตอร์ CP2112 แล้วค้นหาอะแดปเตอร์เพื่ออ่านแบตเตอรี่",
     "battery_no_adapters": "ไม่พบอะแดปเตอร์ CP2112",
     "battery_ready": "เลือกอะแดปเตอร์ที่เชื่อมต่อและโปรไฟล์การอ่านที่เหมาะสม",
-    "battery_reading": "กำลังอ่านแบตเตอรี่: {done}/{total}",
+    "battery_reading": "กำลังอ่านแบตเตอรี่: {percent}",
     "battery_discovering": "กำลังค้นหาอะแดปเตอร์ CP2112…",
     "battery_success": "อ่านข้อมูลแบตเตอรี่แล้ว",
     "battery_partial": "อ่านบางช่องไม่ได้ โปรดตรวจสอบผลลัพธ์ด้านล่าง",
@@ -3924,7 +3944,9 @@
     "service_start_calibration": "เริ่มการปรับเทียบ",
     "service_live_phase": "{phase} · {seconds} วินาที · ตอบกลับ {reports} ครั้ง",
     "service_no_gimbal": "กิมบอลไม่ตอบสนองต่อการตรวจสอบการเชื่อมต่อ",
-    "service_no_confirmation": "กิมบอลไม่ได้ยืนยันว่าเสร็จสมบูรณ์"
+    "service_no_confirmation": "กิมบอลไม่ได้ยืนยันว่าเสร็จสมบูรณ์",
+    "service_done": "เสร็จสิ้น",
+    "service_empty": "ไม่มีการทำงานสำหรับรุ่นนี้ในส่วนนี้"
   },
   "zh_tw": {
     "workspace": "維修工作區",
@@ -4170,7 +4192,7 @@
     "battery_idle": "連接 CP2112 轉接器，然後尋找轉接器以讀取電池。",
     "battery_no_adapters": "找不到 CP2112 轉接器。",
     "battery_ready": "選擇已連接的轉接器和合適的讀取設定。",
-    "battery_reading": "正在讀取電池：{done}/{total}",
+    "battery_reading": "正在讀取電池：{percent}",
     "battery_discovering": "正在尋找 CP2112 轉接器…",
     "battery_success": "已讀取電池資訊。",
     "battery_partial": "部分欄位無法讀取。請檢查下方結果。",
@@ -4281,6 +4303,8 @@
     "service_start_calibration": "開始校準",
     "service_live_phase": "{phase} · {seconds} 秒 · {reports} 則回覆",
     "service_no_gimbal": "雲台未回應連線檢查。",
-    "service_no_confirmation": "雲台未確認操作完成。"
+    "service_no_confirmation": "雲台未確認操作完成。",
+    "service_done": "完成",
+    "service_empty": "此機型在此區段沒有可用操作。"
   }
 }

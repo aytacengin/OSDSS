@@ -33,6 +33,6 @@ Reboot may change USB address, PID, interfaces, endpoints and COM name. Another 
 
 `required_mode` records an operation's prerequisite; `unknown` means unresolved. The separate 40021 repair does not establish a factory-mode requirement for advanced calibration. Existing normal-service source and offline tests do not establish hardware/firmware compatibility. [Architecture](architecture.md), [testing](testing.md).
 
-The Android-derived advanced calibration workflow is available for the 23 aircraft codes recognized by the Android app. Open Advanced gimbal calibration with the authorized local controller relay running at `127.0.0.1:40007`. Follow the position prompts. Spark is absent from that Android table. Physical model and firmware validation is still pending. [Advanced calibration guide](advanced-gimbal.md).
+Advanced calibration is available on the 18 models listed in the guide. Open the local controller relay at `127.0.0.1:40007` and follow the orientation prompts. Spark uses classic calibration. [Advanced calibration guide](advanced-gimbal.md).
 
 This local controller relay is a separate transport from PC serial/COM and LibUSB. No controller service profile is added, and the Android USB-host/permission layer is not ported. `controller_relay.open_controller_relay` uses the standard library; it does not install or forward a relay.

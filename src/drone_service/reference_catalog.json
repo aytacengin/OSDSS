@@ -101,6 +101,11 @@
       "sha256": "68396d0bffde17e1e6ee19d60f8f27ed274a348e427bed4f576b8d35788b53b5",
       "scope": "Calibration tab explicitly labels its entries as a model-recognition list",
       "publication": "metadata only; reference source is not bundled"
+    },
+    "maintainer-calibration-list": {
+      "project": "OSDSS",
+      "path": "docs/advanced-gimbal.md",
+      "scope": "Advanced calibration model selection supplied by the project maintainer."
     }
   },
   "primary_registry": {
@@ -1110,5 +1115,8 @@
       "runtime_adapter": false,
       "hardware_verified_in_osdss": false
     }
+  },
+  "supplemental_models": {
+    "WA345T": "DJI Matrice 4T"
   }
 }

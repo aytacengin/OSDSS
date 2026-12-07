@@ -46,10 +46,10 @@
     },
     "advanced_gimbal_calibration": {
       "calibrate": {
-        "status": "planned",
+        "status": "unsupported",
         "firmware_versions": [],
         "evidence": [],
-        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support. Required mode remains unknown; do not borrow the separate 40021 repair preconditions.",
+        "notes": "Outside the advanced calibration model list.",
         "required_mode": "unknown",
         "reference": {
           "state": "declared",
@@ -61,10 +61,10 @@
         }
       },
       "observe_progress": {
-        "status": "planned",
+        "status": "unsupported",
         "firmware_versions": [],
         "evidence": [],
-        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support. Required mode remains unknown; do not borrow the separate 40021 repair preconditions.",
+        "notes": "Outside the advanced calibration model list.",
         "required_mode": "unknown",
         "reference": {
           "state": "unmapped",

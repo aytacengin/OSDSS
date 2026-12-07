@@ -6,7 +6,9 @@
 
 </div>
 
-Android referansının tanıdığı 23 drone profili aynı konum rehberini kullanır. Cihaz dik konum istediğinde animasyon drone’un burnunu yukarı kaldırma hareketini gösterir. Sağdaki çizim tutulacak konumdur. Yaklaşık ilerleme, cihazın bildirdiği aşamalardan hesaplanır. Görsel, konum isteğinin yeniden oynatılmasıyla alınmıştır.
+Mini 4 Pro, Mini 5 Pro, Neo, Neo 2, Flip, Avata 2, Lito X1, Lito 1, Mavic 3, Mavic 3 Classic, Mavic 3 Pro, Mavic 3 Enterprise (3E), Mavic 3 Thermal (3T), Mavic 3 Multispectral (3M), Mavic 4 Pro, Air 3, Air 3S, Matrice 4T.
+
+Cihaz dik konum istediğinde animasyon, burnunu nasıl yukarı kaldıracağınızı gösterir. Sonraki yönerge gelene kadar gösterilen konumu koruyun.
 
 ![Gelişmiş kalibrasyon konum rehberi](images/calibration/advanced-gimbal-tr.png)
 
@@ -23,10 +25,10 @@ Kumanda, drone'a servis vermek için bağlantı aracısıdır. Kumanda servis pr
 Yalnız yukarıda açıklanan mevcut kumanda relay ortamında çalıştırın. Bu ayrı komut `--kind` veya `--locator` almaz:
 
 ```bash
-python -m drone_service service advanced-gimbal --profile mini-3-pro --confirm-motion --confirm-controller-relay --timeout 180
+python -m drone_service service advanced-gimbal --profile mini-4-pro --confirm-motion --confirm-controller-relay --timeout 180
 ```
 
-Android uygulamasının tanıdığı 23 drone kodunda gelişmiş kalibrasyon akışı kullanılabilir. `127.0.0.1:40007` adresindeki yetkili yerel kumanda bağlantısı açıkken Gelişmiş gimbal kalibrasyonu bölümünü açın ve konum yönergelerini izleyin. Spark, Android’in bu listesinde yer almıyor. Model ve firmware bazında fiziksel doğrulama bekliyor.
+Gelişmiş kalibrasyon kılavuzda listelenen 18 modelde kullanılabilir. `127.0.0.1:40007` adresindeki yerel kumanda bağlantısını açın ve konum yönergelerini izleyin. Spark klasik kalibrasyonu kullanır.
 
 `--confirm-motion` fiziksel hareketi, `--confirm-controller-relay` gereken yerel relay ortamını onaylar. `--timeout` saniye cinsinden pozitif ve sonlu toplam süredir; varsayılanı 180'dir. Olaylar anlık JSON satırları olarak stderr'e, son sonuç tek JSON nesnesi olarak stdout'a yazılır. Çıkış kodu başarıda 0, başarısız işlemde 3, iptalde 130'dur. Ctrl+C yalnız izlemeyi bırakır.
 
@@ -48,7 +50,7 @@ def report(event):
 with open_controller_relay() as transport:
     result = calibrate_advanced_gimbal(
         transport,
-        expected_model="WM162",
+        expected_model="WA140",
         confirm_motion=True,
         on_event=report,
         cancelled=lambda: False,

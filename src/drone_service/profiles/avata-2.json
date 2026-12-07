@@ -46,10 +46,12 @@
     },
     "advanced_gimbal_calibration": {
       "calibrate": {
-        "status": "planned",
+        "status": "experimental",
         "firmware_versions": [],
-        "evidence": [],
-        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support. Required mode remains unknown; do not borrow the separate 40021 repair preconditions.",
+        "evidence": [
+          "tests/test_advanced_gimbal_service.py (offline)"
+        ],
+        "notes": "Available through the controller relay for this model.",
         "required_mode": "unknown",
         "reference": {
           "state": "declared",
@@ -61,10 +63,12 @@
         }
       },
       "observe_progress": {
-        "status": "planned",
+        "status": "experimental",
         "firmware_versions": [],
-        "evidence": [],
-        "notes": "Not implemented in OSDSS. Reference metadata does not establish hardware support. Required mode remains unknown; do not borrow the separate 40021 repair preconditions.",
+        "evidence": [
+          "tests/test_advanced_gimbal_service.py (offline)"
+        ],
+        "notes": "Available through the controller relay for this model.",
         "required_mode": "unknown",
         "reference": {
           "state": "unmapped",

@@ -26,7 +26,7 @@ Air reference fastboot के executable section contents और imports Google 
 
 SHA-256:
 
-- `fastboot.exe`: `3b14a75b128a2064c59e865929a6ebc7e973319f851e8c1c3968c2a5b256e4a1`.
+- `fastboot.exe`: `3b14a75b128a2064c60e866029a6ebc7e973319f851e8c1c3968c2a5b256e4a1`.
 - `libusbex.exe`: `ab941bb09aa98fe34cdf265fa888a88e1bfb05e10c027098fa24b08166e1b706`.
 - `libusb0.dll`: `fc4d38225ecc729970930d991994fd63623a789551b23a7ed5d2a6c4b6e6d1f7`.
 - `AdbWinApi.dll`: `d60103a5e99bc9888f786ee916f5d6e45493c3247972cb053833803de7e95cf9`.

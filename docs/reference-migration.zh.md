@@ -22,7 +22,7 @@ Android 文件夹与 APK 是不同版本；已检查识别、共享控制流、�
 
 对所提供的两个 BatteryKiller EXE 进行了静态检查，未运行程序。正常 CP2112/SBS 读取现以独立 Python 实现提供。ReadInfo 流程提供了四个电芯寄存器映射；独立 ReadFW 与 CellVoltage 处理函数为空。五张原始托管资源 PNG 未经修改提取，两个版本的标签页/控件关联一致。参考 EXE/DLL 不作为电池运行引擎导入。 [电池指南](battery-service.zh.md). [dji-firmware-tools](https://github.com/o-gs/dji-firmware-tools) 是相关开放工具示例，不是主要来源或依赖。
 
-Android 参考程序识别的 23 个机型代码可使用高级校准。启动位于 `127.0.0.1:40007` 的已授权本地遥控器中继，然后打开高级云台校准并按提示摆放无人机。该 Android 列表中没有 Spark。各机型与固件仍需实机验证。 [高级校准指南](advanced-gimbal.zh.md)。
+指南列出的 18 款机型可使用高级校准。启动本地遥控器中继 `127.0.0.1:40007`，然后按照姿态提示操作。Spark 使用常规校准。 [高级校准指南](advanced-gimbal.zh.md)。
 
 ## 补充静态操作检查
 
