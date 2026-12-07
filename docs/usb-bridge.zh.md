@@ -20,12 +20,20 @@ USB Bridge 将客户选择的 USB 无人机连接到技术人员的 OSDSS 维修
 
 技术人员的下载和复制链接按钮使用 [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe)。EXE 直接由 djiservicetool.com 提供，不重定向到 GitHub。将链接发送给客户，由客户下载并打开单个文件。首次使用时选择**准备并继续**，完成 Windows 批准或要求的重启。
 
-- 技术人员使用完整的 Windows x64 OSDSS 主软件包，将 EXE、`_internal`、许可证及附带文件保留在一起。
+- 在 alpha.8 构建格式中，技术人员运行单个 `OSDSS-Service-Test.exe`，其中嵌入应用 DLL、资源、源码、许可证及构建信息。客户使用独立的 `customer.exe` 连接向导。每台电脑仍需安装对应角色的 Windows USB 驱动及服务。
 - 客户下载并直接打开 `customer.exe`。技术人员正常启动 `OSDSS-Service-Test.exe` 并打开 USB Bridge。
 - 选择**准备**，明确启动随包 USB 支持的安装。OSDSS 管理所需 USB 服务、驱动及 Microsoft 运行时组件；可能需要 Windows 管理员批准或重启。单独复制可执行文件不会安装驱动。
 - Alpha.6 列出 USB Nexus 报告的所有 USB 设备，不再按 DJI 厂商筛选。即使只有一个设备，也必须手动选择；刷新会重新加载列表。所选设备消失时不会改用其他设备。USB 串口适配器可能以其底层 USB 设备显示；单独的 COM 端口不是可共享的 USB 设备。未出现在 USB Nexus 清单中的 Windows 设备无法通过此列表共享。列出设备不代表 DJI 服务兼容性。共享仍需批准所选技术人员。
 
 两种模式均支持 12 种界面语言：`en`、`tr`、`zh`、`hi`、`ar`、`de`、`fr`、`it`、`ru`、`sw`、`th` 和 `zh_tw`。GitHub 文档有五种语言。第三方安装消息可能保留原始语言。
+
+## 客户界面一直等待时
+
+请求连接前，请在**两台电脑上**准备 USB 支持：客户需要 USB Nexus 服务器角色，技术人员需要客户端角色和 Windows USB 导入驱动。客户生成连接码并不表示技术人员端已准备好。在发送连接码这一步，客户界面的等待提示表示尚未收到配对请求，不能证明互联网隧道已连接到技术人员端。
+
+如果技术人员界面显示 `setup_required`，说明本地准备检查阻止了配对请求。选择**准备 USB 支持**，完成 Windows 批准和要求的重启，然后刷新状态并再次请求连接。仅在已输入的连接码仍有效时继续使用；过期后请客户生成新码。请求到达后，比较验证代码并取得客户批准，再明确选择并连接共享 USB 设备。
+
+Alpha.8 会在配对开始前的准备检查失败时恢复安装和重试控件。失败的尝试不再被保留为活动会话，已输入的代码和错误提示仍然保留。这项修正不会自动批准客户请求或连接设备。
 
 ## 不同互联网连接
 
@@ -86,7 +94,7 @@ python tools/build_windows.py
 准备好上述固定依赖后，构建客户 EXE。将 `FULL_COMMIT_SHA` 替换为准确的 40 字符源码修订。客户电脑只需生成的 `customer.exe`：
 
 ```powershell
-python tools/build_usb_bridge_customer.py --offline --source-commit FULL_COMMIT_SHA --version 0.1.0-alpha.6 --output-dir .test-output/usb-bridge-customer
+python tools/build_usb_bridge_customer.py --offline --source-commit FULL_COMMIT_SHA --version 0.1.0-alpha.8 --output-dir .test-output/usb-bridge-customer
 ```
 
 `.test-output/usb-bridge-customer/dist/customer.exe`
@@ -98,7 +106,7 @@ python apps/usb-bridge-customer/main.py --language zh
 python apps/usb-bridge-customer/main.py --self-check customer-check.json --language zh
 ```
 
-技术人员仍分发完整主软件包；客户分发单个 `customer.exe`。客户 EXE 内嵌 `customer-package.json` 和 `customer-compliance.zip`，后者包含应用源码、许可证声明及所需上游源码归档。可选导出：`customer.exe --export-compliance customer-compliance.zip`；不会覆盖现有文件。单独的源码、合规归档和构建清单不是运行客户应用的必要文件。可用文件列于 [Releases](https://github.com/aytacengin/OSDSS/releases)。
+Alpha.8 为技术人员主应用提供单个 `OSDSS-Service-Test.exe`，为客户连接向导提供独立的单个 `customer.exe`。客户 EXE 内嵌 `customer-package.json` 和 `customer-compliance.zip`，后者包含应用源码、许可证声明及所需上游源码归档。可选导出：`customer.exe --export-compliance customer-compliance.zip`；不会覆盖现有文件。单独的源码、合规归档和构建清单不是运行客户应用的必要文件。可用文件列于 [Releases](https://github.com/aytacengin/OSDSS/releases)。
 
 ## 源码与声明
 

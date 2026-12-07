@@ -134,6 +134,20 @@ class OnefileCoordinatorTests(unittest.TestCase):
         process.terminate.assert_not_called()
         process.kill.assert_not_called()
 
+    def test_main_onefile_uses_the_same_independent_setup_coordinator(self):
+        with patch.object(runtime.sys, '_osdss_customer_onefile', False), \
+             patch.object(runtime.sys, '_osdss_service_onefile', True, create=True), \
+             patch.object(runtime, '_start_support_coordinator') as coordinate, \
+             patch.object(runtime, '_launch_elevated') as elevate:
+            self.assertIs(runtime.install_support('client'), coordinate.return_value)
+            coordinate.assert_called_once_with(Path(runtime.sys.executable).resolve(), 'client')
+            elevate.assert_not_called()
+            observer = Mock()
+            observer.poll.return_value = 0
+            elevate.return_value = observer
+            self.assertEqual(runtime.run_support_install_coordinator('client'), 0)
+            elevate.assert_called_once()
+
     def test_coordinator_waits_and_propagates_restart_without_using_gui_temp_directory(self):
         observer = Mock()
         observer.poll.side_effect = [None, None, 3010]

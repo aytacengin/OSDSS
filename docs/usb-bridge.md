@@ -20,12 +20,20 @@ Offline preview of the customer connection wizard, using the same Qt widgets pac
 
 The technician download and copy-link buttons use [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe). The EXE is served directly by djiservicetool.com, without a GitHub redirect. Send this link to the customer, who downloads and opens the single file. On first use, choose **Prepare and continue** and complete any Windows approval or requested restart.
 
-- The technician uses the complete Windows x64 OSDSS main package, keeping its EXE, `_internal`, licenses and accompanying files together.
+- With the alpha.8 build format, the technician runs one `OSDSS-Service-Test.exe`, with application DLLs, assets, sources, licenses and metadata embedded. The customer runs the separate `customer.exe` connection wizard. Windows USB driver/service setup is still required on each computer for its role.
 - The customer downloads and opens `customer.exe` directly. The technician starts `OSDSS-Service-Test.exe` normally and opens USB Bridge.
 - Choose **Prepare** to set up the bundled USB support explicitly. OSDSS manages the necessary USB service, driver and Microsoft runtime components; Windows administrator approval or a restart may be required. Copying the executable alone does not install drivers.
 - Alpha.6 lists every USB device reported by USB Nexus without a DJI vendor filter. Select the device explicitly, even when only one is listed; Refresh reloads the list. A missing selection never switches to another device. USB serial adapters may appear as their underlying USB device; a COM port alone is not a shareable USB device. Windows devices absent from the USB Nexus inventory cannot be shared through this list. Device listing does not establish DJI service compatibility. Sharing still requires approval of the selected technician.
 
 Both modes have 12 interface languages: `en`, `tr`, `zh`, `hi`, `ar`, `de`, `fr`, `it`, `ru`, `sw`, `th` and `zh_tw`. GitHub documents have five languages. Third-party setup messages may retain their original language.
+
+## If the customer keeps waiting
+
+Prepare USB support on **both computers** before requesting a connection: the customer needs the USB Nexus server role, and the technician needs the client role plus the Windows USB import driver. Creating a customer connection code does not confirm that the technician's support is ready. On the code-sharing step, the customer's waiting message means no pairing request has arrived yet; it does not prove that the Internet tunnel is connected to the technician.
+
+If the technician sees `setup_required`, the local preparation check has blocked the pairing request. Choose **Prepare USB support**, complete any Windows approval and requested restart, then refresh the status and request the connection again. Reuse the entered code only while it remains valid; otherwise ask the customer to create a new one. After the request arrives, compare the verification codes and obtain customer approval, then explicitly select and attach the shared USB device.
+
+Alpha.8 restores the setup and retry controls when preparation fails before pairing starts. The panel no longer leaves that failed attempt marked as an active session, and it preserves the entered code and the error message. This correction does not approve a customer request or attach a device automatically.
 
 ## Different Internet connections
 
@@ -86,7 +94,7 @@ python tools/build_windows.py
 Build the customer EXE after preparing the pinned dependencies above. Replace `FULL_COMMIT_SHA` with the exact 40-character source revision. Only the resulting `customer.exe` is needed on the customer computer:
 
 ```powershell
-python tools/build_usb_bridge_customer.py --offline --source-commit FULL_COMMIT_SHA --version 0.1.0-alpha.6 --output-dir .test-output/usb-bridge-customer
+python tools/build_usb_bridge_customer.py --offline --source-commit FULL_COMMIT_SHA --version 0.1.0-alpha.8 --output-dir .test-output/usb-bridge-customer
 ```
 
 `.test-output/usb-bridge-customer/dist/customer.exe`
@@ -98,7 +106,7 @@ python apps/usb-bridge-customer/main.py --language en
 python apps/usb-bridge-customer/main.py --self-check customer-check.json --language en
 ```
 
-The technician distribution remains the complete main package; the customer distribution is one `customer.exe`. The customer EXE embeds `customer-package.json` and `customer-compliance.zip`, including application sources, license notices and the required upstream source archive. Optional export: `customer.exe --export-compliance customer-compliance.zip`; an existing file is not overwritten. Companion source, compliance and build-manifest downloads are not required to run the customer application. Available artifacts are listed in [Releases](https://github.com/aytacengin/OSDSS/releases).
+Alpha.8 uses one `OSDSS-Service-Test.exe` for the main technician application and one separate `customer.exe` for the customer connection wizard. The customer EXE embeds `customer-package.json` and `customer-compliance.zip`, including application sources, license notices and the required upstream source archive. Optional export: `customer.exe --export-compliance customer-compliance.zip`; an existing file is not overwritten. Companion source, compliance and build-manifest downloads are not required to run the customer application. Available artifacts are listed in [Releases](https://github.com/aytacengin/OSDSS/releases).
 
 ## Source and notices
 

@@ -6,6 +6,10 @@
 
 </div>
 
+Alpha.8 — The main Windows build now defaults to one `OSDSS-Service-Test.exe` with application DLLs, PCB/PDF assets, sources, license notices and metadata embedded. The customer keeps the separate `customer.exe` connection wizard. Neither single-file package removes the explicit Windows USB driver/service setup requirement; administrator approval or a restart may still be needed.
+
+Alpha.8 — Fix the USB Bridge preparation failure state: a blocked pairing attempt no longer remains falsely active or disables setup and retry. The entered code and error message remain visible. Clarify that both computers need their respective USB support and that a customer waiting screen is not proof of a connected tunnel; customer approval and explicit device attachment remain required.
+
 Alpha.7 — The PCB/PDF workspace hides the aircraft connection selector, connection refresh/connect buttons and Service operations button. Files can be inspected without a connected drone. The model filter, PCB/PDF tabs, expand/restore controls and coder footer remain available; switching back to a service module preserves the selected aircraft connection.
 
 Alpha.6 lists every USB device reported by USB Nexus without a DJI vendor filter. Select the device explicitly, even when only one is listed; Refresh reloads the list. A missing selection never switches to another device. USB serial adapters may appear as their underlying USB device; a COM port alone is not a shareable USB device. Windows devices absent from the USB Nexus inventory cannot be shared through this list. Device listing does not establish DJI service compatibility. Sharing still requires approval of the selected technician.

@@ -20,12 +20,20 @@ Paketlenmiş USB Nexus 1.1.3 CLI, yerel JSON API'si üzerinden eşleştirilmiş 
 
 Teknisyenin indirme ve bağlantı kopyalama düğmeleri [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe) adresini kullanır. EXE, GitHub yönlendirmesi olmadan doğrudan djiservicetool.com sunucusundan iner. Bu bağlantıyı müşteriye gönderin; müşteri tek dosyayı indirip açsın. İlk kullanımda **Hazırla ve devam et** seçilir; Windows onayı veya istenen yeniden başlatma tamamlanır.
 
-- Teknisyen, Windows x64 OSDSS ana paketini EXE, `_internal`, lisanslar ve yanındaki dosyalarla birlikte kullanır.
+- Alpha.8 derleme biçiminde teknisyen; uygulama DLL’lerini, dosyalarını, kaynaklarını, lisanslarını ve derleme bilgilerini içeren tek `OSDSS-Service-Test.exe` dosyasını çalıştırır. Müşteri ayrı `customer.exe` bağlantı sihirbazını kullanır. Her bilgisayarda role uygun Windows USB sürücüsü/hizmeti kurulumu yine gereklidir.
 - Müşteri `customer.exe` dosyasını indirip doğrudan açar. Teknisyen `OSDSS-Service-Test.exe` dosyasını normal başlatıp USB Bridge bölümüne girer.
 - Paketlenmiş USB desteğini açıkça kurmak için **Hazırla** seçeneğini kullanın. Gerekli USB servisi, sürücü ve Microsoft çalışma zamanı bileşenlerini OSDSS yönetir; Windows yönetici onayı veya yeniden başlatma gerekebilir. Yalnız EXE'yi kopyalamak sürücüleri kurmaz.
 - Alpha.6, USB Nexus’un bildirdiği tüm USB cihazlarını DJI üretici filtresi olmadan listeler. Tek cihaz olsa bile cihazı açıkça seçin; Yenile listeyi yeniden yükler. Kaybolan seçim başka cihaza geçmez. USB seri adaptörleri temel USB cihazı olarak görünebilir; tek başına bir COM portu paylaşılabilir USB cihazı değildir. USB Nexus envanterinde olmayan Windows cihazları bu listeden paylaşılamaz. Listelenmek DJI servis uyumluluğunu kanıtlamaz. Paylaşım için seçilen teknisyenin onaylanması gerekir.
 
 İki modda da 12 arayüz dili bulunur: `en`, `tr`, `zh`, `hi`, `ar`, `de`, `fr`, `it`, `ru`, `sw`, `th` ve `zh_tw`. GitHub belgeleri beş dildedir. Üçüncü taraf kurulum mesajları özgün dilini koruyabilir.
+
+## Müşteri ekranı beklemede kalırsa
+
+Bağlantı istemeden önce USB desteğini **iki bilgisayarda da** hazırlayın: müşteri tarafında USB Nexus sunucu rolü, teknisyen tarafında istemci rolü ve Windows USB alma sürücüsü gerekir. Müşterinin bağlantı kodu oluşturması, teknisyen tarafının hazır olduğunu doğrulamaz. Bağlantı kodunun gösterildiği adımda müşterideki bekleme mesajı henüz eşleştirme isteği gelmediğini belirtir; internet tünelinin teknisyene bağlandığını kanıtlamaz.
+
+Teknisyen ekranında `setup_required` görünüyorsa yerel hazırlık kontrolü eşleştirme isteğini durdurmuştur. **USB desteğini hazırla** seçeneğini kullanın; Windows onayını ve istenen yeniden başlatmayı tamamladıktan sonra durumu yenileyip yeniden bağlantı isteyin. Girilen kodu yalnız hâlâ geçerliyse kullanın; süresi dolduysa müşteriden yeni kod oluşturmasını isteyin. İstek ulaştığında doğrulama kodlarını karşılaştırıp müşteri onayını alın, ardından paylaşılan USB cihazını açıkça seçip bağlayın.
+
+Alpha.8, eşleştirme başlamadan hazırlık başarısız olduğunda kurulum ve yeniden deneme kontrollerini açar. Başarısız deneme artık aktif oturum olarak kalmaz; girilen kod ve hata mesajı korunur. Bu düzeltme müşteri isteğini kendiliğinden onaylamaz veya cihazı otomatik bağlamaz.
 
 ## Farklı internet bağlantıları
 
@@ -86,7 +94,7 @@ python tools/build_windows.py
 Yukarıdaki sabitlenmiş bağımlıkları hazırladıktan sonra müşteri EXE'sini derleyin. `FULL_COMMIT_SHA` yerine tam 40 karakterli kaynak revizyonunu yazın. Müşteri bilgisayarında yalnız üretilen `customer.exe` gerekir:
 
 ```powershell
-python tools/build_usb_bridge_customer.py --offline --source-commit FULL_COMMIT_SHA --version 0.1.0-alpha.6 --output-dir .test-output/usb-bridge-customer
+python tools/build_usb_bridge_customer.py --offline --source-commit FULL_COMMIT_SHA --version 0.1.0-alpha.8 --output-dir .test-output/usb-bridge-customer
 ```
 
 `.test-output/usb-bridge-customer/dist/customer.exe`
@@ -98,7 +106,7 @@ python apps/usb-bridge-customer/main.py --language tr
 python apps/usb-bridge-customer/main.py --self-check customer-check.json --language tr
 ```
 
-Teknisyen dağıtımı tam ana paket olarak kalır; müşteri dağıtımı tek `customer.exe` dosyasıdır. Müşteri EXE'si `customer-package.json` ve uygulama kaynaklarını, lisans bildirimlerini, gerekli özgün kaynak arşivini içeren `customer-compliance.zip` dosyasını gömer. İsteğe bağlı dışa aktarma: `customer.exe --export-compliance customer-compliance.zip`; mevcut dosyanın üzerine yazılmaz. Ayrı kaynak, uygunluk ve derleme manifesti indirmeleri müşteri uygulamasını çalıştırmak için gerekmez. Dosyalar [Releases](https://github.com/aytacengin/OSDSS/releases) bölümündedir.
+Alpha.8, teknisyen ana uygulaması için tek `OSDSS-Service-Test.exe`, müşteri bağlantı sihirbazı için ayrı tek `customer.exe` kullanır. Müşteri EXE'si `customer-package.json` ve uygulama kaynaklarını, lisans bildirimlerini, gerekli özgün kaynak arşivini içeren `customer-compliance.zip` dosyasını gömer. İsteğe bağlı dışa aktarma: `customer.exe --export-compliance customer-compliance.zip`; mevcut dosyanın üzerine yazılmaz. Ayrı kaynak, uygunluk ve derleme manifesti indirmeleri müşteri uygulamasını çalıştırmak için gerekmez. Dosyalar [Releases](https://github.com/aytacengin/OSDSS/releases) bölümündedir.
 
 ## Kaynak ve bildirimler
 

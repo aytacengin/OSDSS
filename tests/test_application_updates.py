@@ -3,6 +3,7 @@ import io
 import json
 from pathlib import Path
 import tempfile
+import sys
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -91,6 +92,22 @@ class ApplicationUpdateTests(unittest.TestCase):
                 self.assertIsNone(build_identity(self.root))
         (self.root / 'build-manifest.json').write_text(json.dumps({'source_commit': CURRENT}))
         self.assertEqual(build_identity(self.root), CURRENT)
+
+    def test_onefile_uses_embedded_identity_without_a_sidecar_manifest(self):
+        extraction = self.root / 'extracted'
+        executable_dir = self.root / 'copied-exe-only'
+        extraction.mkdir()
+        executable_dir.mkdir()
+        manifest = {'application': 'OSDSS-Service-Test', 'platform': 'windows-x64',
+                    'source_repository': REPOSITORY, 'version': '0.1.0-alpha.8', 'source_commit': CURRENT}
+        (extraction / 'build-manifest.json').write_text(json.dumps(manifest))
+        with patch.object(sys, 'frozen', True, create=True), \
+             patch.object(sys, '_osdss_service_onefile', True, create=True), \
+             patch.object(sys, '_MEIPASS', str(extraction), create=True):
+            self.assertEqual(build_identity(executable_dir), CURRENT)
+            self.assertEqual(customer_package_url(executable_dir), 'https://djiservicetool.com/api/download/customer.exe')
+            (executable_dir / 'build-manifest.json').write_text(json.dumps({'source_commit': LATEST}))
+            self.assertEqual(build_identity(executable_dir), CURRENT)
 
     def test_same_commit_is_current_and_cache_contains_real_checked_identity(self):
         opener = Opener(Response({'object': {'sha': CURRENT}}))

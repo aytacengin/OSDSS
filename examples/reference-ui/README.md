@@ -20,7 +20,7 @@ The default desktop interface lists all available COM and USB/LibUSB connections
 
 A local Windows x64 alpha test build is available. No stable OSDSS service-application EXE release has been published on GitHub. This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
 
-Use the locally built `OSDSS-Service-Test-0.1.0-alpha.7-windows-x64.zip`: extract the entire folder and open `OSDSS-Service-Test.exe`. Keep `_internal` and every accompanying file together. The package includes DLLs, `LICENSES/`, `application-source.zip` and `build-manifest.json`; `SHA256SUMS.txt` is generated beside the local ZIP. OS device drivers remain separate.
+Alpha.8 builds the main service application as one **`OSDSS-Service-Test.exe`**. Python/Qt DLLs, PCB/PDF assets, application sources, license notices and build metadata are embedded; no separate `_internal` folder is needed for this build. The customer still uses the separate **`customer.exe`** connection wizard. Windows USB drivers remain an explicit setup step and may require administrator approval or a restart. Earlier folder builds, including alpha.7, still need their accompanying files; copying only their EXE does not convert them into a single-file build.
 
 ![Light gray and turquoise reference interface](preview-en.png)
 
@@ -85,7 +85,7 @@ python -m pip install -r tools/windows-build-requirements.txt
 python tools/build_windows.py
 ```
 
-Output: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.7-windows-x64.zip`. `--prepare-only` prepares metadata/licenses; it does not produce an EXE.
+Default executable output: `.test-output/windows-release/dist/OSDSS-Service-Test.exe`. The main build defaults to single-file packaging. `--prepare-only` prepares metadata/licenses; it does not produce an EXE.
 
 Persistent local operation logs, automatic diagnostic reporting and a GitHub source-revision check are available through Logs and updates. Installed firmware is recorded only when actually read; the central receiver was deployed on 2026-12-06. [Diagnostics and update checks](../../docs/diagnostics.md).
 The production desktop client requires registration and automatic reporting to improve the system and investigate service errors. The first screen explains the computer/location and diagnostic fields sent to djiservicetool.com; completing registration accepts the current notice. You can exit instead. Service tools become available after local acceptance, including offline use while reports wait for a connection. Country and city lists work offline. Türkiye lists only its 81 provinces, without districts or neighbourhoods; other countries retain their existing dataset coverage.

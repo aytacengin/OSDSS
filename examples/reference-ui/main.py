@@ -18,6 +18,7 @@ from pathlib import Path
 import sys
 
 if getattr(sys, "frozen", False):
+    sys._osdss_service_onefile = True
     ROOT = Path(sys._MEIPASS)
     HERE = ROOT / "reference-ui"
 else:
@@ -25,6 +26,11 @@ else:
     ROOT = HERE.parents[1]
     sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(HERE))
+if __name__ == "__main__":
+    from drone_service.application_package import dispatch_packaged_action
+    special_result = dispatch_packaged_action(sys.argv[1:], ROOT)
+    if special_result is not None:
+        raise SystemExit(special_result)
 STRINGS = json.loads((HERE / "strings.json").read_text(encoding="utf-8"))
 BRIDGE_STRINGS = json.loads((HERE / "usb_bridge_strings.json").read_text(encoding="utf-8"))
 LANGUAGES = {
@@ -820,9 +826,15 @@ class ReferenceWindow(QMainWindow):
         arguments.extend(["--customer", "--language", self.language])
         if self._bridge_offline:
             arguments.append("--demo")
+        launch_options = {}
+        if getattr(sys, "frozen", False):
+            # A standalone customer window owns its extraction even after the
+            # technician window exits. Never change the running GUI's environment.
+            launch_options = {"env": {**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"},
+                              "cwd": str(Path(sys.executable).parent)}
         try:
             subprocess.Popen(arguments, shell=False,
-                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), **launch_options)
         except OSError:
             QMessageBox.warning(self, "OSDSS", BRIDGE_STRINGS[self.language]["customer_mode_launch_error"])
 
@@ -1369,6 +1381,10 @@ class ReferenceWindow(QMainWindow):
 
 
 def main():
+    from drone_service.application_package import dispatch_packaged_action
+    special_result = dispatch_packaged_action(sys.argv[1:], ROOT)
+    if special_result is not None:
+        return special_result
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--language", choices=LANGUAGES, default="tr")
     parser.add_argument("--customer", action="store_true", help="Open the integrated customer connection mode")
@@ -1490,6 +1506,13 @@ def main():
             from drone_service.usb_bridge_runtime import runtime_file, verify_support_payload
             from websockets.asyncio.client import connect as bridge_websocket_connect
             if getattr(sys, "frozen", False):
+                from drone_service.application_package import packaged_metadata
+                from drone_service.application_updates import customer_package_url
+                metadata = packaged_metadata(ROOT)
+                customer_package_url(Path(sys.executable).parent)
+                report.update(source_commit=metadata["source_commit"], version=metadata["version"],
+                              layout=metadata["layout"], sidecar_files_required=False,
+                              embedded_source_and_licenses=True)
                 verify_support_payload()
                 runtime_file("cloudflared")
             report["usb_bridge"] = {"embedded_technician_panel": True, "ui_languages": len(LANGUAGES),

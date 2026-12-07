@@ -20,7 +20,7 @@ Varsayılan masaüstü arayüzü kullanılabilir tüm COM ve USB/LibUSB bağlant
 
 Yerel Windows x64 alpha test paketi mevcuttur. GitHub’da OSDSS servis uygulamasının kararlı EXE sürümü yayımlanmadı. Bu alpha uygulanmış servisleri içerir; 11 modülün tümünü kapsayan uygulama için ek motorlar ve entegrasyon gereklidir.
 
-Yerel derlenen `OSDSS-Service-Test-0.1.0-alpha.7-windows-x64.zip` dosyasını kullanın: klasörün tamamını çıkarıp `OSDSS-Service-Test.exe` dosyasını açın. `_internal` ve yanındaki bütün dosyaları birlikte tutun. Paket DLL’leri, `LICENSES/`, `application-source.zip` ve `build-manifest.json` dosyalarını içerir; `SHA256SUMS.txt` yerel ZIP’in yanında oluşturulur. İşletim sistemi cihaz sürücüleri ayrıdır.
+Alpha.8 derlemesi ana servis uygulamasını tek **`OSDSS-Service-Test.exe`** dosyası olarak üretir. Python/Qt DLL’leri, PCB/PDF dosyaları, uygulama kaynakları, lisans bildirimleri ve derleme bilgileri dosyanın içindedir; bu derleme için ayrı `_internal` klasörü gerekmez. Müşteri ayrı **`customer.exe`** bağlantı sihirbazını kullanmaya devam eder. Windows USB sürücülerinin kurulumu ayrı bir adımdır; yönetici onayı veya yeniden başlatma gerekebilir. Alpha.7 dahil önceki klasörlü derlemelerde yan dosyalar hâlâ gereklidir; yalnız EXE’yi kopyalamak onları tek dosyalı derlemeye dönüştürmez.
 
 ![Açık gri ve turkuaz referans arayüz](preview-tr.png)
 
@@ -85,7 +85,7 @@ python -m pip install -r tools/windows-build-requirements.txt
 python tools/build_windows.py
 ```
 
-Çıktı: `.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.7-windows-x64.zip`. `--prepare-only` yalnız metadata/lisans hazırlığı yapar; EXE üretmez.
+Varsayılan EXE çıktısı: `.test-output/windows-release/dist/OSDSS-Service-Test.exe`. Ana derlemede varsayılan paketleme tek dosyadır. `--prepare-only` yalnız metadata/lisans hazırlığı yapar; EXE üretmez.
 
 Kalıcı yerel işlem günlükleri, otomatik tanılama raporları ve GitHub kaynak revizyon kontrolü Günlükler ve güncellemeler bölümündedir. Kurulu firmware yalnız gerçekten okunursa kaydedilir; merkezi alıcı 2026-12-06 tarihinde kuruldu. [Tanılama ve güncelleme kontrolü](../../docs/diagnostics.tr.md).
 Üretim masaüstü istemcisi, sistemi geliştirmek ve servis hatalarını araştırmak için kayıt ve otomatik raporlamayı zorunlu tutar. İlk ekran djiservicetool.com’a gönderilen bilgisayar/konum ve tanılama alanlarını açıklar; kaydı tamamlamak güncel bilgilendirmenin kabulüdür. Bunun yerine uygulamadan çıkabilirsiniz. Servis araçları yerel kabulden sonra açılır; çevrimdışı kullanımda raporlar bağlantıyı bekler. Ülke ve şehir listeleri çevrimdışı çalışır. Türkiye’de yalnız 81 il gösterilir; ilçe ve semtler listelenmez, diğer ülkelerin veri kapsamı korunur.

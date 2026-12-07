@@ -6,6 +6,10 @@
 
 </div>
 
+Alpha.8 — Ana Windows derlemesi artık uygulama DLL’lerini, PCB/PDF dosyalarını, kaynakları, lisans bildirimlerini ve derleme bilgilerini içeren tek `OSDSS-Service-Test.exe` üretir. Müşteri ayrı `customer.exe` bağlantı sihirbazını kullanır. Tek dosyalı paketler, Windows USB sürücüsü/hizmeti kurulumunu ortadan kaldırmaz; yönetici onayı veya yeniden başlatma yine gerekebilir.
+
+Alpha.8 — USB Bridge hazırlık hatasının oturum durumu düzeltildi: durdurulan eşleştirme denemesi artık yanlış biçimde aktif kalıp kurulum ve yeniden denemeyi engellemez. Girilen kod ve hata mesajı korunur. İki bilgisayarda da role uygun USB desteği gerektiği ve müşterinin bekleme ekranının tünel bağlantısını kanıtlamadığı açıklandı; müşteri onayı ve cihazı açıkça seçip bağlama adımları korunur.
+
 Alpha.7 — PCB/PDF çalışma alanında drone bağlantı seçicisi, bağlantıları yenile/bağlan düğmeleri ve Servis işlemleri düğmesi gösterilmez. Dosyalar drone bağlamadan incelenebilir. Model filtresi, PCB/PDF sekmeleri, geniş/normal görünüm kontrolleri ve coder alt bağlantısı korunur; servis modülüne dönünce seçili drone bağlantısı korunur.
 
 Alpha.6, USB Nexus’un bildirdiği tüm USB cihazlarını DJI üretici filtresi olmadan listeler. Tek cihaz olsa bile cihazı açıkça seçin; Yenile listeyi yeniden yükler. Kaybolan seçim başka cihaza geçmez. USB seri adaptörleri temel USB cihazı olarak görünebilir; tek başına bir COM portu paylaşılabilir USB cihazı değildir. USB Nexus envanterinde olmayan Windows cihazları bu listeden paylaşılamaz. Listelenmek DJI servis uyumluluğunu kanıtlamaz. Paylaşım için seçilen teknisyenin onaylanması gerekir.

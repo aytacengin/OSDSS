@@ -20,7 +20,7 @@ Python/PySide6 界面提供 **12 种界面语言、用于识别的 59 个无人�
 
 已有本地 Windows x64 alpha 测试包。GitHub 上尚未发布 OSDSS 维修应用的稳定 EXE 版本。此 alpha 包含已实现的服务；完整覆盖 11 个模块仍需补充服务引擎及集成。
 
-使用本地构建的 `OSDSS-Service-Test-0.1.0-alpha.7-windows-x64.zip`：完整解压文件夹并打开 `OSDSS-Service-Test.exe`。保留 `_internal` 和所有配套文件在一起。包内包含 DLL、`LICENSES/`、`application-source.zip` 和 `build-manifest.json`；`SHA256SUMS.txt` 生成在本地 ZIP 旁。操作系统设备驱动程序需另行具备。
+Alpha.8 将主维修应用构建为单个 **`OSDSS-Service-Test.exe`**。Python/Qt DLL、PCB/PDF 文件、应用源码、许可证声明及构建信息均已嵌入，此构建不需要单独的 `_internal` 文件夹。客户仍使用独立的 **`customer.exe`** 连接向导。Windows USB 驱动仍需明确安装，可能需要管理员批准或重启。包括 alpha.7 在内的旧版文件夹式构建仍需要配套文件；仅复制其 EXE 不会将其转换成单文件构建。
 
 ![浅灰色与青绿色参考界面](preview-zh.png)
 
@@ -85,7 +85,7 @@ python -m pip install -r tools/windows-build-requirements.txt
 python tools/build_windows.py
 ```
 
-输出：`.test-output/windows-release/OSDSS-Service-Test-0.1.0-alpha.7-windows-x64.zip`。`--prepare-only` 仅准备元数据/许可证，不生成 EXE。
+默认可执行文件输出：`.test-output/windows-release/dist/OSDSS-Service-Test.exe`。主程序构建默认采用单文件打包。`--prepare-only` 仅准备元数据/许可证，不生成 EXE。
 
 “日志与更新”提供持久本地操作记录、自动诊断报告及 GitHub 源码修订检查。仅实际读取后才记录已安装固件；中央接收器已于 2026-12-06 部署。 [诊断与更新检查](../../docs/diagnostics.zh.md).
 正式桌面客户端要求登记和自动报告，以改进系统并调查服务错误。首次屏幕说明发送至 djiservicetool.com 的计算机/位置及诊断字段；完成登记即接受当前说明。也可以选择退出。服务工具在本地接受后开放；离线使用时报告等待连接。 国家和城市列表可离线使用。土耳其仅列出 81 个省，不含区县或街区；其他国家保留原有数据范围。

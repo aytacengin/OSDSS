@@ -1,4 +1,4 @@
-"""Prepare/build the Windows x64 onedir test ZIP without operating a device.
+"""Build the standalone Windows x64 test EXE without operating a device.
 
 Install tools/windows-build-requirements.txt in a CPython 3.11 x64 environment.
 --prepare-only collects license/metadata and validates the build environment;
@@ -22,12 +22,13 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import time
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_NAME = "OSDSS-Service-Test"
-DEFAULT_VERSION = "0.1.0-alpha.7"
+DEFAULT_VERSION = "0.1.0-alpha.8"
 SOURCE_EPOCH = 315532800  # 1980-01-01; ZIP's minimum representable timestamp.
 
 
@@ -308,6 +309,80 @@ def verify_bundle(bundle):
     return {"method": "Static PE import audit for application binaries; unmodified USB support components are checked against pinned sizes/hashes and carry their setup prerequisites. Windows system DLLs/API sets are external. This does not validate OS USB driver binding or hardware compatibility.", "files": native, "unresolved": unresolved}
 
 
+def create_package_metadata(output, *, version, source_commit, versions, epoch):
+    """Freeze provenance before building; the EXE needs no sidecar manifest."""
+    prepared = output / "prepared"
+    sources = source_snapshot(prepared / "application-source.zip", epoch)
+    compliance = prepared / "application-compliance.zip"
+    entries = [(path, "LICENSES/" + path.relative_to(prepared / "LICENSES").as_posix())
+               for path in (prepared / "LICENSES").rglob("*") if path.is_file()]
+    entries.append((prepared / "application-source.zip", "application-source.zip"))
+    deterministic_zip(compliance, entries, epoch)
+    archives = {}
+    for key, name in (("source_archive", "application-source.zip"), ("compliance_archive", "application-compliance.zip")):
+        path = prepared / name
+        archives[key] = {"path": name, "size_bytes": path.stat().st_size, "sha256": sha256(path)}
+    manifest = {
+        "schema_version": 2, "application": APP_NAME, "version": version,
+        "source_commit": source_commit, "source_repository": "https://github.com/aytacengin/OSDSS",
+        "python": platform.python_version(), "platform": "windows-x64", "qt_version": versions["PySide6-Essentials"],
+        "dependencies": versions, "layout": "onefile", "entry_point": APP_NAME + ".exe",
+        "sidecar_files_required": False, "publication_ready": True,
+        "customer_mode": {"entry_point": APP_NAME + ".exe", "arguments": ["--customer"], "separate_executable": False},
+        "customer_distribution": {"entry_point": "customer.exe", "layout": "onefile",
+                                  "download_url": "https://djiservicetool.com/api/download/customer.exe"},
+        "source_date_epoch": epoch, "source_snapshot_files": sources, **archives,
+        "hardware_verified": False, "startup_device_operations": False, "startup_device_writes": False,
+        "startup_operation": "COM/USB descriptor inventory after required registration; aircraft identification requires explicit connection selection and Connect",
+        "required_registration": True, "reference_helper_executables_included": False,
+        "source_snapshot_scope": "Application Python/UI/build sources and tests; the complete repository also contains documentation and separate reference assets.",
+    }
+    write_json(prepared / "build-manifest.json", manifest)
+    return manifest
+
+
+def extract_onefile_payload(archive, destination):
+    """Extract inert Windows payload files only for the native/resource audit."""
+    destination = Path(destination).resolve()
+    seen = set()
+    for name, entry in archive.toc.items():
+        if entry[-1] not in {"b", "x"}:
+            continue
+        relative = PurePosixPath(name.replace("\\", "/"))
+        if (relative.is_absolute() or any(part in ("", ".", "..") for part in relative.parts)
+                or ":" in str(relative) or str(relative).casefold() in seen):
+            raise RuntimeError("Invalid or duplicate onefile payload path")
+        seen.add(str(relative).casefold())
+        target = destination.joinpath(*relative.parts)
+        if not target.resolve().is_relative_to(destination):
+            raise RuntimeError("Onefile payload escaped its audit directory")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(archive.extract(name))
+
+
+def verify_onefile(executable, metadata):
+    """Audit the actual embedded payload, not a neighboring build directory."""
+    from PyInstaller.archive.readers import CArchiveReader
+    archive = CArchiveReader(executable)
+    names = {name.replace("\\", "/"): name for name in archive.toc}
+    if "build-manifest.json" not in names or json.loads(archive.extract(names["build-manifest.json"])) != metadata:
+        raise RuntimeError("Embedded application metadata mismatch")
+    for key in ("source_archive", "compliance_archive"):
+        record = metadata[key]
+        if record["path"] not in names:
+            raise RuntimeError("Embedded source or license archive is missing")
+        data = archive.extract(names[record["path"]])
+        if len(data) != record["size_bytes"] or hashlib.sha256(data).hexdigest() != record["sha256"]:
+            raise RuntimeError("Embedded source or license archive integrity mismatch")
+    with tempfile.TemporaryDirectory(prefix="osdss-main-audit-", dir=executable.parent.parent) as directory:
+        bundle = Path(directory)
+        shutil.copyfile(executable, bundle / executable.name)
+        extract_onefile_payload(archive, bundle / "_internal")
+        audit = verify_bundle(bundle)
+    audit.update(embedded_source_and_licenses=True, sidecar_files_required=False)
+    return audit
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prepare-only", action="store_true")
@@ -343,49 +418,31 @@ def main(argv=None):
             raise RuntimeError(f"Required final application source is not ready: {relative}")
     subprocess.run([sys.executable, str(ROOT / "tools/check_languages.py")], cwd=ROOT, check=True)
     epoch = int(os.environ.get("SOURCE_DATE_EPOCH", SOURCE_EPOCH))
-    environment = {**os.environ, "PYTHONHASHSEED": "0", "SOURCE_DATE_EPOCH": str(epoch)}
+    metadata = create_package_metadata(output, version=options.version, source_commit=source_commit,
+                                       versions=versions, epoch=epoch)
+    environment = {**os.environ, "PYTHONHASHSEED": "0", "SOURCE_DATE_EPOCH": str(epoch),
+                   "OSDSS_MAIN_PREPARED": str(output / "prepared")}
     subprocess.run([
         sys.executable, "-m", "PyInstaller", str(ROOT / "tools/windows_service.spec"),
         "--distpath", str(output / "dist"), "--workpath", str(output / "work"),
         "--noconfirm", "--clean",
     ], cwd=ROOT, env=environment, check=True)
-    bundle = output / "dist" / APP_NAME
-    native_audit = verify_bundle(bundle)
-    # A portable sibling launcher avoids a second customer EXE or a shortcut
-    # whose absolute target points back to the developer's build directory.
-    (bundle / "OSDSS Customer Mode.cmd").write_text(
-        '@echo off\nstart "" "%~dp0' + APP_NAME + '.exe" --customer\n',
-        encoding="ascii", newline="\r\n",
-    )
-    shutil.copytree(output / "prepared/LICENSES", bundle / "LICENSES", dirs_exist_ok=True)
-    sources = source_snapshot(bundle / "application-source.zip", epoch)
-    if options.release_notes:
-        shutil.copyfile(options.release_notes, bundle / "RELEASE-NOTES.txt")
-    records = [{"path": path.relative_to(bundle).as_posix(), "size_bytes": path.stat().st_size, "sha256": sha256(path)} for path in sorted(bundle.rglob("*")) if path.is_file()]
-    manifest = {
-        "schema_version": 1, "application": APP_NAME, "version": options.version,
-        "source_commit": source_commit, "source_repository": "https://github.com/aytacengin/OSDSS",
-        "python": platform.python_version(), "platform": "windows-x64", "qt_version": versions["PySide6-Essentials"],
-        "dependencies": versions, "layout": "onedir", "entry_point": APP_NAME + ".exe",
-        "customer_mode": {"entry_point": APP_NAME + ".exe", "arguments": ["--customer"],
-                          "portable_launcher": "OSDSS Customer Mode.cmd", "separate_executable": False},
-        "customer_distribution": {"entry_point": "customer.exe", "layout": "onefile",
-                                  "download_url": "https://github.com/aytacengin/OSDSS/releases/download/v" + options.version + "/customer.exe"},
-        "source_date_epoch": epoch, "native_dependency_audit": native_audit,
-        "source_snapshot_files": sources, "files": records,
-        "hardware_verified": False, "startup_device_operations": False,
-        "startup_device_writes": False,
-        "startup_operation": "COM/USB descriptor inventory after required registration; aircraft identification requires explicit connection selection and Connect",
-        "required_registration": True,
-        "reference_helper_executables_included": False,
-        "source_snapshot_scope": "Application Python/UI/build sources and tests; the complete repository also contains documentation and separate reference assets.",
-    }
-    write_json(bundle / "build-manifest.json", manifest)
-    shutil.copyfile(bundle / "build-manifest.json", output / "build-manifest.json")
+    executable = output / "dist" / (APP_NAME + ".exe")
+    native_audit = verify_onefile(executable, metadata)
+    record = {"path": executable.name, "size_bytes": executable.stat().st_size, "sha256": sha256(executable)}
+    manifest = {**metadata, "native_dependency_audit": native_audit, "executable": record, "files": [record],
+                "embedded_manifest": metadata}
+    write_json(output / "build-manifest.json", manifest)
     archive = output / f"{APP_NAME}-{options.version}-windows-x64.zip"
-    deterministic_zip(archive, [(path, APP_NAME + "/" + path.relative_to(bundle).as_posix()) for path in bundle.rglob("*") if path.is_file()], epoch)
-    (output / "SHA256SUMS.txt").write_text("\n".join(f"{sha256(path)}  {path.name}" for path in (archive, output / "build-manifest.json")) + "\n", encoding="ascii")
-    print(json.dumps({"archive": str(archive), "size_bytes": archive.stat().st_size, "sha256": sha256(archive), "manifest": str(output / "build-manifest.json")}, indent=2))
+    entries = [(executable, APP_NAME + "/" + executable.name),
+               (output / "build-manifest.json", APP_NAME + "/build-manifest.json")]
+    if options.release_notes:
+        entries.append((options.release_notes, APP_NAME + "/RELEASE-NOTES.txt"))
+    deterministic_zip(archive, entries, epoch)
+    (output / "SHA256SUMS.txt").write_text("\n".join(f"{sha256(path)}  {path.name}" for path in (executable, archive, output / "build-manifest.json")) + "\n", encoding="ascii")
+    print(json.dumps({"executable": str(executable), "executable_sha256": record["sha256"],
+                      "archive": str(archive), "size_bytes": archive.stat().st_size, "sha256": sha256(archive),
+                      "manifest": str(output / "build-manifest.json")}, indent=2))
     return 0
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import re
+import sys
 import time
 from urllib.error import HTTPError
 from urllib.request import Request, build_opener
@@ -14,6 +15,13 @@ REPOSITORY = "https://github.com/aytacengin/OSDSS"
 API = "https://api.github.com/repos/aytacengin/OSDSS"
 WINDOWS_APPLICATION = "OSDSS-Service-Test"
 CUSTOMER_DOWNLOAD_URL = "https://djiservicetool.com/api/download/customer.exe"
+
+
+def build_manifest_path(directory):
+    """Onefile metadata is authoritative inside its own extraction directory."""
+    if getattr(sys, "frozen", False) and getattr(sys, "_osdss_service_onefile", False):
+        return Path(sys._MEIPASS) / "build-manifest.json"
+    return Path(directory) / "build-manifest.json"
 
 
 def customer_package_url(directory=None, *, version=None):
@@ -28,7 +36,7 @@ def customer_package_url(directory=None, *, version=None):
         raise ValueError("Choose a build directory or an explicit version")
     if directory is not None:
         try:
-            info = json.loads((Path(directory) / "build-manifest.json").read_text(encoding="utf-8"))
+            info = json.loads(build_manifest_path(directory).read_text(encoding="utf-8"))
         except (OSError, ValueError, TypeError) as error:
             raise ValueError("The application build manifest is unavailable") from error
         if (not isinstance(info, dict) or info.get("application") != WINDOWS_APPLICATION
@@ -45,7 +53,7 @@ def customer_package_url(directory=None, *, version=None):
 
 def build_identity(directory):
     try:
-        info = json.loads((Path(directory) / "build-manifest.json").read_text(encoding="utf-8"))
+        info = json.loads(build_manifest_path(directory).read_text(encoding="utf-8"))
         commit = info.get("source_commit") if isinstance(info, dict) else None
         if isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit):
             return commit

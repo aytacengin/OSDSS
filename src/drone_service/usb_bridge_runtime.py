@@ -207,8 +207,13 @@ def _start_support_coordinator(executable: Path, role: str) -> SupportInstallPro
         raise TunnelError("setup_failed") from None
 
 
+def _is_onefile_support_app() -> bool:
+    return bool(getattr(sys, "frozen", False) and (
+        getattr(sys, "_osdss_customer_onefile", False) or getattr(sys, "_osdss_service_onefile", False)))
+
+
 def run_support_install_coordinator(role: str) -> int:
-    """Customer entry-point branch, before Qt: elevate setup and wait for it.
+    """Single-file application branch, before Qt: elevate setup and wait for it.
 
     The GUI starts this process with PYINSTALLER_RESET_ENVIRONMENT=1, so closing
     the GUI cannot delete this process's extraction. Elevation gets another
@@ -217,8 +222,7 @@ def run_support_install_coordinator(role: str) -> int:
     coordinator temporarily changes its own environment; the GUI never does.
     """
     if (role not in ("server", "client") or sys.platform != "win32"
-            or not getattr(sys, "frozen", False)
-            or not getattr(sys, "_osdss_customer_onefile", False)):
+            or not _is_onefile_support_app()):
         return 1
     observer = None
     try:
@@ -261,7 +265,7 @@ def install_support(role: str = "server") -> SupportInstallProcess:
     if sys.platform != "win32":
         raise TunnelError("setup_required")
     support_payload_files()
-    if getattr(sys, "frozen", False) and getattr(sys, "_osdss_customer_onefile", False):
+    if _is_onefile_support_app():
         return _start_support_coordinator(Path(sys.executable).resolve(), role)
     root = package_root()
     args = ["--install-usb-support", role]

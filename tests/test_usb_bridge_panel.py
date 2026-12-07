@@ -523,16 +523,102 @@ class UsbBridgePanelTests(unittest.TestCase):
         panel, client = self.panel(role="technician")
         client.reset_mock()
         self.driver_ready.return_value = False
+        panel.code_edit.setText("fixture-connection-code")
+        sessions = []
+        panel.remote_session_started.connect(lambda: sessions.append("started"))
+        panel.session_ended.connect(lambda: sessions.append("ended"))
         with patch("drone_service.usb_bridge_tunnel.TechnicianTunnel") as tunnel:
             panel.connect_code()
             self.wait_for(lambda: not panel.busy)
             tunnel.assert_not_called()
         self.assertEqual("setup_required", panel._status_key)
+        self.assertFalse(panel.active)
+        self.assertTrue(panel.setup_button.isEnabled())
+        self.assertTrue(panel.code_button.isEnabled())
+        self.assertFalse(panel.timer.isActive())
+        self.assertEqual("fixture-connection-code", panel.code_edit.text())
+        self.assertEqual(["started", "ended"], sessions)
         client.request_pairing.assert_not_called()
         client.readiness.assert_not_called()
         with self.assertRaises(UsbBridgeError) as caught:
             panel._read_snapshot()
         self.assertEqual("setup_required", caught.exception.code)
+
+    def test_failed_connection_recovers_after_tunnel_cleanup(self):
+        for failure_point in ("tunnel", "pairing"):
+            with self.subTest(failure_point=failure_point):
+                panel, client = self.panel(role="technician")
+                panel.code_edit.setText("fixture-connection-code")
+                ended, records = [], []
+                panel.session_ended.connect(lambda: ended.append(True))
+                panel.action_recorded.connect(lambda action, outcome: records.append((action, outcome)))
+                error = UsbBridgeError("unreachable", "private connection detail")
+                with patch("drone_service.usb_bridge_tunnel.TechnicianTunnel") as tunnel_type:
+                    tunnel = tunnel_type.return_value
+                    tunnel.start.return_value = "127.0.0.1:45678"
+                    if failure_point == "tunnel":
+                        tunnel.start.side_effect = error
+                    else:
+                        client.request_pairing.side_effect = error
+                    panel.connect_code()
+                    self.wait_for(lambda: not panel.busy)
+                    tunnel.close.assert_called_once()
+                self.assertIsNone(panel._tunnel)
+                self.assertFalse(panel.active)
+                self.assertFalse(panel.timer.isActive())
+                self.assertTrue(panel.setup_button.isEnabled())
+                self.assertTrue(panel.code_button.isEnabled())
+                self.assertEqual("fixture-connection-code", panel.code_edit.text())
+                self.assertEqual("connection_lost", panel._status_key)
+                self.assertEqual([True], ended)
+                self.assertEqual([("usb_bridge_request_pairing", "error.unreachable")], records)
+                client.attach.assert_not_called()
+                client.answer_pair_request.assert_not_called()
+
+    def test_failed_connection_cleanup_keeps_stop_available(self):
+        panel, client = self.panel(role="technician")
+        ended = []
+        panel.session_ended.connect(lambda: ended.append(True))
+        with patch("drone_service.usb_bridge_tunnel.TechnicianTunnel") as tunnel_type:
+            tunnel = tunnel_type.return_value
+            tunnel.start.side_effect = UsbBridgeError("unreachable", "fixture")
+            tunnel.close.side_effect = UsbBridgeError("timeout", "fixture cleanup")
+            panel.connect_code()
+            self.wait_for(lambda: not panel.busy)
+        self.assertTrue(panel.active)
+        self.assertIs(panel._tunnel, tunnel)
+        self.assertFalse(panel.setup_button.isEnabled())
+        self.assertTrue(panel.stop_button.isEnabled())
+        self.assertEqual([], ended)
+        tunnel.close.side_effect = None
+        panel.shutdown()
+        self.wait_for(lambda: not panel.busy)
+        self.assertFalse(panel.active)
+        self.assertEqual([True], ended)
+
+    def test_stop_during_failed_connection_owns_final_cleanup(self):
+        panel, client = self.panel(role="technician")
+        entered = threading.Event()
+        def pending_readiness(role):
+            entered.set()
+            self.release.wait(3)
+            raise UsbBridgeError("service_unavailable", "fixture")
+        client.readiness.side_effect = pending_readiness
+        ended, results = [], []
+        panel.session_ended.connect(lambda: ended.append(True))
+        with patch("drone_service.usb_bridge_tunnel.TechnicianTunnel") as tunnel_type:
+            panel.connect_code()
+            self.wait_for(entered.is_set)
+            panel.shutdown(results.append)
+            self.release.set()
+            self.wait_for(lambda: bool(results) and not panel.busy)
+            tunnel_type.assert_not_called()
+        self.assertEqual([True], results)
+        self.assertEqual([True], ended)
+        self.assertEqual("idle", panel._status_key)
+        self.assertFalse(panel.active)
+        client.close.assert_called_once()
+        client.request_pairing.assert_not_called()
 
     def test_setup_audit_is_installing_until_exit_and_readiness_are_observed(self):
         panel, _ = self.panel(role="technician")

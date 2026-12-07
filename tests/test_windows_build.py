@@ -1,5 +1,6 @@
 """Build-interpreter codec discovery, independent of platform and real devices."""
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -78,6 +79,46 @@ class SourceSnapshotTests(unittest.TestCase):
             self.assertEqual(set(retained), {record['path'] for record in records})
             for record in records:
                 self.assertEqual(build.sha256(root / record['path']), record['sha256'])
+
+
+class OnefilePackageTests(unittest.TestCase):
+    def test_package_embeds_source_and_licenses_with_no_runtime_sidecar(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            notices = root / 'prepared/LICENSES'
+            notices.mkdir(parents=True)
+            (notices / 'COPYING').write_bytes(b'Original notice')
+            def snapshot(destination, epoch):
+                with zipfile.ZipFile(destination, 'w') as archive:
+                    archive.writestr('src/module.py', '# source')
+                return [{'path': 'src/module.py', 'sha256': 'fixture'}]
+            with patch.object(build, 'source_snapshot', side_effect=snapshot):
+                metadata = build.create_package_metadata(root, version='0.1.0-alpha.8', source_commit='a' * 40,
+                                                         versions={'PySide6-Essentials': '6.12.1'}, epoch=build.SOURCE_EPOCH)
+            self.assertEqual(metadata['layout'], 'onefile')
+            self.assertFalse(metadata['sidecar_files_required'])
+            self.assertEqual(metadata, json.loads((root / 'prepared/build-manifest.json').read_text()))
+            with zipfile.ZipFile(root / 'prepared/application-compliance.zip') as archive:
+                self.assertEqual(set(archive.namelist()), {'application-source.zip', 'LICENSES/COPYING'})
+                self.assertEqual(archive.read('LICENSES/COPYING'), b'Original notice')
+            self.assertNotIn(str(root), json.dumps(metadata))
+
+    def test_audit_extracts_only_payload_and_rejects_unsafe_windows_paths(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / 'payload'
+            archive = SimpleNamespace(toc={'PySide6\\Qt6Core.dll': (0, 'b'),
+                                          'reference-ui/strings.json': (0, 'x'), 'main': (0, 's')},
+                                      extract=lambda name: b'fixture')
+            build.extract_onefile_payload(archive, destination)
+            self.assertEqual((destination / 'PySide6/Qt6Core.dll').read_bytes(), b'fixture')
+            self.assertEqual((destination / 'reference-ui/strings.json').read_bytes(), b'fixture')
+            self.assertFalse((destination / 'main').exists())
+            for bad in ('../escape.dll', 'C:\\escape.dll', '/absolute.dll', 'file.dll:stream'):
+                with self.subTest(path=bad), self.assertRaises(RuntimeError):
+                    build.extract_onefile_payload(SimpleNamespace(toc={bad: (0, 'b')}), destination)
+            with self.assertRaises(RuntimeError):
+                build.extract_onefile_payload(SimpleNamespace(toc={'File.dll': (0, 'b'), 'file.dll': (0, 'b')},
+                                                             extract=lambda name: b'fixture'), destination)
 
 
 if __name__ == '__main__':

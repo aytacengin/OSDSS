@@ -618,7 +618,7 @@ class UsbBridgePanel(QWidget):
             hidden.setEnabled(False)
         self._render_wizard()
 
-    def _run(self, operation, success=None, *, quiet=False, stopping=False, action=None):
+    def _run(self, operation, success=None, *, quiet=False, stopping=False, action=None, failure=None):
         if self.offline or self.busy:
             return False
         self.busy = True
@@ -644,7 +644,7 @@ class UsbBridgePanel(QWidget):
         def failed(error):
             if not stopping and (generation != self._generation or self._closing):
                 return
-            (self._stop_failed if stopping else self._error)(error)
+            (failure or (self._stop_failed if stopping else self._error))(error)
             if action:
                 code = str(getattr(error, "code", "error"))
                 if not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", code):
@@ -889,6 +889,7 @@ class UsbBridgePanel(QWidget):
                 return self.client.request_pairing(endpoint)
             except Exception:
                 self._tunnel.close()
+                self._tunnel = None
                 raise
         def requested(pair):
             self.active = True
@@ -896,7 +897,16 @@ class UsbBridgePanel(QWidget):
             self.pair_code.setText(str(pair.get("code") or "— — —"))
             self.timer.start()
             self._set_status("pair_waiting")
-        self._run(start, requested, action="usb_bridge_request_pairing")
+        def failed(error):
+            # A readiness failure has created no session. A failed tunnel or
+            # pairing request is also recoverable after its tunnel closes.
+            # Retain active state if cleanup failed so Stop can retry it.
+            if self._tunnel is None and self._request_id is None:
+                self.active = False
+                self.timer.stop()
+                self.session_ended.emit()
+            self._error(error)
+        self._run(start, requested, action="usb_bridge_request_pairing", failure=failed)
 
     def copy_code(self):
         if self.active and not self.offline:

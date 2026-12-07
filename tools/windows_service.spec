@@ -1,4 +1,5 @@
-# PyInstaller onedir bundle. Run through tools/build_windows.py.
+# PyInstaller single-file application. Run through tools/build_windows.py.
+import os
 import sys
 from pathlib import Path
 
@@ -6,6 +7,7 @@ from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, co
 
 ROOT = Path(SPECPATH).parent
 UI = ROOT / "examples" / "reference-ui"
+PREPARED = Path(os.environ["OSDSS_MAIN_PREPARED"]).resolve()
 sys.path[:0] = [str(ROOT / "src"), str(UI)]
 
 hidden = ["service_panel", "firmware_panel", "board_panel", "battery_panel", "usb_bridge_panel", "hid", "diagnostics_panel", "drone_service.firmware_runtime",
@@ -22,6 +24,9 @@ datas = collect_data_files("drone_service", includes=["profiles/*.json", "locale
     "location_data/*.json", "location_data/*.txt", "location_data/cities/*.json.gz"])
 datas += collect_data_files("pypdfium2") + collect_data_files("pypdfium2_raw")
 datas += [
+    (str(PREPARED / "build-manifest.json"), "."),
+    (str(PREPARED / "application-source.zip"), "."),
+    (str(PREPARED / "application-compliance.zip"), "."),
     (str(ROOT / "assets/branding"), "assets/branding"),
     (str(UI / "strings.json"), "reference-ui"),
     (str(UI / "usb_bridge_strings.json"), "reference-ui"),
@@ -56,10 +61,8 @@ a = Analysis(
 )
 pyz = PYZ(a.pure)
 exe = EXE(
-    pyz, a.scripts, [], exclude_binaries=True, name="OSDSS-Service-Test",
+    pyz, a.scripts, a.binaries, a.datas, [], exclude_binaries=False, name="OSDSS-Service-Test",
     debug=False, bootloader_ignore_signals=False, strip=False, upx=False,
     console=False, disable_windowed_traceback=False, uac_admin=False,
     icon=str(ROOT / "assets/branding/osdss.ico"),
-    contents_directory="_internal",
 )
-coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="OSDSS-Service-Test")

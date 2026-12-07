@@ -89,6 +89,18 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         parent = self.window.centralWidget() if parent is None else parent
         return [item.text() for item in parent.findChildren(QLabel)]
 
+    def test_frozen_customer_window_has_independent_extraction(self):
+        original = dict(os.environ)
+        with patch.object(reference_ui.sys, 'frozen', True, create=True), \
+             patch.object(reference_ui.subprocess, 'Popen') as launch:
+            self.window.open_customer_mode()
+        arguments, options = launch.call_args
+        self.assertEqual(arguments[0][0], sys.executable)
+        self.assertIn('--customer', arguments[0])
+        self.assertEqual(options['env']['PYINSTALLER_RESET_ENVIRONMENT'], '1')
+        self.assertEqual(options['cwd'], str(Path(sys.executable).parent))
+        self.assertEqual(dict(os.environ), original)
+
     def assert_author_link(self, parent):
         links = parent.findChildren(QLabel, "authorLink")
         self.assertEqual(len(links), 1)
