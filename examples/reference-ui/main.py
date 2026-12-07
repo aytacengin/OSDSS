@@ -1370,7 +1370,7 @@ class ReferenceWindow(QMainWindow):
             self.show_details(operation_id)
 
     def open_service(self, action="info"):
-        if not self.registration_ready:
+        if not self.registration_ready or self._service_active:
             return
         if self.demo_only:
             return
@@ -1379,7 +1379,6 @@ class ReferenceWindow(QMainWindow):
             return
         if self._detection_thread is not None:
             return
-        # Loading controls is harmless; only their explicit buttons dispatch I/O.
         from service_panel import ServiceDialog
         dialog = ServiceDialog(self.model_id, action, self.words, self)
         context = self.remote_operation_context()
@@ -1391,6 +1390,8 @@ class ReferenceWindow(QMainWindow):
         self.add_log("service_open", action)
         self._service_active = True
         try:
+            if action == "gimbal-classic":
+                dialog.run_operation()
             dialog.exec()
         finally:
             self._service_active = False

@@ -8,7 +8,7 @@
 
 ![Klasik kalibrasyon ilerlemesi](images/calibration/gimbal-classic-tr.png)
 
-OSDSS, `01.00.1000` sürümü yüklü DJI Spark’ın (WM100A) seri numarasını ve firmware sürümünü COM üzerinden okudu. Gimbal, Eksen adımını 13 saniyede, Doğrusal adımını 27 saniyede tamamladığını bildirdi. Kalibrasyon penceresinde çalışan adım, geçen süre ve yanıt sayısı görünür.
+OSDSS, `01.00.1000` sürümü yüklü DJI Spark’ın (WM100A) seri numarasını ve firmware sürümünü COM üzerinden okudu. Gimbal, Eksen adımını 13 saniyede, Doğrusal adımını 27 saniyede tamamladığını bildirdi. Standart Gimbal Kalibrasyonu kartına bir kez bastığınızda iki adım sırayla çalışır. İlerleme yüzde olarak görünür. Cihaz işlemin tamamlandığını bildirdiğinde Bitti düğmesiyle pencereyi kapatabilirsiniz.
 
 Kütüphane artık gerçek seri/COM ve LibUSB bağlantı sınıfları, model okuma, indeksli parametre işlemleri içerir. Bunlar çağrılabilir kodlardır; çevrimdışı testler belirli bir model/firmware için donanım uyumluluğunu kanıtlamaz. Bu normal servisler tam 10016 onarımı sunmaz. Ayrı gelişmiş relay akışı aşağıda açıklanır.
 

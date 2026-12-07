@@ -147,17 +147,17 @@ class ServicePanelTests(unittest.TestCase):
         self.assertEqual(self.calls[-1].kind, "libusb")
         self.assertIsNone(dialog.endpoint_picker.currentData())
 
-    def test_classic_selection_waits_for_start_button(self):
+    def test_classic_calibration_uses_both_phases_without_a_picker(self):
         dialog = self.make_dialog("gimbal-classic")
         self.select_endpoint(dialog)
-        self.assertTrue(dialog.run_button.isEnabled())
-        dialog.calibration_selection.setCurrentIndex(dialog.calibration_selection.findData("linear"))
-        self.assertTrue(dialog.run_button.isEnabled())
+        self.assertTrue(dialog.inputs.isHidden())
+        self.assertTrue(dialog.run_button.isHidden())
+        self.assertFalse(hasattr(dialog, "calibration_selection"))
         self.assertEqual(len(self.calls), 1)
-        dialog.run_button.click()
+        dialog.run_operation()
         self.wait_idle(dialog)
         self.assertEqual(self.calls[-1].service_action, "gimbal-classic")
-        self.assertEqual(self.calls[-1].selection, "linear")
+        self.assertEqual(self.calls[-1].selection, "both")
         self.assertTrue(self.calls[-1].confirm_motion)
 
     def test_spark_progress_uses_worker_reports_and_marks_confirmed_steps(self):
@@ -169,7 +169,7 @@ class ServicePanelTests(unittest.TestCase):
         dialog.progress_bar.show()
         dialog._progress({"phase": "linear", "index": 1, "total": 2, "elapsed": 7,
                           "completed": 1, "reports": 73})
-        self.assertIn("73", dialog.status.text())
+        self.assertNotIn("73", dialog.status.text())
         self.assertEqual(dialog.progress_bar.text(), "50%")
         dialog._completed({"result": {"completion_verified": True, "steps": [
             {"phase": "joint", "completion_verified": True}, {"phase": "linear", "completion_verified": True}]}}, 0)
@@ -178,7 +178,7 @@ class ServicePanelTests(unittest.TestCase):
         self.assertEqual(dialog.close_button.text(), "Done")
         dialog.close_button.click()
         self.assertFalse(dialog.isVisible())
-        self.assertEqual(dialog.status.text().count("✓"), 2)
+        self.assertEqual(dialog.status.text(), panel.DEFAULT_WORDS["service_success"])
 
     def test_orientation_guide_is_bound_to_device_state(self):
         from drone_service.advanced_gimbal_service import AdvancedGimbalEvent

@@ -8,6 +8,10 @@
 
 ## Unreleased
 
+## 0.1.0-alpha.17
+
+Select Standard Gimbal Calibration once to run both stages. The window shows progress as a percentage. When the aircraft confirms completion, select Done to close the window.
+
 Service cards are visible before connection. Clicking a card starts a device operation only after a supported aircraft connects. The connected profile controls the available menus. Three Phantom 3 Professional KiCad layouts cover the central ESC board, flight controller and upper gimbal board. Select a component or a pad to inspect its net. Five original OSDSS connector drawings show the labelled battery contacts from left to right with the battery facing you and the connector at the top.
 
 ## 0.1.0-alpha.15

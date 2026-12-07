@@ -546,10 +546,13 @@ class ReferenceUIWidgetTests(unittest.TestCase):
 
     def test_live_profile_operations_route_only_implemented_actions(self):
         opened = []
+        started = []
 
         def fake_dialog(profile_id, action, words, parent):
             opened.append((profile_id, action))
-            return QDialog(parent)
+            dialog = QDialog(parent)
+            dialog.run_operation = lambda: started.append((profile_id, action))
+            return dialog
 
         with patch("service_panel.ServiceDialog", fake_dialog), patch.object(QDialog, "exec", lambda dialog: 0):
             self.use_live_window()
@@ -569,6 +572,7 @@ class ReferenceUIWidgetTests(unittest.TestCase):
                     self.assertEqual(len(self.window.operation_buttons), 1)
                     self.window.operation_buttons[0].click()
                     self.assertEqual(opened[-1], (model_id, expected))
+        self.assertEqual(started, [item for item in opened if item[1] == "gimbal-classic"])
 
     def test_live_pcb_module_embeds_library_without_requiring_a_drone(self):
         from drone_service.board_widget import BoardWidget
