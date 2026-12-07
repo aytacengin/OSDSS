@@ -116,6 +116,12 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         self.assertEqual(len(self.window.operation_buttons), len(operations))
         captions = self.labels()
         for operation_id in operations:
+            if operation_id == "calibrate" and module_id in ("gimbal_calibration", "advanced_gimbal_calibration"):
+                key = "service_gimbal_classic" if module_id == "gimbal_calibration" else "service_advanced_gimbal"
+                button = self.window.operation_buttons[0]
+                self.assertEqual(button.objectName(), "calibrationCard")
+                self.assertEqual(button.text(), self.window.words[key])
+                continue
             self.assertIn(operation_id, captions)
             caption_key = "operation_inspect" if operation_id == "inspect" else operation_id
             self.assertIn(self.window.words[caption_key], captions)
@@ -163,8 +169,9 @@ class ReferenceUIWidgetTests(unittest.TestCase):
                 self.assert_profile_operations(self.window.profile_data, "board_schematics")
 
     def test_all_menus_show_profile_operations_and_open_the_selected_details(self):
-        self.assertEqual(len(self.window.nav_buttons), 11)
-        self.assertEqual(set(self.window.nav_buttons), set(self.window.profile_data["modules"]))
+        self.assertEqual(len(self.window.nav_buttons), 10)
+        self.assertIn("gimbal_errors", self.window.profile_data["modules"])
+        self.assertEqual(set(self.window.nav_buttons), set(self.window.profile_data["modules"]) - {"gimbal_errors"})
         captured = []
 
         def inspect_dialog(dialog):
@@ -179,7 +186,7 @@ class ReferenceUIWidgetTests(unittest.TestCase):
             captured[-1]["result"] = dialog.result()
             return dialog.result()
 
-        for module_id in reference_ui.MODULE_IDS:
+        for module_id in tuple(self.window.nav_buttons):
             with self.subTest(module_id=module_id):
                 self.window.nav_buttons[module_id].click()
                 self.flush_events()
@@ -276,8 +283,9 @@ class ReferenceUIWidgetTests(unittest.TestCase):
                 self.assertLessEqual(drawing.height(), 80)
                 self.assertEqual(self.window.nav_buttons["advanced_gimbal_calibration"].isEnabled(), supported)
                 self.assertEqual(self.window.nav_buttons["gimbal_calibration"].isEnabled(), not supported)
-                self.assertIn("40021", self.labels())
-                self.assertIn("10016", self.labels())
+                self.assertEqual("40021" in self.labels(), model != "spark")
+                self.assertEqual("40011" in self.labels(), not supported)
+                self.assertEqual("10016 / 10017" in self.labels(), model in {"mini-4-pro","mini-3-pro"})
                 self.assertNotIn("center", self.labels())
                 self.window.select_module("advanced_gimbal_calibration")
                 self.assertEqual(self.window.module_id == "advanced_gimbal_calibration", supported)

@@ -6,6 +6,12 @@
 
 </div>
 
+## 0.1.0-alpha.14
+
+The fixed top bar shows the aircraft and connection across modules. Click the circular arrow to detect it again. Factory mode controls are visible but inactive in this release. Calibration tools for the vision and ToF sensors are in development.
+
+Open the gimbal menu for your aircraft. Its first card launches Standard Gimbal Calibration or Advanced Gimbal Calibration. The code cards below are model-specific. 40021 applies to all catalog aircraft except Spark, Mavic Pro and Mavic Air. 40011 appears on models with standard calibration. The combined 10016 / 10017 camera card appears on these 15 models — Mavic Air 2, Air 2S, Mini 3 Pro, Mini 4 Pro, Mini 5 Pro, Mavic 4 Pro, Air 3, Air 3S, Flip, Neo, Neo 2, Avata 2, Avata 360, Lito 1, Lito X1.
+
 ## 0.1.0-alpha.13
 
 The top bar keeps the detected aircraft, connection, firmware and serial number visible as you move between modules. To identify the aircraft again, open the ⋯ menu beside its name.

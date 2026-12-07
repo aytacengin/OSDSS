@@ -49,8 +49,7 @@ MODULE_IDS = (
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, QTimer, QThread, Signal
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (
-    QMenu,
-    QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout,
+    QApplication, QComboBox, QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QMainWindow, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTextEdit,
     QVBoxLayout, QWidget, QStyle, QStyleOptionButton, QStylePainter, QLayout,
 )
@@ -61,6 +60,10 @@ QMainWindow, QWidget#root { background: #f0f3f5; }
 QFrame#top { background: #ffffff; border-bottom: 1px solid #dce3e7; }
 QFrame#sidebar { background: #f8fafb; border-right: 1px solid #dce3e7; }
 QFrame#card, QFrame#gimbalErrorCard { background: #ffffff; border: 1px solid #dce3e7; border-radius: 12px; }
+QPushButton#calibrationCard { background: #e4f2ef; color: #105e56; border: 1px solid #a9d1c9; border-radius: 10px; padding: 8px 12px; font-weight: 600; }
+QPushButton#calibrationCard:hover { background: #d5ebe5; border-color: #408e81; }
+QPushButton#calibrationCard:focus { border: 2px solid #187d70; }
+QPushButton#calibrationCard:disabled { background: #f0f3f4; color: #66767e; border-color: #dce3e7; }
 QFrame#hero { background: #ffffff; border: 1px solid #d5e5e1; border-radius: 12px; }
 QLabel { background: transparent; }
 QLabel#brand { color: #163b3b; font-size: 23px; font-weight: 800; letter-spacing: 1.5px; }
@@ -234,6 +237,23 @@ def icon(index=0, color="#6b858c"):
         p.drawLine(8, 12, 16, 12)
         p.drawLine(12, 8, 12, 16)
     p.end()
+    return QIcon(pix)
+
+
+def refresh_icon():
+    pix = QPixmap(48, 48)
+    pix.setDevicePixelRatio(2)
+    pix.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pix)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setPen(QPen(QColor("#167c72"), 1.9, Qt.PenStyle.SolidLine,
+                        Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+    painter.drawArc(QRectF(4, 4, 16, 16), -15 * 16, -309 * 16)
+    tip = QPainterPath(QPointF(18.5, 3))
+    tip.lineTo(18.5, 7.4)
+    tip.lineTo(14.1, 7.4)
+    painter.drawPath(tip)
+    painter.end()
     return QIcon(pix)
 
 
@@ -430,15 +450,21 @@ class ReferenceWindow(QMainWindow):
         connection.addWidget(self.header_identity)
         bar.addLayout(connection)
         if not self.demo_only:
-            options = QPushButton("⋯")
-            options.setFixedSize(34, 30)
-            options.setAccessibleName(self.text("connection"))
-            options.setToolTip(self.text("connection"))
-            menu = QMenu(options)
-            self.redetect_action = menu.addAction(self.text("device_refresh"))
-            self.redetect_action.triggered.connect(self.start_detection)
-            options.setMenu(menu)
-            bar.addWidget(options)
+            self.redetect_button = QPushButton()
+            self.redetect_button.setIcon(refresh_icon())
+            self.redetect_button.setIconSize(QSize(19, 19))
+            self.redetect_button.setFixedSize(36, 34)
+            self.redetect_button.setAccessibleName(self.text("device_refresh"))
+            self.redetect_button.setToolTip(self.text("device_refresh"))
+            self.redetect_button.clicked.connect(self.start_detection)
+            bar.addWidget(self.redetect_button)
+            self.mode_buttons = {}
+            for operation in ("enter_factory", "exit_factory"):
+                button = QPushButton(self.text(operation))
+                button.setAccessibleName(self.text(operation))
+                button.clicked.connect(lambda checked=False, op=operation: self.open_service(op.replace("_", "-")))
+                self.mode_buttons[operation] = button
+                bar.addWidget(button)
         bar.addSpacing(12)
         if self.demo_only:
             bar.addWidget(label(self.text("preview"), "badge"))
@@ -479,6 +505,8 @@ class ReferenceWindow(QMainWindow):
         self.setWindowTitle("OSDSS · " + self.text("preview") if self.demo_only else "OSDSS")
         self.catalog = json.loads((ROOT / "src/drone_service/locales" / f"{self.language}.json").read_text(encoding="utf-8"))
         self.profile_data = json.loads((ROOT / "src/drone_service/profiles" / f"{self.model_id}.json").read_text(encoding="utf-8"))
+        if self.module_id == "gimbal_errors":
+            self.module_id = self.gimbal_module_for_profile() if self.detected or self.demo_only else "gimbal_calibration"
         if self.detected and self.module_id in ("gimbal_calibration", "advanced_gimbal_calibration"):
             self.module_id = self.gimbal_module_for_profile()
         root = QWidget()
@@ -513,6 +541,8 @@ class ReferenceWindow(QMainWindow):
         nav_layout.setSpacing(4)
         self.nav_buttons = {}
         for i, module in enumerate(MODULE_IDS):
+            if module == "gimbal_errors":
+                continue
             title = self.catalog["modules"][module]
             button = NavigationButton(self.text("boards_short") if module == "board_schematics" else title)
             button.setObjectName("nav")
@@ -631,6 +661,8 @@ class ReferenceWindow(QMainWindow):
         operations, operations_box = box(margins=16, spacing=8)
         operations_box.setAlignment(Qt.AlignmentFlag.AlignTop)
         operations_box.addWidget(label(self.text("operation_title"), "heading"))
+        if self.module_id == "vision_tof":
+            operations_box.addWidget(label(self.text("vision_tof_in_progress"), "muted", wrap=True))
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         rows = QWidget()
@@ -638,8 +670,27 @@ class ReferenceWindow(QMainWindow):
         rows_box.setContentsMargins(0, 0, 2, 0)
         rows_box.setSpacing(6)
         self.operation_buttons = []
+        gimbal_page = self.module_id in ("gimbal_calibration", "advanced_gimbal_calibration")
+        if gimbal_page:
+            cards = QGridLayout()
+            cards.setObjectName("gimbalCards")
+            cards.setColumnStretch(0, 1)
+            cards.setColumnStretch(1, 1)
+            cards.setSpacing(6)
+            rows_box.addLayout(cards)
         for operation_id in self.profile_data["modules"][self.module_id]:
             if not self.demo_only and not self.service_action_for(operation_id):
+                continue
+            if gimbal_page and operation_id == "calibrate":
+                title = self.text("service_gimbal_classic" if self.module_id == "gimbal_calibration" else "service_advanced_gimbal")
+                view = QPushButton(title)
+                view.setObjectName("calibrationCard")
+                view.setMinimumHeight(52)
+                view.setIcon(icon(0, "#187c70"))
+                view.setEnabled(self.demo_only or self.detected is not None)
+                view.clicked.connect(lambda: self.activate_operation("calibrate"))
+                self.operation_buttons.append(view)
+                cards.addWidget(view, 0, 0, 1, 2)
                 continue
             item = QFrame()
             item.setMinimumHeight(50)
@@ -662,23 +713,24 @@ class ReferenceWindow(QMainWindow):
                 view.setEnabled(False)
             row.addWidget(view)
             rows_box.addWidget(item)
-        if self.detected and not self.operation_buttons:
+        if self.detected and not self.operation_buttons and self.module_id != "vision_tof":
             rows_box.addWidget(label(self.text("service_empty"), "muted", wrap=True))
-        if self.module_id in ("gimbal_calibration", "advanced_gimbal_calibration"):
-            codes = QHBoxLayout()
-            for code in ("40021", "10016"):
+        if has_profile and gimbal_page:
+            profile_codes = self.profile_data.get("gimbal_error_codes", ())
+            for position, code in enumerate(c for c in ("40021", "40011", "10016") if c in profile_codes):
                 card, details = box(margins=10, spacing=3)
                 card.setObjectName("gimbalErrorCard")
-                details.addWidget(label(code, "accent"))
+                caption = "10016 / 10017" if code == "10016" and "10017" in profile_codes else code
+                details.addWidget(label(caption, "accent"))
                 details.addWidget(label(self.text("gimbal_error_" + code), "muted", wrap=True))
-                codes.addWidget(card, 1)
-            rows_box.addLayout(codes)
+                cards.addWidget(card, 1 + position // 2, position % 2)
         rows_box.addStretch()
         scroll.setWidget(rows)
         operations_box.addWidget(scroll, 1)
         if not self.demo_only and not self.detected:
             scroll.hide()
-            operations_box.addWidget(label(self.text("auto_waiting"), "muted", wrap=True))
+            if self.module_id != "vision_tof":
+                operations_box.addWidget(label(self.text("auto_waiting"), "muted", wrap=True))
             operations_box.addStretch()
         middle.addWidget(operations, 2)
         context, context_box = box(margins=16, spacing=8)
@@ -1055,7 +1107,16 @@ class ReferenceWindow(QMainWindow):
         if self.model_picker is not None:
             self.model_picker.setEnabled(idle)
         if not self.demo_only:
-            self.redetect_action.setEnabled(idle and self.registration_ready and self._discovery_thread is None)
+            self.redetect_button.setEnabled(idle and self.registration_ready and self._discovery_thread is None)
+            for op, button in self.mode_buttons.items():
+                action = self.profile_data["modules"]["device_modes"][op]
+                runnable = self.detected and action["status"] in {"experimental", "verified"}
+                if runnable:
+                    from service_panel import available_actions
+                    runnable = op.replace("_", "-") in available_actions(self.model_id)
+                button.setEnabled(bool(runnable and idle and self.registration_ready))
+                reason = "unsupported" if action["status"] == "unsupported" else "factory_unavailable"
+                button.setToolTip(self.text(op if runnable else reason if self.detected else "auto_waiting"))
         self.service_button.setEnabled(idle and bool(self.detected))
         self.service_button.setText(self.text("service_title"))
         for module_id in ("gimbal_calibration", "advanced_gimbal_calibration"):
@@ -1158,7 +1219,7 @@ class ReferenceWindow(QMainWindow):
         generation, remote = self._detection_generation, self._remote_scope
         worker = DetectionWorker(self, detector=lambda: endpoint_present(endpoint, raise_errors=True))
         self._discovery_thread = worker
-        self.redetect_action.setEnabled(False)
+        self.redetect_button.setEnabled(False)
 
         def observed(present):
             if generation != self._detection_generation or endpoint != self._selected_endpoint or remote != self._remote_scope:

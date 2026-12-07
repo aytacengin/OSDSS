@@ -6,13 +6,13 @@
 
 </div>
 
-The top bar keeps the detected aircraft, connection, firmware and serial number visible as you move between modules. To identify the aircraft again, open the ⋯ menu beside its name.
+The fixed top bar shows the aircraft and connection across modules. Click the circular arrow to detect it again. Factory mode controls are visible but inactive in this release. Calibration tools for the vision and ToF sensors are in development.
 
 The aircraft card shows the connected model’s photo when available. The advanced calibration menu follows the detected model. Operation bars show percentages when progress can be measured. On completion, Done closes the calibration window.
 
 On a physical DJI Spark (WM100A) running firmware `01.00.1000`, OSDSS read the aircraft serial number and package version over COM. The gimbal confirmed Joint Coarse in 13 seconds and Linear Hall in 27 seconds. The calibration window shows the current step, elapsed time and reply count.
 
-OSDSS enables Gimbal Operations or Advanced Gimbal Operations according to the aircraft profile. Both pages identify error codes 40021 and 10016. The cards explain the codes.
+Open the gimbal menu for your aircraft. Its first card launches Standard Gimbal Calibration or Advanced Gimbal Calibration. The code cards below are model-specific. 40021 applies to all catalog aircraft except Spark, Mavic Pro and Mavic Air. 40011 appears on models with standard calibration. The combined 10016 / 10017 camera card appears on these 15 models — Mavic Air 2, Air 2S, Mini 3 Pro, Mini 4 Pro, Mini 5 Pro, Mavic 4 Pro, Air 3, Air 3S, Flip, Neo, Neo 2, Avata 2, Avata 360, Lito 1, Lito X1.
 
 Alpha.5 adds the shared OSDSS drone icon to both Windows executables, window titles and taskbar entries. The original SVG, PNG and multi-resolution ICO live in `assets/branding`; the application still has 12 UI languages and documentation has five.
 

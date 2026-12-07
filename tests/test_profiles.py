@@ -27,6 +27,21 @@ class ProfileTests(unittest.TestCase):
                    for version in cap.firmware_versions}
         self.assertEqual(records, {("spark", "gimbal_calibration", "calibrate", "01.00.1000")})
 
+    def test_error_card_codes_follow_aircraft_and_calibration_support(self):
+        cameras = {"mavic-air-2", "air-2s", "mini-3-pro", "mini-4-pro", "mini-5-pro",
+                   "mavic-4-pro", "air-3", "air-3s", "flip", "neo", "neo-2", "avata-2",
+                   "avata-360", "lito-1", "lito-x1"}
+        aircraft = list_profiles()
+        self.assertTrue(cameras.issubset({profile.id for profile in aircraft}))
+        for profile in aircraft:
+            with self.subTest(profile=profile.id):
+                codes = set(profile.gimbal_error_codes)
+                self.assertEqual("40021" in codes, profile.id not in {"spark", "mavic-pro", "mavic-air"})
+                advanced = profile.capability("advanced_gimbal_calibration", "calibrate").status
+                self.assertEqual("40011" in codes, advanced not in {"experimental", "verified"})
+                for code in ("10016", "10017"):
+                    self.assertEqual(code in codes, profile.id in cameras)
+
     def test_read_and_write_are_separate(self):
         self.data["modules"]["parameters"]["read"].update(
             status="verified", firmware_versions=["test-firmware"], evidence=["synthetic unit-test fixture"]

@@ -92,11 +92,23 @@ class DeviceSelectionTests(unittest.TestCase):
     def test_header_can_explicitly_redetect_from_board_page(self):
         self.window.select_module("board_schematics")
         self.generic.return_value = self.result(self.local)
-        self.window.redetect_action.trigger()
+        self.assertFalse(self.window.redetect_button.icon().isNull())
+        self.window.redetect_button.click()
         self.wait_idle()
         self.generic.assert_called_once_with()
         self.assertIn("COM7", self.window.connection_status.text())
         self.assertEqual(self.window.module_id, "board_schematics")
+
+    def test_vision_page_explains_availability_with_and_without_an_aircraft(self):
+        from PySide6.QtWidgets import QLabel
+        self.window.select_module("vision_tof")
+        for result in (None, self.result(self.local)):
+            if result:
+                self.window._accept_detection(result, self.window._detection_generation, False)
+            self.app.processEvents()
+            note = self.window.text("vision_tof_in_progress")
+            self.assertTrue(any(label.isVisible() and label.text() == note
+                                for label in self.window.findChildren(QLabel)))
 
     def test_remote_requires_resolved_imported_endpoint(self):
         self.window.begin_remote_session()

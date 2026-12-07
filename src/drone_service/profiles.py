@@ -81,6 +81,7 @@ class DeviceProfile:
     reference_source_ids: tuple[str, ...]
     transport_hints: tuple[str, ...]
     reported_codes: tuple[str, ...] = ()
+    gimbal_error_codes: tuple[str, ...] = ()
 
     def matches_model(self, code):
         return self.model_code == code or code in self.reported_codes
@@ -136,7 +137,8 @@ def parse_profile(data: object) -> DeviceProfile:
         capabilities[module_id] = MappingProxyType(parsed)
     return DeviceProfile(data["id"], data["name"], data["model_code"], MappingProxyType(capabilities),
                          data["manufacturer"], data["device_kind"], source_ids, transport_hints,
-                         _strings(data.get("reported_codes", []), "reported_codes"))
+                         _strings(data.get("reported_codes", []), "reported_codes"),
+                         _strings(data.get("gimbal_error_codes", []), "gimbal_error_codes"))
 
 
 def _unique_keys(pairs):
