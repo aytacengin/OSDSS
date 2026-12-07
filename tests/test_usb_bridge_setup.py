@@ -104,6 +104,9 @@ class SetupTests(unittest.TestCase):
         self.assertIn("--no-client", install)
         self.assertEqual(install[-2:], ["--web", "off"])
         self.assertTrue(self.commands[0][0].endswith("vc_redist.x64.exe"))
+        # Clean Windows may spend over three minutes installing both VC runtime
+        # MSI packages; keep a finite ten-minute budget for this prerequisite.
+        self.assertEqual(self.command_options[0]["timeout"], 600)
         self.assertFalse(any("USB.Nexus_" in arg or "usb-nexus.exe" in arg for args in self.commands for arg in args))
 
     def test_compatible_existing_service_is_reused_without_install_or_config_change(self):

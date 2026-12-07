@@ -9,6 +9,7 @@
 ## Yayımlanmamış
 
 <!-- usb-bridge:start -->
+- Temiz Windows Sandbox'ta Microsoft Visual C++ Minimum ve Additional bileşenlerinin kurulumu 242 saniyede başarıyla tamamlandığından, erken zaman aşımı hatasını önlemek için yalnız bu kurulumun bekleme sınırı 180 saniyeden 600 saniyeye çıkarıldı; güvenlik kontrolleri değiştirilmedi ve kurulum işlemi sonlandırılmadı.
 - Müşteri bağlantı sihirbazı, `--customer` seçeneğiyle ana OSDSS EXE'sine taşındı. Teknisyen mevcut gömülü USB Bridge çalışma alanını kullanır. Ayrı `customer.exe` dağıtımı kaldırıldı; OSDSS, USB Nexus masaüstünü veya ayrı kurulum arayüzünü açmadan paketlenmiş USB servisi, sürücüleri ve çalışma zamanı bileşenlerinin açıkça başlatılan kurulumunu yönetir. Windows onayı veya yeniden başlatma yine gerekebilir. Özel bir saatlik bağlantı kodu, eşleşen kodun onayı ve seçilen cihaza erişim korunur. [USB Bridge kılavuzu](docs/usb-bridge.tr.md)
 - Python 3.13'te etkin bağlantılar varken USB Bridge kapanışı düzeltildi: dinleyicinin kapanması beklenmeden önce etkin veri akışları kapatılarak kapanışta zaman aşımı önlendi.
 - Yazılım, Sandbox ve sanal cihaz kontrolleri gerçek drone uyumluluğundan ayrı raporlanır. Hiçbir OSDSS model/firmware birleşimi donanım üzerinde doğrulanmış değildir.

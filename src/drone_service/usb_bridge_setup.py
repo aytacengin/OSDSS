@@ -346,7 +346,7 @@ class SupportSetup:
         # CLI imports VCRUNTIME140.dll. Install its signed Microsoft prerequisite
         # before invoking the CLI on a clean Windows installation.
         vc = self.command([str(self.destination / "vc_redist.x64.exe"), "/install", "/quiet", "/norestart",
-                           "/log", str(self.logs / "vc-runtime.log")], "vc_runtime")
+                           "/log", str(self.logs / "vc-runtime.log")], "vc_runtime", timeout=600)
         if vc.returncode == SETUP_RESTART_REQUIRED:
             return self.record_restart()
         if vc.returncode not in (0, 1638, 0x80070666):

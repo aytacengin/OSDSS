@@ -9,6 +9,7 @@
 ## Unreleased
 
 <!-- usb-bridge:start -->
+- Increased only the Microsoft Visual C++ setup wait limit from 180 to 600 seconds after its Minimum and Additional components installed successfully in 242 seconds in a clean Windows Sandbox, preventing a premature timeout without changing security checks or terminating the installer.
 - Moved the customer connection wizard into the main OSDSS executable through `--customer`. The technician keeps the integrated USB Bridge workspace. Standalone `customer.exe` distribution is removed; OSDSS manages explicit setup of the bundled USB service, driver and runtime components without opening the USB Nexus desktop or its separate setup interface. Windows approval or a restart may still be required. The private one-hour connection code, matching-code approval and selected-device access remain. [USB Bridge guide](docs/usb-bridge.md)
 - Fixed USB Bridge shutdown with active connections on Python 3.13: active streams close before waiting for the listener to finish, preventing a shutdown timeout.
 - Software, Sandbox and virtual-device checks are reported separately from real-drone compatibility. No OSDSS model/firmware combination is hardware-verified.

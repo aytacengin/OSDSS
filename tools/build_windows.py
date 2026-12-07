@@ -182,6 +182,12 @@ def source_snapshot(path, epoch):
     files.add(ROOT / "assets/gimbal-calibration-firmware/catalog.json")
     files.update(path for path in (ROOT / "assets/battery-pinouts").rglob("*") if path.is_file())
     files.update((ROOT / "src/drone_service/location_data/cities").glob("*.json.gz"))
+    files = {
+        source for source in files
+        if not source.name.casefold().startswith("preview-")
+        and not any(part.casefold().endswith((".egg-info", ".dist-info"))
+                    for part in source.relative_to(ROOT).parts)
+    }
     deterministic_zip(path, [(source, source.relative_to(ROOT).as_posix()) for source in files], epoch)
     return [{"path": source.relative_to(ROOT).as_posix(), "sha256": sha256(source)} for source in sorted(files)]
 

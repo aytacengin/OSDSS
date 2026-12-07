@@ -1,9 +1,11 @@
 """Build-interpreter codec discovery, independent of platform and real devices."""
 import importlib.util
 from pathlib import Path
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('osdss_windows_build_test', ROOT / 'tools/build_windows.py')
@@ -37,6 +39,45 @@ class WindowsBuildCodecTests(unittest.TestCase):
                  patch.object(build, 'find_spec', return_value=found), \
                  patch.object(build.sys, 'builtin_module_names', ()), self.assertRaises(RuntimeError):
                 build.required_codec_files()
+
+
+class SourceSnapshotTests(unittest.TestCase):
+    def test_archive_omits_generated_metadata_and_previews_but_keeps_real_sources(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            retained = {
+                'src/drone_service/module.py': b'print("source")\n',
+                'src/component.egg-info-backup/module.py': b'# legitimate directory\n',
+                'docs/images/usb-bridge/customer-en.png': b'localized reference image',
+                'assets/gimbal-calibration-firmware/catalog.json': b'{}',
+                'assets/battery-pinouts/connection.svg': b'<svg/>',
+            }
+            generated = {
+                'examples/reference-ui/preview-gray-tr.png': b'generated UI render',
+                'docs/images/preview-generated.png': b'generated render',
+                'assets/battery-pinouts/preview-render.svg': b'generated asset render',
+                'src/package.egg-info/dependency_links.txt': b'local metadata',
+                'src/package.egg-info/requires.txt': b'local dependencies',
+                'src/package.egg-info/SOURCES.txt': b'local source listing',
+                'src/package.egg-info/top_level.txt': b'local package names',
+                'src/package.dist-info/nested/direct_url.json': b'private local checkout path',
+                'tools/PACKAGE.DIST-INFO/METADATA.txt': b'case-insensitive metadata directory',
+            }
+            for name, content in {**retained, **generated}.items():
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(content)
+            destination = root / 'application-source.zip'
+            with patch.object(build, 'ROOT', root):
+                records = build.source_snapshot(destination, build.SOURCE_EPOCH)
+            with zipfile.ZipFile(destination) as archive:
+                self.assertEqual(set(retained), set(archive.namelist()))
+                self.assertIsNone(archive.testzip())
+                for name, content in retained.items():
+                    self.assertEqual(content, archive.read(name))
+            self.assertEqual(set(retained), {record['path'] for record in records})
+            for record in records:
+                self.assertEqual(build.sha256(root / record['path']), record['sha256'])
 
 
 if __name__ == '__main__':

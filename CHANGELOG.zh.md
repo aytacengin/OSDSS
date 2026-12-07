@@ -9,6 +9,7 @@
 ## 尚未发布
 
 <!-- usb-bridge:start -->
+- 在干净的 Windows Sandbox 中，Microsoft Visual C++ 的 Minimum 和 Additional 组件耗时 242 秒成功安装，因此仅将该安装的等待上限从 180 秒增至 600 秒以避免过早超时，安全检查保持不变，也未终止安装程序。
 - 客户连接向导通过 `--customer` 移入主 OSDSS 可执行文件，技术人员继续使用集成的 USB Bridge 工作区。不再单独分发 `customer.exe`；OSDSS 在用户明确启动后管理随包 USB 服务、驱动和运行时组件的安装，无需打开 USB Nexus 桌面或其独立安装界面。仍可能需要 Windows 批准或重启。私下传递的一小时连接码、匹配代码批准和所选设备访问控制保持不变。[USB Bridge 指南](docs/usb-bridge.zh.md)
 - 修复 Python 3.13 上存在活动连接时的 USB Bridge 关闭问题：先关闭活动数据流，再等待监听器结束，避免关闭超时。
 - 软件、Sandbox 和虚拟设备检查与实体无人机兼容性分开报告。尚未在硬件上验证任何 OSDSS 机型与固件组合。
