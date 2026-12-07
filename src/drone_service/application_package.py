@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import shutil
 import sys
+import zipfile
 
 
 def packaged_metadata(root):
@@ -15,15 +16,25 @@ def packaged_metadata(root):
     if (not isinstance(data, dict) or data.get("application") != "OSDSS-Service-Test"
             or data.get("layout") != "onefile" or data.get("sidecar_files_required") is not False):
         raise RuntimeError("Invalid embedded application metadata")
-    for key, name in (("source_archive", "application-source.zip"),
-                      ("compliance_archive", "application-compliance.zip")):
+    for key, name in (("compliance_archive", "application-compliance.zip"),
+                      ("source_archive", "application-source.zip")):
         record = data[key]
         if record["path"] != name:
             raise RuntimeError("Invalid embedded archive path")
-        archive = root / name
-        with archive.open("rb") as stream:
-            digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        if archive.stat().st_size != record["size_bytes"] or digest != record["sha256"]:
+        if "container" in record:
+            if key != "source_archive" or record["container"] != "application-compliance.zip":
+                raise RuntimeError("Invalid embedded archive container")
+            with zipfile.ZipFile(root / record["container"]) as container:
+                member = container.getinfo(name)
+                size = member.file_size
+                with container.open(member) as stream:
+                    digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        else:
+            archive = root / name
+            size = archive.stat().st_size
+            with archive.open("rb") as stream:
+                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        if size != record["size_bytes"] or digest != record["sha256"]:
             raise RuntimeError("Embedded source or license archive integrity failed")
     return data
 

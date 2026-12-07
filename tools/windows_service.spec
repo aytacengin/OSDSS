@@ -25,7 +25,6 @@ datas = collect_data_files("drone_service", includes=["profiles/*.json", "locale
 datas += collect_data_files("pypdfium2") + collect_data_files("pypdfium2_raw")
 datas += [
     (str(PREPARED / "build-manifest.json"), "."),
-    (str(PREPARED / "application-source.zip"), "."),
     (str(PREPARED / "application-compliance.zip"), "."),
     (str(ROOT / "assets/branding"), "assets/branding"),
     (str(ROOT / "assets/aircraft-images"), "assets/aircraft-images"),

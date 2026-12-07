@@ -323,6 +323,7 @@ def create_package_metadata(output, *, version, source_commit, versions, epoch):
     for key, name in (("source_archive", "application-source.zip"), ("compliance_archive", "application-compliance.zip")):
         path = prepared / name
         archives[key] = {"path": name, "size_bytes": path.stat().st_size, "sha256": sha256(path)}
+    archives["source_archive"]["container"] = compliance.name
     manifest = {
         "schema_version": 2, "application": APP_NAME, "version": version,
         "source_commit": source_commit, "source_repository": "https://github.com/aytacengin/OSDSS",
@@ -368,17 +369,13 @@ def verify_onefile(executable, metadata):
     names = {name.replace("\\", "/"): name for name in archive.toc}
     if "build-manifest.json" not in names or json.loads(archive.extract(names["build-manifest.json"])) != metadata:
         raise RuntimeError("Embedded application metadata mismatch")
-    for key in ("source_archive", "compliance_archive"):
-        record = metadata[key]
-        if record["path"] not in names:
-            raise RuntimeError("Embedded source or license archive is missing")
-        data = archive.extract(names[record["path"]])
-        if len(data) != record["size_bytes"] or hashlib.sha256(data).hexdigest() != record["sha256"]:
-            raise RuntimeError("Embedded source or license archive integrity mismatch")
     with tempfile.TemporaryDirectory(prefix="osdss-main-audit-", dir=executable.parent.parent) as directory:
         bundle = Path(directory)
         shutil.copyfile(executable, bundle / executable.name)
         extract_onefile_payload(archive, bundle / "_internal")
+        sys.path.insert(0, str(ROOT / "src"))
+        from drone_service.application_package import packaged_metadata
+        packaged_metadata(bundle / "_internal")
         audit = verify_bundle(bundle)
     audit.update(embedded_source_and_licenses=True, sidecar_files_required=False)
     return audit

@@ -9,12 +9,36 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+import zipfile
 from unittest.mock import patch
 
 from drone_service import application_package as package
 
 
 class ApplicationPackageTests(unittest.TestCase):
+    def test_nested_source_is_exported_intact_and_checked(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = b"source snapshot"
+            packed = root / "application-compliance.zip"
+            with zipfile.ZipFile(packed, "w") as container:
+                container.writestr("application-source.zip", source)
+            metadata = {"application": "OSDSS-Service-Test", "layout": "onefile", "sidecar_files_required": False}
+            for key, name, data in (("source_archive", "application-source.zip", source),
+                                    ("compliance_archive", packed.name, packed.read_bytes())):
+                metadata[key] = {"path": name, "size_bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+            metadata["source_archive"]["container"] = packed.name
+            manifest = root / "build-manifest.json"
+            manifest.write_text(json.dumps(metadata))
+            exported = root / "export.zip"
+            package.export_compliance(exported, root)
+            with zipfile.ZipFile(exported) as container:
+                self.assertEqual(container.read("application-source.zip"), source)
+            metadata["source_archive"]["sha256"] = "0" * 64
+            manifest.write_text(json.dumps(metadata))
+            with self.assertRaisesRegex(RuntimeError, "integrity"):
+                package.packaged_metadata(root)
+
     def test_embedded_exports_validate_content_and_never_overwrite(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

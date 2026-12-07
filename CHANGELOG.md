@@ -6,6 +6,8 @@
 
 </div>
 
+The 34 model photos are at most 384 × 192 pixels and total 361 KiB. The EXE carries one copy of the source archive inside the license package.
+
 The aircraft card shows the connected model’s photo when available. The advanced calibration menu follows the detected model. Operation bars show percentages when progress can be measured. On completion, Done closes the calibration window.
 
 The connection card also shows the anti-rollback level (ARB) read from the aircraft’s firmware record when available.

@@ -6,6 +6,8 @@
 
 </div>
 
+34 model görseli en fazla 384 × 192 piksel boyutundadır ve toplam 361 KiB yer kaplar. Kaynak arşivi EXE içinde lisans paketiyle birlikte tek kopya olarak saklanır.
+
 Cihaz kartı, görseli bulunan modellerde bağlı drone’un fotoğrafını gösterir. Gelişmiş kalibrasyon menüsü algılanan modele göre açılır. İlerleme ölçülebilen işlemlerde yüzde gösterilir. Kalibrasyon tamamlandığında Bitti düğmesi pencereyi kapatır.
 
 Bağlantı kartı, cihazın firmware kaydında bildirilen ARB seviyesini de gösterir.
