@@ -16,6 +16,8 @@ USB Bridge 将客户选择的 USB 无人机连接到技术人员的 OSDSS 维修
 客户连接向导的离线预览，使用 `customer.exe` 中打包的同一套 Qt 组件。
 <!-- customer-preview:end -->
 
+如果 Windows 在技术人员端安装期间要求重启，USB Bridge 会暂停安装和配对。请重启技术人员的电脑，重新打开 OSDSS，然后点击准备 USB 支持以继续。
+
 ## 要求与首次准备
 
 技术人员的下载和复制链接按钮使用 [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe)。EXE 直接由 djiservicetool.com 提供，不重定向到 GitHub。将链接发送给客户，由客户下载并打开单个文件。首次使用时选择**准备并继续**，完成 Windows 批准或要求的重启。

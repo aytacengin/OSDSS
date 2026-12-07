@@ -16,6 +16,8 @@ Paketlenmiş USB Nexus 1.1.3 CLI, yerel JSON API'si üzerinden eşleştirilmiş 
 `customer.exe` içinde paketlenen aynı Qt bileşenleriyle oluşturulmuş çevrimdışı müşteri bağlantı sihirbazı önizlemesi.
 <!-- customer-preview:end -->
 
+Teknisyen kurulumu sırasında Windows yeniden başlatma isterse USB Bridge, kurulum ve eşleştirme düğmelerini devre dışı bırakır. Teknisyen bilgisayarını yeniden başlatın, OSDSS’yi açın ve **USB desteğini hazırla** ile devam edin.
+
 ## Gereksinimler ve ilk hazırlık
 
 Teknisyenin indirme ve bağlantı kopyalama düğmeleri [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe) adresini kullanır. EXE, GitHub yönlendirmesi olmadan doğrudan djiservicetool.com sunucusundan iner. Bu bağlantıyı müşteriye gönderin; müşteri tek dosyayı indirip açsın. İlk kullanımda **Hazırla ve devam et** seçilir; Windows onayı veya istenen yeniden başlatma tamamlanır.

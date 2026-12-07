@@ -16,6 +16,8 @@ The bundled USB Nexus 1.1.3 CLI supplies the paired USB transport through its lo
 Offline preview of the customer connection wizard, using the same Qt widgets packaged in `customer.exe`.
 <!-- customer-preview:end -->
 
+If Windows requests a restart during technician setup, the USB Bridge panel pauses setup and pairing. Restart the technician computer, reopen OSDSS, and choose **Prepare USB support** to continue.
+
 ## Requirements and first setup
 
 The technician download and copy-link buttons use [djiservicetool.com/api/download/customer.exe](https://djiservicetool.com/api/download/customer.exe). The EXE is served directly by djiservicetool.com, without a GitHub redirect. Send this link to the customer, who downloads and opens the single file. On first use, choose **Prepare and continue** and complete any Windows approval or requested restart.

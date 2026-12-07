@@ -489,6 +489,28 @@ class UsbBridgePanelTests(unittest.TestCase):
             self.assertTrue(panel.setup_button.isEnabled())
             self.assertEqual("ready", panel._status_key)
 
+    def test_technician_setup_click_explains_pending_restart_and_refresh_recovers(self):
+        panel, client = self.panel(role="technician")
+        self.restart_required.return_value = True
+        with patch("drone_service.usb_bridge_runtime.install_support") as install:
+            panel.setup_button.click()
+            self.wait_for(lambda: not panel.busy)
+            self.assertEqual(panel._status_key, "restart_required")
+            self.assertFalse(panel.setup_button.isEnabled())
+            self.assertFalse(panel.code_button.isEnabled())
+            for language in module.LANGUAGES:
+                panel.set_language(language)
+                self.assertEqual(panel.setup_note.text(), module.STRINGS[language]["setup_after_restart"])
+            self.assertTrue(panel.refresh_button.isEnabled())
+            panel.setup_button.click()
+            install.assert_not_called()
+            self.restart_required.return_value = False
+            client.readiness.side_effect = UsbBridgeError("service_unavailable", "fixture")
+            panel.refresh_button.click()
+            self.wait_for(lambda: not panel.busy)
+            self.assertTrue(panel.setup_button.isEnabled())
+            self.assertEqual(panel.setup_note.text(), panel.text("setup_note"))
+
     def test_closing_setup_monitor_never_terminates_windows_installer(self):
         panel, _ = self.panel()
         handle = Mock()

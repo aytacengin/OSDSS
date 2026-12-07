@@ -107,6 +107,7 @@ class UsbBridgePanel(QWidget):
         self._wizard_shared = False
         self._wizard_connected = False
         self._preparing_install = False
+        self._setup_restart_pending = False
         self._support_install = None
         self._support_action = "usb_bridge_setup"
         self._multiple_devices = False
@@ -185,7 +186,8 @@ class UsbBridgePanel(QWidget):
         content.setContentsMargins(0, 0, 0, 0)
         content.setSpacing(12)
         setup_card, setup = self._card()
-        setup.addWidget(self._label("setup_note", "bridgeMuted"))
+        self.setup_note = self._label("setup_note", "bridgeMuted")
+        setup.addWidget(self.setup_note)
         row = QHBoxLayout()
         self.setup_button = self._button("setup", self.install_support)
         self.refresh_button = self._button("refresh", self.refresh)
@@ -546,6 +548,15 @@ class UsbBridgePanel(QWidget):
     def _set_status(self, key):
         self._status_key = key
         self.status_label.setText("" if self.role == "customer" and key == "idle" else self.text(key))
+        if self.role == "technician":
+            if key == "restart_required":
+                self._setup_restart_pending = True
+            if self._setup_restart_pending:
+                self.setup_note.setText(self.text("setup_after_restart"))
+            elif self._preparing_install:
+                self.setup_note.setText(self.text("wizard_setup_wait"))
+            else:
+                self.setup_note.setText(self.text("setup_note"))
 
     def _error(self, error):
         if self.role == "technician" and self.active:
@@ -570,10 +581,10 @@ class UsbBridgePanel(QWidget):
         package_available = not self.offline and not self._closing and bool(self._customer_package_url)
         self.customer_package_download_button.setEnabled(package_available)
         self.customer_package_copy_button.setEnabled(package_available)
-        self.setup_button.setEnabled(enabled and not self.active)
+        self.setup_button.setEnabled(enabled and not self.active and not self._setup_restart_pending)
         self.customer_mode_button.setEnabled(enabled and not self.active)
         self.refresh_button.setEnabled(enabled)
-        self.code_button.setEnabled(enabled and not self.active)
+        self.code_button.setEnabled(enabled and not self.active and not self._setup_restart_pending)
         self.copy_button.setEnabled(enabled and bool(self.code_edit.text()) and self.active)
         self.code_edit.setEnabled(enabled or self.role == "customer")
         self.request_combo.setEnabled(enabled)
@@ -718,7 +729,11 @@ class UsbBridgePanel(QWidget):
         return data
 
     def refresh(self):
-        self._run(self._read_snapshot, self._apply_snapshot, quiet=True)
+        def failed(error):
+            if self.role == "technician":
+                self._setup_restart_pending = getattr(error, "code", None) == "restart_required"
+            self._error(error)
+        self._run(self._read_snapshot, self._apply_snapshot, failure=failed, quiet=True)
 
     def _poll(self):
         if self.offline or self.busy or self._closing:
@@ -779,7 +794,8 @@ class UsbBridgePanel(QWidget):
             self._apply_customer_snapshot(data)
             return
         status = data["status"]
-        if self._status_key in ("idle", "service_missing", "setup_required", "wizard_setup_wait", "error") and not self.active:
+        self._setup_restart_pending = False
+        if self._status_key in ("idle", "service_missing", "setup_required", "wizard_setup_wait", "error", "restart_required") and not self.active:
             self._set_status("ready")
         if self.role == "customer":
             self._fill_combo(self.request_combo, status.get("pair_requests", []), "no_requests", "id",
