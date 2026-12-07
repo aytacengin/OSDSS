@@ -21,7 +21,7 @@ def index_documents(root: str | Path, query: str = "") -> list[dict]:
         raise ValueError("The document root must be a directory")
     records = []
     for path in sorted(directory.rglob("*")):
-        if path.is_symlink() or path.suffix.lower() not in {".pdf", ".pcb"} or not path.is_file():
+        if path.is_symlink() or path.suffix.lower() not in {".pdf", ".pcb", ".kicad_pcb"} or not path.is_file():
             continue
         if not path.resolve().is_relative_to(directory):
             continue

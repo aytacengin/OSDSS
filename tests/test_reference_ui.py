@@ -143,7 +143,7 @@ class ReferenceUIWidgetTests(unittest.TestCase):
                 self.assertFalse(self.window.demo)
                 self.assertIn(profile["name"], self.labels())
                 self.assertIn(profile["model_code"], self.labels())
-                self.assertIn(str(len(profile["modules"])), self.labels())
+                self.assertNotIn(self.window.words["module_count"], self.labels())
                 self.assert_profile_operations(profile, "gimbal_calibration")
 
     def test_twelve_language_switches_preserve_selection_and_arabic_direction(self):
@@ -284,7 +284,8 @@ class ReferenceUIWidgetTests(unittest.TestCase):
                 self.assertEqual(self.window.nav_buttons["advanced_gimbal_calibration"].isEnabled(), supported)
                 self.assertEqual(self.window.nav_buttons["gimbal_calibration"].isEnabled(), not supported)
                 self.assertEqual("40021" in self.labels(), model != "spark")
-                self.assertEqual("40011" in self.labels(), not supported)
+                self.assertEqual("40011" in self.labels(), model != "spark" and not supported)
+                self.assertNotIn(self.window.text("module_count"), self.labels())
                 self.assertEqual("10016 / 10017" in self.labels(), model in {"mini-4-pro","mini-3-pro"})
                 self.assertNotIn("center", self.labels())
                 self.window.select_module("advanced_gimbal_calibration")
@@ -490,7 +491,12 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         self.assertNotIsInstance(self.window.model_picker, QComboBox)
         self.assertFalse(hasattr(self.window, "endpoint_picker"))
         self.assertIsNone(self.window.model_picker)
-        self.assertTrue(all(not button.isEnabled() for button in self.window.operation_buttons))
+        self.assertTrue(self.window.operation_buttons)
+        self.assertTrue(all(button.isVisible() and button.isEnabled() for button in self.window.operation_buttons))
+        with patch.object(self.window, "open_service") as service, patch.object(self.window, "start_detection") as detect:
+            self.window.operation_buttons[0].click()
+        service.assert_not_called()
+        detect.assert_not_called()
         self.assertEqual(self.window.service_button.text(), self.window.words["service_title"])
         with patch.object(self.window, "start_detection") as detect:
             self.window.service_button.click()
@@ -498,8 +504,36 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         self.apply_detected_model("mini-4-pro")
         self.assertEqual(self.window.model_id, "mini-4-pro")
         self.window.apply_detection({"status": "waiting", "errors": []})
+        self.flush_events()
         self.assertIsNone(self.window.detected)
-        self.assertTrue(all(not button.isEnabled() for button in self.window.operation_buttons))
+        self.assertTrue(self.window.operation_buttons)
+        self.assertTrue(all(button.isVisible() and button.isEnabled() for button in self.window.operation_buttons))
+        with patch.object(self.window, "open_service") as service, patch.object(self.window, "start_detection") as detect:
+            self.window.operation_buttons[0].click()
+        service.assert_not_called()
+        detect.assert_not_called()
+
+    def test_service_navigation_tracks_profile_and_unplug(self):
+        self.use_live_window(detected=False)
+        for module in ("advanced_gimbal_calibration", "parameters", "device_modes"):
+            self.window.select_module(module)
+            self.assertEqual(self.window.module_id, module)
+            self.assertTrue(self.window.operation_buttons)
+            with patch.object(self.window, "open_service") as dispatch:
+                for button in self.window.operation_buttons:
+                    self.assertTrue(button.isEnabled())
+                    button.click()
+                dispatch.assert_not_called()
+        self.apply_detected_model("spark")
+        self.assertFalse(self.window.nav_buttons["parameters"].isEnabled())
+        self.assertFalse(self.window.nav_buttons["advanced_gimbal_calibration"].isEnabled())
+        self.assertTrue(self.window.nav_buttons["board_schematics"].isEnabled())
+        self.apply_detected_model("mini-4-pro")
+        self.assertTrue(self.window.nav_buttons["parameters"].isEnabled())
+        self.assertFalse(self.window.nav_buttons["device_modes"].isEnabled())
+        self.assertFalse(self.window.nav_buttons["gimbal_calibration"].isEnabled())
+        self.window.apply_detection({"status":"waiting"})
+        self.assertTrue(all(b.isEnabled() for b in self.window.nav_buttons.values()))
 
     def test_live_workspace_opens_only_selected_service(self):
         self.use_live_window()

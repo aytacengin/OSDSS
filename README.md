@@ -6,13 +6,15 @@
 
 </div>
 
+Service cards are visible before connection. Clicking a card starts a device operation only after a supported aircraft connects. The connected profile controls the available menus.
+
 The fixed top bar shows the aircraft and connection across modules. Click the circular arrow to detect it again. The factory mode buttons appear only when a connected aircraft supports factory mode. Switching modes is unavailable in this release. Calibration tools for the vision and ToF sensors are in development.
 
 The aircraft card shows the connected model’s photo when available. The advanced calibration menu follows the detected model. Operation bars show percentages when progress can be measured. On completion, Done closes the calibration window.
 
 On a physical DJI Spark (WM100A) running firmware `01.00.1000`, OSDSS read the aircraft serial number and package version over COM. The gimbal confirmed Joint Coarse in 13 seconds and Linear Hall in 27 seconds. The calibration window shows the current step, elapsed time and reply count.
 
-Open the gimbal menu for your aircraft. Its first card launches Standard Gimbal Calibration or Advanced Gimbal Calibration. The code cards below are model-specific. 40021 applies to all catalog aircraft except Spark, Mavic Pro and Mavic Air. 40011 appears on models with standard calibration. The combined 10016 / 10017 camera card appears on these 15 models — Mavic Air 2, Air 2S, Mini 3 Pro, Mini 4 Pro, Mini 5 Pro, Mavic 4 Pro, Air 3, Air 3S, Flip, Neo, Neo 2, Avata 2, Avata 360, Lito 1, Lito X1.
+Open the gimbal menu for your aircraft. Its first card launches Standard Gimbal Calibration or Advanced Gimbal Calibration. The code cards below are model-specific. 40021 applies to all catalog aircraft except Spark, Mavic Pro and Mavic Air. 40011 (except on Spark) appears on models with standard calibration. The combined 10016 / 10017 camera card appears on these 15 models — Mavic Air 2, Air 2S, Mini 3 Pro, Mini 4 Pro, Mini 5 Pro, Mavic 4 Pro, Air 3, Air 3S, Flip, Neo, Neo 2, Avata 2, Avata 360, Lito 1, Lito X1.
 
 Alpha.5 adds the shared OSDSS drone icon to both Windows executables, window titles and taskbar entries. The original SVG, PNG and multi-resolution ICO live in `assets/branding`; the application still has 12 UI languages and documentation has five.
 
@@ -50,7 +52,7 @@ An open, community-built **Python library and command-line toolkit** for drone d
 
 The project grows from the maintainer's existing **DJI Service Tool** work. That project is our primary technical reference. We are organizing the reusable knowledge into independent modules, explicit device profiles and reproducible tests.
 
-The PCB module provides a model selector, separate PCB and PDF tabs, and an embedded viewer for 48 supplied files (29 PCB, 19 PDF). Model selection filters documents only; it does not change the connected aircraft’s service profile. Local-file opening and PDF paging remain available. Folder labels are source-collection hints; board-revision compatibility is not verified. [Library and files](assets/board-library/README.md)
+The PCB module provides a model selector, separate PCB and PDF tabs, and an embedded viewer for 51 supplied files (32 PCB, 19 PDF). Model selection filters documents only; it does not change the connected aircraft’s service profile. Local-file opening and PDF paging remain available. Folder labels are source-collection hints; board-revision compatibility is not verified. [Library and files](assets/board-library/README.md)
 
 
 Persistent local operation logs, automatic diagnostic reporting and a GitHub source-revision check are available through Logs and updates. Installed firmware is recorded only when actually read; the central receiver was deployed on 2026-12-06. [Diagnostics and update checks](docs/diagnostics.md). The production desktop client requires registration and automatic reporting to improve the system and investigate service errors. The first screen explains the computer/location and diagnostic fields sent to djiservicetool.com; completing registration accepts the current notice. You can exit instead. Service tools become available after local acceptance, including offline use while reports wait for a connection. Country and city lists work offline. Türkiye lists only its 81 provinces, without districts or neighbourhoods; other countries retain their existing dataset coverage.

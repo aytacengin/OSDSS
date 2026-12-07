@@ -6,21 +6,15 @@
 
 </div>
 
-从所提供的 BatteryKiller 参考程序中提取的五张原始 PNG 引脚图。请使用下列链接打开或下载对应机型的图片。
+OSDSS 原创图按从左到右的顺序显示有标注的触点。正对电池，连接器位于上方。接线前请核对电池版本。
 
-| 机型 | PNG | 大小（字节） | 原始来源标题 |
-| --- | --- | ---: | --- |
-| DJI Mavic 2 Pro / Zoom | [打开 / 下载](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-2-pro-zoom.png) | 200233 | `Mavic 2 pro/zoom` |
-| DJI Mavic Air | [打开 / 下载](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-air.png) | 204379 | `Mavic Air 1` |
-| DJI Air 2 | [打开 / 下载](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-air-2.png) | 201061 | `Mavic Air 2` |
-| DJI Mini 2 | [打开 / 下载](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mini-2.png) | 168149 | `Mavic 2 mini` |
-| DJI Mavic Mini | [打开 / 下载](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-mini.png) | 259639 | `Mavic 1 mini` |
-
-[manifest.json](manifest.json) 记录各图片的大小、SHA-256、原始托管资源项、来源可执行文件散列，以及来源界面中的标签页/控件关联。PNG 数据流在两个参考可执行文件中逐字节相同，提取时未重新编码。
-
-易读机型名称按项目目录规范化，原始来源标题保留于上表。“Mavic 2 mini”显示为 DJI Mini 2，“Mavic 1 mini”显示为 DJI Mavic Mini。
-
-机型/配置关联仅用于识别来源图片，不代表已验证所有电池版本的兼容性或成功的硬件通信。本文件夹包含参考图片、文档及元数据，不含可执行文件、DLL 或电池控制流程。
+| 型号 | 触点（从左到右） |
+| --- | --- |
+| [DJI Mavic 2 Pro / Zoom](mavic-2-pro-zoom.png) | <bdi dir="ltr">+ · + · + · + · SDA · SCL · GND · GND · GND · GND</bdi> |
+| [DJI Mavic Air](mavic-air.png) | <bdi dir="ltr">+ · + · + · + · SCL · SDA · GND · GND · GND · GND</bdi> |
+| [DJI Air 2](mavic-air-2.png) | <bdi dir="ltr">+ · + · + · + · SCL · SDA · GND · GND · GND · GND</bdi> |
+| [DJI Mini 2](mini-2.png) | <bdi dir="ltr">SCL · GND · + · + · GND · SDA</bdi> |
+| [DJI Mavic Mini](mavic-mini.png) | <bdi dir="ltr">SCL · GND · + · + · GND · SDA</bdi> |
 
 ## CP2112 连接概览
 

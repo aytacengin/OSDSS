@@ -6,11 +6,13 @@
 
 </div>
 
+Service cards are visible before connection. Clicking a card starts a device operation only after a supported aircraft connects. The connected profile controls the available menus.
+
 The fixed top bar shows the aircraft and connection across modules. Click the circular arrow to detect it again. The factory mode buttons appear only when a connected aircraft supports factory mode. Switching modes is unavailable in this release. Calibration tools for the vision and ToF sensors are in development.
 
 On a physical DJI Spark (WM100A) running firmware `01.00.1000`, OSDSS read the aircraft serial number and package version over COM. The gimbal confirmed Joint Coarse in 13 seconds and Linear Hall in 27 seconds. The calibration window shows the current step, elapsed time and reply count.
 
-Open the gimbal menu for your aircraft. Its first card launches Standard Gimbal Calibration or Advanced Gimbal Calibration. The code cards below are model-specific. 40021 applies to all catalog aircraft except Spark, Mavic Pro and Mavic Air. 40011 appears on models with standard calibration. The combined 10016 / 10017 camera card appears on these 15 models — Mavic Air 2, Air 2S, Mini 3 Pro, Mini 4 Pro, Mini 5 Pro, Mavic 4 Pro, Air 3, Air 3S, Flip, Neo, Neo 2, Avata 2, Avata 360, Lito 1, Lito X1.
+Open the gimbal menu for your aircraft. Its first card launches Standard Gimbal Calibration or Advanced Gimbal Calibration. The code cards below are model-specific. 40021 applies to all catalog aircraft except Spark, Mavic Pro and Mavic Air. 40011 (except on Spark) appears on models with standard calibration. The combined 10016 / 10017 camera card appears on these 15 models — Mavic Air 2, Air 2S, Mini 3 Pro, Mini 4 Pro, Mini 5 Pro, Mavic 4 Pro, Air 3, Air 3S, Flip, Neo, Neo 2, Avata 2, Avata 360, Lito 1, Lito X1.
 
 The PCB/PDF workspace hides the aircraft connection selector, connection refresh/connect buttons and Service operations button. Files can be inspected without a connected drone. The model filter, PCB/PDF tabs, expand/restore controls and coder footer remain available; switching back to a service module preserves the selected aircraft connection.
 
@@ -39,7 +41,7 @@ The embedded Firmware panel lists packages for the selected aircraft and ARB lev
 
 Open service controls for the detected aircraft and explicitly start the desired operation. Parameter writing still requires the current value and write confirmation; gimbal movement requires confirmation. Service engines retain their model-specific limits and close their operation connections. Technical logs retain their source language.
 
-The PCB module provides a model selector, separate PCB and PDF tabs, and an embedded viewer for 48 supplied files (29 PCB, 19 PDF). Model selection filters documents only; it does not change the connected aircraft’s service profile. Local-file opening and PDF paging remain available. Folder labels are source-collection hints; board-revision compatibility is not verified. [Library and files](../../assets/board-library/README.md)
+The PCB module provides a model selector, separate PCB and PDF tabs, and an embedded viewer for 51 supplied files (32 PCB, 19 PDF). Model selection filters documents only; it does not change the connected aircraft’s service profile. Local-file opening and PDF paging remain available. Folder labels are source-collection hints; board-revision compatibility is not verified. [Library and files](../../assets/board-library/README.md)
 
 In the application’s PCB module, successfully opening a file hides the file list to give the document more space. Files shows or hides the list; changing the model or PCB/PDF tab shows it again. Expand view hides the main top bar, service menu and general heading. The board model/type controls, Files and Restore view buttons, and coder footer remain visible; Restore view returns to the normal layout. The PCB canvas uses a light gray background with contrasting component, pin and connection highlights.
 

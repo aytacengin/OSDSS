@@ -497,7 +497,7 @@ class ReferenceWindow(QMainWindow):
         self.profile_data = json.loads((ROOT / "src/drone_service/profiles" / f"{self.model_id}.json").read_text(encoding="utf-8"))
         if self.module_id == "gimbal_errors":
             self.module_id = self.gimbal_module_for_profile() if self.detected or self.demo_only else "gimbal_calibration"
-        if self.detected and self.module_id in ("gimbal_calibration", "advanced_gimbal_calibration"):
+        if self.detected and not self.module_enabled(self.module_id):
             self.module_id = self.gimbal_module_for_profile()
         root = QWidget()
         root.setObjectName("root")
@@ -541,8 +541,7 @@ class ReferenceWindow(QMainWindow):
             button.setCheckable(True)
             button.setChecked(module == self.module_id and not self._bridge_selected)
             button.setToolTip(title)
-            if module in ("gimbal_calibration", "advanced_gimbal_calibration"):
-                button.setEnabled(self.gimbal_menu_enabled(module))
+            button.setEnabled(self.module_enabled(module))
             button.setAccessibleName(title)
             button.clicked.connect(lambda checked=False, m=module: self.select_module(m))
             button.setFixedHeight(38)
@@ -669,7 +668,9 @@ class ReferenceWindow(QMainWindow):
             cards.setSpacing(6)
             rows_box.addLayout(cards)
         for operation_id in self.profile_data["modules"][self.module_id]:
-            if not self.demo_only and not self.service_action_for(operation_id):
+            if self.detected and not self.demo_only and not self.service_action_for(operation_id):
+                continue
+            if not has_profile and gimbal_page and operation_id != "calibrate":
                 continue
             if gimbal_page and operation_id == "calibrate":
                 title = self.text("service_gimbal_classic" if self.module_id == "gimbal_calibration" else "service_advanced_gimbal")
@@ -677,7 +678,6 @@ class ReferenceWindow(QMainWindow):
                 view.setObjectName("calibrationCard")
                 view.setMinimumHeight(52)
                 view.setIcon(icon(0, "#187c70"))
-                view.setEnabled(self.demo_only or self.detected is not None)
                 view.clicked.connect(lambda: self.activate_operation("calibrate"))
                 self.operation_buttons.append(view)
                 cards.addWidget(view, 0, 0, 1, 2)
@@ -699,14 +699,14 @@ class ReferenceWindow(QMainWindow):
             view = QPushButton(self.text("details" if self.demo_only else "service_open"))
             view.clicked.connect(lambda checked=False, op=operation_id: self.activate_operation(op))
             self.operation_buttons.append(view)
-            if not self.demo_only and not self.detected:
-                view.setEnabled(False)
             row.addWidget(view)
             rows_box.addWidget(item)
         if self.detected and not self.operation_buttons and self.module_id != "vision_tof":
             rows_box.addWidget(label(self.text("service_empty"), "muted", wrap=True))
-        if has_profile and gimbal_page:
-            profile_codes = self.profile_data.get("gimbal_error_codes", ())
+        if gimbal_page:
+            profile_codes = self.profile_data.get("gimbal_error_codes", ()) if has_profile else (
+                ("40021", "40011", "10016", "10017") if self.module_id == "gimbal_calibration"
+                else ("40021", "10016", "10017"))
             for position, code in enumerate(c for c in ("40021", "40011", "10016") if c in profile_codes):
                 card, details = box(margins=10, spacing=3)
                 card.setObjectName("gimbalErrorCard")
@@ -717,23 +717,17 @@ class ReferenceWindow(QMainWindow):
         rows_box.addStretch()
         scroll.setWidget(rows)
         operations_box.addWidget(scroll, 1)
-        if not self.demo_only and not self.detected:
-            scroll.hide()
-            if self.module_id != "vision_tof":
-                operations_box.addWidget(label(self.text("auto_waiting"), "muted", wrap=True))
-            operations_box.addStretch()
         middle.addWidget(operations, 2)
         context, context_box = box(margins=16, spacing=8)
         context.setMinimumWidth(250)
         context_box.addWidget(label(self.text("profile"), "heading"))
         context_box.addWidget(label(self.text("local_profile"), "muted"))
         context_box.addWidget(line())
-        for key, value in (("model_code", self.profile_data["model_code"]), ("module_count", str(len(self.profile_data["modules"])))):
-            row = QHBoxLayout()
-            row.addWidget(label(self.text(key), "muted"))
-            row.addStretch()
-            row.addWidget(label(value, "accent"))
-            context_box.addLayout(row)
+        model_row = QHBoxLayout()
+        model_row.addWidget(label(self.text("model_code"), "muted"))
+        model_row.addStretch()
+        model_row.addWidget(label(self.profile_data["model_code"], "accent"))
+        context_box.addLayout(model_row)
         context_box.addStretch()
         context_box.addWidget(label(self.text("axis"), "eyebrow"))
         axes = QHBoxLayout()
@@ -1033,13 +1027,25 @@ class ReferenceWindow(QMainWindow):
     def gimbal_menu_enabled(self, module_id):
         return self.demo_only or not self.detected or module_id == self.gimbal_module_for_profile()
 
+    def module_enabled(self, module_id):
+        if self.demo_only or not self.detected:
+            return True
+        if module_id in ("board_schematics", "battery", "firmware", "vision_tof"):
+            return True  # These pages also provide a local library, a guide or a separate adapter.
+        if module_id in ("gimbal_calibration", "advanced_gimbal_calibration"):
+            return self.gimbal_menu_enabled(module_id)
+        return any(
+            item["status"] in {"experimental", "verified"}
+            for item in self.profile_data["modules"][module_id].values()
+        )
+
     def select_module(self, module_id):
         if module_id == "usb_bridge":
             self.open_usb_bridge()
             return
         if self.firmware_busy or not self.registration_ready:
             return
-        if module_id in ("gimbal_calibration", "advanced_gimbal_calibration") and not self.gimbal_menu_enabled(module_id):
+        if not self.module_enabled(module_id):
             return
         self._bridge_selected = False
         self.module_id = module_id
@@ -1113,12 +1119,12 @@ class ReferenceWindow(QMainWindow):
                 button.setToolTip(self.text(op if runnable else reason if self.detected else "auto_waiting"))
         self.service_button.setEnabled(idle and bool(self.detected))
         self.service_button.setText(self.text("service_title"))
-        for module_id in ("gimbal_calibration", "advanced_gimbal_calibration"):
-            self.nav_buttons[module_id].setEnabled(not self.firmware_busy and self.gimbal_menu_enabled(module_id))
+        for module_id, button in self.nav_buttons.items():
+            button.setEnabled(not self.firmware_busy and self.module_enabled(module_id))
         if self.firmware_panel is not None:
             self.firmware_panel.setEnabled(not probing)
         for button in self.operation_buttons:
-            button.setEnabled(bool(self.detected) and not probing and not self.firmware_busy)
+            button.setEnabled(not self.firmware_busy and not self._service_active and (not self.detected or not probing))
 
     def _connection_caption(self, key):
         if self.detected:
@@ -1351,6 +1357,8 @@ class ReferenceWindow(QMainWindow):
         if not self.registration_ready:
             return
         if not self.demo_only:
+            if not self.detected:
+                return
             action = self.service_action_for(operation_id)
             if action:
                 self.open_service(action)
@@ -1392,14 +1400,14 @@ class ReferenceWindow(QMainWindow):
     def open_board(self):
         if self.demo_only or not self.registration_ready:
             return
-        path, _ = QFileDialog.getOpenFileName(self, self.text("read_document"), "", "PCB (*.pcb)")
+        path, _ = QFileDialog.getOpenFileName(self, self.text("read_document"), "", "PCB (*.pcb *.kicad_pcb)")
         if not path:
             return
         dialog = None
         operation = self.journal.begin("board-open") if self.journal is not None else None
         try:
-            if Path(path).suffix.lower() != ".pcb":
-                raise ValueError("Select a .pcb board file.")
+            if Path(path).suffix.lower() not in {".pcb", ".kicad_pcb"}:
+                raise ValueError("Select a PCB board file.")
             from drone_service.board_widget import BoardWidget
             dialog = QDialog(self)
             dialog.setWindowTitle(self.text("boards_short"))

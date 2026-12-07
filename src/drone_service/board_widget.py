@@ -360,7 +360,8 @@ class BoardWidget(QWidget):
             item.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
             item.setVisible(layer in model.visible_layers)
             self._layer_items[layer] = item
-            row = QListWidgetItem(f"{self.words[10]} {layer}")
+            layer_name = model.board.get("coverage", {}).get("layer_names", {}).get(layer)
+            row = QListWidgetItem(layer_name or f"{self.words[10]} {layer}")
             row.setData(Qt.ItemDataRole.UserRole, layer)
             row.setFlags(row.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             row.setCheckState(Qt.CheckState.Checked if layer in model.visible_layers else Qt.CheckState.Unchecked)
@@ -418,6 +419,7 @@ class BoardWidget(QWidget):
                 pad_pen.setCosmetic(True)
                 pad = self.scene.addPath(_pad_path(geometry), pad_pen, QBrush(QColor(_PAD)))
                 pad.setPos(pin["x_mil"], pin["y_mil"])
+                pad.setRotation(geometry.get("rotation_degrees", 0))
                 pad.setData(0, "pin")
                 pad.setData(1, pin_id)
                 pad.setZValue(9)

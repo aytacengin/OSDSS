@@ -6,21 +6,15 @@
 
 </div>
 
-Verilen BatteryKiller referans uygulamalarından alınan beş özgün PNG pinout görseli. Belirtilen modelin görselini açmak veya indirmek için aşağıdaki bağlantıları kullanın.
+OSDSS çizimleri, bataryaya karşıdan ve konnektör üstte olacak şekilde bakıldığında etiketli kontakları soldan sağa gösterir. Bağlantıdan önce batarya revizyonunu kontrol edin.
 
-| Model | PNG | Boyut (bayt) | Özgün kaynak başlığı |
-| --- | --- | ---: | --- |
-| DJI Mavic 2 Pro / Zoom | [Aç / indir](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-2-pro-zoom.png) | 200233 | `Mavic 2 pro/zoom` |
-| DJI Mavic Air | [Aç / indir](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-air.png) | 204379 | `Mavic Air 1` |
-| DJI Air 2 | [Aç / indir](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-air-2.png) | 201061 | `Mavic Air 2` |
-| DJI Mini 2 | [Aç / indir](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mini-2.png) | 168149 | `Mavic 2 mini` |
-| DJI Mavic Mini | [Aç / indir](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-mini.png) | 259639 | `Mavic 1 mini` |
-
-[manifest.json](manifest.json), her görselin boyutunu, SHA-256 değerini, özgün yönetilen kaynak kaydını, kaynak EXE özetlerini ve kaynak arayüzdeki sekme/kontrol ilişkisini kaydeder. PNG akışları verilen iki referans EXE’de de bayt bayt aynıdır; yeniden kodlanmadan çıkarılmıştır.
-
-Okunabilir model adları proje kataloğunu izler; özgün kaynak başlıkları yukarıda korunur. Özellikle “Mavic 2 mini”, DJI Mini 2; “Mavic 1 mini” ise DJI Mavic Mini olarak gösterilir.
-
-Model/profil ilişkileri yalnız kaynak görseli tanımlar. Her batarya revizyonuyla uyumluluk veya başarılı cihaz iletişimi doğrulanmış değildir. Bu klasör referans görselleri, belgelerini ve metadatasını içerir; EXE, DLL veya batarya kontrol akışı içermez.
+| Model | Soldan sağa kontaklar |
+| --- | --- |
+| [DJI Mavic 2 Pro / Zoom](mavic-2-pro-zoom.png) | <bdi dir="ltr">+ · + · + · + · SDA · SCL · GND · GND · GND · GND</bdi> |
+| [DJI Mavic Air](mavic-air.png) | <bdi dir="ltr">+ · + · + · + · SCL · SDA · GND · GND · GND · GND</bdi> |
+| [DJI Air 2](mavic-air-2.png) | <bdi dir="ltr">+ · + · + · + · SCL · SDA · GND · GND · GND · GND</bdi> |
+| [DJI Mini 2](mini-2.png) | <bdi dir="ltr">SCL · GND · + · + · GND · SDA</bdi> |
+| [DJI Mavic Mini](mavic-mini.png) | <bdi dir="ltr">SCL · GND · + · + · GND · SDA</bdi> |
 
 ## CP2112 bağlantı özeti
 

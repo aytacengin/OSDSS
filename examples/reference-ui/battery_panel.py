@@ -43,7 +43,7 @@ DEFAULT_WORDS = {
     "battery_cancelled": "Battery reading cancelled.",
     "battery_unknown": "Unavailable", "battery_error": "Error",
     "battery_saved": "Report saved: {path}",
-    "battery_pinout_note": "Check the battery model and connector orientation before connecting it.",
+    "battery_pinout_note": "Battery-side view, connector at the top. Read the labelled contacts from left to right.",
     "battery_pinout_empty": "Select a model to view its reference connector drawing.",
     "battery_scope": "Reads battery data through CP2112. Experimental restart requires a matching TI bq40z50 identity and existing service access. Unseal and PF clearing are not implemented.",
     "battery_reset_chip": "Restart BMS chip",

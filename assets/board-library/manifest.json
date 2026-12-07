@@ -620,6 +620,48 @@
       "size_bytes": 131366,
       "sha256": "391e1c63c8b6b749d29614cf19e950267c22c8f4755b2b28d2eee86a8dfcca9f",
       "model_basis": "source_folder_label"
+    },
+    {
+      "path": "DJI Phantom 3 Professional/phantom_3_pro_esc_center_board.kicad_pcb",
+      "filename": "phantom_3_pro_esc_center_board.kicad_pcb",
+      "model_label": "DJI Phantom 3 Professional",
+      "profile_ids": [
+        "phantom-3-professional",
+        "phantom-3-professional-p3x"
+      ],
+      "kind": "pcb",
+      "size_bytes": 1114331,
+      "sha256": "1079cb6709a27f173e1f0b2cbb57e1071bb516e32c2e0000cd5f23b55c2886a0",
+      "source_url": "https://github.com/o-gs/dji-hardware-schematics/blob/902279deb1b3cce274eb6b09b6e64cebd5117484/phantom_3_pro_esc_center_board/phantom_3_pro_esc_center_board.kicad_pcb",
+      "model_basis": "upstream project folder"
+    },
+    {
+      "path": "DJI Phantom 3 Professional/phantom_3_pro_flight_ctrl_board.kicad_pcb",
+      "filename": "phantom_3_pro_flight_ctrl_board.kicad_pcb",
+      "model_label": "DJI Phantom 3 Professional",
+      "profile_ids": [
+        "phantom-3-professional",
+        "phantom-3-professional-p3x"
+      ],
+      "kind": "pcb",
+      "size_bytes": 109242,
+      "sha256": "efb2ee373608061b1803d535907f4e3bce0fe9cca7070d53f336ffe37f882581",
+      "source_url": "https://github.com/o-gs/dji-hardware-schematics/blob/902279deb1b3cce274eb6b09b6e64cebd5117484/phantom_3_pro_flight_ctrl_board/phantom_3_pro_flight_ctrl_board.kicad_pcb",
+      "model_basis": "upstream project folder"
+    },
+    {
+      "path": "DJI Phantom 3 Professional/phantom_3_pro_gimbal_top_board.kicad_pcb",
+      "filename": "phantom_3_pro_gimbal_top_board.kicad_pcb",
+      "model_label": "DJI Phantom 3 Professional",
+      "profile_ids": [
+        "phantom-3-professional",
+        "phantom-3-professional-p3x"
+      ],
+      "kind": "pcb",
+      "size_bytes": 1599164,
+      "sha256": "eb624bd50e5f476f7795881b1240d1369b93895411489157ea54e98a2d6432ff",
+      "source_url": "https://github.com/o-gs/dji-hardware-schematics/blob/902279deb1b3cce274eb6b09b6e64cebd5117484/phantom_3_pro_gimbal_top_board/phantom_3_pro_gimbal_top_board.kicad_pcb",
+      "model_basis": "upstream project folder"
     }
   ]
 }

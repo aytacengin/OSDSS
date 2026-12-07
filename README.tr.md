@@ -6,13 +6,15 @@
 
 </div>
 
+Cihaz bağlı değilken servis kartları görünür. Bir karta tıklamak ancak desteklenen drone bağlandıktan sonra cihaz işlemi başlatabilir. Kullanılabilir menüleri bağlı cihazın profili belirler.
+
 Modüller arasında geçerken üst çubuk bağlı drone ve bağlantı bilgilerini korur. Cihazı tekrar algılamak için dairesel oka tıklayın. Fabrika moduna giriş ve çıkış düğmeleri yalnızca bağlanan drone bu modu destekliyorsa görünür. Bu sürümde mod değiştirilemez. Vision ve ToF sensörlerinin kalibrasyon işlemleri hazırlanıyor.
 
 Cihaz kartı, görseli bulunan modellerde bağlı drone’un fotoğrafını gösterir. Gelişmiş kalibrasyon menüsü algılanan modele göre açılır. İlerleme ölçülebilen işlemlerde yüzde gösterilir. Kalibrasyon tamamlandığında Bitti düğmesi pencereyi kapatır.
 
 OSDSS, `01.00.1000` sürümü yüklü DJI Spark’ın (WM100A) seri numarasını ve firmware sürümünü COM üzerinden okudu. Gimbal, Eksen adımını 13 saniyede, Doğrusal adımını 27 saniyede tamamladığını bildirdi. Kalibrasyon penceresinde çalışan adım, geçen süre ve yanıt sayısı görünür.
 
-Bağlı drone için açılan gimbal menüsünün ilk kartı Standart Gimbal Kalibrasyonu veya Gelişmiş Gimbal Kalibrasyonu işlemini başlatır. Altındaki hata kartları modele göre değişir. 40021, Spark, Mavic Pro ve Mavic Air hariç katalogdaki tüm drone modellerinde görünür. 40011, standart kalibrasyon kullanan modellerde görünür. 10016 / 10017 kamera kartı şu 15 modelde görünür — Mavic Air 2, Air 2S, Mini 3 Pro, Mini 4 Pro, Mini 5 Pro, Mavic 4 Pro, Air 3, Air 3S, Flip, Neo, Neo 2, Avata 2, Avata 360, Lito 1, Lito X1.
+Bağlı drone için açılan gimbal menüsünün ilk kartı Standart Gimbal Kalibrasyonu veya Gelişmiş Gimbal Kalibrasyonu işlemini başlatır. Altındaki hata kartları modele göre değişir. 40021, Spark, Mavic Pro ve Mavic Air hariç katalogdaki tüm drone modellerinde görünür. 40011 (Spark hariç), standart kalibrasyon kullanan modellerde görünür. 10016 / 10017 kamera kartı şu 15 modelde görünür — Mavic Air 2, Air 2S, Mini 3 Pro, Mini 4 Pro, Mini 5 Pro, Mavic 4 Pro, Air 3, Air 3S, Flip, Neo, Neo 2, Avata 2, Avata 360, Lito 1, Lito X1.
 
 Alpha.5 ile ortak OSDSS drone simgesi iki Windows EXE dosyasına, pencere başlıklarına ve görev çubuğuna eklendi. Özgün SVG, PNG ve çok çözünürlüklü ICO dosyaları `assets/branding` içindedir. Uygulamanın 12 arayüz dili ve belgelerin beş dili korunur.
 
@@ -48,7 +50,7 @@ Drone bakım ve onarım bilgisini ortak bir yerde geliştirmek için kurulan aç
 
 Ana teknik referansımız daha önce geliştirdiğimiz **DJI Service Tool** projesidir. Oradaki birikimi cihaz profilleri, ayrı işlev modülleri ve tekrarlanabilir testlerle düzenliyoruz.
 
-PCB modülünde model seçici, ayrı PCB ve PDF sekmeleri ve sağlanan 48 dosya (29 PCB, 19 PDF) için gömülü görüntüleyici bulunur. Model seçimi yalnız belgeleri süzer; bağlı drone’un servis profilini değiştirmez. Yerel dosya açma ve PDF sayfalama kullanılabilir. Klasör adları kaynak koleksiyonuna ilişkin ipucudur; kart revizyonu uyumluluğu doğrulanmış değildir. [Kütüphane ve dosyalar](assets/board-library/README.tr.md)
+PCB modülünde model seçici, ayrı PCB ve PDF sekmeleri ve sağlanan 51 dosya (32 PCB, 19 PDF) için gömülü görüntüleyici bulunur. Model seçimi yalnız belgeleri süzer; bağlı drone’un servis profilini değiştirmez. Yerel dosya açma ve PDF sayfalama kullanılabilir. Klasör adları kaynak koleksiyonuna ilişkin ipucudur; kart revizyonu uyumluluğu doğrulanmış değildir. [Kütüphane ve dosyalar](assets/board-library/README.tr.md)
 
 
 Kalıcı yerel işlem günlükleri, otomatik tanılama raporları ve GitHub kaynak revizyon kontrolü Günlükler ve güncellemeler bölümündedir. Kurulu firmware yalnız gerçekten okunursa kaydedilir; merkezi alıcı 2026-12-06 tarihinde kuruldu. [Tanılama ve güncelleme kontrolü](docs/diagnostics.tr.md). Üretim masaüstü istemcisi, sistemi geliştirmek ve servis hatalarını araştırmak için kayıt ve otomatik raporlamayı zorunlu tutar. İlk ekran djiservicetool.com’a gönderilen bilgisayar/konum ve tanılama alanlarını açıklar; kaydı tamamlamak güncel bilgilendirmenin kabulüdür. Bunun yerine uygulamadan çıkabilirsiniz. Servis araçları yerel kabulden sonra açılır; çevrimdışı kullanımda raporlar bağlantıyı bekler. Ülke ve şehir listeleri çevrimdışı çalışır. Türkiye’de yalnız 81 il gösterilir; ilçe ve semtler listelenmez, diğer ülkelerin veri kapsamı korunur.

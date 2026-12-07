@@ -414,7 +414,5 @@
       }
     }
   },
-  "gimbal_error_codes": [
-    "40011"
-  ]
+  "gimbal_error_codes": []
 }

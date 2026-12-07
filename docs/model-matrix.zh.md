@@ -8,7 +8,7 @@
 
 在搭载固件 `01.00.1000` 的 DJI Spark（WM100A）真机上，OSDSS 通过串口读取了飞行器序列号和整机固件版本。云台在 13 秒后确认轴粗校准完成，在 27 秒后确认线性霍尔校准完成。校准窗口显示当前步骤、用时和回复数。
 
-当前机型的云台菜单中，第一张卡片用于启动标准或高级云台校准。下方的错误代码卡片随机型变化。除 Spark、Mavic Pro 和 Mavic Air 外，目录中的所有机型均显示 40021。使用标准校准的机型显示 40011。以下 15 款机型显示合并的 10016 / 10017 相机错误卡片 — Mavic Air 2, Air 2S, Mini 3 Pro, Mini 4 Pro, Mini 5 Pro, Mavic 4 Pro, Air 3, Air 3S, Flip, Neo, Neo 2, Avata 2, Avata 360, Lito 1, Lito X1.
+当前机型的云台菜单中，第一张卡片用于启动标准或高级云台校准。下方的错误代码卡片随机型变化。除 Spark、Mavic Pro 和 Mavic Air 外，目录中的所有机型均显示 40021。使用标准校准的机型显示 40011（Spark 除外）。以下 15 款机型显示合并的 10016 / 10017 相机错误卡片 — Mavic Air 2, Air 2S, Mini 3 Pro, Mini 4 Pro, Mini 5 Pro, Mavic 4 Pro, Air 3, Air 3S, Flip, Neo, Neo 2, Avata 2, Avata 360, Lito 1, Lito X1.
 
 指南列出的 18 款机型可使用高级校准。启动本地遥控器中继 `127.0.0.1:40007`，然后按照姿态提示操作。Spark 使用常规校准。 [高级校准指南](advanced-gimbal.zh.md)。
 

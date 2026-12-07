@@ -6,21 +6,15 @@
 
 </div>
 
-दिए गए BatteryKiller संदर्भ प्रोग्रामों से पाँच मूल PNG पिनआउट चित्र। दर्शाए गए मॉडल का चित्र खोलने या डाउनलोड करने के लिए नीचे के लिंक उपयोग करें।
+OSDSS के मूल आरेखों में बैटरी को सामने से, कनेक्टर ऊपर रखकर दिखाया गया है। चिह्नित संपर्क बाएँ से दाएँ दिए गए हैं। तार जोड़ने से पहले बैटरी का संस्करण जाँचें।
 
-| मॉडल | PNG | आकार (बाइट) | मूल स्रोत शीर्षक |
-| --- | --- | ---: | --- |
-| DJI Mavic 2 Pro / Zoom | [खोलें / डाउनलोड](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-2-pro-zoom.png) | 200233 | `Mavic 2 pro/zoom` |
-| DJI Mavic Air | [खोलें / डाउनलोड](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-air.png) | 204379 | `Mavic Air 1` |
-| DJI Air 2 | [खोलें / डाउनलोड](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-air-2.png) | 201061 | `Mavic Air 2` |
-| DJI Mini 2 | [खोलें / डाउनलोड](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mini-2.png) | 168149 | `Mavic 2 mini` |
-| DJI Mavic Mini | [खोलें / डाउनलोड](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-mini.png) | 259639 | `Mavic 1 mini` |
-
-[manifest.json](manifest.json) प्रत्येक चित्र का आकार, SHA-256, मूल managed-resource प्रविष्टि, स्रोत EXE हैश और स्रोत UI टैब/कंट्रोल संबंध दर्ज करता है। दोनों संदर्भ EXE में PNG डेटा बाइट-दर-बाइट समान है; उसे दोबारा एन्कोड किए बिना निकाला गया है।
-
-स्पष्ट मॉडल नाम प्रोजेक्ट कैटलॉग के अनुसार हैं; मूल स्रोत शीर्षक ऊपर सुरक्षित हैं। विशेष रूप से “Mavic 2 mini” को DJI Mini 2 और “Mavic 1 mini” को DJI Mavic Mini दिखाया गया है।
-
-मॉडल/प्रोफ़ाइल संबंध केवल स्रोत चित्र की पहचान करते हैं। उनसे हर बैटरी रिविज़न की संगतता या सफल हार्डवेयर संचार सिद्ध नहीं होता। इस फ़ोल्डर में संदर्भ चित्र, दस्तावेज़ और मेटाडेटा हैं; EXE, DLL या बैटरी नियंत्रण प्रक्रिया शामिल नहीं है।
+| मॉडल | संपर्क, बाएँ से दाएँ |
+| --- | --- |
+| [DJI Mavic 2 Pro / Zoom](mavic-2-pro-zoom.png) | <bdi dir="ltr">+ · + · + · + · SDA · SCL · GND · GND · GND · GND</bdi> |
+| [DJI Mavic Air](mavic-air.png) | <bdi dir="ltr">+ · + · + · + · SCL · SDA · GND · GND · GND · GND</bdi> |
+| [DJI Air 2](mavic-air-2.png) | <bdi dir="ltr">+ · + · + · + · SCL · SDA · GND · GND · GND · GND</bdi> |
+| [DJI Mini 2](mini-2.png) | <bdi dir="ltr">SCL · GND · + · + · GND · SDA</bdi> |
+| [DJI Mavic Mini](mavic-mini.png) | <bdi dir="ltr">SCL · GND · + · + · GND · SDA</bdi> |
 
 ## CP2112 कनेक्शन सार
 

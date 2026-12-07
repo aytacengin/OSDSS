@@ -6,7 +6,9 @@
 
 </div>
 
-随附集合包含 **48 个未修改文件：29 个 PCB、19 个 PDF，共 82,277,594 字节**。全部 48 个文件均已使用实际解析器读取。原始文件夹路径及逐文件 SHA-256 保留在 [manifest.json](manifest.json) 中。
+三个 Phantom 3 Professional KiCad 布局分别对应中央电调板、飞控板和云台上板。选择元件或焊盘即可查看对应网络。 [来源](https://github.com/o-gs/dji-hardware-schematics/tree/902279deb1b3cce274eb6b09b6e64cebd5117484)
+
+随附集合包含 **51 个未修改文件：32 个 PCB、19 个 PDF，共 85,100,331 字节**。全部 51 个文件均已使用实际解析器读取。原始文件夹路径及逐文件 SHA-256 保留在 [manifest.json](manifest.json) 中。
 
 打开 PCB 模块，选择机型，然后在 PCB 或 PDF 标签页中选择文件。若已连接配置不能唯一对应某个集合，初始机型为空，PCB 标签页不列出文件。已连接配置只关联一个集合时，可预选该集合。之后的设备检测更新不会覆盖用户的选择。
 

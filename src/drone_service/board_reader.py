@@ -329,7 +329,11 @@ def read_board(path, *, key_hex=None, include_geometry=False, text_encoding="gb1
         raise BoardFormatError("Board path must identify a regular file")
     with source.open("rb") as stream:
         data = stream.read(MAX_FILE_BYTES + 1)
-    result = parse_board(data, key_hex=key_hex, include_geometry=include_geometry, text_encoding=text_encoding)
+    if source.suffix.lower() == ".kicad_pcb":
+        from .kicad_reader import parse_kicad
+        result = parse_kicad(data, include_geometry=include_geometry)
+    else:
+        result = parse_board(data, key_hex=key_hex, include_geometry=include_geometry, text_encoding=text_encoding)
     return {"filename": source.name, **result}
 
 

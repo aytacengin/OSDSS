@@ -6,7 +6,9 @@
 
 </div>
 
-Sağlanan koleksiyon **48 değişmemiş dosya içerir: 29 PCB ve 19 PDF, toplam 82.277.594 bayt**. Dosyaların 48’i de gerçek ayrıştırıcıyla okundu. Özgün klasör yolları ve dosya başına SHA-256 değerleri [manifest.json](manifest.json) içinde korunur.
+Üç Phantom 3 Professional KiCad çizimi merkez ESC kartını, uçuş kontrolcüsünü ve gimbal üst kartını kapsar. Bir hattı incelemek için bileşene veya lehim pedine tıklayın. [Kaynak](https://github.com/o-gs/dji-hardware-schematics/tree/902279deb1b3cce274eb6b09b6e64cebd5117484)
+
+Sağlanan koleksiyon **51 değişmemiş dosya içerir: 32 PCB ve 19 PDF, toplam 85.100.331 bayt**. Dosyaların 51’i de gerçek ayrıştırıcıyla okundu. Özgün klasör yolları ve dosya başına SHA-256 değerleri [manifest.json](manifest.json) içinde korunur.
 
 PCB modülünü açın, model seçin; ardından PCB veya PDF sekmesinden dosya seçin. Bağlı profille tek bir koleksiyon eşleşmiyorsa başlangıçta model seçimi boş, PCB sekmesindeki dosya listesi de boştur. Bağlı profil tam bir koleksiyonla ilişkiliyse o koleksiyon önceden seçilebilir. Sonraki cihaz algılama güncellemeleri kullanıcının seçimini değiştirmez.
 

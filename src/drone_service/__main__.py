@@ -29,7 +29,7 @@ def main(argv=None) -> int:
     boards_parser = commands.add_parser("board-index", help="Index local PDF/PCB filenames; no format decoding")
     boards_parser.add_argument("directory")
     boards_parser.add_argument("--query", default="", help="Case-insensitive filename/path search")
-    reader_parser = commands.add_parser("board-read", help="Read local XZZ PCB records or one PDF page")
+    reader_parser = commands.add_parser("board-read", help="Read local XZZ or KiCad v4 PCB records, or one PDF page")
     reader_parser.add_argument("path")
     reader_parser.add_argument("--page", type=int, default=1, help="PDF page number, starting at 1")
     reader_parser.add_argument("--query", default="", help="Search component/net/pin names or PDF text")
@@ -62,7 +62,7 @@ def main(argv=None) -> int:
             output = read_document(args.path, page=args.page, query=args.query, include_geometry=args.geometry)
         elif args.command == "board-render":
             suffix = Path(args.path).suffix.lower()
-            if suffix == ".pcb":
+            if suffix in {".pcb", ".kicad_pcb"}:
                 if args.page != 1 or args.scale != 2.0:
                     raise ValueError("Page and scale options apply only to PDF rendering")
                 output = render_board(args.path, args.output, query=args.query)
@@ -71,7 +71,7 @@ def main(argv=None) -> int:
                     raise ValueError("Render query highlights apply only to PCB files")
                 output = render_pdf(args.path, args.output, page=args.page, scale=args.scale)
             else:
-                raise ValueError("Rendering supports .pcb to .svg and .pdf to .png")
+                raise ValueError("Rendering supports .pcb or .kicad_pcb to .svg and .pdf to .png")
         elif args.command == "references":
             output = reference_catalog()
         elif args.command == "matrix":

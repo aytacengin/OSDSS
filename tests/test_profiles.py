@@ -38,7 +38,7 @@ class ProfileTests(unittest.TestCase):
                 codes = set(profile.gimbal_error_codes)
                 self.assertEqual("40021" in codes, profile.id not in {"spark", "mavic-pro", "mavic-air"})
                 advanced = profile.capability("advanced_gimbal_calibration", "calibrate").status
-                self.assertEqual("40011" in codes, advanced not in {"experimental", "verified"})
+                self.assertEqual("40011" in codes, profile.id != "spark" and advanced not in {"experimental", "verified"})
                 for code in ("10016", "10017"):
                     self.assertEqual(code in codes, profile.id in cameras)
 

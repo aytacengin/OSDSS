@@ -71,7 +71,7 @@ def read_library(root):
         if key in seen:
             raise ValueError("Duplicate board-library path")
         seen.add(key)
-        if record.get("kind") not in {"pcb", "pdf"} or path.suffix.lower() != "." + record["kind"]:
+        if path.suffix.lower() not in {"pcb": {".pcb", ".kicad_pcb"}, "pdf": {".pdf"}}.get(record.get("kind"), set()):
             raise ValueError("Invalid board-library file kind")
         if record.get("filename") != path.name or not isinstance(record.get("model_label"), str):
             raise ValueError("Invalid board-library filename or model label")
@@ -420,7 +420,7 @@ class BoardPanel(QWidget):
     def open_local_file(self):
         if self._busy:
             return
-        path, _ = QFileDialog.getOpenFileName(self, self.words["board_open"], "", "PCB / PDF (*.pcb *.pdf)")
+        path, _ = QFileDialog.getOpenFileName(self, self.words["board_open"], "", "PCB / PDF (*.pcb *.kicad_pcb *.pdf)")
         if path:
             self.load_file(path)
 
@@ -440,7 +440,7 @@ class BoardPanel(QWidget):
             path = verify_library_file(self.library_root, record) if record is not None else Path(path).resolve()
             self.progress.counted(1, 3)
             self.progress.repaint()
-            if path.suffix.lower() == ".pcb":
+            if path.suffix.lower() in {".pcb", ".kicad_pcb"}:
                 from drone_service.board_widget import BoardWidget
                 candidate = BoardWidget(language=self._language)
                 candidate.load_file(path)

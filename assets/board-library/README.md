@@ -6,7 +6,9 @@
 
 </div>
 
-The supplied collection contains **48 unchanged files: 29 PCB and 19 PDF, totaling 82,277,594 bytes**. All 48 were read with the real parser. Original folder paths and per-file SHA-256 values are preserved in [manifest.json](manifest.json).
+Three Phantom 3 Professional KiCad layouts cover the central ESC board, flight controller and upper gimbal board. Select a component or a pad to inspect its net. [Source](https://github.com/o-gs/dji-hardware-schematics/tree/902279deb1b3cce274eb6b09b6e64cebd5117484)
+
+The supplied collection contains **51 unchanged files: 32 PCB and 19 PDF, totaling 85,100,331 bytes**. All 51 were read with the real parser. Original folder paths and per-file SHA-256 values are preserved in [manifest.json](manifest.json).
 
 Open the PCB module, select a model, then choose a file from the PCB or PDF tab. Without a uniquely matched connected profile, the initial model selection is empty and the PCB tab shows no files. A connected profile associated with exactly one collection can preselect it. A later detection update does not override the user’s selection.
 

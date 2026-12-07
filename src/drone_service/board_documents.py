@@ -31,9 +31,9 @@ def read_document(path: str | Path, *, page: int = 1, query: str = "", include_g
         if query:
             result["text_matches"] = [line for line in result["text"].splitlines() if query.casefold() in line.casefold()]
         return result
-    if source.suffix.lower() == ".pcb":
+    if source.suffix.lower() in {".pcb", ".kicad_pcb"}:
         if page != 1:
             raise ValueError("Page selection applies only to PDFs")
         from .board_reader import read_board
         return select_linked_records(read_board(source, include_geometry=include_geometry), query)
-    raise ValueError("Supported local document extensions: .pcb and .pdf")
+    raise ValueError("Supported local document extensions: .pcb, .kicad_pcb and .pdf")

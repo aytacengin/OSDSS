@@ -35,7 +35,7 @@ Okuma sonuçları `success`, `partial`, `failed` veya `cancelled` olur; `success
 
 Python API’si `battery_service.read_battery(adapter, gauge_profile="sbs", timeout=2.0)`; seçilebilecek adaptörler `battery_transport.discover_adapters()` ile alınır. Yerel `export_battery_report(result, path)` ve `export_battery_csv(result, path)` gözlem zamanını ve veriyi korur; mevcut dosyanın üzerine yazmaz. CSV metni elektronik tablo formüllerine karşı kaçışlanır. Yerel raporlar seri numarası içerebilir; işlem günlüklerine ölçüm raporu yerine okuma sonucu ve hatalar kaydedilir.
 
-[Beş özgün bağlantı görseli](../assets/battery-pinouts/README.tr.md), DJI Mavic 2 Pro / Zoom, Mavic Air, Air 2, Mini 2 ve Mavic Mini içindir. Kaynak arayüzdeki sekme/kontrol ilişkileri, görsel hashleri ve iki kaynak EXE’nin hashleri manifestte kayıtlıdır. Özgün PNG baytları korunur; görsel ilişkisi her batarya revizyonuyla uyumluluk kanıtı değildir. Modeli ve konektör yönünü gerçek bataryayla karşılaştırın.
+OSDSS’nin çizdiği beş konnektör şeması, bataryaya karşıdan ve konnektör üstte olacak şekilde bakıldığında etiketli kontakları soldan sağa gösterir. [OSDSS](../assets/battery-pinouts/README.tr.md).
 
 Modül Unseal, Clear PF veya koruma değişikliği uygulamaz. Aşağıda anlatılan, kullanıcı tarafından açıkça onaylanan R2 yeniden başlatması tek çip yeniden başlatma işlemidir. Kaynak binary’ler çalıştırılmadan statik olarak incelendi. Otomatik testler simüle adaptör verileri ve gerçek yerel görseller kullanır; cihaz doğrulaması yerine geçmez.
 

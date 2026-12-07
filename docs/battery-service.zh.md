@@ -35,7 +35,7 @@ python examples/reference-ui/main.py --language zh
 
 Python API 为 `battery_service.read_battery(adapter, gauge_profile="sbs", timeout=2.0)`；`battery_transport.discover_adapters()` 返回可选择的适配器。本地 `export_battery_report(result, path)` 与 `export_battery_csv(result, path)` 保留观察时间和数据，且不覆盖已有文件。CSV 文本会转义电子表格公式。主动保存的本地报告可能包含序列号；操作日志记录读取结果与错误，不记录测量报告。
 
-[五张原始连接图](../assets/battery-pinouts/README.zh.md)分别对应 DJI Mavic 2 Pro / Zoom、Mavic Air、Air 2、Mini 2 和 Mavic Mini。清单记录来源界面标签页/控件关联、图片散列及两个来源 EXE 的散列。原始 PNG 字节未改变；图片关联不代表所有电池版本均兼容。请对照实际电池检查型号与连接器方向。
+五张 OSDSS 原创连接器图按从左到右的顺序显示有标注的触点。正对电池，连接器朝上。 [OSDSS](../assets/battery-pinouts/README.zh.md).
 
 模块不实现 Unseal、Clear PF 或保护更改。下述需用户明确确认的 R2 重启是唯一的芯片重启操作。来源二进制文件经静态检查而未运行。自动测试使用模拟适配器数据和真实本地图片，不能替代实机验证。
 

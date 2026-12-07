@@ -35,7 +35,7 @@ Read outcomes are `success`, `partial`, `failed` or `cancelled`; `success` descr
 
 `battery_service.read_battery(adapter, gauge_profile="sbs", timeout=2.0)` is the Python API; `battery_transport.discover_adapters()` returns selectable adapters. Local `export_battery_report(result, path)` and `export_battery_csv(result, path)` preserve the observation timestamp and data without overwriting an existing file. CSV text is escaped against spreadsheet formulas. Local reports may contain serial numbers; operation logs contain the read outcome and errors, not the measurement report.
 
-[Five original connector diagrams](../assets/battery-pinouts/README.md) cover DJI Mavic 2 Pro / Zoom, Mavic Air, Air 2, Mini 2 and Mavic Mini. The source UI tab/control bindings, image hashes and both source EXE hashes are recorded in the manifest. The original PNG bytes are unchanged; diagram associations do not establish compatibility with every battery revision. Check the model and connector orientation against the actual battery.
+Five original OSDSS connector drawings show the labelled battery contacts from left to right with the battery facing you and the connector at the top. [OSDSS](../assets/battery-pinouts/README.md).
 
 The module does not implement Unseal, Clear PF or protection changes. The R2 restart explicitly confirmed by the user and described below is its only chip-restart operation. Source binaries were inspected statically, not executed. Automated tests use simulated adapter data and real local image files; they do not replace hardware verification.
 

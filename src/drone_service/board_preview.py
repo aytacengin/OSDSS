@@ -183,8 +183,9 @@ def render_board(path, output, *, query="") -> dict:
     with target.open("xb") as stream:
         stream.write(data)
     warnings = [*board["warnings"], "SVG is a raw boardview, not an electrical schematic; all decoded layers are overlaid.",
-                "Pin markers and line strokes use display sizes, not manufacturing dimensions.",
-                "Arc pairs use the published XZZ shortest-arc convention; bounding boxes conservatively include their full circles."]
+                "Pin markers and line strokes use display sizes, not manufacturing dimensions."]
+    if board.get("format") != "kicad-pcb-v4":
+        warnings.append("Arc pairs use the published XZZ shortest-arc convention; bounding boxes conservatively include their full circles.")
     missing = len(board["components"]) - positioned
     if missing:
         warnings.append(f"{missing} components have no decoded pins and therefore no positioned label.")

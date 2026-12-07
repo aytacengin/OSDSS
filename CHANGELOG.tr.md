@@ -6,6 +6,10 @@
 
 </div>
 
+## Henüz yayımlanmadı
+
+Cihaz bağlı değilken servis kartları görünür. Bir karta tıklamak ancak desteklenen drone bağlandıktan sonra cihaz işlemi başlatabilir. Kullanılabilir menüleri bağlı cihazın profili belirler. Üç Phantom 3 Professional KiCad çizimi merkez ESC kartını, uçuş kontrolcüsünü ve gimbal üst kartını kapsar. Bir hattı incelemek için bileşene veya lehim pedine tıklayın. OSDSS’nin çizdiği beş konnektör şeması, bataryaya karşıdan ve konnektör üstte olacak şekilde bakıldığında etiketli kontakları soldan sağa gösterir.
+
 ## 0.1.0-alpha.15
 
 Fabrika moduna giriş ve çıkış düğmeleri yalnızca bağlanan drone bu modu destekliyorsa görünür. Bu sürümde mod değiştirilemez.

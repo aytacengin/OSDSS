@@ -8,21 +8,15 @@
 
 <div dir="rtl">
 
-خمس صور PNG أصلية لتوصيل الأطراف من برامج BatteryKiller المرجعية المقدمة. استخدم الروابط التالية لفتح صورة الطراز المحدد أو تنزيلها.
+تُظهر رسومات OSDSS الأصلية نقاط التلامس المسمّاة من اليسار إلى اليمين عند النظر إلى البطارية والموصّل في الأعلى. تحقّق من إصدار البطارية قبل التوصيل.
 
-| الطراز | PNG | الحجم (بايت) | عنوان المصدر الأصلي |
-| --- | --- | ---: | --- |
-| DJI Mavic 2 Pro / Zoom | [فتح / تنزيل](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-2-pro-zoom.png) | 200233 | `Mavic 2 pro/zoom` |
-| DJI Mavic Air | [فتح / تنزيل](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-air.png) | 204379 | `Mavic Air 1` |
-| DJI Air 2 | [فتح / تنزيل](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-air-2.png) | 201061 | `Mavic Air 2` |
-| DJI Mini 2 | [فتح / تنزيل](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mini-2.png) | 168149 | `Mavic 2 mini` |
-| DJI Mavic Mini | [فتح / تنزيل](https://github.com/aytacengin/OSDSS/raw/refs/heads/main/assets/battery-pinouts/mavic-mini.png) | 259639 | `Mavic 1 mini` |
-
-يسجل [manifest.json](manifest.json) حجم كل صورة وSHA-256 ومدخل المورد المُدار الأصلي وبصمات ملفات EXE المصدر وعلاقة تبويب/عنصر الواجهة المصدرية. تتطابق بيانات PNG بايتاً ببايت في الملفين المرجعيين، واستُخرجت دون إعادة ترميز.
-
-تتبع أسماء الطرازات الواضحة كتالوج المشروع، وتُحفظ عناوين المصدر الأصلية في الجدول. يُعرض “Mavic 2 mini” باسم DJI Mini 2، و“Mavic 1 mini” باسم DJI Mavic Mini.
-
-تحدد علاقات الطراز/الملف صورة المصدر فقط، ولا تثبت التوافق مع كل مراجعة بطارية أو نجاح الاتصال بالعتاد. يتضمن هذا المجلد صوراً مرجعية ووثائقها وبياناتها الوصفية؛ ولا يتضمن EXE أو DLL أو سير عمل للتحكم بالبطارية.
+| الطراز | نقاط التلامس من اليسار إلى اليمين |
+| --- | --- |
+| [DJI Mavic 2 Pro / Zoom](mavic-2-pro-zoom.png) | <bdi dir="ltr">+ · + · + · + · SDA · SCL · GND · GND · GND · GND</bdi> |
+| [DJI Mavic Air](mavic-air.png) | <bdi dir="ltr">+ · + · + · + · SCL · SDA · GND · GND · GND · GND</bdi> |
+| [DJI Air 2](mavic-air-2.png) | <bdi dir="ltr">+ · + · + · + · SCL · SDA · GND · GND · GND · GND</bdi> |
+| [DJI Mini 2](mini-2.png) | <bdi dir="ltr">SCL · GND · + · + · GND · SDA</bdi> |
+| [DJI Mavic Mini](mavic-mini.png) | <bdi dir="ltr">SCL · GND · + · + · GND · SDA</bdi> |
 
 ## نظرة عامة على توصيل CP2112
 
