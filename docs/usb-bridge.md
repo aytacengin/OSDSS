@@ -107,3 +107,11 @@ The integration targets USB Nexus 1.1.3 at source revision `5607c00f30049df88dad
 [Third-party notices](../THIRD_PARTY_NOTICES.md) · [Interface guide](../examples/reference-ui/README.md) · [Connection architecture](architecture.md)
 
 [coder: aytacengin](https://github.com/aytacengin/OSDSS)
+
+## DNS and virtual-device troubleshooting
+
+On 2026-12-07, the test Sandbox's DNS returned the router address `192.168.1.1` for a temporary tunnel hostname. The router then presented a ZTE certificate, which TLS correctly rejected. Querying Cloudflare DNS returned public tunnel addresses. Changing only the Sandbox adapter to `1.1.1.1` / `1.0.0.1` and clearing its DNS cache resolved this test-network fault; host and router settings were unchanged. Do not disable certificate verification or trust the router certificate to work around this symptom. A new temporary hostname may also take a short time to resolve.
+
+The unchanged published alpha.6 transport then passed two fresh single-Sandbox tests and one host-Windows-to-Sandbox test through the public WSS tunnel. Each imported the synthetic USB/IP device with the signed Windows driver and verified five WinUSB echo transfers, totaling 4,450 bytes per test. Detach and tunnel cleanup completed. These tests used the test fixture as the USB source, not Nexus physical-device export or Nexus pairing; they do not verify two physical computers on different Internet connections or drone service operations. The deliberate short header probe also recorded a connection-reset diagnostic; the subsequent native import and all echo transfers passed.
+
+USB Nexus 1.1.3 deliberately excludes devices already imported through `usbip2_ude` from its local share list to avoid recursive sharing. A synthetic USB/IP device appearing in Windows therefore does not mean Nexus can export it again. This test did not remove that exclusion. No new EXE was required for the DNS correction.

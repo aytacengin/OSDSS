@@ -107,3 +107,11 @@ python apps/usb-bridge-customer/main.py --self-check customer-check.json --langu
 [第三方声明](../THIRD_PARTY_NOTICES.zh.md) · [界面指南](../examples/reference-ui/README.zh.md) · [连接架构](architecture.zh.md)
 
 [coder: aytacengin](https://github.com/aytacengin/OSDSS)
+
+## DNS 与虚拟设备故障排查
+
+2026-12-07，测试 Sandbox 的 DNS 将临时隧道主机名解析为路由器地址 `192.168.1.1`。路由器随后提供 ZTE 证书，TLS 正确地拒绝了该证书。查询 Cloudflare DNS 则返回隧道的公网地址。仅将 Sandbox 网卡的 DNS 改为 `1.1.1.1` / `1.0.0.1` 并清除 DNS 缓存，即解决了此测试网络故障；宿主机和路由器设置未变。不要通过关闭证书验证或信任路由器证书来规避此问题。新生成的临时主机名也可能需要短暂等待才能解析。
+
+随后，已发布 alpha.6 中未经修改的传输代码通过公网 WSS 隧道完成两次全新单 Sandbox 测试和一次宿主 Windows 到 Sandbox 测试。每次都通过签名的 Windows 驱动程序导入模拟 USB/IP 设备，并验证五次 WinUSB 回环传输，每次测试共 4,450 字节。设备分离和隧道清理均完成。USB 来源是测试装置，并非 Nexus 物理设备导出或 Nexus 配对；这些测试不能验证处于不同互联网连接下的两台物理电脑或无人机维修操作。刻意缩短的协议头探测还产生了一条连接重置诊断记录；随后的原生导入与所有回环传输均通过。
+
+USB Nexus 1.1.3 为避免循环共享，会将已通过 `usbip2_ude` 导入的设备排除在本地共享列表之外。因此，模拟 USB/IP 设备在 Windows 中可见，并不意味着 Nexus 可以再次导出它。本测试没有取消该排除规则。DNS 修正无需新的 EXE。

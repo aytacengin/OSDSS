@@ -107,3 +107,11 @@ Entegrasyon, `5607c00f30049df88dad6d1fbc92449eb50ff681` kaynak revizyonundaki US
 [Üçüncü taraf bildirimleri](../THIRD_PARTY_NOTICES.tr.md) · [Arayüz rehberi](../examples/reference-ui/README.tr.md) · [Bağlantı mimarisi](architecture.tr.md)
 
 [coder: aytacengin](https://github.com/aytacengin/OSDSS)
+
+## DNS ve sanal cihaz sorunlarını giderme
+
+2026-12-07 tarihinde test Sandbox’ının DNS’i, geçici tünel adı için modem adresi `192.168.1.1` yanıtını verdi. Modemin sunduğu ZTE sertifikasını TLS doğru şekilde reddetti. Cloudflare DNS sorgusu ise tünelin internet adreslerini döndürdü. Yalnız Sandbox ağ bağdaştırıcısını `1.1.1.1` / `1.0.0.1` kullanacak şekilde ayarlayıp DNS önbelleğini temizlemek test ağındaki sorunu giderdi; ana bilgisayar ve modem ayarları değişmedi. Bu belirtiyi gidermek için sertifika doğrulamasını kapatmayın veya modem sertifikasına güven eklemeyin. Yeni oluşturulan geçici adresin çözümlenmesi de kısa süre alabilir.
+
+Yayımlanmış alpha.6’nın değiştirilmemiş aktarım kodu ardından açık internet WSS tüneli üzerinden iki yeni tek-Sandbox testini ve bir ana-Windows–Sandbox testini geçti. Her testte sanal USB/IP cihazı imzalı Windows sürücüsüyle bağlandı; beş WinUSB yankı aktarımında test başına toplam 4.450 bayt doğrulandı. Cihaz bağlantısını ayırma ve tünel temizliği tamamlandı. USB kaynağı test düzeneğiydi; Nexus fiziksel cihaz paylaşımı ve Nexus eşleştirmesi test edilmedi. Bu sonuç, farklı internetlerdeki iki fiziksel bilgisayarı veya drone servis işlemlerini doğrulamaz. Bilerek kısa tutulan başlık sorgusu ayrıca bağlantı sıfırlama kaydı oluşturdu; ardından sürücüyle bağlantı ve tüm yankı aktarımları başarılı oldu.
+
+USB Nexus 1.1.3, döngüsel paylaşımı önlemek için `usbip2_ude` üzerinden zaten bağlanmış cihazları yerel paylaşım listesine almaz. Sanal USB/IP cihazının Windows’ta görünmesi, Nexus’un onu yeniden paylaşabileceği anlamına gelmez. Bu testte söz konusu filtre kaldırılmadı. DNS düzeltmesi için yeni EXE gerekmedi.

@@ -1204,24 +1204,24 @@
       },
       "review": {
         "en": {
-          "content_sha256": "5bb28023a88e4d39df0a0cee482aadde9e2e5f2864d165656b9a58425cd5764b",
-          "source_sha256": "5bb28023a88e4d39df0a0cee482aadde9e2e5f2864d165656b9a58425cd5764b"
+          "content_sha256": "8973864517745a097305564e77f6505d832d22734e31146bf8b877db86f07efe",
+          "source_sha256": "8973864517745a097305564e77f6505d832d22734e31146bf8b877db86f07efe"
         },
         "tr": {
-          "content_sha256": "a1d702a100bce169017cada8c232e9e70f853713b14d1357315b2b98b6f509fa",
-          "source_sha256": "5bb28023a88e4d39df0a0cee482aadde9e2e5f2864d165656b9a58425cd5764b"
+          "content_sha256": "bcccc819f412a4784448c3422a946124ab3aff8e7de0c9e1a3f465ce06236bae",
+          "source_sha256": "8973864517745a097305564e77f6505d832d22734e31146bf8b877db86f07efe"
         },
         "zh": {
-          "content_sha256": "12b4a8c3884cdebc84baafab8536edf5c8da9260a74240aeed2eee5b8099675a",
-          "source_sha256": "5bb28023a88e4d39df0a0cee482aadde9e2e5f2864d165656b9a58425cd5764b"
+          "content_sha256": "6d6988df57b133f3d124d0a75a940b14f2e90035ebd3bdfc7d069c095e55e23e",
+          "source_sha256": "8973864517745a097305564e77f6505d832d22734e31146bf8b877db86f07efe"
         },
         "hi": {
-          "content_sha256": "de77616ec6ad7d54313c554a65ea0167e952695f1457f5e5b3f6b4b45056c02f",
-          "source_sha256": "5bb28023a88e4d39df0a0cee482aadde9e2e5f2864d165656b9a58425cd5764b"
+          "content_sha256": "7f35790e86d9f5f6eec87ec47edfde9a8f44e3d2fc3b9d2df5b75e4c7d00de84",
+          "source_sha256": "8973864517745a097305564e77f6505d832d22734e31146bf8b877db86f07efe"
         },
         "ar": {
-          "content_sha256": "4a721aba0d424f32df83c036154782a72f9222a46a818a09bfde2ff1163202f5",
-          "source_sha256": "5bb28023a88e4d39df0a0cee482aadde9e2e5f2864d165656b9a58425cd5764b"
+          "content_sha256": "9ba0ed053f8bdf07de2120e045c25297f17db42136c7b51e03e520c2f7e1c35e",
+          "source_sha256": "8973864517745a097305564e77f6505d832d22734e31146bf8b877db86f07efe"
         }
       }
     },
