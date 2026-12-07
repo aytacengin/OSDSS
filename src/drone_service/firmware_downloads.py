@@ -61,7 +61,8 @@ def _redirect_url(url):
 
 
 def _open_response(url, *, timeout, opener):
-    drive = drive_media_model(url) or url in {f"{DRIVE_SERVICE}?model={model}" for model in DRIVE_MODELS}
+    drive = drive_media_model(url) or url == f"{DRIVE_SERVICE}?model=all" or url in {
+        f"{DRIVE_SERVICE}?model={model}" for model in DRIVE_MODELS}
     if not drive:
         validate_download_url(url)
     network = build_opener(_NoRedirect()) if opener is None else opener
@@ -121,7 +122,7 @@ def _content_length(response):
 def fetch_catalog(*, model=None, timeout: float = 15.0, opener=None) -> tuple[FirmwareRecord, ...]:
     """Read the live Drive list for one aircraft, or the original project catalog."""
     timeout = _timeout(timeout)
-    if model is not None and model not in DRIVE_MODELS:
+    if model not in (None, "all") and model not in DRIVE_MODELS:
         raise FirmwareCatalogError("Unknown Drive catalog model")
     url = f"{DRIVE_SERVICE}?model={model}" if model else REMOTE_CATALOG_URL
     response = _open_response(url, timeout=timeout, opener=opener)
@@ -138,7 +139,8 @@ def fetch_catalog(*, model=None, timeout: float = 15.0, opener=None) -> tuple[Fi
             raise FirmwareDownloadError("Remote catalog length differs from Content-Length")
         try:
             records = validate_catalog(json.loads(data.decode("utf-8"), object_pairs_hook=_unique_keys))
-            if model and any(r.model_code != model or drive_media_model(r.download_url) != model for r in records):
+            if model and any((model != "all" and r.model_code != model)
+                             or drive_media_model(r.download_url) != r.model_code for r in records):
                 raise FirmwareCatalogError("Unexpected aircraft or file source in Drive catalog")
             return records
         except (UnicodeDecodeError, ValueError) as error:
@@ -167,9 +169,12 @@ def download_firmware(record: FirmwareRecord, destination: str | Path, *,
     and unlink (unlike POSIX rename, this cannot replace a concurrent file).
     No unverified partial content is exposed as the requested destination.
     """
-    if not isinstance(record, FirmwareRecord):
+    from .firmware_runtime import LocalFirmware
+    local = isinstance(record, LocalFirmware)
+    if not local and not isinstance(record, FirmwareRecord):
         raise TypeError("A validated FirmwareRecord is required")
-    record = validate_catalog({"schema_version": 1, "firmware": [record.to_dict()]})[0]
+    if not local:
+        record = validate_catalog({"schema_version": 1, "firmware": [record.to_dict()]})[0]
     timeout = _timeout(timeout)
     target = Path(destination).absolute()
     if target.is_symlink():
@@ -187,8 +192,8 @@ def download_firmware(record: FirmwareRecord, destination: str | Path, *,
     try:
         with partial.open("xb") as output:
             created = True
-            response = _open_response(record.download_url, timeout=timeout, opener=opener)
-            advertised = _content_length(response)
+            response = record.path.open("rb") if local else _open_response(record.download_url, timeout=timeout, opener=opener)
+            advertised = os.fstat(response.fileno()).st_size if local else _content_length(response)
             if advertised is not None and advertised != record.size_bytes:
                 raise FirmwareDownloadError("Download Content-Length differs from the catalog size")
             digest, count = hashlib.sha256(), 0

@@ -6,6 +6,8 @@
 
 </div>
 
+Cihaz bağlamadan tüm model klasörlerine göz atabilir ve firmware indirebilirsiniz. Flash düğmesi bağlı drone’un paketlerinin yanında görünür. Parametreler sayfası her drone profili için açılır. Cihazdaki tabloyu okuyun ve değiştirmek istediğiniz desteklenen sayısal ayara çift tıklayın. OSDSS mevcut değeri, cihazın izin verdiği aralığı ve yazma yanıtını kontrol eder, ardından değeri cihazdan geri okur. Eklenen modellerde cihazın bildirdiği kumanda çubuğu tepkisi, hassasiyet ve kamera yatış ayarları düzenlenebilir. İşlem tamamlandığında ilerleme %100’e ulaşır.
+
 Firmware sayfası açıldığında veya Yenile’ye basıldığında bağlı drone’un Google Drive klasörü okunur. Dosyalar önce sayısal ARB seviyesine, sonra sürüme göre sıralanır. Flash, seçilen paketi indirir, SHA-256 değerini ve paketin içindeki model, sürüm ve ARB bilgisini kontrol eder. Desteklenen cihazda yüklemeyi başlatır. İndirme, aktarım ve kurulum ilerlemesi yüzde olarak görünür.
 
 Kategori sütunu ve filtresi, gimbal kalibrasyon paketlerini standart firmware’den ayırır. Kalibrasyon paketlerinin adında `Calibration` bulunması yeterlidir. Katalog model, sürüm ve o sürüme ait sayısal ARB değerini paket başlığından okur. Dosya adına ARB yazmanız gerekmez. ARB okunamazsa tabloda “Okunamadı” görünür ve dosya indirilebilir.
@@ -87,9 +89,9 @@ Gelişmiş kalibrasyon `127.0.0.1:40007` adresindeki ayrı kumanda bağlantısı
 
 Python/PySide6 arayüzünde **12 arayüz dili, tanıma için 60 drone kod profili ve 11 modül grubu** vardır. Yerel profil bilgilerini okur ve artık mevcut normal servis motorunu açar. Modüllerdeki bütün işlemler henüz uygulanmış değildir.
 
-OSDSS, DJI drone’u COM veya LibUSB üzerinden otomatik tanır. Model ve port sabit üst çubukta görünür. Bağlı kaldığı sürece portu yeniden açmadan varlığını kontrol eder. USB cihaz listesi müşterinin USB Bridge ekranındadır. `--demo` dört çevrimdışı örnek kullanır; ekran görüntüsü ve öz denetim kipleri donanımı sorgulamaz.
+OSDSS, DJI drone’u COM veya LibUSB üzerinden otomatik tanır. Model ve port sabit üst çubukta görünür. Bağlı kaldığı sürece portu yeniden açmadan varlığını kontrol eder. USB cihaz listesi müşterinin USB Bridge ekranındadır. `--demo` çevrimdışı olarak katalogdaki tüm drone profillerini gösterir; ekran görüntüsü ve öz denetim kipleri donanımı sorgulamaz.
 
-Servis paneli drone modelini, Air 2/Air 2S kamera seri numarasını okuyabilir; WM231/WM232/WM162/WA140 için parametre okuma/sayma/listeleme/yedekleme ve desteklenen sayısal parametre yazma işlemlerini yapabilir. İşlemler deneyseldir; cihaz testleri her profilde işlem ve firmware sürümüne göre kaydedilir.
+Servis paneli drone modelini, Air 2/Air 2S kamera seri numarasını okuyabilir; tüm drone profilleri için parametre okuma/sayma/listeleme/yedekleme ve desteklenen sayısal parametre yazma işlemlerini yapabilir. İşlemler deneyseldir; cihaz testleri her profilde işlem ve firmware sürümüne göre kaydedilir.
 
 
 
@@ -125,11 +127,11 @@ Uygulanan işlemler belirtilen kapsamda `experimental`, diğerleri `planned` vey
 | Gelişmiş gimbal kalibrasyonu | Dört CLI deneme profilinde deneysel Android kaynaklı relay akışı ve ilerleme; izleme iptal edilebilir, cihaz tarafı durdurma planlandı |
 | Cihaz modları | Mod sorgulama, fabrika moduna giriş ve normal moda dönüş; destek her modelde ayrı |
 | Gimbal hata işlemleri | Hata okuma, onarım sonrası uygun hataların temizlenmesi |
-| Parametreler | Dört belirtilen profilde deneysel indeksli okuma, sınırlı yedek ve türü belirli sayısal yazma |
+| Parametreler | Cihazdan okuma, desteklenen sayısal değerleri yazma ve geri okuma |
 | NFZ ve irtifa | Belgelenmiş ayarların incelenmesi ve desteklenen yapılandırmaların araştırılması |
 | FCC | Radyo bölgesi ayarlarının incelenmesi ve desteklenen yapılandırmaların araştırılması |
 | Vision ve ToF | Vision kalibrasyonu ve ToF kalibrasyonu için ayrı işlemler |
-| Firmware | WM231, WM232, WM162, WA140, WM1615, WM163, WM2605, WM1605, WM260, WM261 |
+| Firmware | WM231, WM232, WM162, WA140, WM1615, WM163, WM2605, WM1605, WM260, WM261, WM160, WM161, WA1617, WM265E, WM265T, WM265M, WM630, WM170, WM169, WA233, WA234, WA150, WA141, WA521, WA020, WA520 |
 | Anakart şemaları ve PCB | Yerel XZZ PCB içeriği, bileşen/pin/net arama, PDF metni, PCB SVG ve PDF PNG çıktısı; model/kart eşleştirmesi doğrulanmadı |
 | Batarya yönetimi | Salt okunur CP2112/SBS ölçümleri, hücre profilleri, JSON/CSV raporları, pinout galerisi ve koşullu BMS yeniden başlatma; deneysel TI bq40z50-R2 kapsamı, genel SBS okumalarında firmware kullanılamıyor, donanım uyumluluğu iddiası yok |
 

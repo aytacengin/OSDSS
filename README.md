@@ -6,6 +6,8 @@
 
 </div>
 
+Browse all model folders and download firmware without a connected aircraft. Flash appears beside the connected model’s packages. The Parameters page opens for every aircraft profile. Read the live table and double-click a supported numeric setting to edit it. OSDSS checks the current value, device bounds, acknowledgement and readback. New model coverage includes the reference editor’s stick response, sensitivity and camera roll settings when the device reports them. Progress reaches 100% after the operation completes.
+
 Opening Firmware or selecting Refresh reads the connected aircraft’s model folder in Google Drive. Files are sorted by numeric ARB level, then version. Flash downloads the selected package, checks its SHA-256, embedded model, version and ARB, and starts the supported update. The progress window shows percentages through download, transfer and installation.
 
 The Category column and filter distinguish gimbal calibration packages from standard firmware. Keep `Calibration` anywhere in a calibration file’s name. The catalog reads the model, version and numeric ARB for the active release from the package header. You can upload packages without adding ARB to their names. An unreadable ARB appears as Unknown and the package remains available to download.
@@ -89,9 +91,9 @@ Advanced calibration uses the separate controller relay at `127.0.0.1:40007`. Ph
 
 The Python/PySide6 interface has **12 UI languages, 60 aircraft-code profiles for identification and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented.
 
-OSDSS automatically identifies a DJI aircraft over COM or LibUSB and shows its name and port in the fixed header. While it remains connected, OSDSS checks that the endpoint is present without reopening it. The USB device list is on the customer’s USB Bridge screen. `--demo` keeps four offline fixtures; screenshot and self-check modes do not probe hardware.
+OSDSS automatically identifies a DJI aircraft over COM or LibUSB and shows its name and port in the fixed header. While it remains connected, OSDSS checks that the endpoint is present without reopening it. The USB device list is on the customer’s USB Bridge screen. `--demo` lists the aircraft in the profile catalog; screenshot and self-check modes do not probe hardware.
 
-The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for WM231/WM232/WM162/WA140. These operations are experimental; verification is recorded per operation and firmware in each aircraft profile.
+The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for all aircraft profiles. These operations are experimental; verification is recorded per operation and firmware in each aircraft profile.
 
 
 
@@ -127,11 +129,11 @@ Implemented operations are marked `experimental` within their declared scope; ot
 | `advanced_gimbal_calibration` | Multi-stage calibration and progress; stop monitoring | Experimental Android-derived relay workflow for four CLI trial profiles; device abort remains planned |
 | `device_modes` | Observe mode; enter factory mode; return to normal | Per-model declarations/exclusions; hardware implementation pending |
 | `gimbal_errors` | Read errors; clear eligible errors after repair | Definition only |
-| `parameters` | Read parameters; write supported parameters | Experimental indexed reading, bounded backup and typed numeric writes for four declared profiles |
+| `parameters` | Read parameters; write supported parameters | Live read, supported numeric writes and readback on matching devices |
 | `nfz_altitude` | Inspect and configure documented geozone/altitude settings | Research definition |
 | `fcc` | Inspect and configure documented radio-region settings | Research definition |
 | `vision_tof` | Vision calibration; ToF calibration | Definition only |
-| `firmware` | Read version; supported original firmware update workflows | WM231, WM232, WM162, WA140, WM1615, WM163, WM2605, WM1605, WM260, WM261 |
+| `firmware` | Read version; supported original firmware update workflows | WM231, WM232, WM162, WA140, WM1615, WM163, WM2605, WM1605, WM260, WM261, WM160, WM161, WA1617, WM265E, WM265T, WM265M, WM630, WM170, WM169, WA233, WA234, WA150, WA141, WA521, WA020, WA520 |
 | `board_schematics` | Find schematics, board images and PCB references by model/board revision | Local XZZ PCB reading, search, PDF text, PCB SVG and PDF PNG export; verified model mappings pending |
 | `battery` | Read-only CP2112/SBS measurements, cell profiles, JSON/CSV reports, pinout gallery and conditional BMS restart | Experimental TI bq40z50-R2 restart; firmware unavailable in generic SBS readings; no hardware compatibility claim |
 

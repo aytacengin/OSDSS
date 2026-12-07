@@ -6,6 +6,10 @@
 
 </div>
 
+Browse all model folders and download firmware without a connected aircraft. Flash appears beside the connected model’s packages. The Parameters page opens for every aircraft profile. Read the live table and double-click a supported numeric setting to edit it. OSDSS checks the current value, device bounds, acknowledgement and readback. New model coverage includes the reference editor’s stick response, sensitivity and camera roll settings when the device reports them. Progress reaches 100% after the operation completes.
+
+Firmware now accepts complete model-matched packages for Mavic Mini, Mini 2, Mini 4K (WA1617), Mavic 3 Enterprise/Thermal/Multispectral, Inspire 3, FPV, Avata, Air 3, Air 3S, Mini 5 Pro, Flip, Neo, Neo 2 and Avata 2. The model list covers 26 aircraft profiles. Tests simulate transfer, installation confirmation and device rejection for the 16 additional profiles. Physical installation on those models remains unverified. Mini 2 SE, Mini 3 and Mavic 3 Classic retain their dedicated settings. Mavic 4 Pro has no active flash route.
+
 Firmware Flasher accepts a complete local package or a download from the model catalog. Local files are checked against their embedded model, version and ARB data before transfer. Mini 2 SE and Mini 3 use the legacy Mini update protocol. Mavic 3 Classic has a separate update profile. The three added routes have been exercised with simulated devices. Installation on those three aircraft has not been tested in this release.
 
 Local and catalog packages appear in the Firmware list. Click Flash beside the package to start installation on the connected aircraft. The progress window shows a percentage and closes when you select Done.

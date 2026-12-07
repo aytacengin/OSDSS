@@ -27,6 +27,24 @@ class DriveFirmwareFolderTests(unittest.TestCase):
         actual = self.php("echo json_encode(array_map(fn($row) => $row[0], MODELS));")
         self.assertEqual(actual, {p.model_code: p.id for p in list_profiles() if p.device_kind == "aircraft"})
 
+    def test_all_models_reads_root_once_and_retains_the_file_owner(self):
+        result = self.php("""
+            $seen = [];
+            $children = function ($folder) use (&$seen) {
+                $seen[] = $folder;
+                if ($folder === DRIVE_ROOT) {
+                    return [['name'=>'Mini 2','id'=>'mini2','mimeType'=>FOLDER_TYPE],
+                            ['name'=>'Mini 3 Pro','id'=>'mini3p','mimeType'=>FOLDER_TYPE]];
+                }
+                return [['id'=>'file_000000_'.$folder, 'name'=>'firmware.bin', 'size'=>'100',
+                    'mimeType'=>'application/octet-stream', 'sha256Checksum'=>str_repeat('a',64),
+                    'capabilities'=>['canDownload'=>true]]];
+            };
+            echo json_encode([array_column(all_drive_packages($children),'model_code'),count($seen)]);
+        """)
+        self.assertEqual(set(result[0]), {"WM161", "WM162"})
+        self.assertEqual(result[1], 3)
+
     def test_manifest_selects_the_formal_release_in_plain_gzip_and_zip(self):
         xml = (b'<dji><device id="wm163"/><firmware formal="20.00.0100"/>'
                b'<release version="19.00.0100" antirollback="9"/>'

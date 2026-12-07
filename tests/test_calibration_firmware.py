@@ -304,6 +304,15 @@ class FirmwareDownloadTests(unittest.TestCase):
         with self.assertRaises(FirmwareCatalogError):
             fetch_catalog(model="WM163", opener=network)
 
+    def test_all_catalog_needs_no_aircraft_and_checks_the_download_owner(self):
+        row = record(arb=1)
+        row["download_url"] = DRIVE_SERVICE + "?model=WM162&file=drivefile001"
+        second = dict(row, download_url=DRIVE_SERVICE + "?model=WM163&file=drivefile001")
+        network = FakeOpener(*(FakeResponse(json.dumps(catalog(r)).encode()) for r in (row, second)))
+        self.assertEqual(fetch_catalog(model="all", opener=network)[0].model_code, "WM162")
+        with self.assertRaises(FirmwareCatalogError):
+            fetch_catalog(model="all", opener=network)
+
     def test_drive_download_reports_verified_completion_and_rejects_redirects(self):
         row = record(content=self.content)
         url = DRIVE_SERVICE + "?model=WM162&file=drivefile001"

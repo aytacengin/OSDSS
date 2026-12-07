@@ -6,6 +6,8 @@
 
 </div>
 
+Browse all model folders and download firmware without a connected aircraft. Flash appears beside the connected model’s packages. The Parameters page opens for every aircraft profile. Read the live table and double-click a supported numeric setting to edit it. OSDSS checks the current value, device bounds, acknowledgement and readback. New model coverage includes the reference editor’s stick response, sensitivity and camera roll settings when the device reports them. Progress reaches 100% after the operation completes.
+
 Firmware Flasher accepts a complete local package or a download from the model catalog. Local files are checked against their embedded model, version and ARB data before transfer. Mini 2 SE and Mini 3 use the legacy Mini update protocol. Mavic 3 Classic has a separate update profile. The three added routes have been exercised with simulated devices. Installation on those three aircraft has not been tested in this release.
 
 Local and catalog packages appear in the Firmware list. Click Flash beside the package to start installation on the connected aircraft. The progress window shows a percentage and closes when you select Done.
@@ -29,7 +31,7 @@ Alpha.5 adds the shared OSDSS drone icon to both Windows executables, window tit
 
 The Python/PySide6 interface has **12 UI languages, 60 aircraft-code profiles for identification and 11 module groups**. It reads local profile metadata and now opens the existing normal-service backend. Not all module operations are implemented.
 
-OSDSS automatically identifies a DJI aircraft over COM or LibUSB and shows its name and port in the fixed header. While it remains connected, OSDSS checks that the endpoint is present without reopening it. The USB device list is on the customer’s USB Bridge screen. `--demo` keeps four offline fixtures; screenshot and self-check modes do not probe hardware.
+OSDSS automatically identifies a DJI aircraft over COM or LibUSB and shows its name and port in the fixed header. While it remains connected, OSDSS checks that the endpoint is present without reopening it. The USB device list is on the customer’s USB Bridge screen. `--demo` lists the aircraft in the profile catalog; screenshot and self-check modes do not probe hardware.
 
 
 A local Windows x64 alpha test build is available. No stable OSDSS service-application EXE release has been published on GitHub. This alpha includes implemented services; the complete 11-module application still requires additional backends and integration.
@@ -40,7 +42,7 @@ Alpha.8 builds the main service application as one **`OSDSS-Service-Test.exe`**.
 
 The computer name and location in the registration card are fictional example data.
 
-The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for WM231/WM232/WM162/WA140. These operations are experimental; verification is recorded per operation and firmware in each aircraft profile.
+The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for all aircraft profiles. These operations are experimental; verification is recorded per operation and firmware in each aircraft profile.
 
 
 

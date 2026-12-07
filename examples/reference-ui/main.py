@@ -39,7 +39,7 @@ LANGUAGES = {
     "sw": "Kiswahili", "th": "ไทย", "zh_tw": "繁體中文",
 }
 REPOSITORY_URL = "https://github.com/aytacengin/OSDSS"
-MODEL_IDS = ("mini-3-pro", "mini-4-pro", "mavic-air-2", "air-2s")
+from drone_service.profiles import list_profiles
 MODULE_IDS = (
     "gimbal_calibration", "advanced_gimbal_calibration", "gimbal_errors",
     "parameters", "vision_tof", "firmware", "board_schematics", "battery",
@@ -393,7 +393,8 @@ class ReferenceWindow(QMainWindow):
         self._deferred_detection_build = False
         self._service_active = False
         self._closing = False
-        self.model_id = MODEL_IDS[0]
+        self.model_id = "mini-3-pro"
+        self.preview_profiles = list_profiles() if demo_only else ()
         self.module_id = MODULE_IDS[0]
         self.demo = False
         self.events = []
@@ -619,10 +620,9 @@ class ReferenceWindow(QMainWindow):
         if self.demo_only:
             self.model_picker = QComboBox()
             self.model_picker.setAccessibleName(self.text("selected_model"))
-            for model_id in MODEL_IDS:
-                data = json.loads((ROOT / "src/drone_service/profiles" / f"{model_id}.json").read_text(encoding="utf-8"))
-                self.model_picker.addItem(data["name"], model_id)
-            self.model_picker.setCurrentIndex(MODEL_IDS.index(self.model_id))
+            for profile in self.preview_profiles:
+                self.model_picker.addItem(profile.name, profile.id)
+            self.model_picker.setCurrentIndex(self.model_picker.findData(self.model_id))
             self.model_picker.currentIndexChanged.connect(self.change_model)
             aircraft.addWidget(self.model_picker)
         else:
@@ -774,18 +774,16 @@ class ReferenceWindow(QMainWindow):
                 hero.hide()
                 connection.hide()
                 self.service_button.hide()
-            elif self.detected:
+            else:
                 from firmware_panel import FirmwarePanel
                 self.firmware_panel = FirmwarePanel(
-                    self.model_id, self.words,
+                    self.model_id if self.detected else None, self.words,
                     ROOT / "assets/gimbal-calibration-firmware/catalog.json", firmware_card,
                     local_records=self._local_firmware_records)
                 self.firmware_panel.busy_changed.connect(self.set_firmware_busy)
                 firmware_box.addWidget(self.firmware_panel)
                 if self.live_catalog_enabled and self.firmware_panel.supports_drive:
                     QTimer.singleShot(0, self.firmware_panel, self.firmware_panel.refresh)
-            else:
-                firmware_box.addWidget(label(self.text("auto_waiting"), "heading", wrap=True))
             middle.addWidget(firmware_card)
         content.addLayout(middle, 1)
         log_frame, log_box = box(margins=12, spacing=6)
@@ -1035,7 +1033,7 @@ class ReferenceWindow(QMainWindow):
     def module_enabled(self, module_id):
         if self.demo_only or not self.detected:
             return True
-        if module_id in ("board_schematics", "battery", "firmware", "vision_tof"):
+        if module_id in ("board_schematics", "battery", "firmware", "vision_tof", "parameters"):
             return True  # These pages also provide a local library, a guide or a separate adapter.
         if module_id in ("gimbal_calibration", "advanced_gimbal_calibration"):
             return self.gimbal_menu_enabled(module_id)
@@ -1127,7 +1125,7 @@ class ReferenceWindow(QMainWindow):
         for module_id, button in self.nav_buttons.items():
             button.setEnabled(not self.firmware_busy and self.module_enabled(module_id))
         if self.firmware_panel is not None:
-            self.firmware_panel.setEnabled(not probing)
+            self.firmware_panel.set_probe_active(probing)
         for button in self.operation_buttons:
             button.setEnabled(not self.firmware_busy and not self._service_active and (not self.detected or not probing))
 
@@ -1309,7 +1307,10 @@ class ReferenceWindow(QMainWindow):
             self.model_id = self.detected["profile_id"]
         current = self._displayed_identity()
         if previous != current:
-            if self._service_active or self.firmware_busy:
+            if (self.firmware_panel is not None and self.firmware_panel.connected_profile_id
+                    == (self.detected or {}).get("profile_id")):
+                self._update_detection_controls()
+            elif self._service_active or self.firmware_busy:
                 self._deferred_detection_build = True
                 self._update_detection_controls()
             elif self.board_panel is not None or self.battery_panel is not None:
@@ -1346,12 +1347,11 @@ class ReferenceWindow(QMainWindow):
         self.add_log("demo_opened" if self.demo else "demo_closed")
 
     def service_action_for(self, operation_id):
+        if self.module_id == "parameters":
+            return {"read": "parameters-list", "write": "parameters-write"}.get(operation_id)
         data = self.profile_data["modules"][self.module_id][operation_id]
         if data["status"] not in {"experimental", "verified"}:
             return None
-        code = self.profile_data["model_code"]
-        if self.module_id == "parameters" and code in {"WM231", "WM232", "WM162", "WA140"}:
-            return {"read": "parameters-read", "write": "parameters-write"}.get(operation_id)
         if self.module_id == "gimbal_calibration" and operation_id == "calibrate":
             return "gimbal-classic"
         if self.module_id == "advanced_gimbal_calibration" and operation_id == "calibrate" and not self._remote_scope and self.gimbal_menu_enabled(self.module_id):

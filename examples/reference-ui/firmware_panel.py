@@ -23,11 +23,12 @@ from drone_service.firmware_downloads import fetch_catalog, download_firmware
 from drone_service.firmware_runtime import LocalFirmware, flash_catalog_firmware, inspect_local_firmware
 from drone_service.firmware_profiles import FIRMWARE_MODELS
 from drone_service.live_transport import LibUSBBackend, SerialBackend
-from drone_service.profiles import load_profile
+from drone_service.profiles import list_profiles, load_profile
 from drone_service.service_cli import json_value
 
 DEFAULT_WORDS = {
-    "fw_title": "Calibration firmware", "fw_description": "Select the calibration package for your device model and ARB level.",
+    "fw_title": "Firmware", "fw_description": "Browse and download firmware for any model. Connect an aircraft to flash a matching package.",
+    "fw_all_models": "All aircraft models", "fw_model": "Aircraft model",
     "fw_arb_label": "ARB level", "fw_all_arb": "All ARB levels", "fw_version": "Version",
     "fw_file": "File", "fw_size": "Size", "fw_download": "Download", "fw_flash": "Flash",
     "fw_category": "Category", "fw_gimbal_package": "Gimbal calibration", "fw_system_package": "Standard firmware",
@@ -442,9 +443,12 @@ class FirmwarePanel(QWidget):
 
     def __init__(self, profile_id, words, catalog_path, parent=None, *, local_records=None):
         super().__init__(parent)
-        self.profile = load_profile(profile_id)
-        self.profile_id = self.profile.id
-        self.supports_drive = self.profile.model_code in DRIVE_MODELS
+        self.profiles = {p.id: p for p in list_profiles() if p.device_kind == "aircraft"}
+        self.connected_profile_id = profile_id
+        self.profile_id = profile_id
+        self.profile = self.profiles[profile_id] if profile_id else None
+        self.supports_drive = True
+        self._probe_active = False
         self.words = {**DEFAULT_WORDS, **words}
         self.catalog_path = Path(catalog_path)
         self.records = ()
@@ -461,7 +465,13 @@ class FirmwarePanel(QWidget):
         description = QLabel(self.words["fw_description"])
         description.setWordWrap(True)
         layout.addWidget(description)
-        layout.addWidget(QLabel(f"{self.profile.name} / {self.profile.model_code}"))
+        self.model_picker = QComboBox()
+        self.model_picker.setAccessibleName(self.words["fw_model"])
+        self.model_picker.addItem(self.words["fw_all_models"], None)
+        for item in sorted(self.profiles.values(), key=lambda p: (p.name.casefold(), p.model_code)):
+            self.model_picker.addItem(f"{item.name} / {item.model_code}", item.id)
+        self.model_picker.setCurrentIndex(self.model_picker.findData(profile_id) if profile_id else 0)
+        layout.addWidget(self.model_picker)
         row = QHBoxLayout()
         row.addWidget(QLabel(self.words["fw_arb_label"]))
         self.arb_picker = QComboBox()
@@ -474,7 +484,7 @@ class FirmwarePanel(QWidget):
         row.addWidget(self.category_picker)
         row.addStretch()
         self.local_button = QPushButton(self.words["fw_local"])
-        self.local_button.setEnabled(self.profile.model_code in FIRMWARE_MODELS)
+        self.local_button.setEnabled(self.profile is not None and self.profile.model_code in FIRMWARE_MODELS)
         row.addWidget(self.local_button)
         self.refresh_button = QPushButton(self.words["fw_refresh"])
         row.addWidget(self.refresh_button)
@@ -483,7 +493,8 @@ class FirmwarePanel(QWidget):
         self.tree.setRootIsDecorated(False)
         self.tree.setAlternatingRowColors(True)
         self.tree.setHeaderLabels([self.words[key] for key in
-                                   ("fw_version", "fw_file", "fw_category", "fw_arb_label", "fw_size", "fw_download", "fw_flash")])
+                                   ("fw_version", "fw_file", "fw_category", "fw_arb_label", "fw_size", "fw_download", "fw_flash", "fw_model")])
+        self.tree.header().moveSection(7, 0)
         self.tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self.tree, 1)
         self.status = QLabel(self.words["fw_ready"])
@@ -501,6 +512,7 @@ class FirmwarePanel(QWidget):
         self.local_button.clicked.connect(self.choose_local)
         self.arb_picker.currentIndexChanged.connect(self._render)
         self.category_picker.currentIndexChanged.connect(self._render)
+        self.model_picker.currentIndexChanged.connect(self._change_model)
         if self.catalog_path.is_file():
             try:
                 self.records = load_catalog(self.catalog_path)
@@ -516,7 +528,8 @@ class FirmwarePanel(QWidget):
 
     def _busy(self, _busy=None):
         busy = self.is_busy
-        self.local_button.setEnabled(not busy and self.profile.model_code in FIRMWARE_MODELS)
+        self.model_picker.setEnabled(not busy)
+        self.local_button.setEnabled(not busy and self.profile is not None and self.profile.model_code in FIRMWARE_MODELS)
         self.refresh_button.setEnabled(not busy)
         self.arb_picker.setEnabled(not busy)
         self.category_picker.setEnabled(not busy)
@@ -529,10 +542,31 @@ class FirmwarePanel(QWidget):
         self.busy_changed.emit(busy)
 
     def _packages(self, arb=None):
-        packages = [record for record in (*self.records, *self.drive_records)
-                    if (record.profile_id, record.sha256) not in self.local_records]
-        packages.extend(self.local_records.values())
-        return firmware_for_profile(packages, self.profile_id, arb=arb)
+        packages = list((*self.records, *self.drive_records))
+        online = {(r.profile_id, r.sha256) for r in packages}
+        packages.extend(r for key, r in self.local_records.items() if key not in online)
+        if self.profile_id:
+            return firmware_for_profile(packages, self.profile_id, arb=arb)
+        return sorted((r for r in packages if arb is None or r.arb == arb),
+                      key=lambda r: (self.profiles[r.profile_id].name.casefold(), r.arb is None, r.arb or 0, r.filename.casefold()))
+
+    def _change_model(self):
+        self.profile_id = self.model_picker.currentData()
+        self.profile = self.profiles.get(self.profile_id)
+        self.drive_records = ()
+        self._arb_options()
+        self.refresh()
+
+    def _connected(self, record):
+        live = getattr(self.window(), "detected", {"profile_id": self.connected_profile_id})
+        return bool(live and live.get("profile_id") == record.profile_id == self.connected_profile_id)
+
+    def set_probe_active(self, active):
+        self._probe_active = active
+        for record, _, button in self.row_buttons:
+            if button is not None:
+                button.setEnabled(not active and self._connected(record) and record.arb is not None
+                                  and record.model_code in FIRMWARE_MODELS)
 
     def _arb_options(self):
         previous = self.arb_picker.currentData()
@@ -557,26 +591,29 @@ class FirmwarePanel(QWidget):
             category = self.words["fw_gimbal_package" if purpose == "gimbal_calibration" else "fw_system_package"]
             arb = str(record.arb) if record.arb is not None else self.words["fw_arb_unknown"]
             version = "—" if record.version == "unknown" else record.version
-            item = QTreeWidgetItem([version, record.filename, category, arb, f"{record.size_bytes:,} B", "", ""])
+            item = QTreeWidgetItem([version, record.filename, category, arb, f"{record.size_bytes:,} B", "", "",
+                                    self.profiles[record.profile_id].name])
             item.setData(0, Qt.ItemDataRole.UserRole, record)
             self.tree.addTopLevelItem(item)
-            download = None
-            if not isinstance(record, LocalFirmware):
-                download = QPushButton(self.words["fw_download"])
-                download.clicked.connect(lambda _checked=False, r=record: self.download(r))
-                self.tree.setItemWidget(item, 5, download)
-            else:
+            download = QPushButton(self.words["fw_download"])
+            download.clicked.connect(lambda _checked=False, r=record: self.download(r))
+            self.tree.setItemWidget(item, 5, download)
+            if isinstance(record, LocalFirmware):
                 item.setToolTip(1, str(record.path))
-            flash = QPushButton(self.words["fw_flash"])
-            flash.setEnabled(record.arb is not None and self.profile.model_code in FIRMWARE_MODELS)
-            flash.clicked.connect(lambda _checked=False, r=record: self.flash(r))
-            self.tree.setItemWidget(item, 6, flash)
+            flash = None
+            if self._connected(record):
+                flash = QPushButton(self.words["fw_flash"])
+                flash.setEnabled(not self._probe_active and record.arb is not None and record.model_code in FIRMWARE_MODELS)
+                flash.clicked.connect(lambda _checked=False, r=record: self.flash(r))
+                self.tree.setItemWidget(item, 6, flash)
             self.row_buttons.append((record, download, flash))
+        self.tree.setColumnHidden(6, all(button is None for _, _, button in self.row_buttons))
+        self.tree.setColumnHidden(7, self.profile_id is not None)
         self.tree.resizeColumnToContents(2)
         self.status.setText(self.words["fw_ready" if self.row_buttons else "fw_empty"])
 
     def choose_local(self):
-        if self.is_busy or self.profile.model_code not in FIRMWARE_MODELS:
+        if self.is_busy or self.profile is None or self.profile.model_code not in FIRMWARE_MODELS:
             return
         filename, _ = QFileDialog.getOpenFileName(self, self.words["fw_local"])
         if filename:
@@ -588,10 +625,10 @@ class FirmwarePanel(QWidget):
             return
         self._operation = "refresh"
         self.journal = getattr(self.window(), "journal", None)
-        model = self.profile.model_code
+        model = self.profile.model_code if self.profile else "all"
         self.runner.start(lambda _progress, _log: self._logged(
             "firmware-catalog-refresh",
-            (lambda: fetch_catalog(model=model, timeout=60)) if model in DRIVE_MODELS else fetch_catalog))
+            lambda: fetch_catalog(model=model, timeout=90 if model == "all" else 60)))
 
     @Slot(int, str)
     def _download_progress(self, percent, _message):
@@ -599,7 +636,7 @@ class FirmwarePanel(QWidget):
         self.status.setText(f"{self.words['fw_download']} · {percent}%")
 
     def download(self, record):
-        if self.is_busy or record.profile_id != self.profile_id:
+        if self.is_busy or self.profile_id is not None and record.profile_id != self.profile_id:
             return
         path, _ = QFileDialog.getSaveFileName(self, self.words["fw_download"], record.filename)
         if not path:
@@ -607,7 +644,7 @@ class FirmwarePanel(QWidget):
         self._operation = "download"
         self.journal = getattr(self.window(), "journal", None)
         def execute(progress, _log):
-            options = {"progress": lambda pct: progress(pct, "")} if drive_media_model(record.download_url) else {}
+            options = {"progress": lambda pct: progress(pct, "")} if isinstance(record, LocalFirmware) or drive_media_model(record.download_url) else {}
             return self._logged("firmware-download", lambda: download_firmware(record, path, **options))
         self.runner.start(execute)
 
@@ -625,7 +662,8 @@ class FirmwarePanel(QWidget):
             raise
 
     def flash(self, record):
-        if self.is_busy or record.profile_id != self.profile_id or record.arb is None:
+        if (self.is_busy or self._probe_active or not self._connected(record) or record.arb is None
+                or self.profile_id not in (None, record.profile_id) or record.model_code not in FIRMWARE_MODELS):
             return
         self._modal_active = True
         self._busy()
@@ -651,10 +689,7 @@ class FirmwarePanel(QWidget):
             if self.arb_picker.currentData() not in (None, result.arb):
                 self.arb_picker.setCurrentIndex(self.arb_picker.findData(result.arb))
         elif self._operation == "refresh":
-            if self.profile.model_code in DRIVE_MODELS:
-                self.drive_records = result
-            else:
-                self.records = result
+            self.drive_records = result
             self._arb_options()
         else:
             self.status.setText(self.words["fw_downloaded"] + ": " + str(result))

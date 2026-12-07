@@ -8,6 +8,12 @@
 
 ## Henüz yayımlanmadı
 
+## 0.1.0-alpha.21
+
+Cihaz bağlamadan tüm model klasörlerine göz atabilir ve firmware indirebilirsiniz. Flash düğmesi bağlı drone’un paketlerinin yanında görünür. Parametreler sayfası her drone profili için açılır. Cihazdaki tabloyu okuyun ve değiştirmek istediğiniz desteklenen sayısal ayara çift tıklayın. OSDSS mevcut değeri, cihazın izin verdiği aralığı ve yazma yanıtını kontrol eder, ardından değeri cihazdan geri okur. Eklenen modellerde cihazın bildirdiği kumanda çubuğu tepkisi, hassasiyet ve kamera yatış ayarları düzenlenebilir. İşlem tamamlandığında ilerleme %100’e ulaşır.
+
+Firmware ekranı artık Mavic Mini, Mini 2, Mini 4K (WA1617), Mavic 3 Enterprise/Thermal/Multispectral, Inspire 3, FPV, Avata, Air 3, Air 3S, Mini 5 Pro, Flip, Neo, Neo 2 ve Avata 2 için modelle eşleşen tam paketleri kabul ediyor. Liste 26 cihaz profilini kapsıyor. Eklenen 16 profil için aktarım, cihazın kurulumu onaylaması ve isteği reddetmesi benzetimle sınandı. Bu modellerde fiziksel kurulum henüz denenmedi. Mini 2 SE, Mini 3 ve Mavic 3 Classic kendi ayarlarını kullanıyor. Mavic 4 Pro için etkin bir yükleme yolu bulunmuyor.
+
 ## 0.1.0-alpha.20
 
 Firmware sayfası açıldığında veya Yenile’ye basıldığında bağlı drone’un Google Drive klasörü okunur. Dosyalar önce sayısal ARB seviyesine, sonra sürüme göre sıralanır. Flash, seçilen paketi indirir, SHA-256 değerini ve paketin içindeki model, sürüm ve ARB bilgisini kontrol eder. Desteklenen cihazda yüklemeyi başlatır. İndirme, aktarım ve kurulum ilerlemesi yüzde olarak görünür.

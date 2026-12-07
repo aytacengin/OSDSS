@@ -8,6 +8,12 @@
 
 ## Unreleased
 
+## 0.1.0-alpha.21
+
+Browse all model folders and download firmware without a connected aircraft. Flash appears beside the connected model’s packages. The Parameters page opens for every aircraft profile. Read the live table and double-click a supported numeric setting to edit it. OSDSS checks the current value, device bounds, acknowledgement and readback. New model coverage includes the reference editor’s stick response, sensitivity and camera roll settings when the device reports them. Progress reaches 100% after the operation completes.
+
+Firmware now accepts complete model-matched packages for Mavic Mini, Mini 2, Mini 4K (WA1617), Mavic 3 Enterprise/Thermal/Multispectral, Inspire 3, FPV, Avata, Air 3, Air 3S, Mini 5 Pro, Flip, Neo, Neo 2 and Avata 2. The model list covers 26 aircraft profiles. Tests simulate transfer, installation confirmation and device rejection for the 16 additional profiles. Physical installation on those models remains unverified. Mini 2 SE, Mini 3 and Mavic 3 Classic retain their dedicated settings. Mavic 4 Pro has no active flash route.
+
 ## 0.1.0-alpha.20
 
 Opening Firmware or selecting Refresh reads the connected aircraft’s model folder in Google Drive. Files are sorted by numeric ARB level, then version. Flash downloads the selected package, checks its SHA-256, embedded model, version and ARB, and starts the supported update. The progress window shows percentages through download, transfer and installation.

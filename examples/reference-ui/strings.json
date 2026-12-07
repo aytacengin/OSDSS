@@ -117,7 +117,7 @@
     "service_open": "Open services",
     "board_controls_note": "PCB controls are available in English and Turkish; other interface languages use English controls.",
     "fw_title": "Firmware Flasher",
-    "fw_description": "Choose a local package or download firmware for the connected aircraft.",
+    "fw_description": "Browse and download firmware for any model. Connect an aircraft to flash a matching package.",
     "fw_arb_label": "ARB level",
     "fw_all_arb": "All ARB levels",
     "fw_version": "Version",
@@ -367,7 +367,10 @@
     "fw_gimbal_package": "Gimbal calibration",
     "fw_system_package": "Standard firmware",
     "fw_arb_unknown": "Unknown",
-    "fw_all_categories": "All categories"
+    "fw_all_categories": "All categories",
+    "fw_model": "Drone model",
+    "fw_all_models": "All models",
+    "service_current_value": "Current value"
   },
   "tr": {
     "workspace": "SERVİS ÇALIŞMA ALANI",
@@ -487,7 +490,7 @@
     "service_open": "Servis işlemleri",
     "board_controls_note": "PCB kontrolleri İngilizce ve Türkçedir; diğer arayüz dillerinde İngilizce kontroller kullanılır.",
     "fw_title": "Firmware Flasher",
-    "fw_description": "Bağlı drone için bilgisayardan paket seçin veya katalogdan firmware indirin.",
+    "fw_description": "Tüm modellerin firmware dosyalarını cihaz bağlamadan indirebilirsiniz. Yüklemek için paketle eşleşen drone’u bağlayın.",
     "fw_arb_label": "ARB seviyesi",
     "fw_all_arb": "Tüm ARB seviyeleri",
     "fw_version": "Sürüm",
@@ -737,7 +740,10 @@
     "fw_gimbal_package": "Gimbal kalibrasyonu",
     "fw_system_package": "Standart firmware",
     "fw_arb_unknown": "Okunamadı",
-    "fw_all_categories": "Tüm kategoriler"
+    "fw_all_categories": "Tüm kategoriler",
+    "fw_model": "Drone modeli",
+    "fw_all_models": "Tüm modeller",
+    "service_current_value": "Mevcut değer"
   },
   "zh": {
     "workspace": "维修工作区",
@@ -857,7 +863,7 @@
     "service_open": "打开服务",
     "board_controls_note": "PCB 控件支持英语和土耳其语；其他界面语言使用英语控件。",
     "fw_title": "固件刷写工具",
-    "fw_description": "选择本地固件包，或为已连接的飞行器下载固件。",
+    "fw_description": "无需连接飞行器即可浏览和下载各机型固件。连接匹配的飞行器后即可刷写。",
     "fw_arb_label": "ARB 级别",
     "fw_all_arb": "所有 ARB 级别",
     "fw_version": "版本",
@@ -1107,7 +1113,10 @@
     "fw_gimbal_package": "云台校准",
     "fw_system_package": "标准固件",
     "fw_arb_unknown": "未读取",
-    "fw_all_categories": "所有类别"
+    "fw_all_categories": "所有类别",
+    "fw_model": "无人机机型",
+    "fw_all_models": "全部机型",
+    "service_current_value": "当前值"
   },
   "hi": {
     "workspace": "सर्विस कार्यक्षेत्र",
@@ -1227,7 +1236,7 @@
     "service_open": "सर्विस खोलें",
     "board_controls_note": "PCB नियंत्रण अंग्रेज़ी और तुर्की में उपलब्ध हैं; अन्य इंटरफ़ेस भाषाएँ अंग्रेज़ी नियंत्रण उपयोग करती हैं।",
     "fw_title": "फ़र्मवेयर फ़्लैशर",
-    "fw_description": "स्थानीय पैकेज चुनें या जुड़े हुए ड्रोन के लिए फ़र्मवेयर डाउनलोड करें।",
+    "fw_description": "किसी भी मॉडल का फ़र्मवेयर बिना ड्रोन जोड़े देखें और डाउनलोड करें। इंस्टॉल करने के लिए उसी मॉडल का ड्रोन जोड़ें।",
     "fw_arb_label": "ARB स्तर",
     "fw_all_arb": "सभी ARB स्तर",
     "fw_version": "संस्करण",
@@ -1477,7 +1486,10 @@
     "fw_gimbal_package": "गिम्बल कैलिब्रेशन",
     "fw_system_package": "सामान्य फ़र्मवेयर",
     "fw_arb_unknown": "अज्ञात",
-    "fw_all_categories": "सभी श्रेणियाँ"
+    "fw_all_categories": "सभी श्रेणियाँ",
+    "fw_model": "ड्रोन मॉडल",
+    "fw_all_models": "सभी मॉडल",
+    "service_current_value": "वर्तमान मान"
   },
   "ar": {
     "workspace": "مساحة عمل الصيانة",
@@ -1597,7 +1609,7 @@
     "service_open": "فتح الصيانة",
     "board_controls_note": "عناصر PCB متاحة بالإنجليزية والتركية؛ تستخدم لغات الواجهة الأخرى عناصر إنجليزية.",
     "fw_title": "أداة تثبيت البرنامج الثابت",
-    "fw_description": "اختر حزمة محلية أو نزّل البرنامج الثابت للطائرة المتصلة.",
+    "fw_description": "يمكنك تصفح البرامج الثابتة وتنزيلها لأي طراز دون توصيل الطائرة. وصّل طائرة مطابقة لتثبيت الحزمة.",
     "fw_arb_label": "مستوى ARB",
     "fw_all_arb": "كل مستويات ARB",
     "fw_version": "الإصدار",
@@ -1847,7 +1859,10 @@
     "fw_gimbal_package": "معايرة الجيمبال",
     "fw_system_package": "برنامج ثابت قياسي",
     "fw_arb_unknown": "غير معروف",
-    "fw_all_categories": "جميع الفئات"
+    "fw_all_categories": "جميع الفئات",
+    "fw_model": "طراز الطائرة",
+    "fw_all_models": "كل الطرازات",
+    "service_current_value": "القيمة الحالية"
   },
   "de": {
     "workspace": "SERVICE-ARBEITSBEREICH",
@@ -1967,7 +1982,7 @@
     "service_open": "Service öffnen",
     "board_controls_note": "PCB-Bedienelemente sind auf Englisch und Türkisch verfügbar; andere Oberflächensprachen verwenden Englisch.",
     "fw_title": "Firmware-Flasher",
-    "fw_description": "Lokales Paket auswählen oder Firmware für die angeschlossene Drohne herunterladen.",
+    "fw_description": "Firmware für jedes Modell ohne angeschlossene Drohne herunterladen. Zum Installieren die passende Drohne anschließen.",
     "fw_arb_label": "ARB-Stufe",
     "fw_all_arb": "Alle ARB-Stufen",
     "fw_version": "Version",
@@ -2217,7 +2232,10 @@
     "fw_gimbal_package": "Gimbal-Kalibrierung",
     "fw_system_package": "Standard-Firmware",
     "fw_arb_unknown": "Unbekannt",
-    "fw_all_categories": "Alle Kategorien"
+    "fw_all_categories": "Alle Kategorien",
+    "fw_model": "Drohnenmodell",
+    "fw_all_models": "Alle Modelle",
+    "service_current_value": "Aktueller Wert"
   },
   "fr": {
     "workspace": "ESPACE DE MAINTENANCE",
@@ -2337,7 +2355,7 @@
     "service_open": "Ouvrir les services",
     "board_controls_note": "Les commandes PCB sont disponibles en anglais et en turc ; les autres langues utilisent les commandes en anglais.",
     "fw_title": "Installation du firmware",
-    "fw_description": "Sélectionnez un paquet local ou téléchargez le firmware du drone connecté.",
+    "fw_description": "Consultez et téléchargez les firmwares sans connecter de drone. Pour installer un paquet, connectez le modèle correspondant.",
     "fw_arb_label": "Niveau ARB",
     "fw_all_arb": "Tous les niveaux ARB",
     "fw_version": "Version",
@@ -2587,7 +2605,10 @@
     "fw_gimbal_package": "Étalonnage de la nacelle",
     "fw_system_package": "Firmware standard",
     "fw_arb_unknown": "Inconnu",
-    "fw_all_categories": "Toutes les catégories"
+    "fw_all_categories": "Toutes les catégories",
+    "fw_model": "Modèle du drone",
+    "fw_all_models": "Tous les modèles",
+    "service_current_value": "Valeur actuelle"
   },
   "it": {
     "workspace": "AREA DI ASSISTENZA",
@@ -2707,7 +2728,7 @@
     "service_open": "Apri servizi",
     "board_controls_note": "I controlli PCB sono disponibili in inglese e turco; le altre lingue dell’interfaccia usano controlli in inglese.",
     "fw_title": "Installazione firmware",
-    "fw_description": "Seleziona un pacchetto locale o scarica il firmware per il drone collegato.",
+    "fw_description": "Sfoglia e scarica il firmware anche senza collegare un drone. Per installare un pacchetto, collega il modello corrispondente.",
     "fw_arb_label": "Livello ARB",
     "fw_all_arb": "Tutti i livelli ARB",
     "fw_version": "Versione",
@@ -2957,7 +2978,10 @@
     "fw_gimbal_package": "Calibrazione gimbal",
     "fw_system_package": "Firmware standard",
     "fw_arb_unknown": "Sconosciuto",
-    "fw_all_categories": "Tutte le categorie"
+    "fw_all_categories": "Tutte le categorie",
+    "fw_model": "Modello del drone",
+    "fw_all_models": "Tutti i modelli",
+    "service_current_value": "Valore attuale"
   },
   "ru": {
     "workspace": "РАБОЧАЯ ОБЛАСТЬ СЕРВИСА",
@@ -3077,7 +3101,7 @@
     "service_open": "Открыть сервис",
     "board_controls_note": "Элементы управления PCB доступны на английском и турецком; для других языков интерфейса используется английский.",
     "fw_title": "Установка прошивки",
-    "fw_description": "Выберите локальный пакет или загрузите прошивку для подключённого дрона.",
+    "fw_description": "Просматривайте и скачивайте прошивки без дрона. Для установки подключите дрон соответствующей модели.",
     "fw_arb_label": "Уровень ARB",
     "fw_all_arb": "Все уровни ARB",
     "fw_version": "Версия",
@@ -3327,7 +3351,10 @@
     "fw_gimbal_package": "Калибровка подвеса",
     "fw_system_package": "Стандартная прошивка",
     "fw_arb_unknown": "Неизвестно",
-    "fw_all_categories": "Все категории"
+    "fw_all_categories": "Все категории",
+    "fw_model": "Модель дрона",
+    "fw_all_models": "Все модели",
+    "service_current_value": "Текущее значение"
   },
   "sw": {
     "workspace": "ENEO LA HUDUMA",
@@ -3447,7 +3474,7 @@
     "service_open": "Fungua huduma",
     "board_controls_note": "Vidhibiti vya PCB vinapatikana kwa Kiingereza na Kituruki; lugha nyingine za kiolesura hutumia vidhibiti vya Kiingereza.",
     "fw_title": "Usakinishaji wa programu dhibiti",
-    "fw_description": "Chagua kifurushi kilichopo au pakua programu dhibiti ya droni iliyounganishwa.",
+    "fw_description": "Vinjari na upakue programu dhibiti bila kuunganisha droni. Ili kusakinisha kifurushi, unganisha droni ya muundo unaolingana.",
     "fw_arb_label": "Kiwango cha ARB",
     "fw_all_arb": "Viwango vyote vya ARB",
     "fw_version": "Toleo",
@@ -3697,7 +3724,10 @@
     "fw_gimbal_package": "Urekebishaji wa gimbal",
     "fw_system_package": "Firmware ya kawaida",
     "fw_arb_unknown": "Haijulikani",
-    "fw_all_categories": "Kategoria zote"
+    "fw_all_categories": "Kategoria zote",
+    "fw_model": "Modeli ya droni",
+    "fw_all_models": "Miundo yote",
+    "service_current_value": "Thamani ya sasa"
   },
   "th": {
     "workspace": "พื้นที่งานซ่อมบำรุง",
@@ -3817,7 +3847,7 @@
     "service_open": "เปิดบริการ",
     "board_controls_note": "ส่วนควบคุม PCB มีภาษาอังกฤษและตุรกี ภาษาอื่นของส่วนติดต่อจะใช้ส่วนควบคุมภาษาอังกฤษ",
     "fw_title": "เครื่องมือติดตั้งเฟิร์มแวร์",
-    "fw_description": "เลือกแพ็กเกจในเครื่องหรือดาวน์โหลดเฟิร์มแวร์สำหรับโดรนที่เชื่อมต่อ",
+    "fw_description": "ดูและดาวน์โหลดเฟิร์มแวร์ได้โดยไม่ต้องเชื่อมต่อโดรน หากต้องการติดตั้ง ให้เชื่อมต่อโดรนรุ่นที่ตรงกับแพ็กเกจ",
     "fw_arb_label": "ระดับ ARB",
     "fw_all_arb": "ระดับ ARB ทั้งหมด",
     "fw_version": "เวอร์ชัน",
@@ -4067,7 +4097,10 @@
     "fw_gimbal_package": "การสอบเทียบกิมบอล",
     "fw_system_package": "เฟิร์มแวร์มาตรฐาน",
     "fw_arb_unknown": "ไม่ทราบ",
-    "fw_all_categories": "ทุกหมวดหมู่"
+    "fw_all_categories": "ทุกหมวดหมู่",
+    "fw_model": "รุ่นโดรน",
+    "fw_all_models": "ทุกรุ่น",
+    "service_current_value": "ค่าปัจจุบัน"
   },
   "zh_tw": {
     "workspace": "維修工作區",
@@ -4187,7 +4220,7 @@
     "service_open": "開啟服務",
     "board_controls_note": "PCB 控制項提供英語和土耳其語；其他介面語言使用英語控制項。",
     "fw_title": "韌體燒錄工具",
-    "fw_description": "選擇本機韌體套件，或為已連接的飛行器下載韌體。",
+    "fw_description": "無須連接空拍機即可瀏覽及下載各機型韌體。請連接相符的機型以安裝韌體。",
     "fw_arb_label": "ARB 等級",
     "fw_all_arb": "所有 ARB 等級",
     "fw_version": "版本",
@@ -4437,6 +4470,9 @@
     "fw_gimbal_package": "雲台校準",
     "fw_system_package": "標準韌體",
     "fw_arb_unknown": "未讀取",
-    "fw_all_categories": "所有類別"
+    "fw_all_categories": "所有類別",
+    "fw_model": "無人機機型",
+    "fw_all_models": "所有機型",
+    "service_current_value": "目前值"
   }
 }

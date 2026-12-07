@@ -243,6 +243,51 @@ class FirmwareServiceTests(unittest.TestCase):
                 self.assertFalse(client.last_result["transfer_completed"])
                 self.assertFalse(any(p["cmd_id"] in (0x0A, 0x85) for p in aircraft.frames))
 
+    def test_additional_aircraft_use_their_own_update_endpoint_and_honor_rejection(self):
+        families = (
+            (("WM160", "WM161", "WA1617"), 0x2A, 0x01, "legacy-mini"),
+            (("WM265E", "WM265T", "WM265M"), 0x2A, 0x4F, "modern"),
+            (("WM630",), 0x2A, 0x47, "modern"),
+            (("WM170", "WM169"), 0x6A, 0x48, "modern"),
+            (("WA233", "WA234", "WA150", "WA141", "WA521", "WA020", "WA520"), 0x2A, 0x48, "modern"),
+        )
+        for codes, sender, receiver, protocol in families:
+            for code in codes:
+                with self.subTest(model=code):
+                    aircraft = Aircraft()
+                    filename = f"{code.lower()}_0400.fw.sig"
+                    content = bytes(range(256)) * 4
+                    path = self.package(code, entries=[(filename, content)])
+                    result = self.client(aircraft, code).flash([path])
+                    self.assertEqual(result["protocol"], protocol)
+                    self.assertTrue(result["ok"] and result["installation_completed"])
+                    self.assertEqual(bytes(aircraft.modules[filename]), content)
+                    frame = aircraft.frames[0]
+                    self.assertEqual(frame["sender"] | frame["sender_index"] << 5, sender)
+                    self.assertEqual(frame["receiver"] | frame["receiver_index"] << 5, receiver)
+                    reject_command = 0x83 if protocol == "modern" else 0x08
+                    rejected = Aircraft(reject=lambda request: request["cmd_id"] == reject_command)
+                    with self.assertRaises(RuntimeError):
+                        self.client(rejected, code).flash([path])
+                    self.assertFalse(rejected.modules)
+
+    def test_no_general_update_fallback_for_special_or_unmapped_aircraft(self):
+        for code in ("WA341", "WM1617", "WM325", "MAT600"):
+            with self.subTest(model=code), self.assertRaises(ValueError):
+                firmware_profile_for(code)
+
+    def test_additional_model_cannot_use_a_raw_module_or_partial_package(self):
+        client = self.client(model="WM161")
+        raw = self.root / "wm161_0400.fw.sig"
+        raw.write_bytes(b"raw")
+        with self.assertRaisesRegex(ValueError, "original firmware archive"):
+            client.flash([raw], raw_model_declarations={
+                raw: {"model_code": "WM161", "sha256": hashlib.sha256(b"raw").hexdigest()}
+            })
+        with self.assertRaisesRegex(ValueError, "complete package"):
+            client.flash([self.package("WM161")], module_ids=["0400"])
+        self.assertFalse(client.transport.writes)
+
     def test_wm163_pending_reply_requires_terminal_device_confirmation(self):
         class PendingAircraft(Aircraft):
             def reply(self, request, payload, *, cmd=None, wrong=False):

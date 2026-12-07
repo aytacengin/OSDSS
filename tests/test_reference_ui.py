@@ -128,10 +128,10 @@ class ReferenceUIWidgetTests(unittest.TestCase):
         self.assertEqual(self.window.centralWidget().findChildren(QLabel, "status"), [])
 
     def test_model_picker_uses_real_profile_states_and_resets_demo(self):
-        self.assertEqual(self.window.model_picker.count(), 4)
-        self.assertEqual(tuple(self.window.model_picker.itemData(i) for i in range(4)), MODEL_IDS)
-        # End with the initial profile too, so every selection is a real change.
-        for model_id in MODEL_IDS[1:] + MODEL_IDS[:1]:
+        picker = self.window.model_picker
+        self.assertEqual({picker.itemData(i) for i in range(picker.count())},
+                         {path.stem for path in PROFILE_DIR.glob("*.json")})
+        for model_id in ("spark", "mavic-pro", "mini-5-pro", "mini-3-pro"):
             with self.subTest(model_id=model_id):
                 self.window.toggle_demo()
                 self.assertTrue(self.window.demo)
@@ -526,7 +526,7 @@ class ReferenceUIWidgetTests(unittest.TestCase):
                     button.click()
                 dispatch.assert_not_called()
         self.apply_detected_model("spark")
-        self.assertFalse(self.window.nav_buttons["parameters"].isEnabled())
+        self.assertTrue(self.window.nav_buttons["parameters"].isEnabled())
         self.assertFalse(self.window.nav_buttons["advanced_gimbal_calibration"].isEnabled())
         self.assertTrue(self.window.nav_buttons["board_schematics"].isEnabled())
         self.apply_detected_model("mini-4-pro")
@@ -566,7 +566,8 @@ class ReferenceUIWidgetTests(unittest.TestCase):
                         button = self.window.operation_buttons[index]
                         self.assertEqual(button.text(), self.window.words["service_open"])
                         button.click()
-                        self.assertEqual(opened[-1], (model_id, "parameters-" + operation_id))
+                        expected = "parameters-list" if operation_id == "read" else "parameters-write"
+                        self.assertEqual(opened[-1], (model_id, expected))
                     self.window.select_module("gimbal_calibration")
                     expected = "advanced-gimbal" if model_id == "mini-4-pro" else "gimbal-classic"
                     self.window.select_module("advanced_gimbal_calibration" if model_id == "mini-4-pro" else "gimbal_calibration")

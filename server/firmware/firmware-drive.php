@@ -115,7 +115,7 @@ function drive_children(string $folder, string $key): Generator {
     } while ($next !== '');
 }
 
-function drive_catalog(string $model, callable $children): array {
+function drive_catalog(string $model, callable $children, ?array $rootRows = null): array {
     [$profile, $names] = MODELS[$model];
     $names[] = strtolower($model);
     $otherModels = [];
@@ -127,7 +127,7 @@ function drive_catalog(string $model, callable $children): array {
         }
     }
     $folders = [];
-    foreach ($children(DRIVE_ROOT) as $row) {
+    foreach ($rootRows ?? $children(DRIVE_ROOT) as $row) {
         $name = folder_name($row['name']);
         if ($row['mimeType'] === FOLDER_TYPE && in_array($name, $names, true)) {
             $folders[] = $row['id'];
@@ -177,6 +177,28 @@ function drive_catalog(string $model, callable $children): array {
                 'model_arb_basis' => 'unavailable',
                 'download_url' => MEDIA_ENDPOINT . '?model=' . $model . '&file=' . $id,
             ];
+        }
+    }
+    return $records;
+}
+
+function all_drive_packages(callable $children): array {
+    $root = [];
+    foreach ($children(DRIVE_ROOT) as $row) {
+        if ($row['mimeType'] === FOLDER_TYPE) {
+            $root[folder_name($row['name'])][] = $row;
+        }
+    }
+    $records = [];
+    foreach (MODELS as $code => [, $aliases]) {
+        $folders = [];
+        foreach (array_unique(array_merge($aliases, [strtolower($code)])) as $alias) {
+            foreach ($root[$alias] ?? [] as $row) {
+                $folders[] = $row;
+            }
+        }
+        if ($folders) {
+            $records += drive_catalog($code, $children, $folders);
         }
     }
     return $records;
@@ -334,25 +356,52 @@ function catalog_headers(array $records, string $key, string $cache): array {
 }
 
 function stream_firmware(string $id, array $record, string $key): void {
-    $curl = drive_request(DRIVE_FILES . '/' . $id . '?alt=media', $key);
+    $curl = drive_request(DRIVE_FILES . '/' . $id . '?alt=media&prettyPrint=false', $key);
+    $range = '';
+    $length = (int)$record['size_bytes'];
+    $received = 0;
+    $errorBody = '';
     set_time_limit(0);
     curl_setopt_array($curl, [
         CURLOPT_TIMEOUT => 0, CURLOPT_LOW_SPEED_LIMIT => 1, CURLOPT_LOW_SPEED_TIME => 45,
-        CURLOPT_WRITEFUNCTION => static function ($handle, string $chunk) use ($record): int {
-            if (curl_getinfo($handle, CURLINFO_RESPONSE_CODE) !== 200 || connection_aborted()) {
+        CURLOPT_FAILONERROR => false,
+        CURLOPT_RANGE => '0-' . ($length - 1),
+        CURLOPT_HEADERFUNCTION => static function ($handle, string $header) use (&$range): int {
+            if (stripos($header, 'Content-Range:') === 0) {
+                $range = trim(substr($header, strlen('Content-Range:')));
+            }
+            return strlen($header);
+        },
+        CURLOPT_WRITEFUNCTION => static function ($handle, string $chunk) use ($length, &$range, &$received, &$errorBody): int {
+            $status = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
+            if ($status >= 400) {
+                $errorBody .= substr($chunk, 0, 4096 - strlen($errorBody));
+                return strlen($chunk);
+            }
+            if (($status !== 200 && !($status === 206 && $range === 'bytes 0-' . ($length - 1) . '/' . $length))
+                || connection_aborted() || $received + strlen($chunk) > $length) {
                 return 0;
             }
             if (!headers_sent()) {
                 header('Content-Type: application/octet-stream');
-                header('Content-Length: ' . $record['size_bytes']);
+                header('Content-Length: ' . $length);
                 header('X-Accel-Buffering: no');
             }
             echo $chunk;
             flush();
+            $received += strlen($chunk);
             return strlen($chunk);
         },
     ]);
-    if (curl_exec($curl) === false || curl_getinfo($curl, CURLINFO_RESPONSE_CODE) !== 200) {
+    if (curl_exec($curl) === false || $received !== $length) {
+        if (!headers_sent()) {
+            header('X-OSDSS-Drive-Status: ' . (int)curl_getinfo($curl, CURLINFO_RESPONSE_CODE));
+            header('X-OSDSS-Transfer-Error: ' . (int)curl_errno($curl));
+            $reason = json_decode($errorBody, true)['error']['errors'][0]['reason'] ?? '';
+            if (is_string($reason) && preg_match('/\A[A-Za-z0-9_]{1,80}\z/', $reason)) {
+                header('X-OSDSS-Drive-Reason: ' . $reason);
+            }
+        }
         throw new RuntimeException('Drive download unavailable');
     }
 }
@@ -364,7 +413,8 @@ function serve_catalog(): void {
     header('Content-Type: application/json; charset=utf-8');
     $model = $_GET['model'] ?? '';
     $id = $_GET['file'] ?? null;
-    if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !is_string($model) || !isset(MODELS[$model])
+    $all = $model === 'all' && $id === null;
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET' || !is_string($model) || (!$all && !isset(MODELS[$model]))
         || ($id !== null && (!is_string($id) || !valid_drive_id($id)))) {
         http_response_code(400);
         return;
@@ -376,9 +426,10 @@ function serve_catalog(): void {
             http_response_code(503);
             return;
         }
-        $records = drive_catalog($model, static function ($folder) use ($key) {
+        $children = static function ($folder) use ($key) {
             return drive_children($folder, $key);
-        });
+        };
+        $records = $all ? all_drive_packages($children) : drive_catalog($model, $children);
         if ($id === null) {
             $records = catalog_headers($records, $key, dirname($private) . '/osdss-firmware-headers-v1');
             echo json_encode(['schema_version' => 1, 'firmware' => array_values($records)], JSON_THROW_ON_ERROR);

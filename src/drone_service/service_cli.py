@@ -123,10 +123,6 @@ def _dispatch(args, *, context_callback):
         return _advanced_dispatch(args, profile)
     if args.service_action == "camera-serial" and profile.model_code not in {"WM231", "WM232"}:
         raise ValueError("Camera identity helpers currently cover WM231 and WM232")
-    if args.service_action.startswith("parameters-"):
-        operation = "write" if args.service_action == "parameters-write" else "read"
-        if profile.capability("parameters", operation).status not in {"experimental", "verified"}:
-            raise ValueError("Parameter operation is not enabled for this aircraft profile")
     if args.service_action == "gimbal-classic":
         if profile.capability("gimbal_calibration", "calibrate").status not in {"experimental", "verified"}:
             raise ValueError("Classic calibration is not enabled for this aircraft profile")
@@ -186,23 +182,35 @@ def _dispatch(args, *, context_callback):
             result["hardware_verified_in_osdss"] = profile.capability("gimbal_calibration", "calibrate").verified_for(firmware.get("firmware_version"))
             status = 0 if result.get("ok") else 3
         else:
-            from .parameter_service import ParameterClient
+            from .parameter_service import ParameterClient, is_operator_setting
             client = ParameterClient(legacy, timeout=args.timeout)
+            listener = getattr(args, "progress_listener", None)
+            def progress(done, total):
+                listener({"completed": done, "total": total})
+            kwargs = {"progress": progress} if listener else {}
             if args.service_action == "parameters-count":
                 result = {"parameter_count": client.count()}
             elif args.service_action == "parameters-read":
-                result = client.read(args.index)
+                result = client.read(args.index, **kwargs)
             elif args.service_action == "parameters-list":
-                result = list(client.read_all(limit=args.limit))
+                result = list(client.read_all(limit=args.limit, **kwargs))
             elif args.service_action == "parameters-backup":
-                result = client.backup_json(args.output, limit=args.limit)
+                result = client.backup_json(args.output, limit=args.limit, **kwargs)
                 if result is None:
                     result = {"output": str(args.output)}
             elif args.service_action == "parameters-write":
                 current = client.read(args.index)
+                selected_definition = getattr(args, "expected_definition_hex", None)
+                if selected_definition and current.definition.raw_response.hex() != selected_definition:
+                    raise ValueError("The parameter definition changed; read the current table again")
+                if listener:
+                    progress(1, 4)
+                if (profile.capability("parameters", "write").write_scope == "operator_settings"
+                        and not is_operator_setting(current.definition.name)):
+                    raise ValueError("This parameter has no supported write operation on this aircraft")
                 if current.value != expected:
                     raise ValueError("Current parameter value differs from --expected; nothing was written")
-                result = client.write(args.index, value, expected=current)
+                result = client.write(args.index, value, expected=current, **kwargs)
             else:
                 raise ValueError("Unknown service action")
         return {"profile": profile.id, "model_code": profile.model_code,

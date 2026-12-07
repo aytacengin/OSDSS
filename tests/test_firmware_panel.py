@@ -113,6 +113,48 @@ class FirmwarePanelTests(unittest.TestCase):
         self.flash.assert_not_called()
         self.backend.discover.assert_not_called()
 
+    def test_model_bound_row_and_local_button_use_same_route(self):
+        from drone_service.profiles import list_profiles
+        self.write_catalog([])
+        with patch.object(panel, "FlashDialog") as dialog:
+            for profile in list_profiles():
+                if profile.device_kind != "aircraft":
+                    continue
+                with self.subTest(model=profile.model_code):
+                    widget = panel.FirmwarePanel(profile.id, {}, self.catalog)
+                    self.widgets.append(widget)
+                    record = self.record(profile=profile.id, model=profile.model_code)
+                    widget._operation = "refresh"
+                    widget._completed((record,))
+                    available = profile.model_code in panel.FIRMWARE_MODELS
+                    self.assertEqual(widget.local_button.isEnabled(), available)
+                    flash = widget.tree.itemWidget(widget.tree.topLevelItem(0), 6)
+                    self.assertEqual(flash.isEnabled(), available)
+                    if not available:
+                        widget.flash(record)
+                        dialog.assert_not_called()
+
+    def test_disconnected_download_and_connected_flash_are_independent(self):
+        records = (self.record(), self.record(profile="mini-2", model="WM161"))
+        self.write_catalog([])
+        for connected in (None, "mini-4-pro"):
+            widget = panel.FirmwarePanel(connected, {}, self.catalog)
+            self.widgets.append(widget)
+            widget.model_picker.blockSignals(True)
+            widget.model_picker.setCurrentIndex(0)
+            widget.model_picker.blockSignals(False)
+            self.fetch.return_value = records
+            widget._change_model()
+            self.wait_idle(widget)
+            self.fetch.assert_called_with(model="all", timeout=90)
+            self.assertEqual(len(widget.row_buttons), 2)
+            for record, download, flash in widget.row_buttons:
+                self.assertTrue(download.isEnabled())
+                self.assertEqual(flash is not None, record.profile_id == connected)
+            with patch.object(panel, "FlashDialog") as dialog:
+                widget.flash(records[1])
+                dialog.assert_not_called()
+
     def remote_context(self, *, active=lambda: True, guard=None):
         return {"endpoint": Endpoint("serial", "REMOTE-COM", "imported-controller:1"),
                 "baudrate": 57600, "active": active, "guard": guard or Mock(return_value=True),
@@ -185,7 +227,7 @@ class FirmwarePanelTests(unittest.TestCase):
             review.assert_not_called()
             added, download, button = widget.row_buttons[0]
             self.assertEqual(added, record)
-            self.assertIsNone(download)
+            self.assertTrue(download.isEnabled())
             button.click()
             review.assert_called_once_with(record)
         self.download.assert_not_called()

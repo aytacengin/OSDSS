@@ -99,11 +99,11 @@
     },
     "parameters": {
       "read": {
-        "status": "planned",
+        "status": "experimental",
         "firmware_versions": [],
         "evidence": [],
-        "notes": "No operation declared for this model.",
-        "required_mode": "unknown",
+        "notes": "Reads the device's indexed parameter table when the connected firmware implements it.",
+        "required_mode": "normal",
         "reference": {
           "state": "unmapped",
           "source_ids": [],
@@ -111,16 +111,17 @@
         }
       },
       "write": {
-        "status": "planned",
+        "status": "experimental",
         "firmware_versions": [],
         "evidence": [],
-        "notes": "No operation declared for this model.",
-        "required_mode": "unknown",
+        "notes": "Named operator settings require a live numeric definition, device bounds and matching readback.",
+        "required_mode": "normal",
         "reference": {
           "state": "unmapped",
           "source_ids": [],
           "notes": "No model-specific reference entry."
-        }
+        },
+        "write_scope": "operator_settings"
       }
     },
     "nfz_altitude": {

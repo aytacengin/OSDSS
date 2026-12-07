@@ -15,12 +15,13 @@ from PySide6.QtCore import QObject, QThread, Qt, Signal, Slot
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFormLayout,
     QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QSpinBox,
-    QVBoxLayout, QWidget,
+    QVBoxLayout, QWidget, QTreeWidget, QTreeWidgetItem,
 )
 
 from drone_service.ui_progress import OperationProgress, style_operation_dialog
 from drone_service.gimbal_orientation import OrientationGuide
 from drone_service.profiles import load_profile
+from drone_service.parameter_service import is_operator_setting
 from drone_service.service_cli import add_parser, dispatch, json_value
 
 DEFAULT_WORDS = {
@@ -81,11 +82,8 @@ def available_actions(profile_id: str) -> tuple[str, ...]:
     enabled = {"experimental", "verified"}
     if profile.model_code in {"WM231", "WM232"}:
         actions.append("camera-serial")
-    if profile.model_code in {"WM231", "WM232", "WM162", "WA140"}:
-        if profile.capability("parameters", "read").status in enabled:
-            actions.extend(("parameters-count", "parameters-read", "parameters-list", "parameters-backup"))
-        if profile.capability("parameters", "write").status in enabled:
-            actions.append("parameters-write")
+    if profile.device_kind == "aircraft":
+        actions.extend(("parameters-count", "parameters-read", "parameters-list", "parameters-backup", "parameters-write"))
     if (profile.capability("gimbal_calibration", "calibrate").status in enabled
             and profile.capability("advanced_gimbal_calibration", "calibrate").status not in enabled):
         actions.append("gimbal-classic")
@@ -132,7 +130,8 @@ class _Worker(QObject):
     def run(self):
         operation = None
         try:
-            if self.arguments.service_action in {"advanced-gimbal", "gimbal-classic"}:
+            if (self.arguments.service_action in {"advanced-gimbal", "gimbal-classic"}
+                    or self.arguments.service_action.startswith("parameters-")):
                 self.arguments.progress_listener = self.progress.emit
             if self.journal is not None:
                 # A manually selected endpoint may differ from auto-detection.
@@ -169,6 +168,8 @@ class ServiceDialog(QDialog):
     def __init__(self, profile_id, action, words, parent=None, *, dispatcher=None):
         super().__init__(parent)
         actions = available_actions(profile_id)
+        if action.startswith("parameters-"):
+            actions = tuple(item for item in actions if item.startswith("parameters-"))
         if action == "advanced-gimbal" and not getattr(parent, "_remote_scope", False):
             profile = load_profile(profile_id)
             if profile.capability("advanced_gimbal_calibration", "calibrate").status in {"experimental", "verified"}:
@@ -241,7 +242,7 @@ class ServiceDialog(QDialog):
         self.index.setRange(0, 65535)
         self.limit = QSpinBox()
         self.limit.setRange(1, 8000)
-        self.limit.setValue(100)
+        self.limit.setValue(self.limit.maximum())
         self.value = QLineEdit()
         self.expected = QLineEdit()
         self.output_path = QLineEdit()
@@ -276,6 +277,15 @@ class ServiceDialog(QDialog):
         self.result_view.setLayoutDirection(Qt.LayoutDirection.LeftToRight)
         layout.addWidget(self.result_view, 1)
         self.result_view.setVisible(not self.compact)
+        self.parameter_rows = QTreeWidget()
+        self.parameter_rows.setRootIsDecorated(False)
+        self.parameter_rows.setHeaderLabels([self.words["service_index"], self.words.get("battery_parameter", "Parameter"),
+                                            self.words.get("service_current_value", "Current value")])
+        self.parameter_rows.setColumnWidth(1, 360)
+        self.parameter_rows.hide()
+        layout.addWidget(self.parameter_rows, 1)
+        self.parameter_rows.itemActivated.connect(self._edit_parameter)
+        self._selected_definition = None
         buttons = QHBoxLayout()
         buttons.addStretch()
         self.run_button = QPushButton(self.words["service_start_calibration" if action in {"gimbal-classic", "advanced-gimbal"} else "service_run"])
@@ -325,16 +335,37 @@ class ServiceDialog(QDialog):
         self._selection_changed()
 
     def _selection_changed(self, *_):
+        self.parameter_rows.clear()
+        self.parameter_rows.hide()
+        self._selected_definition = None
+        self.expected.clear()
+        self.result_view.setVisible(not self.compact)
         self.confirm_write.setChecked(False)
         self._refresh_enabled()
 
     def _index_changed(self, *_):
+        self._selected_definition = None
         self.expected.clear()
         self._reset_write_confirmation()
 
     def _reset_write_confirmation(self, *_):
         self.confirm_write.setChecked(False)
         self._refresh_enabled()
+
+    def _edit_parameter(self, item, _column):
+        row = item.data(0, Qt.ItemDataRole.UserRole)
+        if self.busy or not row or not row.get("writable_numeric_metadata"):
+            return
+        if (load_profile(self.profile_id).capability("parameters", "write").write_scope == "operator_settings"
+                and not is_operator_setting(row["name"])):
+            return
+        self.action_picker.setCurrentIndex(self.action_picker.findData("parameters-write"))
+        self.index.setValue(row["index"])
+        self.expected.setText(str(row["value"]))
+        self.value.setText(str(row["value"]))
+        self._selected_definition = row["definition_hex"]
+        self.value.selectAll()
+        self.value.setFocus()
 
     def _action_changed(self, *_):
         action = self.action
@@ -450,6 +481,8 @@ class ServiceDialog(QDialog):
             arguments.extend(("--confirm-motion", "--selection", "both"))
         try:
             parsed = _parse(arguments)
+            if self.action == "parameters-write":
+                parsed.expected_definition_hex = self._selected_definition
         except ValueError as error:
             self._failed(f"ValueError: {error}")
             return
@@ -476,7 +509,7 @@ class ServiceDialog(QDialog):
         self.run_button.setEnabled(False)
         self.status.setText(self.words["service_busy"])
         self.result_view.clear()
-        if arguments.service_action == "gimbal-classic":
+        if arguments.service_action == "gimbal-classic" or arguments.service_action.startswith("parameters-"):
             self.progress_bar.counted(0, 100)
         else:
             self.progress_bar.waiting()
@@ -499,8 +532,8 @@ class ServiceDialog(QDialog):
     @Slot(object)
     def _progress(self, event):
         if isinstance(event, dict):
-            if event["completed"] < event["total"]:
-                self.progress_bar.counted(100 * event["completed"] // event["total"], 100)
+            if event["total"] > 0:
+                self.progress_bar.counted(min(99, 100 * event["completed"] // event["total"]), 100)
             return
         if self.orientation is not None:
             self.setup_note.setVisible(event.kind in {"detecting", "starting"})
@@ -525,6 +558,19 @@ class ServiceDialog(QDialog):
         self.last_exit_code = exit_code
         try:
             self.result_view.setPlainText(json.dumps(result, ensure_ascii=False, indent=2, default=json_value, allow_nan=False))
+            if exit_code == 0 and self._pending_action in {"parameters-list", "parameters-read", "parameters-write"}:
+                values = result.get("result", [])
+                self.parameter_rows.clear()
+                for record in values if isinstance(values, list) else [values]:
+                    row = record.to_dict() if hasattr(record, "to_dict") else record
+                    if not isinstance(row, dict) or not {"index", "name", "value"} <= row.keys():
+                        continue
+                    item = QTreeWidgetItem([str(row["index"]), row["name"], str(row["value"])])
+                    item.setData(0, Qt.ItemDataRole.UserRole, row)
+                    self.parameter_rows.addTopLevelItem(item)
+                if self.parameter_rows.topLevelItemCount():
+                    self.result_view.hide()
+                    self.parameter_rows.show()
             if self._pending_action == "devices" and exit_code == 0:
                 for endpoint in result["endpoints"]:
                     locator = endpoint["locator"] if isinstance(endpoint, dict) else endpoint.locator
@@ -551,6 +597,7 @@ class ServiceDialog(QDialog):
 
     @Slot(str)
     def _failed(self, message):
+        self.parameter_rows.hide()
         if self.orientation is not None:
             self.orientation.guide(False)
         self.last_error = message

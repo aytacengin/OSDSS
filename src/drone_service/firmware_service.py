@@ -1055,13 +1055,17 @@ class FirmwareFlasher:
             before = _sha256(path)
             info = inspect_firmware_package(path)
             if info["format"] == "xV4":
-                raise ValueError("xV4 transfer is not enabled for these four trial models")
+                raise ValueError("This update route does not accept xV4 firmware")
             codes = _model_codes(info.get("models", ()))
             wanted = {self.profile["model"]}
             if codes and codes != wanted:
                 raise ValueError("Firmware package contains conflicting or mixed model codes")
             embedded = _model_codes(info.get("embedded_models", ()))
             is_archive = zipfile.is_zipfile(path) or tarfile.is_tarfile(path)
+            if self.profile["complete_package_only"] and (
+                not is_archive or info["format"] != "signed-package" or embedded != wanted
+            ):
+                raise ValueError("Select the original firmware archive for this aircraft model")
             if embedded == wanted:
                 binding = "package_metadata"
             else:
@@ -1184,6 +1188,8 @@ class FirmwareFlasher:
             raise RuntimeError("A firmware session is already running on this instance")
         self._result = self._new_result()
         try:
+            if module_ids and self.profile["complete_package_only"]:
+                raise ValueError("This aircraft profile requires the complete package")
             paths = self.validate_files(paths, raw_model_declarations=raw_model_declarations)
             plan = self._transfer_plan(paths, module_ids=module_ids)
             display = [item["name"] for item in plan]

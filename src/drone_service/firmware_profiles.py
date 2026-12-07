@@ -19,8 +19,27 @@ _MODELS = {
     "WM260": ("DJI Mavic 3", "modern", 0x4F),
     "WM261": ("DJI Mavic 3 Pro", "modern", 0x4F),
     "WM1605": ("DJI Mini SE", "legacy-mini", 0x01),
+    "WM160": ("DJI Mavic Mini", "legacy-mini", 0x01),
+    "WM161": ("DJI Mini 2", "legacy-mini", 0x01),
+    "WA1617": ("DJI Mini 4K", "legacy-mini", 0x01),
+    "WM265E": ("DJI Mavic 3 Enterprise", "modern", 0x4F),
+    "WM265T": ("DJI Mavic 3 Thermal", "modern", 0x4F),
+    "WM265M": ("DJI Mavic 3 Multispectral", "modern", 0x4F),
+    "WM630": ("DJI Inspire 3", "modern", 0x47),
+    "WM170": ("DJI FPV", "modern", 0x48),
+    "WM169": ("DJI Avata", "modern", 0x48),
+    "WA233": ("DJI Air 3", "modern", 0x48),
+    "WA234": ("DJI Air 3S", "modern", 0x48),
+    "WA150": ("DJI Mini 5 Pro", "modern", 0x48),
+    "WA141": ("DJI Flip", "modern", 0x48),
+    "WA521": ("DJI Neo", "modern", 0x48),
+    "WA020": ("DJI Neo 2", "modern", 0x48),
+    "WA520": ("DJI Avata 2", "modern", 0x48),
 }
 FIRMWARE_MODELS = tuple(_MODELS)
+_RAW_MODULE_MODELS = frozenset({
+    "WM231", "WM232", "WM162", "WA140", "WM1615", "WM163", "WM2605", "WM260", "WM261", "WM1605",
+})
 
 
 def firmware_profile_for(expected_model: str):
@@ -32,7 +51,8 @@ def firmware_profile_for(expected_model: str):
     legacy = protocol != "modern"
     profile = dict(
         model=model, name=name, codes=(model,), protocol=protocol,
-        sender=0x0A, sender_index=1, receiver=receiver & 0x1F,
+        complete_package_only=model not in _RAW_MODULE_MODELS,
+        sender=0x0A, sender_index=3 if model in ("WM170", "WM169") else 1, receiver=receiver & 0x1F,
         receiver_index=receiver >> 5, receiver_wire=receiver,
         max_block=980, raw_chunk_batch=5, libusb_raw_chunk_batch=5,
         install_status=True, install_timeout=1200.0, verify_after_install=True,

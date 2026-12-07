@@ -64,6 +64,7 @@ class Capability:
     notes: str
     required_mode: str
     reference: ReferenceInfo
+    write_scope: str = "operator_settings"
 
     def verified_for(self, firmware: str) -> bool:
         """Evidence status only; this does not implement or execute an operation."""
@@ -133,7 +134,10 @@ def parse_profile(data: object) -> DeviceProfile:
             if not isinstance(item.get("required_mode"), str) or item["required_mode"] not in REQUIRED_MODES:
                 raise ProfileError("An explicit required_mode is required; use unknown until reviewed")
             reference = _parse_reference(item.get("reference"), known_sources)
-            parsed[operation_id] = Capability(item["status"], versions, evidence, item["notes"], item["required_mode"], reference)
+            scope = item.get("write_scope", "operator_settings")
+            if scope not in {"operator_settings", "typed_numeric"}:
+                raise ProfileError("Unknown parameter write scope")
+            parsed[operation_id] = Capability(item["status"], versions, evidence, item["notes"], item["required_mode"], reference, scope)
         capabilities[module_id] = MappingProxyType(parsed)
     return DeviceProfile(data["id"], data["name"], data["model_code"], MappingProxyType(capabilities),
                          data["manufacturer"], data["device_kind"], source_ids, transport_hints,

@@ -109,11 +109,11 @@
     },
     "parameters": {
       "read": {
-        "status": "planned",
+        "status": "experimental",
         "firmware_versions": [],
         "evidence": [],
-        "notes": "A generic indexed-parameter engine exists, but this profile is not enabled for its live CLI. Exact model/firmware mapping remains planned; reference metadata does not establish hardware support.",
-        "required_mode": "unknown",
+        "notes": "Reads the device's indexed parameter table when the connected firmware implements it.",
+        "required_mode": "normal",
         "reference": {
           "state": "unmapped",
           "source_ids": [
@@ -123,18 +123,19 @@
         }
       },
       "write": {
-        "status": "planned",
+        "status": "experimental",
         "firmware_versions": [],
         "evidence": [],
-        "notes": "A generic indexed-parameter engine exists, but this profile is not enabled for its live CLI. Exact model/firmware mapping remains planned; reference metadata does not establish hardware support.",
-        "required_mode": "unknown",
+        "notes": "Named operator settings require a live numeric definition, device bounds and matching readback.",
+        "required_mode": "normal",
         "reference": {
           "state": "unmapped",
           "source_ids": [
             "parameter-reference"
           ],
           "notes": "Generic parameter editor located; read and write support must each be established for this exact model/firmware."
-        }
+        },
+        "write_scope": "operator_settings"
       }
     },
     "nfz_altitude": {

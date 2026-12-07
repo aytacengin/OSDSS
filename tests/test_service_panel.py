@@ -180,6 +180,23 @@ class ServicePanelTests(unittest.TestCase):
         self.assertFalse(dialog.isVisible())
         self.assertEqual(dialog.status.text(), panel.DEFAULT_WORDS["service_success"])
 
+    def test_spark_parameter_editor_prepares_the_selected_value_and_shows_percent(self):
+        dialog = self.make_dialog("parameters-list", profile="spark")
+        dialog._pending_action = "parameters-list"
+        dialog._progress({"completed": 2, "total": 5})
+        self.assertEqual(dialog.progress_bar.text(), "40%")
+        row = {"index": 7, "name": "g_config.mode_normal_cfg.tilt_exp_mid_point", "value": 0.4,
+               "writable_numeric_metadata": True, "definition_hex": "0102"}
+        dialog._completed({"result": [row]}, 0)
+        self.assertEqual(dialog.progress_bar.text(), "100%")
+        item = dialog.parameter_rows.topLevelItem(0)
+        self.assertEqual(item.text(1), row["name"])
+        dialog._edit_parameter(item, 1)
+        self.assertEqual(dialog.action, "parameters-write")
+        self.assertEqual(dialog.expected.text(), "0.4")
+        self.assertEqual(dialog.index.value(), 7)
+        self.assertEqual(dialog._selected_definition, "0102")
+
     def test_orientation_guide_is_bound_to_device_state(self):
         from drone_service.advanced_gimbal_service import AdvancedGimbalEvent
         dialog = self.make_dialog("advanced-gimbal", profile="mini-4-pro")
@@ -266,7 +283,11 @@ class ServicePanelTests(unittest.TestCase):
             self.assertNotIn("camera-serial", panel.available_actions(profile))
         for profile in ("mavic-air-2", "air-2s", "mini-3-pro", "mini-4-pro"):
             self.assertIn("parameters-write", panel.available_actions(profile))
-        self.assertEqual(panel.available_actions("mini-2"), ("info", "gimbal-classic"))
+        from drone_service.profiles import list_profiles
+        for aircraft in list_profiles():
+            actions = panel.available_actions(aircraft.id)
+            self.assertIn("parameters-list", actions)
+            self.assertIn("parameters-write", actions)
 
     def test_backup_refuses_existing_file_and_passes_an_explicit_output_and_limit(self):
         dialog = self.make_dialog("parameters-backup")

@@ -34,6 +34,21 @@ _TYPE_FORMATS = {
 }
 _WRITABLE_TYPES = frozenset((0, 1, 2, 4, 5, 6, 8))
 
+# Operator settings present in the reference editor's parameter dictionary.
+# Names and aliases vary by firmware. Never reuse an index from another aircraft.
+_OPERATOR_SETTINGS = frozenset({
+    "g_config.control.tilt_exp_mid_point", "g_config.control.yaw_exp_mid_point",
+    "rc_throttle_sensitivity", "tilt_sensitive_gain", "g_config.control.rc_tilt_sensitivity",
+    "mode_manual_cfg_rot_camera_roll_en",
+    *(f"g_config.mode_{mode}_cfg.{axis}_exp_mid_point"
+      for mode in ("normal", "sport", "gentle", "atti_normal") for axis in ("lift", "tilt", "tors")),
+    *(f"mode_tripod_cfg_{axis}_exp_mid_point" for axis in ("lift", "tilt", "tors")),
+})
+
+
+def is_operator_setting(name):
+    return any(alias in _OPERATOR_SETTINGS for alias in name.split("|"))
+
 
 class ParameterError(RuntimeError):
     """Parameter service operation failed; no success should be inferred."""
@@ -277,26 +292,34 @@ class ParameterClient:
         raw = bytes(payload[6:])
         return ParameterRecord(definition, raw, _decode_value(definition, raw))
 
-    def read(self, index: int) -> ParameterRecord:
+    def read(self, index: int, *, progress=None) -> ParameterRecord:
         """Read fresh metadata and value; unknown types remain available as raw bytes."""
-        return self._read_value(self.definition(index))
+        definition = self.definition(index)
+        if progress:
+            progress(1, 2)
+        return self._read_value(definition)
 
-    def read_all(self, limit: int | None = None) -> list[ParameterRecord]:
+    def read_all(self, limit: int | None = None, *, progress=None) -> list[ParameterRecord]:
         """Read the reported table sequentially; fail on incomplete records."""
         if limit is not None and (isinstance(limit, bool) or not isinstance(limit, int) or limit < 0):
             raise ValueError("Limit must be a nonnegative integer or None.")
         count = self.count()
         if limit is not None:
             count = min(count, limit)
-        return [self.read(index) for index in range(count)]
+        records = []
+        for index in range(count):
+            records.append(self.read(index))
+            if progress:
+                progress(index + 1, count)
+        return records
 
-    def backup_json(self, path: str | Path, limit: int | None = None) -> Path:
+    def backup_json(self, path: str | Path, limit: int | None = None, *, progress=None) -> Path:
         """Read parameters and exclusively create a local JSON snapshot.
 
         Existing files are never overwritten, including a file created by
         another process while device reads are in progress. No restore occurs.
         """
-        records = self.read_all(limit=limit)
+        records = self.read_all(limit=limit, progress=progress)
         backup = {
             "schema_version": 1,
             "scope": "indexed_parameter_table_zero",
@@ -311,7 +334,7 @@ class ParameterClient:
         return target
 
     def write(self, index: int, value: int | float | str,
-              *, expected: ParameterRecord | None = None) -> ParameterRecord:
+              *, expected: ParameterRecord | None = None, progress=None) -> ParameterRecord:
         """Write one ordinary numeric parameter and verify its readback.
 
         Reads fresh metadata/current value first. If expected is supplied, both
@@ -328,12 +351,16 @@ class ParameterClient:
         ):
             raise ParameterChangedError("Parameter metadata or value changed since the snapshot.")
         desired = _encode_value(current.definition, value)
+        if progress:
+            progress(2, 4)
         if desired == current.raw_value:
             return current
         payload = self._exchange(0xE3, struct.pack("<HHH", 0, 1, index) + desired)
         expected_ack = struct.pack("<HHH", 0, 0, index)
         if payload not in (expected_ack, expected_ack + desired):
             raise ParameterProtocolError("Device write acknowledgement did not match the parameter/value.")
+        if progress:
+            progress(3, 4)
         verified = self._read_value(current.definition)
         if verified.raw_value != desired:
             raise ParameterReadbackError("Device readback differs from the requested parameter value.")

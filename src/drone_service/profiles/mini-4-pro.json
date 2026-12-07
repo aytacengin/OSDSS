@@ -130,8 +130,8 @@
           "tests/test_parameter_service.py (offline only)",
           "docs/normal-services.md"
         ],
-        "notes": "An executable indexed-parameter engine is available for explicit experiments on this profile. This is not model/firmware compatibility evidence. Definitions, types and limits are read from the device; unknown layouts fail closed. Writes require a valid acknowledgement and matching readback. No firmware combination is verified.",
-        "required_mode": "unknown",
+        "notes": "Reads the device's indexed parameter table when the connected firmware implements it.",
+        "required_mode": "normal",
         "reference": {
           "state": "unmapped",
           "source_ids": [
@@ -147,15 +147,16 @@
           "tests/test_parameter_service.py (offline only)",
           "docs/normal-services.md"
         ],
-        "notes": "An executable indexed-parameter engine is available for explicit experiments on this profile. This is not model/firmware compatibility evidence. Definitions, types and limits are read from the device; unknown layouts fail closed. Writes require a valid acknowledgement and matching readback. No firmware combination is verified.",
-        "required_mode": "unknown",
+        "notes": "Numeric values require live definitions, device bounds and matching readback.",
+        "required_mode": "normal",
         "reference": {
           "state": "unmapped",
           "source_ids": [
             "parameter-reference"
           ],
           "notes": "Generic parameter editor located; read and write support must each be established for this exact model/firmware."
-        }
+        },
+        "write_scope": "typed_numeric"
       }
     },
     "nfz_altitude": {

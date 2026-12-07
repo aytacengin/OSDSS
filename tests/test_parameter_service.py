@@ -115,6 +115,19 @@ class ParameterServiceTests(unittest.TestCase):
         self.assertEqual(record.raw_value, self.device.values[0])
         self.assertEqual(self.device.write_requests, [])
 
+    def test_progress_uses_completed_table_reads_and_device_acknowledgement(self):
+        events = []
+        def observe(done, total):
+            events.append((done, total))
+        with tempfile.TemporaryDirectory() as directory:
+            self.client.backup_json(Path(directory) / "snapshot.json", progress=observe)
+        self.assertEqual(events, [(1, 2), (2, 2)])
+        events.clear()
+        snapshot = self.client.read(0)
+        verified = self.client.write(0, 7, expected=snapshot, progress=observe)
+        self.assertEqual(verified.value, 7)
+        self.assertEqual(events, [(2, 4), (3, 4)])
+
     def test_float_metadata_uses_type_id_and_correct_slot_order(self):
         self.device.definitions[0] = definition_payload(0, type_id=8, size=4, fmt="f",
                                                        default=1.5, minimum=-2.0, maximum=8.0)

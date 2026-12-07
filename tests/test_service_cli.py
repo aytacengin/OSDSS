@@ -160,9 +160,21 @@ class ServiceCliTests(unittest.TestCase):
                 self.rejects(self.args("parameters-read", *extra))
         self.make_backend.assert_not_called()
 
-    def test_unmapped_profile_cannot_run_parameter_operations(self):
-        self.rejects(self.args("parameters-count", profile="air-3s"))
-        self.make_backend.assert_not_called()
+    def test_additional_profile_reads_actual_table_and_verifies_an_operator_setting_write(self):
+        self.identity.return_value = AircraftIdentity("WA234", b"synthetic", b"frame")
+        self.client.count.return_value = 42
+        status, data = self.invoke(self.args("parameters-count", profile="air-3s"))
+        self.assertEqual((status, data["result"]["parameter_count"]), (0, 42))
+        snapshot = Mock(value=5)
+        snapshot.definition.name = "g_config.mode_normal_cfg.tilt_exp_mid_point"
+        self.client.read.return_value = snapshot
+        self.client.write.return_value = Record(7)
+        args = self.args("parameters-write", "10", "7", "--expected", "5", "--confirm-write", profile="air-3s")
+        self.assertEqual(self.invoke(args)[0], 0)
+        self.client.write.assert_called_once_with(10, 7, expected=snapshot)
+        snapshot.definition.name = "unmapped_service_field"
+        self.rejects(args)
+        self.assertEqual(self.client.write.call_count, 1)
 
     def test_unknown_locator_never_opens_or_falls_back(self):
         self.backend.discover.return_value = (Endpoint("serial", "ANOTHER-PORT", "synthetic:2"),)
