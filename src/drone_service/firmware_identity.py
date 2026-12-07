@@ -35,7 +35,7 @@ def unavailable_firmware(*, error=None, diagnostics=None):
     messages = list(diagnostics or ())
     if error is not None:
         messages.append(str(error))
-    return {"firmware_version": None,
+    return {"firmware_version": None, "arb_version": None,
             "firmware_status": "error" if error is not None else "unavailable",
             "firmware_source": None, "firmware_components": [],
             "firmware_observed_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
@@ -110,6 +110,33 @@ class _Fragments:
             yield bytes(self.plain)
 
 
+_RELEASE = re.compile(rb"<release\b[^<>]{0,2048}>", re.I)
+_RELEASE_ATTR = re.compile(rb"""\s(version|antirollback|antirollback_ext)\s*=\s*(["'])([^"'<>]{0,64})\2""", re.I)
+
+
+def _package_fields(fragments, expected_model):
+    segments = list(fragments.segments())
+    versions = {v for part in segments if (v := parse_firmware_block(part, expected_model=expected_model))}
+    if len(versions) > 1:
+        raise ValueError("Firmware chunks report conflicting package versions")
+    version = next(iter(versions), None)
+    levels = set()
+    complete = False
+    for part in segments:
+        complete |= bool(_FORMAL.search(part)) and (b"</firmware>" in part or b"</dji>" in part)
+        for tag in _RELEASE.findall(part):
+            attrs = {key.lower(): value for key, _, value in _RELEASE_ATTR.findall(tag)}
+            if version and attrs.get(b"version", version.encode()) != version.encode():
+                continue
+            level = attrs.get(b"antirollback")
+            if level is None:
+                match = re.fullmatch(rb"(?:[A-Za-z]+:)?([0-9]{1,9})", attrs.get(b"antirollback_ext", b""))
+                level = match[1] if match else None
+            if level is not None and re.fullmatch(rb"[0-9]{1,9}", level):
+                levels.add(int(level))
+    return version, next(iter(levels)) if len(levels) == 1 else None, complete
+
+
 def read_firmware_identity(transport, *, expected_model=None, usb_pid=None, timeout=1.2):
     """Return aggregate firmware metadata or an explicit unavailable/error result.
 
@@ -143,6 +170,7 @@ def read_firmware_identity(transport, *, expected_model=None, usb_pid=None, time
                 _reply(transport, route, 0x01, sequence,
                        min(route_deadline, time.monotonic() + min(.15, remaining / 8)))
             fragments = _Fragments()
+            version, arb, complete = None, None, False
             for block in range(8):
                 if time.monotonic() >= route_deadline:
                     break
@@ -159,17 +187,18 @@ def read_firmware_identity(transport, *, expected_model=None, usb_pid=None, time
                         continue  # ACK/status bytes contain no version evidence.
                     received = True
                     fragments.add(payload)
-                    versions = {version for segment in fragments.segments()
-                                if (version := parse_firmware_block(segment, expected_model=expected_model))}
-                    if len(versions) > 1:
-                        raise ValueError("Firmware chunks report conflicting package versions")
-                    if versions:
-                        return {"firmware_version": next(iter(versions)), "firmware_status": "read",
-                                "firmware_source": FIRMWARE_SOURCE, "firmware_components": [],
-                                "firmware_observed_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
-                                "firmware_diagnostics": diagnostics + [f"response {route[2]:02x}.{route[3]}; {fragments.total} bytes"]}
-                if not received:
+                    version, arb, complete = _package_fields(fragments, expected_model)
+                    if complete or (version and arb is not None):
+                        break
+                if not received or complete or (version and arb is not None):
                     break
+            if version or arb is not None:
+                result = unavailable_firmware(diagnostics=diagnostics + [
+                    f"response {route[2]:02x}.{route[3]}; {fragments.total} bytes"])
+                result["arb_version"] = arb
+                if version:
+                    result.update(firmware_version=version, firmware_status="read", firmware_source=FIRMWARE_SOURCE)
+                return result
             diagnostics.append(f"no aggregate package version from {route[2]:02x}.{route[3]}")
     except (OSError, ValueError, UnicodeError, NotImplementedError) as error:
         return unavailable_firmware(error=error, diagnostics=diagnostics)

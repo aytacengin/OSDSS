@@ -215,7 +215,7 @@ class ReferenceUIWidgetTests(unittest.TestCase):
             captions = self.labels()
             self.assertIn("●  " + self.window.words["demo_connected" if enabled else "disconnected"], captions)
             self.assertIn(self.window.words["demo_hint" if enabled else "connection_hint"], captions)
-            self.assertEqual(captions.count(self.window.words["unavailable"]), 2)
+            self.assertEqual(captions.count(self.window.words["unavailable"]), 3)
             self.assertEqual(captions.count("—"), 3)
             self.assertIn(self.window.words["angle_note"], captions)
             self.assert_profile_operations(profile, self.window.module_id)

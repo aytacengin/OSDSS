@@ -569,17 +569,17 @@ class ReferenceWindow(QMainWindow):
         overview.addWidget(hero, 2)
         connection, connection_box = box(margins=16, spacing=8)
         connection.setMinimumWidth(250)
-        connection.setFixedHeight(166)
+        connection.setMinimumHeight(166)
         connection_box.addWidget(label(self.text("connection"), "eyebrow"))
         self.connection_detail = label(self.text("demo_hint" if self.demo else "connection_hint") if self.demo_only else self.text("auto_device"), "muted", wrap=True)
         connection_box.addWidget(self.connection_detail)
         connection_box.addWidget(line())
-        for key in ("firmware", "serial"):
+        for key, field in (("firmware", "firmware_version"), ("fw_arb_label", "arb_version"), ("serial", "serial_number")):
             row = QHBoxLayout()
             row.addWidget(label(self.text(key), "muted"))
             row.addStretch()
-            value = (self.detected or {}).get("firmware_version" if key == "firmware" else "serial_number")
-            row.addWidget(label(str(value) if value else self.text("unavailable")))
+            value = (self.detected or {}).get(field)
+            row.addWidget(label(str(value) if value is not None else self.text("unavailable")))
             connection_box.addLayout(row)
         overview.addWidget(connection, 1)
         content.addLayout(overview)
@@ -1156,7 +1156,7 @@ class ReferenceWindow(QMainWindow):
     def _displayed_identity(self):
         seen = self.detected or {}
         return (self.detection_status, seen.get("profile_id"), seen.get("endpoint"),
-                seen.get("firmware_version"), seen.get("serial_number"))
+                seen.get("firmware_version"), seen.get("serial_number"), seen.get("arb_version"))
 
     def apply_detection(self, result, *, remote=False):
         if self._remote_scope and not remote:

@@ -51,6 +51,18 @@ def document(version='01.07.0200', model='WA140'):
 
 
 class FirmwareIdentityTests(unittest.TestCase):
+    def test_release_arb_after_version_and_zero_are_preserved(self):
+        for attr, expected in ((b'antirollback="0"', 0), (b'antirollback_ext="cn:3"', 3)):
+            def response(request):
+                if request["cmd_id"] != 0x4f:
+                    return b""
+                part = b'<device id="WA140"><firmware formal="01.02.0001">'
+                end = b'<release version="01.02.0001" ' + attr + b'/></firmware></device>'
+                return reply(request, part) + reply(request, end)
+            result, _ = self.run_query(response)
+            self.assertEqual(result["arb_version"], expected)
+            self.assertEqual(result["firmware_version"], "01.02.0001")
+
     def test_spark_xml_and_detected_model_use_the_same_profile(self):
         self.assertEqual(parse_firmware_block(document("01.00.1000", "wm100"), expected_model="WM100A"), "01.00.1000")
         with self.assertRaises(ValueError):
