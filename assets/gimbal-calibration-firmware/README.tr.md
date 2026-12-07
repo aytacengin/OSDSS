@@ -6,6 +6,10 @@
 
 </div>
 
+Firmware Flasher, bilgisayardaki tam paketi veya model kataloğundan indirilen dosyayı kullanabilir. Yerel paketin içindeki model, sürüm ve ARB bilgisi aktarımdan önce denetlenir. Mini 2 SE ve Mini 3, Mini ailesinin eski güncelleme protokolünü kullanır. Mavic 3 Classic için ayrı profil vardır. Eklenen üç aktarım yolu sanal cihazlarla denendi. Bu sürümde söz konusu üç drone üzerinde gerçek kurulum denenmedi.
+
+Bilgisayardan seçilen paketler ve katalogdakiler Firmware sayfasında listelenir. Bağlı drone’a yüklemeyi başlatmak için ilgili satırdaki Flash düğmesine basın. Pencere ilerlemeyi yüzde olarak gösterir. İşlem tamamlandığında Bitti ile kapatabilirsiniz.
+
 Başlangıç kataloğu boştur: buraya henüz kalibrasyon firmware’i eklenmedi. Katalog her drone profilini ayrı tutar; kayıtları sayısal ARB seviyesine, ardından doğal sürüm sırasına göre sıralar.
 
 Model ve ARB bilgilerini bakımcı beyan eder; yazılım cihazdan ARB okumaz veya dosya adından tahmin etmez. SHA-256 ve tam boyut kontrolü dosyanın kimliğini doğrular; üretici imzasını veya cihaz uyumluluğunu doğrulamaz.

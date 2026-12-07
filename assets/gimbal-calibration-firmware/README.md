@@ -6,6 +6,10 @@
 
 </div>
 
+Firmware Flasher accepts a complete local package or a download from the model catalog. Local files are checked against their embedded model, version and ARB data before transfer. Mini 2 SE and Mini 3 use the legacy Mini update protocol. Mavic 3 Classic has a separate update profile. The three added routes have been exercised with simulated devices. Installation on those three aircraft has not been tested in this release.
+
+Local and catalog packages appear in the Firmware list. Click Flash beside the package to start installation on the connected aircraft. The progress window shows a percentage and closes when you select Done.
+
 The initial catalog is empty: no calibration firmware has been added here. This catalog keeps each aircraft profile separate and orders records by numeric ARB level, then natural version order.
 
 The maintainer supplies the model and ARB declarations; the software does not read ARB from the device or infer it from filenames. SHA-256 and exact size verify file identity, not manufacturer signatures or hardware compatibility.

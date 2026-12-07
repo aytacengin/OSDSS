@@ -119,9 +119,14 @@ class FirmwareServiceTests(unittest.TestCase):
         return FirmwareFlasher(aircraft or Aircraft(), model, install_timeout=0.5,
                                reconnect_timeout=0.5, version_timeout=0.3, **kwargs)
 
-    def test_four_exact_trial_profiles_not_generic_support(self):
+    def test_exact_update_profiles_not_generic_support(self):
         self.assertEqual("legacy-air2", firmware_profile_for("WM231")["protocol"])
         self.assertEqual("legacy-air2", firmware_profile_for("WM232")["protocol"])
+        for code, wire, route in (("WM163", 1, "legacy-mini"), ("WM1615", 1, "legacy-mini"),
+                                  ("WM2605", 0x4f, "modern")):
+            profile = firmware_profile_for(code)
+            self.assertEqual((profile["receiver_wire"], profile["protocol"]), (wire, route))
+            self.assertTrue(profile["include_cfg_sig"] and profile["strict_cfg_checksum"])
         for code in ("WM231", "WM232", "WM162", "WA140"):
             self.assertFalse(firmware_profile_for(code)["hardware_verified"])
         with self.assertRaises(ValueError):
@@ -212,7 +217,7 @@ class FirmwareServiceTests(unittest.TestCase):
 
     def test_transfer_preserves_module_bytes_both_protocols(self):
         original = bytes(range(256)) * 4
-        for model in ("WM232", "WA140"):
+        for model in ("WM232", "WA140", "WM1615", "WM163", "WM2605"):
             with self.subTest(model=model):
                 name = f"{model.lower()}_0400.fw.sig"
                 path = self.package(model, entries=[(name, original)])
@@ -233,6 +238,25 @@ class FirmwareServiceTests(unittest.TestCase):
                     client.flash([self.package(model)])
                 self.assertFalse(client.last_result["transfer_completed"])
                 self.assertFalse(any(p["cmd_id"] in (0x0A, 0x85) for p in aircraft.frames))
+
+    def test_wm163_pending_reply_requires_terminal_device_confirmation(self):
+        class PendingAircraft(Aircraft):
+            def reply(self, request, payload, *, cmd=None, wrong=False):
+                if cmd is None and request["cmd_id"] == 0x0A:
+                    payload = b"\xf7"
+                return super().reply(request, payload, cmd=cmd, wrong=wrong)
+
+        entries = [("wm163.cfg.sig", b"cfg"), ("wm163_0500.fw.sig", b"a"),
+                   ("wm163_0200.fw.sig", b"b")]
+        package = self.package("WM163", entries=entries)
+        aircraft = PendingAircraft()
+        result = self.client(aircraft, "WM163").flash([package])
+        self.assertEqual(list(aircraft.modules), [name for name, _ in entries])
+        self.assertTrue(result["installation_completed"])
+        client = self.client(PendingAircraft(install=False), "WM163")
+        with self.assertRaises(TimeoutError):
+            client.flash([package])
+        self.assertFalse(client.last_result["ok"])
 
     def test_wrong_sequence_replies_never_authorize_transfer_and_retries_bounded(self):
         aircraft = Aircraft(wrong_reply=True)

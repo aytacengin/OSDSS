@@ -6,6 +6,10 @@
 
 </div>
 
+Firmware Flasher accepts a complete local package or a download from the model catalog. Local files are checked against their embedded model, version and ARB data before transfer. Mini 2 SE and Mini 3 use the legacy Mini update protocol. Mavic 3 Classic has a separate update profile. The three added routes have been exercised with simulated devices. Installation on those three aircraft has not been tested in this release.
+
+Local and catalog packages appear in the Firmware list. Click Flash beside the package to start installation on the connected aircraft. The progress window shows a percentage and closes when you select Done.
+
 Service cards are visible before connection. Clicking a card starts a device operation only after a supported aircraft connects. The connected profile controls the available menus.
 
 The fixed top bar shows the aircraft and connection across modules. Click the circular arrow to detect it again. The factory mode buttons appear only when a connected aircraft supports factory mode. Switching modes is unavailable in this release. Calibration tools for the vision and ToF sensors are in development.
@@ -86,7 +90,6 @@ OSDSS automatically identifies a DJI aircraft over COM or LibUSB and shows its n
 The service panel can read the aircraft model, read camera serial numbers for Air 2/Air 2S, read/count/list/back up parameters and write supported numeric parameters for WM231/WM232/WM162/WA140. These operations are experimental; verification is recorded per operation and firmware in each aircraft profile.
 
 
-The embedded Firmware panel lists packages for the selected aircraft and ARB level, with Download and Flash actions. The normal transfer engine supports four experimental trial profiles (WM231/WM232/WM162/WA140) and reports transfer, installation and version verification separately. Offline tests do not establish hardware compatibility. The runtime checks the actual aircraft model before transfer; ARB remains a user declaration, and transfer alone does not count as successful installation.
 
 [![Light gray and turquoise reference interface](examples/reference-ui/preview-en.png)](examples/reference-ui/README.md)
 
@@ -124,7 +127,7 @@ Implemented operations are marked `experimental` within their declared scope; ot
 | `nfz_altitude` | Inspect and configure documented geozone/altitude settings | Research definition |
 | `fcc` | Inspect and configure documented radio-region settings | Research definition |
 | `vision_tof` | Vision calibration; ToF calibration | Definition only |
-| `firmware` | Read version; supported original firmware update workflows | Experimental transfer core and embedded firmware panel for four trial profiles; empty catalog and no hardware verification |
+| `firmware` | Read version; supported original firmware update workflows | WM231, WM232, WM162, WA140, WM1615, WM163, WM2605 |
 | `board_schematics` | Find schematics, board images and PCB references by model/board revision | Local XZZ PCB reading, search, PDF text, PCB SVG and PDF PNG export; verified model mappings pending |
 | `battery` | Read-only CP2112/SBS measurements, cell profiles, JSON/CSV reports, pinout gallery and conditional BMS restart | Experimental TI bq40z50-R2 restart; firmware unavailable in generic SBS readings; no hardware compatibility claim |
 

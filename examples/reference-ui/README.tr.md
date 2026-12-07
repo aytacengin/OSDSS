@@ -6,6 +6,10 @@
 
 </div>
 
+Firmware Flasher, bilgisayardaki tam paketi veya model kataloğundan indirilen dosyayı kullanabilir. Yerel paketin içindeki model, sürüm ve ARB bilgisi aktarımdan önce denetlenir. Mini 2 SE ve Mini 3, Mini ailesinin eski güncelleme protokolünü kullanır. Mavic 3 Classic için ayrı profil vardır. Eklenen üç aktarım yolu sanal cihazlarla denendi. Bu sürümde söz konusu üç drone üzerinde gerçek kurulum denenmedi.
+
+Bilgisayardan seçilen paketler ve katalogdakiler Firmware sayfasında listelenir. Bağlı drone’a yüklemeyi başlatmak için ilgili satırdaki Flash düğmesine basın. Pencere ilerlemeyi yüzde olarak gösterir. İşlem tamamlandığında Bitti ile kapatabilirsiniz.
+
 Bağlantı paneli, sürüm bilgileri cihaz yanıtının üçüncü bölümünde geldiğinde de Spark’ın firmware sürümünü ve ARB seviyesini okur. Cihaz Modları sol menüden kaldırıldı. Fabrika modu düğmeleri desteklenen modellerde üst çubukta yer alır.
 
 Cihaz bağlı değilken servis kartları görünür. Bir karta tıklamak ancak desteklenen drone bağlandıktan sonra cihaz işlemi başlatabilir. Kullanılabilir menüleri bağlı cihazın profili belirler.
@@ -39,7 +43,6 @@ Kayıt kartındaki bilgisayar adı ve konum, kurmaca örnek verilerdir.
 Servis paneli drone modelini, Air 2/Air 2S kamera seri numarasını okuyabilir; WM231/WM232/WM162/WA140 için parametre okuma/sayma/listeleme/yedekleme ve desteklenen sayısal parametre yazma işlemlerini yapabilir. İşlemler deneyseldir; cihaz testleri her profilde işlem ve firmware sürümüne göre kaydedilir.
 
 
-Gömülü Firmware paneli seçilen drone ve ARB seviyesine göre paketleri İndir ve Firmware yükle işlemleriyle listeler. Normal aktarım motoru dört deneysel deneme profilini (WM231/WM232/WM162/WA140) kapsar; aktarım, kurulum ve sürüm doğrulama sonuçlarını ayrı bildirir. Çevrimdışı testler cihaz uyumluluğunu doğrulamaz.
 
 Algılanan drone için servis kontrollerini açıp istediğiniz işlemi açıkça başlatın. Parametre yazmak mevcut değer ve yazma onayı; gimbal hareketi onay gerektirir. Servis motorları modele özgü sınırlarını korur ve işlem bağlantılarını kapatır. Teknik günlükler kaynak dilini korur.
 

@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from drone_service.ui_progress import OperationProgress
+from drone_service.ui_progress import OperationProgress, style_operation_dialog
 from drone_service.gimbal_orientation import OrientationGuide
 from drone_service.profiles import load_profile
 from drone_service.service_cli import add_parser, dispatch, json_value
@@ -189,18 +189,13 @@ class ServiceDialog(QDialog):
         self._remote_context = None
         self.setWindowTitle(self.words["service_title"])
         self.compact = action in {"gimbal-classic", "advanced-gimbal"}
-        if self.compact:
-            self.resize(510, 260)
-        else:
+        if not self.compact:
             self.resize(760, 700)
         if parent is not None:
             self.setLayoutDirection(parent.layoutDirection())
             if callable(getattr(parent, "centralWidget", None)) and parent.centralWidget() is not None:
                 self.setLayoutDirection(parent.centralWidget().layoutDirection())
         layout = QVBoxLayout(self)
-        if self.compact:
-            layout.setContentsMargins(18, 16, 18, 14)
-            layout.setSpacing(10)
         profile = load_profile(profile_id)
         layout.addWidget(QLabel(f"{profile.name} / {profile.model_code}"))
         self.setup_note = None
@@ -285,7 +280,7 @@ class ServiceDialog(QDialog):
         buttons.addStretch()
         self.run_button = QPushButton(self.words["service_start_calibration" if action in {"gimbal-classic", "advanced-gimbal"} else "service_run"])
         if self.compact:
-            self.run_button.setStyleSheet("QPushButton {background: #087d71; color: white; border-radius: 5px; padding: 7px 14px;} QPushButton:disabled {background: #d4dfde; color: #425554;}")
+            style_operation_dialog(self, layout, self.run_button)
         self.close_button = QPushButton(self.words["service_close"])
         self.run_button.setDefault(False)
         self.run_button.setAutoDefault(False)

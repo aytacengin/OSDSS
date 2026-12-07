@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import Mock, patch
 
 from drone_service.calibration_firmware import FirmwareRecord
@@ -79,6 +80,16 @@ class FirmwareRuntimeTests(unittest.TestCase):
             self.run_update(timeout=float("nan"))
         self.backend.discover.assert_not_called()
 
+    def test_bound_ui_rejects_unknown_or_newer_device_arb_before_transfer(self):
+        for arb in (None, self.record.arb + 1):
+            with self.subTest(arb=arb), patch("drone_service.firmware_identity.read_firmware_identity",
+                                              return_value={"arb_version": arb}):
+                self.factory.side_effect = [self.planner]
+                with self.assertRaisesRegex(ValueError, "ARB"):
+                    self.run_update(require_arb_check=True)
+                self.flasher.flash.assert_not_called()
+                self.assertTrue(self.connections[-1].closed)
+
     def test_preflight_plans_and_passes_exact_catalog_declaration(self):
         result = self.run_update()
         declaration = self.planner.flash.call_args.kwargs["raw_model_declarations"]
@@ -147,6 +158,21 @@ class FirmwareRuntimeTests(unittest.TestCase):
         self.assertEqual(len(self.connections), 2)
         self.assertTrue(all(connection.closed for connection in self.connections))
         self.assertLessEqual(self.backend.open.call_args.kwargs["timeout"], 0.5)
+
+
+class LocalPackageTests(unittest.TestCase):
+    def test_nested_dji_manifest_is_read_without_a_catalog_or_usb_connection(self):
+        from drone_service.firmware_runtime import inspect_local_firmware
+        with tempfile.TemporaryDirectory() as folder:
+            archive = Path(folder) / "firmware.bin"
+            with zipfile.ZipFile(archive, "w") as output:
+                output.writestr("wm163.cfg.sig", b'prefix<dji><device id="wm163"><firmware formal="30.00.0100">'
+                                b'<release version="30.00.0100" antirollback="0"/></firmware></device></dji>')
+                output.writestr("wm163_0306.fw.sig", b"fixture")
+            record = inspect_local_firmware(archive, "mini-3")
+            self.assertEqual((record.model_code, record.version, record.arb), ("WM163", "30.00.0100", 0))
+            with self.assertRaises(ValueError):
+                inspect_local_firmware(archive, "air-2s")
 
 
 if __name__ == "__main__":

@@ -8,6 +8,12 @@
 
 ## Henüz yayımlanmadı
 
+## 0.1.0-alpha.19
+
+Firmware Flasher, bilgisayardaki tam paketi veya model kataloğundan indirilen dosyayı kullanabilir. Yerel paketin içindeki model, sürüm ve ARB bilgisi aktarımdan önce denetlenir. Mini 2 SE ve Mini 3, Mini ailesinin eski güncelleme protokolünü kullanır. Mavic 3 Classic için ayrı profil vardır. Eklenen üç aktarım yolu sanal cihazlarla denendi. Bu sürümde söz konusu üç drone üzerinde gerçek kurulum denenmedi.
+
+Bilgisayardan seçilen paketler ve katalogdakiler Firmware sayfasında listelenir. Bağlı drone’a yüklemeyi başlatmak için ilgili satırdaki Flash düğmesine basın. Pencere ilerlemeyi yüzde olarak gösterir. İşlem tamamlandığında Bitti ile kapatabilirsiniz.
+
 ## 0.1.0-alpha.18
 
 Bağlantı paneli, sürüm bilgileri cihaz yanıtının üçüncü bölümünde geldiğinde de Spark’ın firmware sürümünü ve ARB seviyesini okur. Cihaz Modları sol menüden kaldırıldı. Fabrika modu düğmeleri desteklenen modellerde üst çubukta yer alır.
@@ -100,7 +106,6 @@ Varsayılan masaüstü arayüzü kullanılabilir tüm COM ve USB/LibUSB bağlant
 
 Deneysel klasik Joint/Linear kalibrasyonu WM231, WM232, WM162 ve WA140 için hareket onayıyla çağrılabilir. Sonuç, doğrulanmış kalibrasyon değil tamamlanmış gözlem bildirir; kalibrasyonun başarıyla bittiğini doğrulayan terminal kanıt yoktur.
 
-Gömülü Firmware paneli seçilen drone ve ARB seviyesine göre paketleri İndir ve Firmware yükle işlemleriyle listeler. Normal aktarım motoru dört deneysel deneme profilini (WM231/WM232/WM162/WA140) kapsar; aktarım, kurulum ve sürüm doğrulama sonuçlarını ayrı bildirir. Çevrimdışı testler cihaz uyumluluğunu doğrulamaz. Çalışma motoru aktarım öncesinde gerçek drone modelini kontrol eder; ARB kullanıcı beyanı olarak kalır ve yalnız aktarım, başarılı kurulum sayılmaz.
 
 `fastboot.exe`, `libusbex.exe`, `libusb0.dll` ve iki Android yardımcı DLL'sini içeren ayrı Windows x86 Air referans paketi eklendi. Air 2 ve Air 2S sayfaları doğrudan indirme bağlantıları sunar. Bu ekleme dosya yayınıdır; cihaz akışı veya Mini eşleştirmesi içermez.
 

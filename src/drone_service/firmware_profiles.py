@@ -1,27 +1,34 @@
-"""Four explicit ordinary firmware transfer trial contexts, not hardware support.
+"""Ordinary firmware update settings for the listed aircraft.
 
 Source: Moduller/cihaz_profilleri.py:_firmware_profile/FIRMWARE_PROFILE_SPECS,
 SHA256 2e04a9dfda5cccbd2b45e38b77878c76afdc054985a2aca3ffb200255b476ba8.
-Source source-specific routing is retained. OSDSS does not inherit its verified
+Model-specific routing is retained. OSDSS does not inherit its verified
 label. No generic model/name fallback or mutable public configuration is exposed.
 """
 
 from types import MappingProxyType
 
-FIRMWARE_MODELS = ("WM231", "WM232", "WM162", "WA140")
+_MODELS = {
+    "WM231": ("DJI Air 2", "legacy-air2", 0x28),
+    "WM232": ("DJI Air 2S", "legacy-air2", 0x28),
+    "WM162": ("DJI Mini 3 Pro", "modern", 0x48),
+    "WA140": ("DJI Mini 4 Pro", "modern", 0x48),
+    "WM1615": ("DJI Mini 2 SE", "legacy-mini", 0x01),
+    "WM163": ("DJI Mini 3", "legacy-mini", 0x01),
+    "WM2605": ("DJI Mavic 3 Classic", "modern", 0x4F),
+}
+FIRMWARE_MODELS = tuple(_MODELS)
 
 
 def firmware_profile_for(expected_model: str):
     """Return immutable reference settings for an exact aircraft model code."""
     if not isinstance(expected_model, str) or expected_model.upper() not in FIRMWARE_MODELS:
-        raise ValueError("Firmware service requires WM231, WM232, WM162 or WA140")
+        raise ValueError("No firmware update profile for this aircraft model")
     model = expected_model.upper()
-    legacy = model in ("WM231", "WM232")
-    receiver = 0x28 if legacy else 0x48
+    name, protocol, receiver = _MODELS[model]
+    legacy = protocol != "modern"
     profile = dict(
-        model=model, name={"WM231": "DJI Air 2", "WM232": "DJI Air 2S",
-                          "WM162": "DJI Mini 3 Pro", "WA140": "DJI Mini 4 Pro"}[model],
-        codes=(model,), protocol="legacy-air2" if legacy else "modern",
+        model=model, name=name, codes=(model,), protocol=protocol,
         sender=0x0A, sender_index=1, receiver=receiver & 0x1F,
         receiver_index=receiver >> 5, receiver_wire=receiver,
         max_block=980, raw_chunk_batch=5, libusb_raw_chunk_batch=5,
@@ -33,6 +40,12 @@ def firmware_profile_for(expected_model: str):
         restart_after_verify=True, strict_command_reply=True,
         strict_cfg_checksum=True, hardware_verified=False,
     )
+    if model in ("WM1615", "WM163", "WM2605"):
+        profile.update(include_cfg_sig=True, preserve_archive_order=True)
+    if model == "WM163":
+        profile.update(initial_seq=12322, pending_install_reply=b"\xf7")
+    if model == "WM2605":
+        profile.update(enter_retries=10)
     if model == "WM162":
         profile.update(enter_retries=10, transfer_bytes_per_second=4 * 1024 * 1024,
                        include_cfg_sig=True, manifest_transfer_order=True,

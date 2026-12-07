@@ -5,7 +5,7 @@ SHA256 47fe7b0a43f20b59ad5c59c44dfcd0ebe0afcb3cd9d26165daa43d5f097067a7.
 Preserves package ordering, normal legacy-air2/modern transfer, install telemetry,
 and reconnect/version evidence. No access-opening workflow or network discovery.
 
-OSDSS adaptations: four explicit trial models, strict model metadata/declarations,
+OSDSS adaptations: explicit aircraft profiles, strict model metadata/declarations,
 strict ACK/correlation/checksum handling, finite deadlines, checked writes and
 separate transfer/install/version results. Metadata is not cryptographic proof;
 certificate_verified and hardware_verified remain False. The caller verifies
@@ -105,18 +105,16 @@ def _xml_candidates(blob):
         return []
     found = []
     # Paketlerde XML bazen duz, bazen ikili basliklar arasinda gomuludur.
-    for match in re.finditer(br"<\?xml\b|<(?:dji|firmware|config)\b", blob,
-                             flags=re.I):
-        start = match.start()
-        endings = [blob.find(tag, start) for tag in
-                   (b"</dji>", b"</firmware>", b"</config>")]
-        endings = [x for x in endings if x >= 0]
-        if not endings:
+    lower = blob.lower()
+    consumed = 0
+    for match in re.finditer(br"<(dji|firmware|config)\b", lower):
+        if match.start() < consumed:
             continue
-        end = min(endings)
-        close = blob.find(b">", end)
-        if close >= 0:
-            found.append(blob[start:close + 1])
+        closing = b"</" + match[1] + b">"
+        end = lower.find(closing, match.end())
+        if end >= 0:
+            consumed = end + len(closing)
+            found.append(blob[match.start():consumed])
     return found
 
 def inspect_firmware_package(path):
@@ -188,6 +186,13 @@ def inspect_firmware_package(path):
             result["xml_found"] = True
             for node in root.iter():
                 attrs = {str(k).lower(): str(v) for k, v in node.attrib.items()}
+                tag = str(node.tag).split("}")[-1].lower()
+                if tag == "device" and attrs.get("id"):
+                    result["embedded_models"].append(attrs["id"])
+                if tag == "firmware" and attrs.get("formal"):
+                    result.setdefault("package_versions", []).append(attrs["formal"])
+                if tag == "release" and attrs.get("version") and attrs.get("antirollback", "").isdecimal():
+                    result.setdefault("release_levels", []).append((attrs["version"], int(attrs["antirollback"])))
                 if not result["version"]:
                     for key in ("version", "firmware_version", "package_version"):
                         value = attrs.get(key, "").strip()
@@ -212,7 +217,6 @@ def inspect_firmware_package(path):
                     value = attrs.get(key, "").strip()
                     if value:
                         result["antirollback"].append(value)
-                tag = str(node.tag).split("}")[-1].lower()
                 if tag in ("module", "firmware", "file"):
                     item = {k: v for k, v in attrs.items() if k in
                             ("id", "name", "type", "target", "receiver", "version",
@@ -394,6 +398,7 @@ class FirmwareFlasher:
         deadline = time.monotonic() + timeout
         last_state = None
         last_status_at = time.monotonic()
+        install_progress = 80
         last_silence_reconnect_at = 0.0
         read_error_since = None
         reconnecting = False
@@ -411,13 +416,13 @@ class FirmwareFlasher:
             reconnecting = True
             remaining = max(1.0, deadline - now)
             self.log('Firmware 00/42 kurulum durumu %.0f saniyedir gelmiyor; LibUSB hattı yeniden açılıyor.' % (now - last_status_at))
-            self.progress(99, 'Kurulum bağlantısı yenileniyor')
+            self.progress(install_progress, 'Kurulum bağlantısı yenileniyor')
             new_transport = self.reconnect(min(float(self.profile.get('reconnect_timeout', 240.0)), remaining))
             if new_transport is None:
                 raise RuntimeError('Firmware kurulumu sırasında LibUSB bağlantısı yeniden açılamadı.')
             self.transport = new_transport
             self.log('Firmware LibUSB bağlantısı yenilendi; 00/42 sonucu bekleniyor.')
-            self.progress(99, 'Kurulum sonucu doğrulanıyor')
+            self.progress(install_progress, 'Kurulum sonucu doğrulanıyor')
             last_status_at = time.monotonic()
             read_error_since = None
             reconnecting = False
@@ -450,7 +455,7 @@ class FirmwareFlasher:
                         reconnecting = True
                         remaining = max(1.0, deadline - time.monotonic())
                         self.log('Firmware kurulumu sırasında bağlantı değişti; cihazın yeniden gelmesi bekleniyor.')
-                        self.progress(99, 'Cihaz yeniden bağlanıyor')
+                        self.progress(install_progress, 'Cihaz yeniden bağlanıyor')
                         try:
                             new_transport = self.reconnect(min(240.0, remaining))
                         except Exception as reconnect_exc:
@@ -459,7 +464,7 @@ class FirmwareFlasher:
                         if new_transport is not None:
                             self.transport = new_transport
                             self.log('Firmware kurulum bağlantısı yeniden kuruldu; 00/42 sonucu bekleniyor.')
-                            self.progress(99, 'Kurulum sonucu doğrulanıyor')
+                            self.progress(install_progress, 'Kurulum sonucu doğrulanıyor')
                             read_error_since = None
                             reconnecting = False
                             continue
@@ -481,14 +486,15 @@ class FirmwareFlasher:
             state = status['state']
             if state == 'verifying':
                 self.log('Firmware cihaz tarafından doğrulanıyor (00/42).')
-                self.progress(97, 'Firmware doğrulanıyor')
+                self.progress(install_progress, 'Firmware doğrulanıyor')
             elif state == 'confirming':
                 self.log('Firmware cihaz tarafından onaylanıyor (00/42).')
-                self.progress(98, 'Firmware onaylanıyor')
+                self.progress(install_progress, 'Firmware onaylanıyor')
             elif state == 'installing':
                 percent = int(status.get('percent') or 0)
                 self.log('Cihaz firmware kurulumu: %%%d' % percent)
-                self.progress(min(99, percent) if self.profile.get('show_install_percent') else 98 if percent < 50 else 99, 'Cihaz firmware kurulumu: %%%d' % percent)
+                install_progress = max(install_progress, 80 + 19 * min(100, percent) // 100)
+                self.progress(install_progress, 'Cihaz firmware kurulumu: %%%d' % percent)
             elif state == 'complete':
                 self.log('Firmware kurulumu cihaz tarafından tamamlandı (00/42).')
                 final_ack_sent = self._acknowledge_upgrade_final()
@@ -761,6 +767,7 @@ class FirmwareFlasher:
                 block_size = advertised
         self._report_upgrade_status()
         sent = 0
+        last_percent = -1
         for path, transfer_name, size in files:
             self.log('Firmware modülü aktarılıyor: %s (%d bayt)' % (transfer_name, int(size)))
             name = transfer_name.encode('utf-8')
@@ -790,8 +797,10 @@ class FirmwareFlasher:
                         raise RuntimeError('Firmware bloğu reddedildi: %s · %d' % (transfer_name, index))
                     sent += len(chunk)
                     index += 1
-                    pct = int(sent * 96 / max(1, total_size))
-                    self.progress(pct, '%s · blok %d' % (transfer_name, index))
+                    pct = sent * 80 // max(1, total_size)
+                    if pct != last_percent:
+                        self.progress(pct, '%s · blok %d' % (transfer_name, index))
+                        last_percent = pct
             try:
                 checksum_reply = self._command(42, b'\x03' + digest.digest())
             except TimeoutError:
@@ -806,15 +815,18 @@ class FirmwareFlasher:
                 raise RuntimeError('Firmware doğrulaması başarısız: %s (yanıt=%s)' % (transfer_name, bytes(checksum_payload).hex() or 'boş'))
             self.log('Firmware modülü doğrulandı: %s' % transfer_name)
         self._result['transfer_completed'] = True
-        self.progress(98, 'Firmware cihazda kuruluyor')
+        self.progress(80, 'Firmware cihazda kuruluyor')
         self._pending_frames.clear()  # Only final-trigger/session telemetry may finish installation.
         final_reply = self._command(10, b'\x00' * 17, timeout=8.0)
         final_payload = final_reply.get('payload', b'')
         self.log('Firmware kurulum tetik cevabı (00/0A): %s' % (bytes(final_payload).hex() or '<boş>'))
-        if not self.profile.get('final_accept_any_response') and (not self._ack_ok(final_reply)):
+        # WM163 can acknowledge the trigger with F7 before reporting installation
+        # on the status channel. Only its terminal status can confirm success.
+        pending = self.profile.get('pending_install_reply')
+        if not self._ack_ok(final_reply) and not (pending is not None and final_payload == pending):
             raise RuntimeError('Firmware kurulumu başlatılamadı.')
         if self.profile.get('install_status'):
-            self.progress(98, 'Cihaz firmware kurulumu bekleniyor')
+            self.progress(80, 'Cihaz firmware kurulumu bekleniyor')
             self._wait_upgrade_completion()
         else:
             self.progress(100, 'Firmware kurulumu başlatıldı; cihaz yeniden başlatılıyor')
@@ -869,7 +881,7 @@ class FirmwareFlasher:
                             time.sleep(max(0, paced_bytes / rate - (time.monotonic() - pace_started)))
                     sent += len(chunk)
                     index += 1
-                    pct = int(sent * 96 / max(1, total_size))
+                    pct = sent * 80 // max(1, total_size)
                     if pct != last_reported_pct:
                         last_reported_pct = pct
                         elapsed = max(0.001, time.monotonic() - transfer_started)
@@ -893,7 +905,7 @@ class FirmwareFlasher:
             file_elapsed = max(0.001, time.monotonic() - file_started)
             self.log('Firmware modül aktarım hızı: %s · %.2f MB/s' % (transfer_name, size / 1048576.0 / file_elapsed))
         self._result['transfer_completed'] = True
-        self.progress(98, 'Aktarım tamamlanıyor')
+        self.progress(80, 'Aktarım tamamlanıyor')
         time.sleep(max(0.0, float(self.profile.get('finalize_delay', 0.0))))
         self._pending_frames.clear()  # Discard installation states received before finalization.
         final_reply = self._command(133, b'\x00' * 16, timeout=8.0)
@@ -903,7 +915,7 @@ class FirmwareFlasher:
         if not final_payload or final_payload[0] not in final_codes:
             raise RuntimeError('Firmware oturumu kapatılamadı.')
         if self.profile.get('install_status'):
-            self.progress(98, 'Cihaz firmware kurulumu bekleniyor')
+            self.progress(80, 'Cihaz firmware kurulumu bekleniyor')
             self._wait_upgrade_completion()
         else:
             self.progress(100, 'Firmware başarıyla aktarıldı')
@@ -918,7 +930,7 @@ class FirmwareFlasher:
         verify its identity, and return a bounded transport. It must respect the
         supplied deadline. The caller owns cleanup of every returned connection.
         No FTP endpoint, device discovery, driver setup or access helper exists
-        in this four-model port. Model configuration is a reference trial only.
+        in this transport. Each aircraft uses its own model configuration.
         """
         profile = dict(firmware_profile_for(expected_model))
         for key, value in (("install_timeout", install_timeout),
@@ -933,7 +945,7 @@ class FirmwareFlasher:
         self.log = log or (lambda _message: None)
         self.progress = progress or (lambda _percent, _message: None)
         self.reconnect = reconnect
-        self._seq = 0
+        self._seq = (profile.get("initial_seq", 1) - 1) & 0xffff
         self._pending_frames = []
         self._post_verify_required = False
         self._upgrade_final_ack_sent = False
@@ -1210,7 +1222,7 @@ class FirmwareFlasher:
                     raise ValueError("Firmware changed before transfer")
                 drain()
                 self._result["status"] = "running"
-                if self.profile["protocol"] == "legacy-air2":
+                if self.profile["protocol"] in ("legacy-air2", "legacy-mini"):
                     self._flash_legacy(files, total_size)
                 else:
                     self._flash_modern(files, total_size)

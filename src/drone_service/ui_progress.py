@@ -3,6 +3,16 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QProgressBar
 
 
+def style_operation_dialog(dialog, layout, start_button):
+    dialog.resize(510, 260)
+    layout.setContentsMargins(18, 16, 18, 14)
+    layout.setSpacing(10)
+    start_button.setStyleSheet(
+        "QPushButton {background: #087d71; color: white; border-radius: 5px; padding: 7px 14px;}"
+        "QPushButton:disabled {background: #d4dfde; color: #425554;}"
+    )
+
+
 class OperationProgress(QProgressBar):
     def __init__(self, parent=None):
         super().__init__(parent)

@@ -172,6 +172,57 @@ class FirmwarePanelTests(unittest.TestCase):
         self.flash.assert_not_called()
         self.assertFalse(dialog.discover_button.isEnabled())
 
+    def test_local_picker_adds_row_and_only_flash_click_starts_it(self):
+        widget = self.make_panel()
+        record = panel.LocalFirmware(Path(self.temp) / "chosen.bin", widget.profile_id, "WA140",
+                                     "1.0", 2, 3, hashlib.sha256(b"abc").hexdigest())
+        with patch.object(panel.QFileDialog, "getOpenFileName", return_value=("chosen.bin", "")), \
+             patch.object(panel, "inspect_local_firmware", return_value=record) as inspect, \
+             patch.object(widget, "flash") as review:
+            widget.local_button.click()
+            self.wait_idle(widget)
+            inspect.assert_called_once_with("chosen.bin", widget.profile_id)
+            review.assert_not_called()
+            added, download, button = widget.row_buttons[0]
+            self.assertEqual(added, record)
+            self.assertIsNone(download)
+            button.click()
+            review.assert_called_once_with(record)
+        self.download.assert_not_called()
+        self.flash.assert_not_called()
+
+    def test_connected_flash_uses_compact_dialog_percent_and_done(self):
+        host = QWidget()
+        self.addCleanup(host.deleteLater)
+        endpoint, = self.backend.discover.return_value
+        host.detected = {"profile_id": "mini-4-pro", "endpoint": endpoint}
+        dialog = self.make_dialog(host)
+        self.assertFalse(dialog.inputs.isVisible())
+        self.assertFalse(dialog.log_view.isVisible())
+        self.assertTrue(dialog.flash_button.isEnabled())
+        observations = []
+        def update(*args, **kwargs):
+            self.assertTrue(kwargs["require_arb_check"])
+            kwargs["progress"](42, "transfer")
+            self.release.wait(3)
+            return {"result": {"ok": True, "installation_completed": True}}
+        self.flash.side_effect = update
+        dialog.progress.valueChanged.connect(observations.append)
+        dialog.flash_button.click()
+        deadline = time.monotonic() + 2
+        while 42 not in observations and time.monotonic() < deadline:
+            self.app.processEvents()
+            time.sleep(.005)
+        self.assertEqual(dialog.progress.text(), "42%")
+        self.assertFalse(dialog.close_button.isEnabled())
+        self.release.set()
+        self.wait_idle(dialog)
+        self.assertEqual(dialog.progress.text(), "100%")
+        self.assertEqual(dialog.close_button.text(), "Done")
+        dialog.close_button.click()
+        self.assertFalse(dialog.isVisible())
+        self.assertEqual(dialog.result(), dialog.DialogCode.Accepted)
+
     def test_model_isolation_arb_order_and_two_real_buttons_per_row(self):
         records = [self.record(arb=10, version="1.10"), self.record(arb=2, version="1.10"),
                    self.record(arb=2, version="1.2"), self.record(profile="air-2s", model="WM232")]

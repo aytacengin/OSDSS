@@ -116,8 +116,8 @@
     "live_note": "Automatic DJI detection",
     "service_open": "Open services",
     "board_controls_note": "PCB controls are available in English and Turkish; other interface languages use English controls.",
-    "fw_title": "Calibration firmware",
-    "fw_description": "Select the calibration package for your device model and ARB level.",
+    "fw_title": "Firmware Flasher",
+    "fw_description": "Choose a local package or download firmware for the connected aircraft.",
     "fw_arb_label": "ARB level",
     "fw_all_arb": "All ARB levels",
     "fw_version": "Version",
@@ -359,7 +359,10 @@
     "gimbal_error_10016": "Camera Not Calibrated Error",
     "gimbal_error_40011": "Gimbal Calibration Error",
     "vision_tof_in_progress": "Calibration tools for the vision and ToF sensors are in development.",
-    "factory_unavailable": "Factory mode switching is unavailable in this version."
+    "factory_unavailable": "Factory mode switching is unavailable in this version.",
+    "fw_local": "Choose firmware from this computer",
+    "fw_transfer_phase": "Transferring firmware",
+    "fw_install_phase": "Installing on the aircraft"
   },
   "tr": {
     "workspace": "SERVİS ÇALIŞMA ALANI",
@@ -478,15 +481,15 @@
     "live_note": "Otomatik DJI algılama",
     "service_open": "Servis işlemleri",
     "board_controls_note": "PCB kontrolleri İngilizce ve Türkçedir; diğer arayüz dillerinde İngilizce kontroller kullanılır.",
-    "fw_title": "Kalibrasyon firmware’i",
-    "fw_description": "Cihaz modelinize ve ARB seviyenize uygun kalibrasyon paketini seçin.",
+    "fw_title": "Firmware Flasher",
+    "fw_description": "Bağlı drone için bilgisayardan paket seçin veya katalogdan firmware indirin.",
     "fw_arb_label": "ARB seviyesi",
     "fw_all_arb": "Tüm ARB seviyeleri",
     "fw_version": "Sürüm",
     "fw_file": "Dosya",
     "fw_size": "Boyut",
     "fw_download": "İndir",
-    "fw_flash": "Firmware yükle",
+    "fw_flash": "Flash",
     "fw_empty": "Bu model için henüz firmware eklenmedi.",
     "fw_refresh": "Kataloğu yenile",
     "fw_downloaded": "Dosya doğrulandı ve kaydedildi",
@@ -721,7 +724,10 @@
     "gimbal_error_10016": "Kamera kalibre edilmemiş",
     "gimbal_error_40011": "Gimbal kalibrasyon hatası",
     "vision_tof_in_progress": "Vision ve ToF sensörlerinin kalibrasyon işlemleri hazırlanıyor.",
-    "factory_unavailable": "Bu sürümde fabrika modu geçişi kullanılamıyor."
+    "factory_unavailable": "Bu sürümde fabrika modu geçişi kullanılamıyor.",
+    "fw_local": "Bilgisayardan firmware seç",
+    "fw_transfer_phase": "Firmware aktarılıyor",
+    "fw_install_phase": "Drone üzerinde kuruluyor"
   },
   "zh": {
     "workspace": "维修工作区",
@@ -840,8 +846,8 @@
     "live_note": "自动识别 DJI 无人机",
     "service_open": "打开服务",
     "board_controls_note": "PCB 控件支持英语和土耳其语；其他界面语言使用英语控件。",
-    "fw_title": "校准固件",
-    "fw_description": "选择适合设备机型和 ARB 级别的校准包。",
+    "fw_title": "固件刷写工具",
+    "fw_description": "选择本地固件包，或为已连接的飞行器下载固件。",
     "fw_arb_label": "ARB 级别",
     "fw_all_arb": "所有 ARB 级别",
     "fw_version": "版本",
@@ -1083,7 +1089,10 @@
     "gimbal_error_10016": "相机未校准",
     "gimbal_error_40011": "云台校准错误",
     "vision_tof_in_progress": "视觉和 ToF 传感器校准功能正在开发中。",
-    "factory_unavailable": "此版本暂不支持切换工厂模式。"
+    "factory_unavailable": "此版本暂不支持切换工厂模式。",
+    "fw_local": "从此电脑选择固件",
+    "fw_transfer_phase": "正在传输固件",
+    "fw_install_phase": "正在飞行器上安装"
   },
   "hi": {
     "workspace": "सर्विस कार्यक्षेत्र",
@@ -1202,8 +1211,8 @@
     "live_note": "DJI की स्वचालित पहचान",
     "service_open": "सर्विस खोलें",
     "board_controls_note": "PCB नियंत्रण अंग्रेज़ी और तुर्की में उपलब्ध हैं; अन्य इंटरफ़ेस भाषाएँ अंग्रेज़ी नियंत्रण उपयोग करती हैं।",
-    "fw_title": "कैलिब्रेशन फ़र्मवेयर",
-    "fw_description": "अपने उपकरण मॉडल और ARB स्तर के लिए कैलिब्रेशन पैकेज चुनें।",
+    "fw_title": "फ़र्मवेयर फ़्लैशर",
+    "fw_description": "स्थानीय पैकेज चुनें या जुड़े हुए ड्रोन के लिए फ़र्मवेयर डाउनलोड करें।",
     "fw_arb_label": "ARB स्तर",
     "fw_all_arb": "सभी ARB स्तर",
     "fw_version": "संस्करण",
@@ -1445,7 +1454,10 @@
     "gimbal_error_10016": "कैमरा कैलिब्रेट नहीं है",
     "gimbal_error_40011": "गिम्बल कैलिब्रेशन त्रुटि",
     "vision_tof_in_progress": "विज़न और ToF सेंसर के कैलिब्रेशन टूल पर काम चल रहा है।",
-    "factory_unavailable": "इस संस्करण में फ़ैक्टरी मोड बदलना उपलब्ध नहीं है।"
+    "factory_unavailable": "इस संस्करण में फ़ैक्टरी मोड बदलना उपलब्ध नहीं है।",
+    "fw_local": "कंप्यूटर से फ़र्मवेयर चुनें",
+    "fw_transfer_phase": "फ़र्मवेयर भेजा जा रहा है",
+    "fw_install_phase": "ड्रोन पर इंस्टॉल किया जा रहा है"
   },
   "ar": {
     "workspace": "مساحة عمل الصيانة",
@@ -1564,8 +1576,8 @@
     "live_note": "التعرّف التلقائي على طائرات DJI",
     "service_open": "فتح الصيانة",
     "board_controls_note": "عناصر PCB متاحة بالإنجليزية والتركية؛ تستخدم لغات الواجهة الأخرى عناصر إنجليزية.",
-    "fw_title": "البرامج الثابتة للمعايرة",
-    "fw_description": "اختر حزمة المعايرة المناسبة لطراز جهازك ومستوى ARB.",
+    "fw_title": "أداة تثبيت البرنامج الثابت",
+    "fw_description": "اختر حزمة محلية أو نزّل البرنامج الثابت للطائرة المتصلة.",
     "fw_arb_label": "مستوى ARB",
     "fw_all_arb": "كل مستويات ARB",
     "fw_version": "الإصدار",
@@ -1807,7 +1819,10 @@
     "gimbal_error_10016": "الكاميرا غير معايرة",
     "gimbal_error_40011": "خطأ في معايرة المثبّت",
     "vision_tof_in_progress": "يجري تطوير أدوات معايرة مستشعرات الرؤية وزمن التحليق (ToF).",
-    "factory_unavailable": "تبديل وضع المصنع غير متاح في هذا الإصدار."
+    "factory_unavailable": "تبديل وضع المصنع غير متاح في هذا الإصدار.",
+    "fw_local": "اختر البرنامج الثابت من هذا الكمبيوتر",
+    "fw_transfer_phase": "جارٍ نقل البرنامج الثابت",
+    "fw_install_phase": "جارٍ التثبيت على الطائرة"
   },
   "de": {
     "workspace": "SERVICE-ARBEITSBEREICH",
@@ -1926,8 +1941,8 @@
     "live_note": "Automatische DJI-Erkennung",
     "service_open": "Service öffnen",
     "board_controls_note": "PCB-Bedienelemente sind auf Englisch und Türkisch verfügbar; andere Oberflächensprachen verwenden Englisch.",
-    "fw_title": "Kalibrierungsfirmware",
-    "fw_description": "Kalibrierungspaket für Gerätemodell und ARB-Stufe auswählen.",
+    "fw_title": "Firmware-Flasher",
+    "fw_description": "Lokales Paket auswählen oder Firmware für die angeschlossene Drohne herunterladen.",
     "fw_arb_label": "ARB-Stufe",
     "fw_all_arb": "Alle ARB-Stufen",
     "fw_version": "Version",
@@ -2169,7 +2184,10 @@
     "gimbal_error_10016": "Kamera nicht kalibriert",
     "gimbal_error_40011": "Fehler bei der Gimbal-Kalibrierung",
     "vision_tof_in_progress": "Die Kalibrierfunktionen für Sicht- und ToF-Sensoren sind in Entwicklung.",
-    "factory_unavailable": "Der Werksmodus kann in dieser Version nicht umgeschaltet werden."
+    "factory_unavailable": "Der Werksmodus kann in dieser Version nicht umgeschaltet werden.",
+    "fw_local": "Firmware vom Computer auswählen",
+    "fw_transfer_phase": "Firmware wird übertragen",
+    "fw_install_phase": "Installation auf der Drohne"
   },
   "fr": {
     "workspace": "ESPACE DE MAINTENANCE",
@@ -2288,8 +2306,8 @@
     "live_note": "Détection automatique DJI",
     "service_open": "Ouvrir les services",
     "board_controls_note": "Les commandes PCB sont disponibles en anglais et en turc ; les autres langues utilisent les commandes en anglais.",
-    "fw_title": "Micrologiciel de calibration",
-    "fw_description": "Choisissez le paquet de calibration adapté au modèle de l’appareil et à son niveau ARB.",
+    "fw_title": "Installation du firmware",
+    "fw_description": "Sélectionnez un paquet local ou téléchargez le firmware du drone connecté.",
     "fw_arb_label": "Niveau ARB",
     "fw_all_arb": "Tous les niveaux ARB",
     "fw_version": "Version",
@@ -2531,7 +2549,10 @@
     "gimbal_error_10016": "Caméra non étalonnée",
     "gimbal_error_40011": "Erreur d’étalonnage de la nacelle",
     "vision_tof_in_progress": "Les outils d’étalonnage des capteurs de vision et ToF sont en développement.",
-    "factory_unavailable": "Le changement de mode usine est indisponible dans cette version."
+    "factory_unavailable": "Le changement de mode usine est indisponible dans cette version.",
+    "fw_local": "Choisir un firmware sur cet ordinateur",
+    "fw_transfer_phase": "Transfert du firmware",
+    "fw_install_phase": "Installation sur le drone"
   },
   "it": {
     "workspace": "AREA DI ASSISTENZA",
@@ -2650,8 +2671,8 @@
     "live_note": "Rilevamento DJI automatico",
     "service_open": "Apri servizi",
     "board_controls_note": "I controlli PCB sono disponibili in inglese e turco; le altre lingue dell’interfaccia usano controlli in inglese.",
-    "fw_title": "Firmware di calibrazione",
-    "fw_description": "Seleziona il pacchetto di calibrazione per il modello del dispositivo e il livello ARB.",
+    "fw_title": "Installazione firmware",
+    "fw_description": "Seleziona un pacchetto locale o scarica il firmware per il drone collegato.",
     "fw_arb_label": "Livello ARB",
     "fw_all_arb": "Tutti i livelli ARB",
     "fw_version": "Versione",
@@ -2893,7 +2914,10 @@
     "gimbal_error_10016": "Fotocamera non calibrata",
     "gimbal_error_40011": "Errore di calibrazione del gimbal",
     "vision_tof_in_progress": "Gli strumenti di calibrazione dei sensori di visione e ToF sono in sviluppo.",
-    "factory_unavailable": "Il cambio della modalità di fabbrica non è disponibile in questa versione."
+    "factory_unavailable": "Il cambio della modalità di fabbrica non è disponibile in questa versione.",
+    "fw_local": "Scegli il firmware dal computer",
+    "fw_transfer_phase": "Trasferimento del firmware",
+    "fw_install_phase": "Installazione sul drone"
   },
   "ru": {
     "workspace": "РАБОЧАЯ ОБЛАСТЬ СЕРВИСА",
@@ -3012,8 +3036,8 @@
     "live_note": "Автоматическое обнаружение DJI",
     "service_open": "Открыть сервис",
     "board_controls_note": "Элементы управления PCB доступны на английском и турецком; для других языков интерфейса используется английский.",
-    "fw_title": "Прошивка для калибровки",
-    "fw_description": "Выберите пакет калибровки для модели устройства и уровня ARB.",
+    "fw_title": "Установка прошивки",
+    "fw_description": "Выберите локальный пакет или загрузите прошивку для подключённого дрона.",
     "fw_arb_label": "Уровень ARB",
     "fw_all_arb": "Все уровни ARB",
     "fw_version": "Версия",
@@ -3255,7 +3279,10 @@
     "gimbal_error_10016": "Камера не откалибрована",
     "gimbal_error_40011": "Ошибка калибровки подвеса",
     "vision_tof_in_progress": "Средства калибровки датчиков обзора и ToF находятся в разработке.",
-    "factory_unavailable": "Переключение заводского режима в этой версии недоступно."
+    "factory_unavailable": "Переключение заводского режима в этой версии недоступно.",
+    "fw_local": "Выбрать прошивку на компьютере",
+    "fw_transfer_phase": "Передача прошивки",
+    "fw_install_phase": "Установка на дрон"
   },
   "sw": {
     "workspace": "ENEO LA HUDUMA",
@@ -3374,8 +3401,8 @@
     "live_note": "Utambuzi wa DJI wa moja kwa moja",
     "service_open": "Fungua huduma",
     "board_controls_note": "Vidhibiti vya PCB vinapatikana kwa Kiingereza na Kituruki; lugha nyingine za kiolesura hutumia vidhibiti vya Kiingereza.",
-    "fw_title": "Programu dhibiti ya urekebishaji",
-    "fw_description": "Chagua kifurushi cha urekebishaji kwa modeli ya kifaa chako na kiwango cha ARB.",
+    "fw_title": "Usakinishaji wa programu dhibiti",
+    "fw_description": "Chagua kifurushi kilichopo au pakua programu dhibiti ya droni iliyounganishwa.",
     "fw_arb_label": "Kiwango cha ARB",
     "fw_all_arb": "Viwango vyote vya ARB",
     "fw_version": "Toleo",
@@ -3617,7 +3644,10 @@
     "gimbal_error_10016": "Kamera haijarekebishwa",
     "gimbal_error_40011": "Hitilafu ya urekebishaji wa gimbali",
     "vision_tof_in_progress": "Zana za kurekebisha vihisi vya kuona na ToF zinaandaliwa.",
-    "factory_unavailable": "Kubadili hali ya kiwandani hakupatikani katika toleo hili."
+    "factory_unavailable": "Kubadili hali ya kiwandani hakupatikani katika toleo hili.",
+    "fw_local": "Chagua programu dhibiti kwenye kompyuta",
+    "fw_transfer_phase": "Inatuma programu dhibiti",
+    "fw_install_phase": "Inasakinisha kwenye droni"
   },
   "th": {
     "workspace": "พื้นที่งานซ่อมบำรุง",
@@ -3736,8 +3766,8 @@
     "live_note": "ตรวจหาโดรน DJI อัตโนมัติ",
     "service_open": "เปิดบริการ",
     "board_controls_note": "ส่วนควบคุม PCB มีภาษาอังกฤษและตุรกี ภาษาอื่นของส่วนติดต่อจะใช้ส่วนควบคุมภาษาอังกฤษ",
-    "fw_title": "เฟิร์มแวร์สอบเทียบ",
-    "fw_description": "เลือกแพ็กเกจสอบเทียบที่ตรงกับรุ่นอุปกรณ์และระดับ ARB",
+    "fw_title": "เครื่องมือติดตั้งเฟิร์มแวร์",
+    "fw_description": "เลือกแพ็กเกจในเครื่องหรือดาวน์โหลดเฟิร์มแวร์สำหรับโดรนที่เชื่อมต่อ",
     "fw_arb_label": "ระดับ ARB",
     "fw_all_arb": "ระดับ ARB ทั้งหมด",
     "fw_version": "เวอร์ชัน",
@@ -3979,7 +4009,10 @@
     "gimbal_error_10016": "ยังไม่ได้ปรับเทียบกล้อง",
     "gimbal_error_40011": "ข้อผิดพลาดในการปรับเทียบกิมบอล",
     "vision_tof_in_progress": "เครื่องมือปรับเทียบเซนเซอร์ภาพและ ToF อยู่ระหว่างการพัฒนา",
-    "factory_unavailable": "เวอร์ชันนี้ยังไม่รองรับการสลับโหมดโรงงาน"
+    "factory_unavailable": "เวอร์ชันนี้ยังไม่รองรับการสลับโหมดโรงงาน",
+    "fw_local": "เลือกเฟิร์มแวร์จากคอมพิวเตอร์",
+    "fw_transfer_phase": "กำลังถ่ายโอนเฟิร์มแวร์",
+    "fw_install_phase": "กำลังติดตั้งบนโดรน"
   },
   "zh_tw": {
     "workspace": "維修工作區",
@@ -4098,8 +4131,8 @@
     "live_note": "自動辨識 DJI 無人機",
     "service_open": "開啟服務",
     "board_controls_note": "PCB 控制項提供英語和土耳其語；其他介面語言使用英語控制項。",
-    "fw_title": "校準韌體",
-    "fw_description": "選擇適合裝置機型和 ARB 等級的校準套件。",
+    "fw_title": "韌體燒錄工具",
+    "fw_description": "選擇本機韌體套件，或為已連接的飛行器下載韌體。",
     "fw_arb_label": "ARB 等級",
     "fw_all_arb": "所有 ARB 等級",
     "fw_version": "版本",
@@ -4341,6 +4374,9 @@
     "gimbal_error_10016": "相機尚未校準",
     "gimbal_error_40011": "雲台校準錯誤",
     "vision_tof_in_progress": "視覺與 ToF 感測器的校準功能正在開發中。",
-    "factory_unavailable": "此版本尚不支援切換工廠模式。"
+    "factory_unavailable": "此版本尚不支援切換工廠模式。",
+    "fw_local": "從此電腦選擇韌體",
+    "fw_transfer_phase": "正在傳輸韌體",
+    "fw_install_phase": "正在飛行器上安裝"
   }
 }

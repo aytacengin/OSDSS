@@ -6,6 +6,10 @@
 
 </div>
 
+Firmware Flasher, bilgisayardaki tam paketi veya model kataloğundan indirilen dosyayı kullanabilir. Yerel paketin içindeki model, sürüm ve ARB bilgisi aktarımdan önce denetlenir. Mini 2 SE ve Mini 3, Mini ailesinin eski güncelleme protokolünü kullanır. Mavic 3 Classic için ayrı profil vardır. Eklenen üç aktarım yolu sanal cihazlarla denendi. Bu sürümde söz konusu üç drone üzerinde gerçek kurulum denenmedi.
+
+Bilgisayardan seçilen paketler ve katalogdakiler Firmware sayfasında listelenir. Bağlı drone’a yüklemeyi başlatmak için ilgili satırdaki Flash düğmesine basın. Pencere ilerlemeyi yüzde olarak gösterir. İşlem tamamlandığında Bitti ile kapatabilirsiniz.
+
 Cihaz bağlı değilken servis kartları görünür. Bir karta tıklamak ancak desteklenen drone bağlandıktan sonra cihaz işlemi başlatabilir. Kullanılabilir menüleri bağlı cihazın profili belirler.
 
 Modüller arasında geçerken üst çubuk bağlı drone ve bağlantı bilgilerini korur. Cihazı tekrar algılamak için dairesel oka tıklayın. Fabrika moduna giriş ve çıkış düğmeleri yalnızca bağlanan drone bu modu destekliyorsa görünür. Bu sürümde mod değiştirilemez. Vision ve ToF sensörlerinin kalibrasyon işlemleri hazırlanıyor.
@@ -84,7 +88,6 @@ OSDSS, DJI drone’u COM veya LibUSB üzerinden otomatik tanır. Model ve port s
 Servis paneli drone modelini, Air 2/Air 2S kamera seri numarasını okuyabilir; WM231/WM232/WM162/WA140 için parametre okuma/sayma/listeleme/yedekleme ve desteklenen sayısal parametre yazma işlemlerini yapabilir. İşlemler deneyseldir; cihaz testleri her profilde işlem ve firmware sürümüne göre kaydedilir.
 
 
-Gömülü Firmware paneli seçilen drone ve ARB seviyesine göre paketleri İndir ve Firmware yükle işlemleriyle listeler. Normal aktarım motoru dört deneysel deneme profilini (WM231/WM232/WM162/WA140) kapsar; aktarım, kurulum ve sürüm doğrulama sonuçlarını ayrı bildirir. Çevrimdışı testler cihaz uyumluluğunu doğrulamaz. Çalışma motoru aktarım öncesinde gerçek drone modelini kontrol eder; ARB kullanıcı beyanı olarak kalır ve yalnız aktarım, başarılı kurulum sayılmaz.
 
 [![Açık gri ve turkuaz referans arayüz](examples/reference-ui/preview-tr.png)](examples/reference-ui/README.tr.md)
 
@@ -122,7 +125,7 @@ Uygulanan işlemler belirtilen kapsamda `experimental`, diğerleri `planned` vey
 | NFZ ve irtifa | Belgelenmiş ayarların incelenmesi ve desteklenen yapılandırmaların araştırılması |
 | FCC | Radyo bölgesi ayarlarının incelenmesi ve desteklenen yapılandırmaların araştırılması |
 | Vision ve ToF | Vision kalibrasyonu ve ToF kalibrasyonu için ayrı işlemler |
-| Firmware | Dört deneme profili için deneysel aktarım motoru ve gömülü firmware paneli; katalog boş, cihaz doğrulaması yok |
+| Firmware | WM231, WM232, WM162, WA140, WM1615, WM163, WM2605 |
 | Anakart şemaları ve PCB | Yerel XZZ PCB içeriği, bileşen/pin/net arama, PDF metni, PCB SVG ve PDF PNG çıktısı; model/kart eşleştirmesi doğrulanmadı |
 | Batarya yönetimi | Salt okunur CP2112/SBS ölçümleri, hücre profilleri, JSON/CSV raporları, pinout galerisi ve koşullu BMS yeniden başlatma; deneysel TI bq40z50-R2 kapsamı, genel SBS okumalarında firmware kullanılamıyor, donanım uyumluluğu iddiası yok |
 

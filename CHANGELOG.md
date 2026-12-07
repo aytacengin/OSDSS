@@ -8,6 +8,12 @@
 
 ## Unreleased
 
+## 0.1.0-alpha.19
+
+Firmware Flasher accepts a complete local package or a download from the model catalog. Local files are checked against their embedded model, version and ARB data before transfer. Mini 2 SE and Mini 3 use the legacy Mini update protocol. Mavic 3 Classic has a separate update profile. The three added routes have been exercised with simulated devices. Installation on those three aircraft has not been tested in this release.
+
+Local and catalog packages appear in the Firmware list. Click Flash beside the package to start installation on the connected aircraft. The progress window shows a percentage and closes when you select Done.
+
 ## 0.1.0-alpha.18
 
 The connection panel reads the firmware version and ARB level from Spark even when the values arrive on the third page of its reply. Device Modes has been removed from the sidebar. Supported models still have their factory mode controls in the header.
@@ -100,7 +106,6 @@ The default desktop interface lists all available COM and USB/LibUSB connections
 
 Experimental classic Joint/Linear calibration is callable for WM231, WM232, WM162 and WA140 with motion confirmation. Its final result reports completed observation, not verified calibration; no terminal calibration-success evidence is available.
 
-The embedded Firmware panel lists packages for the selected aircraft and ARB level, with Download and Flash actions. The normal transfer engine supports four experimental trial profiles (WM231/WM232/WM162/WA140) and reports transfer, installation and version verification separately. Offline tests do not establish hardware compatibility. The runtime checks the actual aircraft model before transfer; ARB remains a user declaration, and transfer alone does not count as successful installation.
 
 Added a separate Windows x86 Air reference helper bundle with `fastboot.exe`, `libusbex.exe`, `libusb0.dll` and both Android companion DLLs. Air 2 and Air 2S pages now provide direct downloads. This is file publication, without a device workflow or Mini association.
 

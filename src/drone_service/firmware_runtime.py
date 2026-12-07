@@ -2,13 +2,17 @@
 from __future__ import annotations
 
 from contextlib import ExitStack
+from dataclasses import dataclass
 import hashlib
 import time
+import tarfile
+import zipfile
 from pathlib import Path
 
 from .calibration_firmware import validate_catalog
 from .camera_service.transport import validate_timeout
-from .firmware_service import FirmwareFlasher
+from .firmware_service import FirmwareFlasher, inspect_firmware_package
+from .profiles import load_profile
 from .identity import read_aircraft_identity
 from .live_transport import LegacyTransportAdapter, select_endpoint, SelectionError
 
@@ -20,27 +24,72 @@ class FirmwareUpdateError(RuntimeError):
         self.result = result
 
 
+@dataclass(frozen=True)
+class LocalFirmware:
+    path: Path
+    profile_id: str
+    model_code: str
+    version: str
+    arb: int
+    size_bytes: int
+    sha256: str
+
+    @property
+    def filename(self):
+        return self.path.name
+
+    @property
+    def id(self):
+        return self.sha256
+
+
+def inspect_local_firmware(path, profile_id):
+    path = Path(path).resolve(strict=True)
+    profile = load_profile(profile_id)
+    if not (zipfile.is_zipfile(path) or tarfile.is_tarfile(path)):
+        raise ValueError("Select a complete firmware archive with a package manifest")
+    info = inspect_firmware_package(path)
+    if not any(profile.matches_model(str(code).upper()) for code in info["embedded_models"]):
+        raise ValueError("The package manifest does not identify this aircraft")
+    versions = set(info.get("package_versions", ()))
+    if len(versions) != 1:
+        raise ValueError("The package must report one firmware version")
+    version, = versions
+    levels = {level for release, level in info.get("release_levels", ()) if release == version}
+    if len(levels) != 1:
+        raise ValueError("The package must report an ARB level for its firmware version")
+    binding = FirmwareFlasher(None, profile.model_code)
+    binding.validate_files([str(path)])
+    with path.open("rb") as stream:
+        checksum = hashlib.file_digest(stream, "sha256").hexdigest()
+    return LocalFirmware(path, profile.id, profile.model_code, version, levels.pop(), path.stat().st_size, checksum)
+
+
 def flash_catalog_firmware(record, path, *, backend, endpoint, confirm_model_arb,
                            timeout=2.0, log=None, progress=None, flasher_factory=FirmwareFlasher,
-                           context_callback=None):
+                           context_callback=None, require_arb_check=False):
     """Flash one verified catalog file through a caller-selected endpoint.
 
-    ARB is explicitly confirmed by the user, never measured or modified here.
+    Local packages and the connected-device UI require a live ARB check.
     Automatic reconnect requires an unchanged stable physical USB location and a
     matching model response. Every connection is closed, including failed ones.
     The injected factory is for offline tests; production uses FirmwareFlasher.
     """
     timeout = validate_timeout(timeout)
-    record, = validate_catalog({"schema_version": 1, "firmware": [record.to_dict()]})
+    local = isinstance(record, LocalFirmware)
+    if not local:
+        record, = validate_catalog({"schema_version": 1, "firmware": [record.to_dict()]})
     if confirm_model_arb is not True:
         raise ValueError("Confirm the device model and ARB level before flashing")
     path = Path(path).resolve(strict=True)
+    if local and (path != record.path or inspect_local_firmware(path, record.profile_id) != record):
+        raise ValueError("Local firmware package changed after selection")
     if not path.is_file() or path.stat().st_size != record.size_bytes:
         raise ValueError("Firmware file size differs from the catalog")
     with path.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != record.sha256:
             raise ValueError("Firmware file SHA256 differs from the catalog")
-    declarations = {str(path): {"model_code": record.model_code, "sha256": record.sha256}}
+    declarations = None if local else {str(path): {"model_code": record.model_code, "sha256": record.sha256}}
     # Validate package structure and model binding before opening the device.
     planner = flasher_factory(None, record.model_code)
     plan = planner.flash([str(path)], dry_run=True, raw_model_declarations=declarations)
@@ -65,15 +114,19 @@ def flash_catalog_firmware(record, path, *, backend, endpoint, confirm_model_arb
             return legacy
 
         transport = open_checked(selected)
-        if context_callback is not None:
+        check_arb = local or require_arb_check
+        if context_callback is not None or check_arb:
             from .firmware_identity import read_firmware_identity, unavailable_firmware, endpoint_usb_pid
             try:
                 firmware = read_firmware_identity(
                     LegacyTransportAdapter(active[0], timeout=min(timeout, .1)),
-                    expected_model=record.model_code, usb_pid=endpoint_usb_pid(selected), timeout=min(timeout, 1.2))
+                    expected_model=record.model_code, usb_pid=endpoint_usb_pid(selected), timeout=min(timeout * 4, 5.0))
             except Exception as error:
                 firmware = unavailable_firmware(error=error)
-            context_callback({"profile_id": record.profile_id, "model_code": record.model_code, **firmware})
+            if context_callback is not None:
+                context_callback({"profile_id": record.profile_id, "model_code": record.model_code, **firmware})
+            if check_arb and (firmware.get("arb_version") is None or record.arb < firmware["arb_version"]):
+                raise ValueError("The connected aircraft's ARB level could not be confirmed as compatible")
 
         def reconnect(seconds):
             for connection in active:
@@ -105,5 +158,6 @@ def flash_catalog_firmware(record, path, *, backend, endpoint, confirm_model_arb
             result = flasher.flash([str(path)], raw_model_declarations=declarations)
         except Exception as error:
             raise FirmwareUpdateError(str(error), flasher.last_result) from error
-        return {"profile": record.profile_id, "catalog_arb": record.arb,
-                "arb_confirmation": "user_confirmed", "result": result}
+        source = "local" if local else "catalog"
+        return {"profile": record.profile_id, "catalog_arb": record.arb, "package_source": source,
+                "arb_confirmation": "device_checked" if check_arb else "user_confirmed", "result": result}

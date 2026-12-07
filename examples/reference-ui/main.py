@@ -368,6 +368,7 @@ class ReferenceWindow(QMainWindow):
         self.demo_only = bool(demo_only)
         self.firmware_busy = False
         self.firmware_panel = None
+        self._local_firmware_records = {}
         self.board_panel = None
         self.battery_panel = None
         self.usb_bridge_panel = None
@@ -776,7 +777,8 @@ class ReferenceWindow(QMainWindow):
                 from firmware_panel import FirmwarePanel
                 self.firmware_panel = FirmwarePanel(
                     self.model_id, self.words,
-                    ROOT / "assets/gimbal-calibration-firmware/catalog.json", firmware_card)
+                    ROOT / "assets/gimbal-calibration-firmware/catalog.json", firmware_card,
+                    local_records=self._local_firmware_records)
                 self.firmware_panel.busy_changed.connect(self.set_firmware_busy)
                 firmware_box.addWidget(self.firmware_panel)
             else:

@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from drone_service.ui_progress import OperationProgress
+from drone_service.ui_progress import OperationProgress, style_operation_dialog
 
 from PySide6.QtCore import QObject, QStandardPaths, QThread, Qt, Signal, Slot
 from PySide6.QtWidgets import (
@@ -20,7 +20,8 @@ from PySide6.QtWidgets import (
 
 from drone_service.calibration_firmware import load_catalog, firmware_for_profile
 from drone_service.firmware_downloads import fetch_catalog, download_firmware
-from drone_service.firmware_runtime import flash_catalog_firmware
+from drone_service.firmware_runtime import LocalFirmware, flash_catalog_firmware, inspect_local_firmware
+from drone_service.firmware_profiles import FIRMWARE_MODELS
 from drone_service.live_transport import LibUSBBackend, SerialBackend
 from drone_service.profiles import load_profile
 from drone_service.service_cli import json_value
@@ -31,6 +32,9 @@ DEFAULT_WORDS = {
     "fw_file": "File", "fw_size": "Size", "fw_download": "Download", "fw_flash": "Flash",
     "fw_empty": "No firmware has been added for this model yet.", "fw_refresh": "Refresh catalog",
     "fw_downloaded": "File verified and saved",
+    "fw_local": "Choose firmware from this computer",
+    "fw_transfer_phase": "Transferring firmware", "fw_install_phase": "Installing on the aircraft",
+    "service_done": "Done",
     "fw_confirm": "I have confirmed that the device model and ARB level match this package.",
     "fw_ready": "Select a firmware file.", "fw_busy": "A firmware operation is in progress.",
     "fw_complete": "Firmware operation completed", "fw_failed": "Firmware operation failed",
@@ -128,12 +132,15 @@ class FlashDialog(QDialog):
         self.last_result = self.last_error = None
         self._operation = None
         self._remote_context = None
+        self._bound_ui = False
+        self._succeeded = False
         self.setWindowTitle(self.words["fw_flash"])
         self.resize(800, 640)
         if parent is not None:
             self.setLayoutDirection(parent.layoutDirection())
         layout = QVBoxLayout(self)
-        label = QLabel(f"{record.model_code} / ARB {record.arb} / {record.version}\n{record.filename}")
+        label = QLabel(f"{load_profile(record.profile_id).name} / {record.model_code}\n{record.filename} · {record.version} · ARB {record.arb}")
+        label.setTextFormat(Qt.TextFormat.PlainText)
         label.setWordWrap(True)
         layout.addWidget(label)
         self.inputs = QWidget()
@@ -173,6 +180,7 @@ class FlashDialog(QDialog):
         row = QHBoxLayout()
         row.addStretch()
         self.flash_button = QPushButton(self.words["fw_flash"])
+        self.progress.setAccessibleName(self.windowTitle())
         self.flash_button.setAutoDefault(False)
         self.close_button = QPushButton(self.words["service_close"])
         row.addWidget(self.flash_button)
@@ -191,7 +199,7 @@ class FlashDialog(QDialog):
         self.confirm.toggled.connect(self._enabled)
         self.discover_button.clicked.connect(self.discover)
         self.flash_button.clicked.connect(self.flash)
-        self.close_button.clicked.connect(self.reject)
+        self.close_button.clicked.connect(self._close_result)
         self._clear_endpoints()
         detected = getattr(parent.window(), "detected", None) if parent is not None else None
         if detected and detected.get("profile_id") == record.profile_id:
@@ -212,6 +220,20 @@ class FlashDialog(QDialog):
                 invalidated = getattr(owner, "remote_binding_invalidated", None)
                 if invalidated is not None:
                     invalidated.connect(self.invalidate_remote_binding)
+        self._bound_ui = bool(detected or self._remote_context is not None)
+        if self._bound_ui:
+            style_operation_dialog(self, layout, self.flash_button)
+            self.inputs.hide()
+            self.log_view.hide()
+            self.status.setText(self.words["fw_flash"] if self.endpoint_picker.currentData() is not None
+                                else self.words.get("service_required", self.words["service_select_endpoint"]))
+            self._enabled()
+
+    def _close_result(self):
+        if self._succeeded and not self.runner.busy:
+            self.accept()
+        else:
+            self.reject()
 
     def _backend(self):
         return SerialBackend(baudrate=self.baudrate.value()) if self.kind_picker.currentData() == "serial" else LibUSBBackend()
@@ -229,7 +251,8 @@ class FlashDialog(QDialog):
         self._enabled()
 
     def _enabled(self, *_):
-        self.flash_button.setEnabled(not self.runner.busy and self.confirm.isChecked()
+        self.flash_button.setEnabled(not self.runner.busy and not self._succeeded
+                                     and (self._bound_ui or self.confirm.isChecked())
                                      and self.endpoint_picker.currentData() is not None
                                      and self._remote_valid())
 
@@ -271,7 +294,10 @@ class FlashDialog(QDialog):
         self.inputs.setEnabled(not busy)
         self.close_button.setEnabled(not busy)
         if busy:
-            self.progress.waiting()
+            if self._operation == "flash":
+                self.progress.counted(0, 100)
+            else:
+                self.progress.waiting()
             self.status.setText(self.words["fw_busy"])
         elif self._operation == "discover":
             self.progress.hide()
@@ -303,7 +329,8 @@ class FlashDialog(QDialog):
         self.runner.start(execute)
 
     def flash(self):
-        if self.runner.busy or not self.confirm.isChecked() or not self._remote_valid():
+        if (self.runner.busy or self._succeeded or not (self._bound_ui or self.confirm.isChecked())
+                or not self._remote_valid()):
             return
         endpoint = self.endpoint_picker.currentData()
         if endpoint is None:
@@ -312,7 +339,7 @@ class FlashDialog(QDialog):
         self.last_result = self.last_error = None
         self.log_view.clear()
         self._operation = "flash"
-        self.progress.waiting()
+        self.log_view.setVisible(not self._bound_ui)
         journal = getattr(self.parent().window(), "journal", None) if self.parent() else None
         context = self._remote_context
         def execute(progress, log):
@@ -322,9 +349,15 @@ class FlashDialog(QDialog):
                     if not context["active"]():
                         raise RuntimeError("Remote USB target is no longer valid")
                     context["guard"]()
-                target = download_firmware(record, _cache_path(record))
-                log(self.words["fw_downloaded"] + ": " + str(target))
+                if isinstance(record, LocalFirmware):
+                    target = record.path
+                    log(str(target))
+                else:
+                    target = download_firmware(record, _cache_path(record))
+                    log(self.words["fw_downloaded"] + ": " + str(target))
                 kwargs = {"context_callback": operation.set_context} if operation else {}
+                if self._bound_ui:
+                    kwargs["require_arb_check"] = True
                 if context is not None:
                     if not context["active"]():
                         raise RuntimeError("Remote USB session ended while preparing firmware")
@@ -343,8 +376,8 @@ class FlashDialog(QDialog):
 
     @Slot(int, str)
     def _progress(self, percent, message):
-        self.progress.counted(percent, 100)
-        self.status.setText(message)
+        self.progress.counted(min(99, percent), 100)
+        self.status.setText(self.words["fw_transfer_phase" if percent < 80 else "fw_install_phase"])
 
     @Slot(object)
     def _completed(self, result):
@@ -359,8 +392,11 @@ class FlashDialog(QDialog):
                   and result["result"].get("ok"))
         if ok:
             self.progress.counted(100, 100)
+            self._succeeded = True
+            self.flash_button.hide()
+            self.close_button.setText(self.words["service_done"])
         else:
-            self.progress.hide()
+            self.log_view.show()
         self.status.setText(self.words["fw_complete" if ok else "fw_failed"])
         self.log_view.appendPlainText(json.dumps(result, ensure_ascii=False, indent=2, default=json_value))
         self.confirm.setChecked(False)
@@ -368,7 +404,7 @@ class FlashDialog(QDialog):
     @Slot(str, object)
     def _failed(self, message, evidence):
         self.last_error, self.last_result = message, evidence
-        self.progress.hide()
+        self.log_view.show()
         self.status.setText(self.words["fw_failed"])
         self.log_view.appendPlainText(message)
         if evidence is not None:
@@ -391,7 +427,7 @@ class FlashDialog(QDialog):
 class FirmwarePanel(QWidget):
     busy_changed = Signal(bool)
 
-    def __init__(self, profile_id, words, catalog_path, parent=None):
+    def __init__(self, profile_id, words, catalog_path, parent=None, *, local_records=None):
         super().__init__(parent)
         self.profile = load_profile(profile_id)
         self.profile_id = self.profile.id
@@ -399,6 +435,7 @@ class FirmwarePanel(QWidget):
         self.catalog_path = Path(catalog_path)
         self.records = ()
         self._modal_active = False
+        self.local_records = {} if local_records is None else local_records
         self._operation = None
         self.last_error = None
         self.row_buttons = []
@@ -415,6 +452,9 @@ class FirmwarePanel(QWidget):
         self.arb_picker = QComboBox()
         row.addWidget(self.arb_picker)
         row.addStretch()
+        self.local_button = QPushButton(self.words["fw_local"])
+        self.local_button.setEnabled(self.profile.model_code in FIRMWARE_MODELS)
+        row.addWidget(self.local_button)
         self.refresh_button = QPushButton(self.words["fw_refresh"])
         row.addWidget(self.refresh_button)
         layout.addLayout(row)
@@ -436,6 +476,7 @@ class FirmwarePanel(QWidget):
         self.runner.completed.connect(self._completed)
         self.runner.failed.connect(self._failed)
         self.refresh_button.clicked.connect(self.refresh)
+        self.local_button.clicked.connect(self.choose_local)
         self.arb_picker.currentIndexChanged.connect(self._render)
         if self.catalog_path.is_file():
             try:
@@ -452,6 +493,7 @@ class FirmwarePanel(QWidget):
 
     def _busy(self, _busy=None):
         busy = self.is_busy
+        self.local_button.setEnabled(not busy and self.profile.model_code in FIRMWARE_MODELS)
         self.refresh_button.setEnabled(not busy)
         self.arb_picker.setEnabled(not busy)
         self.tree.setEnabled(not busy)
@@ -462,12 +504,18 @@ class FirmwarePanel(QWidget):
             self.catalog_progress.hide()
         self.busy_changed.emit(busy)
 
+    def _packages(self, arb=None):
+        packages = [record for record in self.records
+                    if (record.profile_id, record.sha256) not in self.local_records]
+        packages.extend(self.local_records.values())
+        return firmware_for_profile(packages, self.profile_id, arb=arb)
+
     def _arb_options(self):
         previous = self.arb_picker.currentData()
         self.arb_picker.blockSignals(True)
         self.arb_picker.clear()
         self.arb_picker.addItem(self.words["fw_all_arb"], None)
-        for arb in sorted({r.arb for r in firmware_for_profile(self.records, self.profile_id)}):
+        for arb in sorted({r.arb for r in self._packages()}):
             self.arb_picker.addItem(str(arb), arb)
         index = self.arb_picker.findData(previous)
         self.arb_picker.setCurrentIndex(max(0, index))
@@ -477,20 +525,32 @@ class FirmwarePanel(QWidget):
     def _render(self, *_):
         self.tree.clear()
         self.row_buttons.clear()
-        records = firmware_for_profile(self.records, self.profile_id, arb=self.arb_picker.currentData())
+        records = self._packages(arb=self.arb_picker.currentData())
         for record in records:
             item = QTreeWidgetItem([record.version, record.filename, f"{record.size_bytes:,} B", str(record.arb), "", ""])
             item.setData(0, Qt.ItemDataRole.UserRole, record)
             self.tree.addTopLevelItem(item)
-            download = QPushButton(self.words["fw_download"])
+            download = None
+            if not isinstance(record, LocalFirmware):
+                download = QPushButton(self.words["fw_download"])
+                download.clicked.connect(lambda _checked=False, r=record: self.download(r))
+                self.tree.setItemWidget(item, 4, download)
+            else:
+                item.setToolTip(1, str(record.path))
             flash = QPushButton(self.words["fw_flash"])
-            flash.setEnabled(self.profile.model_code in {"WM231", "WM232", "WM162", "WA140"})
-            download.clicked.connect(lambda _checked=False, r=record: self.download(r))
+            flash.setEnabled(self.profile.model_code in FIRMWARE_MODELS)
             flash.clicked.connect(lambda _checked=False, r=record: self.flash(r))
-            self.tree.setItemWidget(item, 4, download)
             self.tree.setItemWidget(item, 5, flash)
             self.row_buttons.append((record, download, flash))
         self.status.setText(self.words["fw_ready" if records else "fw_empty"])
+
+    def choose_local(self):
+        if self.is_busy or self.profile.model_code not in FIRMWARE_MODELS:
+            return
+        filename, _ = QFileDialog.getOpenFileName(self, self.words["fw_local"])
+        if filename:
+            self._operation = "local"
+            self.runner.start(lambda _progress, _log: inspect_local_firmware(filename, self.profile_id))
 
     def refresh(self):
         if self.is_busy:
@@ -530,6 +590,9 @@ class FirmwarePanel(QWidget):
         dialog = None
         try:
             dialog = FlashDialog(record, self.words, self)
+            if dialog._bound_ui and dialog.flash_button.isEnabled():
+                dialog.flash_button.hide()
+                dialog.flash()
             dialog.exec()
         finally:
             if dialog is not None:
@@ -540,7 +603,12 @@ class FirmwarePanel(QWidget):
     @Slot(object)
     def _completed(self, result):
         self.last_error = None
-        if self._operation == "refresh":
+        if self._operation == "local":
+            self.local_records[(result.profile_id, result.sha256)] = result
+            self._arb_options()
+            if self.arb_picker.currentData() not in (None, result.arb):
+                self.arb_picker.setCurrentIndex(self.arb_picker.findData(result.arb))
+        elif self._operation == "refresh":
             self.records = result
             self._arb_options()
         else:
